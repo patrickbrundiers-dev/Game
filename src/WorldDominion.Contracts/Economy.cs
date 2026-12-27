@@ -43,6 +43,8 @@ public sealed record GoodDefinition(GoodId Id, string Name, int Price, int Work,
 /// <param name="Recruits">Soldiers that can still be called up.</param>
 /// <param name="LacksFuel">Whether divisions fight at half power because their daily needs are not met.</param>
 /// <param name="Shortage">The raw material that held up the factories on the last day, if any.</param>
+/// <param name="ModernisationPercent">Share of the work that goes into new equipment for old divisions.</param>
+/// <param name="Outdated">Divisions that wait for new equipment.</param>
 /// <param name="Queue">Divisions in production, the current one first.</param>
 /// <param name="Construction">Factories being built, the current one first.</param>
 /// <param name="Goods">All goods in the order of the scenario.</param>
@@ -59,6 +61,8 @@ public sealed record EconomyInfo(
     long Recruits,
     bool LacksFuel,
     GoodId? Shortage,
+    int ModernisationPercent,
+    int Outdated,
     IReadOnlyList<ProductionItem> Queue,
     IReadOnlyList<ConstructionItem> Construction,
     IReadOnlyList<GoodInfo> Goods);

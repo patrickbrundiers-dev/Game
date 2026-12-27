@@ -21,6 +21,10 @@ internal static class TestWorld
     public static readonly GoodId Iron = new("good.iron");
     public static readonly GoodId Steel = new("good.steel");
     public static readonly UnitTypeId Foot = new("unit.foot");
+    public static readonly UnitTypeId Beam = new("unit.beam");
+    public static readonly TechnologyId Steam = new("tech.steam");
+    public static readonly TechnologyId Optics = new("tech.optics");
+    public static readonly TechnologyId Laser = new("tech.laser");
     public static readonly UnitTypeId Tank = new("unit.tank");
     public static readonly UnitTypeId Ship = new("unit.ship");
 
@@ -55,7 +59,8 @@ internal static class TestWorld
             new(Steel, "Stahl", 0, 500, [new(Coal, 1), new(Iron, 2)]),
         ],
         [
-            new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div.", 1000, [new(Steel, 3)], []),
+            new(Beam, "Strahler", UnitSymbol.Laser, 30, 90, 80, 70, "Strahlerdivision", "Str.Div.", 100, [new(Steel, 4)], [], 250, Laser),
+            new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div.", 1000, [new(Steel, 3)], [], Successor: Beam),
             new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 60, "Panzerdivision", "Pz.Div.", 500, [new(Steel, 9)], [new(Coal, 1)]),
             new(Ship, "Schiffe", UnitSymbol.Ship, 480, 20, 20, 90, "Geschwader", "Geschw.", 800, [new(Steel, 20)], [new(Coal, 1)]),
         ],
@@ -69,14 +74,20 @@ internal static class TestWorld
             new(TreatyKind.Guarantee, Red, Blue, GameTime.Start, null),
             new(TreatyKind.NonAggression, Blue, Red, new(8760), new(17520)),
         ],
-        [new(Red, Blue, new(8760))]);
+        [new(Red, Blue, new(8760))],
+        [
+            new(Steam, "Dampf", "Heißes Wasser.", ResearchBranch.Industry, 1900, 100, [], [], []),
+            new(Optics, "Optik", "Glas.", ResearchBranch.Weapons, 1933, 200, [Steam],
+                [new(ResearchEffectKind.Defense, null, 5), new(ResearchEffectKind.Attack, UnitClass.Infantry, 10)], [new(Blue, 1931)]),
+            new(Laser, "Laser", "Licht.", ResearchBranch.Weapons, 1961, 900, [Optics, Steam], [new(ResearchEffectKind.Research, null, 20)], [new(Red, 1960)], IsNational: true),
+        ]);
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];
 
     private static CountryDefinition Country(CountryId id, int color, ProvinceId capital) =>
         new(id, id.Value, "Amtlicher Name", "Republik", new CapitalDefinition("Hauptstadt", 1.5, 1.25), color, true, capital,
-            new AiProfile(0, GameTime.Start));
+            new AiProfile(0, GameTime.Start), new ResearchProfile(1930, [ResearchBranch.Armor, ResearchBranch.Navy]));
 
     private static ProvinceOwnership Owner(ProvinceId province, CountryId country) => new(province, country, GameTime.Start);
 }

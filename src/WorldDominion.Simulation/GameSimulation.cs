@@ -14,6 +14,7 @@ public sealed class GameSimulation
     private readonly CombatSystem _combat;
     private readonly EconomySystem _economy;
     private readonly SurrenderSystem _surrender;
+    private readonly ResearchSystem _research;
 
     /// <summary>Creates the world at the start of a scenario or continues a saved game.</summary>
     /// <param name="scenario">The scenario.</param>
@@ -40,17 +41,20 @@ public sealed class GameSimulation
         World = new WorldState(scenario, snapshot.Owners);
         World.GetCountry(snapshot.Player);
         Player = snapshot.Player;
+        var catalog = new Catalog(scenario);
         _state = new GameState(
             World,
             new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)], scenario.Seas),
             new Diplomacy(World),
-            new Catalog(scenario));
-        SnapshotReader.Restore(_state, snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot);
+            catalog,
+            [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))]);
+        SnapshotReader.Restore(_state, snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot, scenario.StartTime);
         _state.UpdateSeas();
 
         _combat = new CombatSystem(_state);
         _economy = new EconomySystem(_state);
         _surrender = new SurrenderSystem(_state);
+        _research = new ResearchSystem(_state);
         _engine = new SimulationEngine(
             snapshot.Time,
             [
@@ -63,6 +67,7 @@ public sealed class GameSimulation
                 new MovementSystem(_state),
                 _surrender,
                 _economy,
+                _research,
                 new ArmyGroupSystem(_state, _combat),
                 new AiSystem(_state, _economy, new AiDiplomacy(_state, _surrender, scenario.Treaties, Player, Execute), new AiNavy(_state, _combat, Execute), scenario.Goals, Player, Execute),
                 new ActionSystem(_state.UpdateSeas),
@@ -105,8 +110,8 @@ public sealed class GameSimulation
                     continue;
                 }
 
-                var attack = attackers.Sum(division => Remaining(division, division.Type.Attack));
-                var defense = defenders.Sum(division => Remaining(division, division.Type.Defense));
+                var attack = attackers.Sum(division => Remaining(division, division.Attack));
+                var defense = defenders.Sum(division => Remaining(division, division.Defense));
                 yield return new BattleInfo(
                     _state.GetPlaceId(province),
                     attackers[0].Owner,
@@ -151,7 +156,20 @@ public sealed class GameSimulation
     public long GetWork(UnitTypeId type) => _state.Catalog.FullWorkOf(_state.Catalog.DivisionOf(type));
 
     /// <summary>All work in a factory and its materials, in thousandths of a factory day.</summary>
-    public long FactoryWork => _state.Catalog.FullWorkOf(_state.Catalog.Factory);
+    public long FactoryWork =>
+        _state.Catalog.FullWorkOf(_state.FactoryBillOf(_state.Research[World.IndexOf(Player)]));
+
+    /// <summary>Research of a country.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public ResearchInfo GetResearch(CountryId id)
+    {
+        World.GetCountry(id);
+        return _research.Describe(World.IndexOf(id));
+    }
+
+    /// <summary>Whether the player can raise a unit type now.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
+    public bool CanRaise(UnitTypeId type) => _state.CanRaise(Player, _state.Catalog.UnitTypes[type]);
 
     /// <summary>Whether the player can order another factory in a province now.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
@@ -232,7 +250,8 @@ public sealed class GameSimulation
         [.. _state.Relations.Offers],
         [.. World.Provinces.Select((province, index) => (Province: province, Count: World.GetIndustry(index)))
             .Where(entry => entry.Count != entry.Province.Industry)
-            .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))]);
+            .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))],
+        [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Research[index]))]);
 
     /// <summary>Games from before there were ships get the fleets of the scenario, except for countries that no longer exist.</summary>
     private static GameSnapshot AddFleets(WorldData scenario, GameSnapshot snapshot)
@@ -253,6 +272,18 @@ public sealed class GameSimulation
         };
     }
 
+    private ResearchSnapshot ToSnapshot(CountryId country, CountryResearch research)
+    {
+        var all = _state.Catalog.Technologies.All;
+        return new ResearchSnapshot(
+            country,
+            research.IsAutomatic,
+            [.. all.Where((_, i) => research.Knows(i)).Select(technology => technology.Id).Order()],
+            [.. all.Select((technology, i) => new TechnologyProgress(technology.Id, research.Progress[i]))
+                .Where(entry => entry.Points > 0).OrderBy(entry => entry.Technology)],
+            [.. research.Queue.Select(technology => all[technology].Id)]);
+    }
+
     private EconomySnapshot ToSnapshot(CountryId country, CountryEconomy economy) => new(
         country,
         economy.FormedDivisions,
@@ -262,6 +293,8 @@ public sealed class GameSimulation
         economy.Money,
         economy.Fallen,
         economy.LacksFuel,
+        economy.ModernisationPercent,
+        economy.ModernisationWork,
         [.. economy.Queue],
         [.. economy.Construction],
         [.. _state.Catalog.Goods.Select((good, i) => new GoodSnapshot(
@@ -285,6 +318,7 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
             [],
             []);
     }
@@ -314,7 +348,10 @@ public sealed class GameSimulation
             _state.GetSupply(division),
             division.IsFighting,
             division.IsRetreating,
-            division.ArmyGroup);
+            division.ArmyGroup,
+            division.Attack / 100,
+            division.Defense / 100,
+            division.KilometresPerDay);
     }
 
     /// <summary>Runs last, so that a loaded game sees the same sea as the running one.</summary>

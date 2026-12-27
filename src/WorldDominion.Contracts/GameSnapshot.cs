@@ -14,6 +14,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Treaties">All treaties in force, sorted.</param>
 /// <param name="Offers">All proposals without an answer, sorted.</param>
 /// <param name="Factories">Provinces whose number of factories has changed since the start, sorted by province.</param>
+/// <param name="Research">The research of every country, sorted by country. Those left out know what is usual at this time.</param>
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
@@ -29,6 +30,7 @@ public sealed record GameSnapshot(
     IReadOnlyList<Treaty> Treaties,
     IReadOnlyList<DiplomaticOffer> Offers,
     IReadOnlyList<ProvinceFactories> Factories,
+    IReadOnlyList<ResearchSnapshot> Research,
     bool LacksFleets = false);
 
 /// <summary>The number of factories in a province now.</summary>
@@ -73,6 +75,8 @@ public sealed record ArmyGroupSnapshot(
 /// <param name="LacksFuel">Whether the daily needs of its divisions were not met on the last day.</param>
 /// <param name="Queue">Divisions in production, the current one first.</param>
 /// <param name="Construction">Factories being built, the current one first.</param>
+/// <param name="ModernisationPercent">Share of the work that goes into new equipment for old divisions.</param>
+/// <param name="ModernisationWork">What is done for the next division, in the steps of its new type.</param>
 /// <param name="Goods">Its goods. Those left out are neither in store nor needed.</param>
 public sealed record EconomySnapshot(
     CountryId Country,
@@ -83,6 +87,8 @@ public sealed record EconomySnapshot(
     long Money,
     long Fallen,
     bool LacksFuel,
+    int ModernisationPercent,
+    long ModernisationWork,
     IReadOnlyList<ProductionItem> Queue,
     IReadOnlyList<ConstructionItem> Construction,
     IReadOnlyList<GoodSnapshot> Goods);

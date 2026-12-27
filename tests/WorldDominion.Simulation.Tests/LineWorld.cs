@@ -57,7 +57,7 @@ internal static class LineWorld
             GameTime.Start,
             [.. map.Distinct().Order().Select(letter => new CountryDefinition(
                 Country(letter), $"{letter}", $"{letter}", "Republik", new CapitalDefinition("Stadt", 0, 0), 0, true,
-                Province(map.IndexOf(letter, StringComparison.Ordinal)), ai ?? new AiProfile(0, GameTime.Start)))],
+                Province(map.IndexOf(letter, StringComparison.Ordinal)), ai ?? new AiProfile(0, GameTime.Start), new ResearchProfile(0, [])))],
             [.. provinces.Select(i => new ProvinceDefinition(Province(i), $"P{i}", 1, industry?.Invoke(i) ?? 0, 100, []))],
             [.. provinces.Select(i => new ProvinceOwnership(Province(i), Country(map[i]), GameTime.Start))],
             [.. provinces.Select(i => new ProvinceGeometry(
@@ -74,6 +74,7 @@ internal static class LineWorld
             [.. divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), $"{i + 1}. Division", $"{i + 1}. Div.", division.Type, Country(map[division.Province]), Province(division.Province)))],
             treaties,
+            [],
             []);
     }
 }

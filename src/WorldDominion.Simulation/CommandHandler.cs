@@ -20,6 +20,10 @@ internal static class CommandHandler
         BuildFactory build => Build(state, build),
         CancelConstruction cancel => Cancel(state, cancel),
         SetConstructionShare share => SetShare(state, share),
+        SetModernisationShare share => SetShare(state, share),
+        QueueResearch queue => Queue(state, queue),
+        CancelResearch cancel => Cancel(state, cancel),
+        SetAutomaticResearch automatic => SetAutomatic(state, automatic),
         SetTrade trade => Trade(state, trade),
         CreateArmyGroup create => Create(state, create),
         AssignToArmyGroup assign => Assign(state, assign),
@@ -76,6 +80,11 @@ internal static class CommandHandler
         if (!state.Catalog.UnitTypes.TryGetValue(command.Type, out var type))
         {
             return CommandResult.UnknownUnitType;
+        }
+
+        if (!state.CanRaise(command.Issuer, type))
+        {
+            return CommandResult.NotResearched;
         }
 
         if (type.IsNaval && state.FindShipyard(command.Issuer) is null)
@@ -181,6 +190,73 @@ internal static class CommandHandler
         EconomyOf(state, command).ConstructionPercent = command.Percent;
         return CommandResult.Accepted;
     }
+
+    private static CommandResult SetShare(GameState state, SetModernisationShare command)
+    {
+        if (command.Percent is < 0 or > 100)
+        {
+            return CommandResult.InvalidValue;
+        }
+
+        EconomyOf(state, command).ModernisationPercent = command.Percent;
+        return CommandResult.Accepted;
+    }
+
+    private static CommandResult Queue(GameState state, QueueResearch command)
+    {
+        var tree = state.Catalog.Technologies;
+        if (!tree.TryGetIndex(command.Technology, out var wanted))
+        {
+            return CommandResult.UnknownTechnology;
+        }
+
+        var research = ResearchOf(state, command);
+        if (!research.IsAvailable[wanted])
+        {
+            return CommandResult.ForeignTechnology;
+        }
+
+        if (research.Knows(wanted) || research.Queue.Contains(wanted))
+        {
+            return CommandResult.AlreadyResearched;
+        }
+
+        Add(wanted);
+        return CommandResult.Accepted;
+
+        void Add(int technology)
+        {
+            if (!research.Knows(technology) && !research.Queue.Contains(technology))
+            {
+                Array.ForEach(tree.Requires[technology], Add);
+                research.Queue.Add(technology);
+            }
+        }
+    }
+
+    private static CommandResult Cancel(GameState state, CancelResearch command)
+    {
+        var tree = state.Catalog.Technologies;
+        var research = ResearchOf(state, command);
+        if (!tree.TryGetIndex(command.Technology, out var removed) || !research.Queue.Remove(removed))
+        {
+            return CommandResult.NotInQueue;
+        }
+
+        // Later entries can require it, and others can require those.
+        var gone = new HashSet<int> { removed };
+        research.Queue.RemoveAll(technology => Array.Exists(tree.Requires[technology], gone.Contains) && gone.Add(technology));
+        return CommandResult.Accepted;
+    }
+
+    private static CommandResult SetAutomatic(GameState state, SetAutomaticResearch command)
+    {
+        ResearchOf(state, command).IsAutomatic = command.IsAutomatic;
+        return CommandResult.Accepted;
+    }
+
+    private static CountryResearch ResearchOf(GameState state, GameCommand command) =>
+        state.Research[state.World.IndexOf(command.Issuer)];
 
     private static CommandResult Trade(GameState state, SetTrade command)
     {

@@ -19,6 +19,9 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
     /// <summary>Most strength that a division can regain per day.</summary>
     private const int ReplacementPerDay = DivisionCondition.Full * 3 / 100;
 
+    /// <summary>Losses are made up for in about this time.</summary>
+    private const int GenerationDays = 20 * 365;
+
     /// <summary>New divisions are numbered from here, so that they never share a name with those of the scenario.</summary>
     private const int FirstNewNumber = 101;
 
@@ -137,6 +140,8 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             GetRecruits(country),
             economy.LacksFuel,
             economy.Shortage is { } shortage ? state.Catalog.Goods[shortage].Id : null,
+            economy.ModernisationPercent,
+            state.ArmyOf(country).Count(division => FindSuccessor(state.Research[index], division.Type) is not null),
             [.. economy.Queue],
             [.. economy.Construction],
             [.. state.Catalog.Goods.Select((good, i) => new GoodInfo(
@@ -165,6 +170,8 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         var recruits = GetRecruits(country.Id);
         recruits -= Replace(economy, army, recruits, economy.Queue.Count > 0 ? _workshop.Work / 2 : _workshop.Work);
 
+        Modernise(economy, army, state.Research[index], _workshop.Work * economy.ModernisationPercent / 100);
+
         // Both queues get their share first, and whatever one of them cannot use goes to the other.
         var isPaid = Pay(economy, army);
         var forConstruction = economy.Construction.Count == 0 ? 0 : _workshop.Work * economy.ConstructionPercent / 100;
@@ -173,7 +180,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             Produce(country, economy, ref recruits, _workshop.Work - forConstruction);
         }
 
-        Construct(country, economy);
+        Construct(country, economy, state.Research[index]);
         if (isPaid && forConstruction > 0)
         {
             Produce(country, economy, ref recruits, _workshop.Work);
@@ -241,9 +248,66 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             called += (long)soldiers * gain / DivisionCondition.Full;
         }
 
-        // Whoever is replaced has fallen.
-        economy.Fallen += called;
+        // Whoever is replaced has fallen. Within a generation others grow up.
+        economy.Fallen += called - (economy.Fallen / GenerationDays);
         return called;
+    }
+
+    /// <summary>The newest type that replaces another one and that a country can raise, or null if there is none.</summary>
+    private UnitTypeDefinition? FindSuccessor(CountryResearch research, UnitTypeDefinition type)
+    {
+        UnitTypeDefinition? newest = null;
+        while (type.Successor is { } id && state.Catalog.UnitTypes[id] is var next && research.Knows(next.Requires))
+        {
+            (type, newest) = (next, next);
+        }
+
+        return newest;
+    }
+
+    /// <summary>Gives old divisions the equipment of newer types, one after the other. Half of it can be used again.</summary>
+    private void Modernise(CountryEconomy economy, IReadOnlyList<Division> army, CountryResearch research, long budget)
+    {
+        var floor = _workshop.Work - budget;
+        UnitTypeDefinition? impossible = null;
+        foreach (var division in army)
+        {
+            if (_workshop.Work <= floor)
+            {
+                return;
+            }
+
+            if (division.Type.Successor is null
+                || division.Path.Count > 0 || division.IsFighting || division.Strength < DivisionCondition.Full
+                || !GetsReplacements(division)
+                || FindSuccessor(research, division.Type) is not { } type
+                || type == impossible)
+            {
+                continue;
+            }
+
+            var bill = state.Catalog.DivisionOf(type.Id);
+            var needed = bill.Size / 2;
+            var done = Math.Min(needed, economy.ModernisationWork);
+            var made = _workshop.Make(bill, done, needed - done, _workshop.Work - floor);
+            if (made == 0 && done < needed)
+            {
+                // The raw materials are missing. Perhaps another type gets by without them.
+                impossible = type;
+                continue;
+            }
+
+            done += made;
+            economy.ModernisationWork = done;
+            if (done < needed)
+            {
+                return;
+            }
+
+            economy.ModernisationWork = 0;
+            division.Equip(type);
+            state.Report(new DivisionModernised(state.Now, division.Id, type.Id));
+        }
     }
 
     /// <summary>Ships are repaired only in the harbour.</summary>
@@ -289,14 +353,15 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
                 $"{number}. {type.DivisionShortName}",
                 type,
                 country.Id,
-                place);
+                place,
+                state.Research[state.World.IndexOf(country.Id)]);
             state.NextDivision = new DivisionId(state.NextDivision.Value + 1);
             state.TryAdd(division);
             state.Report(new DivisionFormed(state.Now, division.Id, state.GetPlaceId(place)));
         }
     }
 
-    private void Construct(CountryDefinition country, CountryEconomy economy)
+    private void Construct(CountryDefinition country, CountryEconomy economy, CountryResearch research)
     {
         while (_workshop.Work > 0 && economy.Construction.Count > 0)
         {
@@ -308,7 +373,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
                 continue;
             }
 
-            var bill = state.Catalog.Factory;
+            var bill = state.FactoryBillOf(research);
             var progress = item.Progress + _workshop.Make(bill, item.Progress, bill.Size - item.Progress, _workshop.Work);
             if (progress < bill.Size)
             {

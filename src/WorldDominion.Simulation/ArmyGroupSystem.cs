@@ -114,7 +114,7 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
                     continue;
                 }
 
-                force = [force.OrderByDescending(division => division.Type.KilometresPerDay).ThenBy(division => division.Id).First()];
+                force = [force.OrderByDescending(division => division.KilometresPerDay).ThenBy(division => division.Id).First()];
             }
             else if (!combat.CanWin(force, province))
             {

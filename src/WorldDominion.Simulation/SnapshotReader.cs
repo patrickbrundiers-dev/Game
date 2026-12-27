@@ -6,7 +6,7 @@ namespace WorldDominion.Simulation;
 internal static class SnapshotReader
 {
     /// <exception cref="ArgumentException">The saved game contradicts itself or the scenario.</exception>
-    public static void Restore(GameState state, GameSnapshot snapshot)
+    public static void Restore(GameState state, GameSnapshot snapshot, GameTime start)
     {
         state.NextDivision = snapshot.NextDivision;
         state.NextArmyGroup = snapshot.NextArmyGroup;
@@ -54,6 +54,7 @@ internal static class SnapshotReader
             state.SetIndustry(state.World.IndexOf(saved.Province), saved.Count);
         }
 
+        RestoreResearch(state, snapshot, start);
         var economies = snapshot.Economies.ToLookup(saved => saved.Country);
         Check(economies.All(group => state.World.Exists(group.Key) && group.Count() == 1), "The list of economies");
         for (var country = 0; country < state.World.Countries.Count; country++)
@@ -70,7 +71,52 @@ internal static class SnapshotReader
 
         foreach (var division in snapshot.Divisions)
         {
-            Restore(state, division);
+            Restore(state, division, snapshot.Research.Count > 0);
+        }
+    }
+
+    private static void RestoreResearch(GameState state, GameSnapshot snapshot, GameTime start)
+    {
+        var tree = state.Catalog.Technologies;
+        var researches = snapshot.Research.ToLookup(saved => saved.Country);
+        Check(researches.All(group => state.World.Exists(group.Key) && group.Count() == 1), "The list of researches");
+        for (var country = 0; country < state.World.Countries.Count; country++)
+        {
+            if (researches[state.World.Countries[country].Id].SingleOrDefault() is not { } saved)
+            {
+                ResearchSystem.Begin(state, country, start, snapshot.Time);
+                continue;
+            }
+
+            var research = state.Research[country];
+            research.IsAutomatic = saved.IsAutomatic;
+            foreach (var technology in saved.Known.Select(IndexOf).Order())
+            {
+                Check(research.IsOpen(technology) && !research.Knows(technology), $"Research of {saved.Country}");
+                research.Learn(technology);
+            }
+
+            foreach (var (id, points) in saved.Progress)
+            {
+                var technology = IndexOf(id);
+                Check(!research.Knows(technology) && points >= 0 && points <= tree.All[technology].Cost * 1000L, $"{id} of {saved.Country}");
+                research.Progress[technology] = points;
+            }
+
+            foreach (var technology in saved.Queue.Select(IndexOf))
+            {
+                Check(
+                    research.IsAvailable[technology] && !research.Knows(technology) && !research.Queue.Contains(technology)
+                    && Array.TrueForAll(tree.Requires[technology], required => research.Knows(required) || research.Queue.Contains(required)),
+                    $"The research queue of {saved.Country}");
+                research.Queue.Add(technology);
+            }
+        }
+
+        int IndexOf(TechnologyId id)
+        {
+            Check(tree.TryGetIndex(id, out var technology), $"Technology {id}");
+            return technology;
         }
     }
 
@@ -80,6 +126,7 @@ internal static class SnapshotReader
             Enum.IsDefined(saved.Mode)
             && saved.FormedDivisions >= 0 && saved.Money >= 0 && saved.Fallen >= 0
             && saved.ConstructionPercent is >= 0 and <= 100
+            && saved.ModernisationPercent is >= 0 and <= 100 && saved.ModernisationWork >= 0
             && saved.Queue.All(item => state.Catalog.UnitTypes.ContainsKey(item.Type)
                 && item.Progress >= 0 && item.Progress <= state.Catalog.DivisionOf(item.Type).Size)
             && saved.Construction.All(item => state.World.TryGetIndex(item.Province, out _)
@@ -92,6 +139,8 @@ internal static class SnapshotReader
         economy.Money = saved.Money;
         economy.Fallen = saved.Fallen;
         economy.LacksFuel = saved.LacksFuel;
+        economy.ModernisationPercent = saved.ModernisationPercent;
+        economy.ModernisationWork = saved.ModernisationWork;
         economy.Queue.AddRange(saved.Queue);
         economy.Construction.AddRange(saved.Construction);
         foreach (var entry in saved.Goods)
@@ -106,7 +155,7 @@ internal static class SnapshotReader
         }
     }
 
-    private static void Restore(GameState state, DivisionSnapshot saved)
+    private static void Restore(GameState state, DivisionSnapshot saved, bool hasResearch)
     {
         if (!state.Catalog.UnitTypes.TryGetValue(saved.Type, out var type))
         {
@@ -115,7 +164,7 @@ internal static class SnapshotReader
 
         state.World.GetCountry(saved.Owner);
         var division = new Division(
-            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location))
+            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location), state.Research[state.World.IndexOf(saved.Owner)])
         {
             Path = new Queue<int>(saved.Path.Select(state.IndexOf)),
             StageHoursLeft = saved.StageHoursLeft,
@@ -124,6 +173,12 @@ internal static class SnapshotReader
             IsRetreating = saved.IsRetreating,
             ArmyGroup = saved.ArmyGroup,
         };
+
+        if (!hasResearch)
+        {
+            // What its country gets instead can make it faster.
+            division.StageHoursLeft = Math.Min(division.StageHoursLeft, state.StageHours(division));
+        }
 
         var valid = saved.Id.Value > 0 && saved.Id < state.NextDivision
             && saved.Strength is > 0 and <= DivisionCondition.Full
@@ -141,7 +196,7 @@ internal static class SnapshotReader
 
         valid = valid && (division.Path.Count == 0
             ? saved.StageHoursLeft == 0
-            : saved.StageHoursLeft > 0 && saved.StageHoursLeft <= state.StageHours(division));
+            : division.StageHoursLeft > 0 && division.StageHoursLeft <= state.StageHours(division));
         Check(valid && state.TryAdd(division), $"Division {saved.Id}");
     }
 

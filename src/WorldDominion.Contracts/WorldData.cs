@@ -16,6 +16,7 @@ public sealed record CapitalDefinition(string Name, double Longitude, double Lat
 /// <param name="Playable">Whether the player can choose it.</param>
 /// <param name="CapitalProvince">The province of the capital. New divisions appear there.</param>
 /// <param name="Ai">How the computer leads it.</param>
+/// <param name="Research">What it knows at the start.</param>
 /// <param name="Economy">How its industry works at the start.</param>
 public sealed record CountryDefinition(
     CountryId Id,
@@ -27,6 +28,7 @@ public sealed record CountryDefinition(
     bool Playable,
     ProvinceId CapitalProvince,
     AiProfile Ai,
+    ResearchProfile Research,
     EconomyMode Economy = EconomyMode.Peace);
 
 /// <summary>How the computer leads a country.</summary>
@@ -124,6 +126,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="Divisions">The divisions that exist at the start.</param>
 /// <param name="Treaties">The treaties of the time, sorted by their beginning.</param>
 /// <param name="Goals">What the computer's countries want to conquer, sorted by time.</param>
+/// <param name="Technologies">The technology tree, sorted by year. Whatever a technology requires comes before it.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -140,4 +143,5 @@ public sealed record WorldData(
     IReadOnlyList<UnitTypeDefinition> UnitTypes,
     IReadOnlyList<DivisionDefinition> Divisions,
     IReadOnlyList<TreatyDefinition> Treaties,
-    IReadOnlyList<WarGoal> Goals);
+    IReadOnlyList<WarGoal> Goals,
+    IReadOnlyList<TechnologyDefinition> Technologies);
