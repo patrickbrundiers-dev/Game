@@ -15,16 +15,23 @@ public partial class UnitLayer : Control
 {
     private const float SmallestZoom = 9f;
 
+    /// <summary>In kilometres. A longer range reaches around the pole and makes no closed line on the map.</summary>
+    private const int MostShownRange = 3000;
+
     /// <summary>From this zoom on, counters show names.</summary>
     internal const float FullZoom = 78f;
 
     private static readonly Color AttackColor = new("d23a22", 0.92f);
     private static readonly Color AttackOutline = new("2a0a05", 0.85f);
     private static readonly Color PathColor = new("ffe08a");
+    private static readonly Color OwnRaid = new("8fd3f0");
+    private static readonly Color HostileRaid = new("ff7a5c");
+    private static readonly Color OtherRaid = new("d8d2c0");
 
     private readonly List<Stack> _stacks = [];
     private readonly List<Stack> _counters = [];
     private readonly List<BattleInfo> _battles = [];
+    private IReadOnlyList<AirRaidInfo> _raids = [];
     private GameSession? _session;
     private MapCamera? _camera;
     private IReadOnlyDictionary<PlaceId, Vector2> _anchors = new Dictionary<PlaceId, Vector2>();
@@ -71,6 +78,7 @@ public partial class UnitLayer : Control
                 division.Owner,
                 division.Location,
                 division.Type.IsNaval,
+                division.Type.IsAir,
                 Next: division.Path.Count > 0 ? division.Path[0] : (PlaceId?)null,
                 division.StageHours,
                 division.StageHoursLeft,
@@ -83,6 +91,7 @@ public partial class UnitLayer : Control
         Arrange();
         _battles.Clear();
         _battles.AddRange(_session.Battles);
+        _raids = _session.AirRaids;
         QueueRedraw();
     }
 
@@ -130,6 +139,12 @@ public partial class UnitLayer : Control
             DrawAttack(stack);
         }
 
+        foreach (var raid in _raids)
+        {
+            DrawRaid(raid);
+        }
+
+        DrawRange();
         var screen = GetViewportRect().Grow(UnitCounter.FullSize.X);
         foreach (var stack in _counters)
         {
@@ -174,7 +189,7 @@ public partial class UnitLayer : Control
             [.. candidates.Select(stack =>
             {
                 var position = MapPosition(stack.Divisions[0]) * _arrangedZoom;
-                return ((stack.Divisions[0].Owner, _selected.Contains(stack.Divisions[0].Id)), (double)position.X, (double)position.Y);
+                return ((stack.Divisions[0].Owner, stack.Divisions[0].Type.IsAir, _selected.Contains(stack.Divisions[0].Id)), (double)position.X, (double)position.Y);
             })],
             size.X,
             size.Y);
@@ -274,6 +289,67 @@ public partial class UnitLayer : Control
         DrawPolyline([.. outline, outline[0]], AttackOutline, 2, true);
     }
 
+    /// <summary>The attacks of the last day as arcs from the airfield to the target.</summary>
+    private void DrawRaid(AirRaidInfo raid)
+    {
+        var player = _session!.Player;
+        var color = raid.Owner == player ? OwnRaid : _enemies.Contains(raid.Owner) ? HostileRaid : OtherRaid;
+        var start = _anchors[raid.From];
+        var from = ToScreen(start) + CounterOffset + AirfieldOffset;
+        var to = ToScreen(Unwrap(_anchors[raid.Target], start));
+        var along = to - from;
+        if (along.Length() < 12)
+        {
+            return;
+        }
+
+        var bend = from.Lerp(to, 0.5f) + new Vector2(0, -along.Length() * 0.18f);
+        const int Steps = 20;
+        Vector2[] line = [.. Enumerable.Range(0, Steps + 1).Select(i => from.Lerp(bend, i / (float)Steps).Lerp(bend.Lerp(to, i / (float)Steps), i / (float)Steps))];
+        DrawPolyline(line, new Color(0, 0, 0, 0.45f), 5, true);
+        DrawPolyline(line, color, 2.5f, true);
+        var direction = (line[^1] - line[^2]).Normalized() * 11;
+        var side = direction.Orthogonal() * 0.55f;
+        DrawColoredPolygon([to, to - direction + side, to - direction - side], color);
+    }
+
+    /// <summary>
+    /// How far the selected wings of one airfield can attack. The map stretches towards the poles, so it is no exact circle.
+    /// </summary>
+    private void DrawRange()
+    {
+        const double KilometresPerDegree = 111.2;
+        const int Steps = 72;
+        var selected = _stacks.SelectMany(stack => stack.Divisions).Where(division => _selected.Contains(division.Id)).ToArray();
+        if (selected.MaxBy(division => division.Type.Range) is not { Type.Range: > 0 and <= MostShownRange, Path.Count: 0 } wing
+            || selected.Any(division => division.Location != wing.Location))
+        {
+            return;
+        }
+
+        var anchor = _anchors[wing.Location];
+        if (MapProjection.Unproject(anchor.X, anchor.Y) is not { } center)
+        {
+            return;
+        }
+
+        var angle = double.DegreesToRadians(wing.Type.Range / KilometresPerDegree);
+        var latitude = double.DegreesToRadians((double)center.Latitude / GeoPoint.UnitsPerDegree);
+        var points = new Vector2[Steps + 1];
+        for (var i = 0; i <= Steps; i++)
+        {
+            var bearing = Math.Tau * i / Steps;
+            var other = Math.Asin((Math.Sin(latitude) * Math.Cos(angle)) + (Math.Cos(latitude) * Math.Sin(angle) * Math.Cos(bearing)));
+            var turn = Math.Atan2(
+                Math.Sin(bearing) * Math.Sin(angle) * Math.Cos(latitude), Math.Cos(angle) - (Math.Sin(latitude) * Math.Sin(other)));
+            var (x, y) = MapProjection.Project(anchor.X + double.RadiansToDegrees(turn), double.RadiansToDegrees(other));
+            points[i] = ToScreen(new Vector2((float)x, (float)y));
+        }
+
+        DrawPolyline(points, new Color(0, 0, 0, 0.5f), 5, true);
+        DrawPolyline(points, PathColor, 2, true);
+    }
+
     /// <summary>A round badge shows the chances of the attackers. It is green when the player's side is ahead, red when not.</summary>
     private void DrawBattle(Vector2 position, BattleInfo battle)
     {
@@ -290,12 +366,20 @@ public partial class UnitLayer : Control
     private Vector2 ScreenPosition(Stack stack)
     {
         var offset = CounterOffset;
+        if (stack.Divisions[0] is { Type.IsAir: true, Path.Count: 0 })
+        {
+            offset += AirfieldOffset;
+        }
+
         offset.Y += stack.Row * (IsFull ? UnitCounter.FullSize.Y + 22 : UnitCounter.SmallSize.Y + 14);
         return (ToScreen(MapPosition(stack.Divisions[0])) + offset).Round();
     }
 
     /// <summary>Counters stand above the name of the province, if it is shown.</summary>
     private Vector2 CounterOffset => new(0, IsFull ? -(UnitCounter.FullSize.Y / 2) - 18 : _camera!.Zoom.X >= MapLabels.ProvinceZoom ? -26 : 0);
+
+    /// <summary>Airfields lie beside the troops.</summary>
+    private Vector2 AirfieldOffset => new(IsFull ? UnitCounter.FullSize.X + 10 : UnitCounter.SmallSize.X + 6, 0);
 
     private Vector2 MapPosition(DivisionInfo division)
     {

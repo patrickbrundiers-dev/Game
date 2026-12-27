@@ -31,6 +31,21 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
     }
 
     [Fact]
+    public void Aircraft_keep_their_range()
+    {
+        var world = TestWorld.Create();
+        world = world with
+        {
+            UnitTypes = [.. world.UnitTypes, new(
+                new("unit.wing"), "Jäger", UnitSymbol.Fighter, 2400, 4, 40, 200, "Jagdgeschwader", "JG", 0, [], [], Range: 500)],
+        };
+
+        Import(world);
+
+        Assert.Equal(500, _store.Load()!.UnitTypes.Single(type => type.IsAir).Range);
+    }
+
+    [Fact]
     public void Unchanged_files_are_not_imported_again()
     {
         Import(TestWorld.Create());

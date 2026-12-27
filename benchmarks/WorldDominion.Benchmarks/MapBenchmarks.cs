@@ -36,7 +36,9 @@ public class MapBenchmarks
             using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "world-1933.json"));
             var world = WorldDataFile.Read(stream);
             _geometries = [.. world.Geometries];
-            _owners = world.Ownerships.ToDictionary(entry => entry.Province, entry => entry.Country);
+            // Later entries are plans, for example the Saar in 1935.
+            _owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
+                .ToDictionary(entry => entry.Province, entry => entry.Country);
         }
         else
         {

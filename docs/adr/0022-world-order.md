@@ -1,6 +1,6 @@
 # 0022: Eigene Ziele der KI nach den Plänen des Szenarios
 
-Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0015](0015-army-groups-and-ai.md) und [ADR 0016](0016-diplomacy.md).
+Status: Angenommen, 27.12.2026. Ergänzt [ADR 0015](0015-army-groups-and-ai.md) und [ADR 0016](0016-diplomacy.md).
 
 ## Entscheidung
 

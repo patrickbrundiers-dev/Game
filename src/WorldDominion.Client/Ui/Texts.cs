@@ -33,10 +33,11 @@ internal static class Texts
     public static string Refusal(CommandResult result) => result switch
     {
         CommandResult.NotYourDivision => "Diese Division gehört dir nicht.",
-        CommandResult.NoAccess => "Dorthin dürfen diese Einheiten nicht. Fremde Provinzen öffnet nur ein Bündnis oder ein Krieg, Schiffe bleiben auf See.",
+        CommandResult.NoAccess => "Dorthin dürfen diese Einheiten nicht. Fremde Provinzen öffnet nur ein Bündnis oder ein Krieg, Schiffe bleiben auf See, Flugzeuge landen nur bei dir und Verbündeten.",
         CommandResult.NoPath => "Dorthin führt kein offener Weg.",
         CommandResult.NoTransports => "Alle Transporter sind unterwegs. Mehr Fabriken an der Küste bringen mehr Transporter.",
-        CommandResult.AtSea => "Das geht auf See nicht. Truppen auf See können nur ein neues Ziel bekommen, Schiffe gehören zu keiner Heeresgruppe.",
+        CommandResult.AtSea => "Das geht auf See nicht. Truppen auf See können nur ein neues Ziel bekommen, Schiffe und Flugzeuge gehören zu keiner Heeresgruppe.",
+        CommandResult.NoAirfield => "Dort ist kein Flugplatz frei. Jede Provinz hat Platz für zwei Geschwader und eines mehr je Fabrik.",
         CommandResult.NoHarbour => "Schiffe kannst du nur in einer eigenen Küstenprovinz bauen.",
         CommandResult.Retreating => "Diese Division zieht sich zurück und nimmt keine Befehle an.",
         CommandResult.QueueFull => "Die Warteschlange ist voll.",
@@ -118,6 +119,16 @@ internal static class Texts
     /// <summary>A number that always has its sign.</summary>
     public static string Signed(int number) => number.ToString("+0;−0;0", CultureInfo.InvariantCulture);
 
+    /// <summary>What a wing of aircraft does.</summary>
+    public static string Mission(AirMission mission) => mission switch
+    {
+        AirMission.Superiority => "Luftkampf",
+        AirMission.GroundSupport => "Erdkampf",
+        AirMission.Bombing => "Fabriken bombardieren",
+        AirMission.NavalStrike => "Schiffe angreifen",
+        _ => "Ruhe",
+    };
+
     /// <summary>A part of the technology tree.</summary>
     public static string Branch(ResearchBranch branch) => branch switch
     {
@@ -127,6 +138,7 @@ internal static class Texts
         ResearchBranch.Infantry => "Infanterie",
         ResearchBranch.Armor => "Panzer",
         ResearchBranch.Weapons => "Waffen",
+        ResearchBranch.Air => "Luftwaffe",
         _ => "Marine",
     };
 
@@ -148,6 +160,7 @@ internal static class Texts
         UnitClass.Infantry => " der Infanterie",
         UnitClass.Armor => " der Panzer",
         UnitClass.Artillery => " der Fernwaffen",
+        UnitClass.Air => " der Flugzeuge",
         _ => " der Marine",
     };
 

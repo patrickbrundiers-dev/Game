@@ -2,9 +2,9 @@
 
 Entscheidung: [ADR 0021](adr/0021-research.md). Die Daten stehen unter `technologies` in `data/scenarios/world-1933.source.json`.
 
-- **147 allgemeine Technologien** von 1898 bis 2200 in sieben Zweigen. Jedes Land kann sie erforschen.
-- **61 Landesentwicklungen** aus 26 Ländern. Nur das genannte Land kann sie erforschen.
-- **44 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
+- **181 allgemeine Technologien** von 1898 bis 2200 in acht Zweigen. Jedes Land kann sie erforschen.
+- **78 Landesentwicklungen** aus 28 Ländern. Nur das genannte Land kann sie erforschen.
+- **45 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
 
 Jahre bis heute folgen der Geschichte. Wirkungen und Preise sind eigene Schätzungen für das Spiel, alles nach heute ist erfunden.
 Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. Abruf: 27.12.2026.
@@ -13,12 +13,16 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 
 | Land | Entwicklung | Jahr | Quelle |
 | --- | --- | --- | --- |
+| Argentinien | Erdkampfflugzeug Pucará | 1975 | [Wikipedia](https://en.wikipedia.org/wiki/FMA_IA_58_Pucará) |
+| Australien | Jagdflugzeug Boomerang | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/CAC_Boomerang) |
 | Australien | Überhorizontradar | 2003 | [Wikipedia](https://en.wikipedia.org/wiki/Jindalee_Operational_Radar_Network) |
 | Belgien | Sturmgewehr FAL | 1953 | [Wikipedia](https://en.wikipedia.org/wiki/FN_FAL) |
 | Brasilien | Treibstoff aus Zuckerrohr | 1975 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_ethanol_fuel_in_Brazil) |
+| Brasilien | Leichtes Kampfflugzeug Super Tucano | 2003 | [Wikipedia](https://en.wikipedia.org/wiki/Embraer_EMB_314_Super_Tucano) |
 | China | Höchstspannungsnetz | 2009 | [Wikipedia](https://en.wikipedia.org/wiki/Ultra-high-voltage_electricity_transmission_in_China) |
 | China | Quantensatellit | 2016 | [english.cas.cn](https://english.cas.cn/Special_Reports/rd/2016/202210/t20221019_321851.shtml) |
 | Deutschland | Acht-Acht-Flak | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/8.8_cm_Flak_18/36/37/41) |
+| Deutschland | Sturzkampfflugzeug Ju 87 | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/Junkers_Ju_87) |
 | Deutschland | Panzerfaust | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/Panzerfaust) |
 | Deutschland | Rakete A4 | 1944 | [dhm.de](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/die-wunderwaffen-v1-und-v2) |
 | Deutschland | U-Boot Typ XXI | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Type_XXI_submarine) |
@@ -28,20 +32,27 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 | Finnland | Digitaler Mobilfunk | 1991 | [Wikipedia](https://en.wikipedia.org/wiki/GSM) |
 | Frankreich | Gegossene Panzerwanne | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/SOMUA_S35) |
 | Frankreich | Maginot-Linie | 1938 | [Wikipedia](https://en.wikipedia.org/wiki/Maginot_Line) |
+| Frankreich | Jagdflugzeug D.520 | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/Dewoitine_D.520) |
+| Frankreich | Deltaflügler Mirage III | 1961 | [Wikipedia](https://en.wikipedia.org/wiki/Dassault_Mirage_III) |
 | Frankreich | Atomstrom für das ganze Land | 1974 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_France%27s_civil_nuclear_program) |
 | Frankreich | Seezielflugkörper Exocet | 1975 | [Wikipedia](https://en.wikipedia.org/wiki/Exocet) |
 | Frankreich | Hochgeschwindigkeitszug | 1981 | [Wikipedia](https://en.wikipedia.org/wiki/TGV) |
 | Großbritannien | Radarkette Chain Home | 1938 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_radar) |
+| Großbritannien | Jagdflugzeug Spitfire | 1938 | [Wikipedia](https://en.wikipedia.org/wiki/Supermarine_Spitfire) |
 | Großbritannien | Hohlraummagnetron | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_radar) |
 | Großbritannien | Künstliche Häfen | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Mulberry_harbour) |
 | Großbritannien | Luftkissenfahrzeug | 1959 | [Wikipedia](https://en.wikipedia.org/wiki/SR.N1) |
+| Großbritannien | Senkrechtstarter Harrier | 1969 | [Wikipedia](https://en.wikipedia.org/wiki/Hawker_Siddeley_Harrier) |
 | Großbritannien | Sparsamer Prozessor | 1985 | [Wikipedia](https://en.wikipedia.org/wiki/ARM_architecture_family) |
+| Italien | Dreimotoriger Bomber SM.79 | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/Savoia-Marchetti_SM.79_Sparviero) |
 | Italien | Bemannter Torpedo | 1939 | [Wikipedia](https://en.wikipedia.org/wiki/Human_torpedo) |
 | Italien | Polypropylen | 1957 | [Wikipedia](https://en.wikipedia.org/wiki/Polypropylene) |
 | Italien | Schnellfeuergeschütz 76 mm | 1964 | [Wikipedia](https://en.wikipedia.org/wiki/OTO_Melara_76_mm) |
 | Japan | Sauerstofftorpedo | 1933 | [Wikipedia](https://en.wikipedia.org/wiki/Type_93_torpedo) |
+| Japan | Jagdflugzeug Zero | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero) |
 | Japan | Shinkansen | 1964 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_science_and_technology_in_Japan) |
 | Japan | Lithium-Ionen-Akku | 1991 | [Wikipedia](https://en.wikipedia.org/wiki/History_of_science_and_technology_in_Japan) |
+| Kanada | Allwetterjäger CF-100 | 1952 | [Wikipedia](https://en.wikipedia.org/wiki/Avro_Canada_CF-100_Canuck) |
 | Kanada | Schwerwasserreaktor | 1962 | [Wikipedia](https://en.wikipedia.org/wiki/CANDU_reactor) |
 | Kanada | Ölsand | 1967 | [Wikipedia](https://en.wikipedia.org/wiki/Athabasca_oil_sands) |
 | Neuseeland | Strahlboot | 1954 | [Wikipedia](https://en.wikipedia.org/wiki/Hamilton_Jet) |
@@ -50,30 +61,36 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 | Norwegen | Schweres Wasser | 1934 | [Wikipedia](https://en.wikipedia.org/wiki/Vemork) |
 | Norwegen | Bohrinsel aus Beton | 1972 | [Wikipedia](https://en.wikipedia.org/wiki/Condeep) |
 | Norwegen | Seezielflugkörper Penguin | 1972 | [Wikipedia](https://en.wikipedia.org/wiki/Penguin_%28missile%29) |
+| Österreich | Linz-Donawitz-Verfahren | 1952 | [voestalpine.com](https://www.voestalpine.com/stahl/en/Stories/60-years-of-the-Linz-Donawitz-LD-process) |
 | Persien | Langstreckendrohne | 2021 | [Wikipedia](https://en.wikipedia.org/wiki/HESA_Shahed_136) |
 | Polen | Drehbares Periskop | 1935 | [Wikipedia](https://en.wikipedia.org/wiki/Vickers_Tank_Periscope_MK.IV) |
 | Polen | Kryptologische Bombe | 1938 | [aw.gov.pl](https://aw.gov.pl/en/history/enigma-decryption) |
+| Polen | Bomber PZL.37 Łoś | 1938 | [Wikipedia](https://en.wikipedia.org/wiki/PZL.37_Łoś) |
 | Polen | Minensuchgerät | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/Polish_mine_detector) |
 | Polen | Flugabwehrrakete Piorun | 2019 | [Wikipedia](https://en.wikipedia.org/wiki/Piorun_%28missile%29) |
+| Rumänien | Jagdflugzeug IAR 80 | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/IAR_80) |
 | Schweden | Bofors-Flak 40 mm | 1934 | [saab.com](https://saab.com/newsroom/stories/2020/feburary/the-bofors-gun-that-revolutionised-air-defences) |
 | Schweden | Gleichstromkabel | 1954 | [Wikipedia](https://en.wikipedia.org/wiki/HVDC_Gotland) |
 | Schweden | Panzer ohne Turm | 1967 | [Wikipedia](https://en.wikipedia.org/wiki/Stridsvagn_103) |
+| Schweden | Kampfflugzeug Gripen | 1996 | [Wikipedia](https://en.wikipedia.org/wiki/Saab_JAS_39_Gripen) |
 | Schweiz | Oerlikon-Kanone 20 mm | 1935 | [Wikipedia](https://en.wikipedia.org/wiki/Oerlikon_20_mm_cannon) |
 | Sowjetunion | Panzer T-34 | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/T-34) |
 | Sowjetunion | Fabriken hinter dem Ural | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/Soviet_industry_in_World_War_II) |
+| Sowjetunion | Schlachtflugzeug Il-2 | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/Ilyushin_Il-2) |
 | Sowjetunion | Kalaschnikow | 1949 | [Wikipedia](https://en.wikipedia.org/wiki/AK-47) |
 | Sowjetunion | Tokamak | 1958 | [Wikipedia](https://en.wikipedia.org/wiki/Tokamak) |
 | Spanien | Gliederzug Talgo | 1942 | [Wikipedia](https://en.wikipedia.org/wiki/Talgo) |
 | Südafrika | Benzin aus Kohle in großem Stil | 1954 | [Wikipedia](https://en.wikipedia.org/wiki/Sasol) |
 | Südafrika | Minengeschützter Transporter | 1979 | [globalsecurity.org](https://www.globalsecurity.org/military/world/rsa/casspir.htm) |
 | Tschechoslowakei | Maschinengewehr ZB 26 | 1926 | [Wikipedia](https://en.wikipedia.org/wiki/ZB-26) |
+| Tschechoslowakei | Doppeldecker Avia B-534 | 1935 | [Wikipedia](https://en.wikipedia.org/wiki/Avia_B-534) |
 | Tschechoslowakei | Passivradar Tamara | 1987 | [Wikipedia](https://en.wikipedia.org/wiki/Tamara_passive_sensor) |
 | Ungarn | Mondradar | 1946 | [hungarianconservative.com](https://hungarianconservative.com/articles/culture_society/hungarian-lunar-radar-experiment-history) |
 | Vereinigte Staaten | Selbstladegewehr M1 | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/M1_Garand) |
 | Vereinigte Staaten | Liberty-Frachter | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/Liberty_ship) |
 | Vereinigte Staaten | Annäherungszünder | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/Proximity_fuze) |
+| Vereinigte Staaten | Langstreckenbomber B-29 | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress) |
 | Vereinigte Staaten | Arpanet | 1969 | [Wikipedia](https://en.wikipedia.org/wiki/ARPANET) |
-| Österreich | Linz-Donawitz-Verfahren | 1952 | [voestalpine.com](https://www.voestalpine.com/stahl/en/Stories/60-years-of-the-Linz-Donawitz-LD-process) |
 
 ## Allgemeine Technologien mit Ursprungsland
 
@@ -99,6 +116,7 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Sturmgewehr | 1944 | Deutschland 1943 |
 | Röhrenrechner | 1944 | Großbritannien 1943 |
 | Kernspaltung | 1945 | Vereinigte Staaten 1945 |
+| Strahljäger | 1947 | Deutschland 1944 ([Me 262](https://en.wikipedia.org/wiki/Messerschmitt_Me_262)) |
 | Ölförderung auf See | 1948 | Vereinigte Staaten 1947 |
 | Transistor | 1948 | Vereinigte Staaten 1947 |
 | Tragbare Panzerabwehr | 1950 | Vereinigte Staaten 1942 |
@@ -131,5 +149,5 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 
 - Die Länder sind die von 1933. Entwicklungen aus Russland nach 1991 stehen bei der Sowjetunion, die des CERN bei der Schweiz.
 - Entwicklungen aus Staaten, die es 1933 nicht gab, fehlen, zum Beispiel aus Israel, Indien oder Südkorea.
-- Luftwaffe gibt es im Spiel noch nicht, deshalb fehlen Flugzeuge.
+- Bei Flugzeugen zählt das Jahr der Indienststellung.
 - Manche Werke entstanden in mehreren Ländern. Dann steht das Land, das zuerst damit in Dienst ging.

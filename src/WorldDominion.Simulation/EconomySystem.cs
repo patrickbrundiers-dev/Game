@@ -163,7 +163,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
 
         var work = output * StatePercent(economy.Mode) / 100;
         _workshop.Open(economy.Stock, work);
-        Maintain(economy, army);
+        Maintain(economy, army, state.EnemiesOf(country.Id).Any());
         var recruits = GetRecruits(country.Id);
         recruits -= Replace(economy, army, recruits, economy.Queue.Count > 0 ? _workshop.Work / 2 : _workshop.Work);
 
@@ -194,7 +194,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         }
     }
 
-    private void Maintain(CountryEconomy economy, IReadOnlyList<Division> army)
+    private void Maintain(CountryEconomy economy, IReadOnlyList<Division> army, bool isAtWar)
     {
         if (army.Count == 0)
         {
@@ -208,8 +208,10 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             var bill = state.Catalog.DivisionOf(division.Type.Id);
             var daily = state.Catalog.DailyNeedsOf(division.Type.Id);
 
-            // Ships in the harbour burn no oil.
-            var isIdle = division.Type.IsNaval && division.Path.Count == 0 && state.GetSupply(division) == 100;
+            // Ships in the harbour burn no oil, and neither do aircraft on the ground.
+            var isIdle = division.Path.Count == 0 && (division.Type.IsNaval
+                ? state.GetSupply(division) == 100
+                : division.Type.IsAir && (division.Mission == AirMission.Rest || !isAtWar));
             work += bill.Work;
             for (var good = 0; good < goods.Length; good++)
             {
@@ -408,10 +410,28 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
     {
         if (!type.IsNaval)
         {
-            return FindDepot(country);
+            return type.IsAir ? FindAirfield(country.Id) : FindDepot(country);
         }
 
         return state.FindShipyard(country.Id) is { } shipyard ? state.Graph.ToPlace(state.Graph.GetSeas(shipyard)[0]) : null;
+    }
+
+    /// <summary>New wings of aircraft appear where most of the factories are, as long as there is room.</summary>
+    private int? FindAirfield(CountryId country)
+    {
+        int? best = null;
+        for (var province = 0; province < state.World.Provinces.Count; province++)
+        {
+            if (state.World.GetController(province) == country
+                && state.World.GetOwner(province) == country
+                && (best is null || state.World.GetIndustry(province) > state.World.GetIndustry(best.Value))
+                && state.CountWings(province) < state.WingsFor(province))
+            {
+                best = province;
+            }
+        }
+
+        return best;
     }
 
     /// <summary>New divisions appear in the capital or, if it is lost, where most of the remaining industry is.</summary>

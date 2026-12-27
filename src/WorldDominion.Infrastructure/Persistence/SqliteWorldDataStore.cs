@@ -176,7 +176,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 connection,
                 """
                 SELECT id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers,
-                    protection, technology_id, successor_id
+                    protection, technology_id, successor_id, range_km
                 FROM unit_type ORDER BY id;
                 """,
                 row => new UnitTypeDefinition(
@@ -194,7 +194,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Amounts(DailyNeed, row.GetString(0)),
                     row.GetInt32(10),
                     row.IsDBNull(11) ? null : new TechnologyId(row.GetString(11)),
-                    row.IsDBNull(12) ? null : new UnitTypeId(row.GetString(12)))),
+                    row.IsDBNull(12) ? null : new UnitTypeId(row.GetString(12)),
+                    row.GetInt32(13))),
             Query(
                 connection,
                 "SELECT id, name, short_name, unit_type_id, country_id, place_id FROM division_start ORDER BY id;",
@@ -334,8 +335,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             """
             INSERT INTO unit_type (
                 id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers,
-                protection, technology_id, successor_id)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                protection, technology_id, successor_id, range_km)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);
             """,
             world.UnitTypes.Select(type => new object[]
             {
@@ -344,6 +345,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 type.Protection,
                 type.Requires is { } requires ? requires.Value : DBNull.Value,
                 type.Successor is { } successor ? successor.Value : DBNull.Value,
+                type.Range,
             }));
         Execute(
             connection,

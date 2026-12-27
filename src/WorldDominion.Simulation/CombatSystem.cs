@@ -73,7 +73,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
         foreach (var division in state.Divisions)
         {
-            if (!division.IsRetreating && division.Path.TryPeek(out var next) && state.IsDefended(next, division.Owner))
+            if (!division.Type.IsAir && !division.IsRetreating && division.Path.TryPeek(out var next) && state.IsDefended(next, division.Owner))
             {
                 if (!_attackers.TryGetValue(next, out var attackers))
                 {
@@ -133,7 +133,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     public List<Division> DefendersOf(int province, List<Division> attackers) =>
         [.. state.DivisionsIn(province).Where(division =>
             !division.IsRetreating
-            && division.Type.IsNaval == state.Graph.IsSea(province)
+            && (state.Graph.IsSea(province) ? division.Type.IsNaval : division.Type.IsLand)
             && attackers.Exists(attacker => state.IsAtWar(attacker.Owner, division.Owner)))];
 
     /// <summary>Fighting power that counts in a battle. Even troops without supplies fight, but poorly.</summary>
@@ -143,7 +143,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 10_000 / (LacksFuel(division) ? 2 : 1);
 
     /// <summary>Whether a division needs goods every day that its country does not have.</summary>
-    private bool LacksFuel(Division division) =>
+    public bool LacksFuel(Division division) =>
         division.Type.DailyNeeds.Count > 0 && state.Economies[state.World.IndexOf(division.Owner)].LacksFuel;
 
     /// <summary>
@@ -235,7 +235,10 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     private static List<Division> Front(List<Division> divisions, int width) =>
         [.. divisions.OrderByDescending(division => division.Organisation).ThenBy(division => division.Id).Take(width)];
 
-    private static void Hurt(List<Division> divisions, long power)
+    /// <summary>Takes organisation and strength from divisions that enemy power hits for an hour.</summary>
+    /// <param name="divisions">Who is hit. The power is divided equally.</param>
+    /// <param name="power">See <see cref="EffectivePower"/>.</param>
+    public static void Hurt(IReadOnlyCollection<Division> divisions, long power)
     {
         foreach (var division in divisions)
         {

@@ -20,6 +20,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(new(1), "1. Division", "1. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.A, [TestWorld.B, TestWorld.A], 17),
             new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0, 1234, 567, true, new(3)),
             new(new(5), "5. Division", "5. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.West, [TestWorld.East, TestWorld.B], 30),
+            new(new(6), "6. Geschwader", "6. G.", TestWorld.Foot, TestWorld.Red, TestWorld.A, [], 0, Mission: AirMission.NavalStrike),
         ],
         new(9),
         [new(TestWorld.Blue, TestWorld.Red, new(1000))],
@@ -55,7 +56,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(TestWorld.Blue, TestWorld.Red, MemoryKind.Fought, new(900)),
             new(TestWorld.Red, TestWorld.Blue, MemoryKind.Helped, new(800)),
         ],
-        [new(new("country.a"), 700)]);
+        [new(new("country.a"), 700)],
+        [new(TestWorld.A, 250)]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -260,6 +262,34 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Empty(game.Research);
         var economy = Assert.Single(game.Economies);
         Assert.Equal((7, 15, 0), (economy.FormedDivisions, economy.ModernisationPercent, economy.ModernisationWork));
+    }
+
+    [Fact]
+    public void Games_from_before_the_aircraft_lack_them()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [.. Migration.LoadEmbeddedForSaves().Take(8)],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, 'scenario.test', 48, 'country.red', 2);
+                INSERT INTO division (id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left)
+                VALUES (1, 'Alte Division', 'Alt', 'unit.foot', 'country.red', 'province.a', 0);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.True(game.LacksAirForces);
+        Assert.Empty(game.Damage);
+        Assert.Equal(AirMission.Rest, Assert.Single(game.Divisions).Mission);
     }
 
     [Fact]

@@ -115,12 +115,13 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             transaction,
             """
-            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets)
-            VALUES (1, $0, $1, $2, $3, $4, $5);
+            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces)
+            VALUES (1, $0, $1, $2, $3, $4, $5, $6);
             """,
             [
                 snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value,
                 snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value, snapshot.LacksFleets ? 1 : 0,
+                snapshot.LacksAirForces ? 1 : 0,
             ]);
         Execute(
             connection,
@@ -244,8 +245,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             """
             INSERT INTO division (
                 id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
-                strength, organisation, is_retreating, army_group_id)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+                strength, organisation, is_retreating, army_group_id, mission)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
             """,
             snapshot.Divisions.Select(division => new object[]
             {
@@ -253,7 +254,13 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 division.Owner.Value, division.Location.Value, division.StageHoursLeft,
                 division.Strength, division.Organisation, division.IsRetreating ? 1 : 0,
                 division.ArmyGroup is { } group ? group.Value : DBNull.Value,
+                division.Mission.ToString(),
             }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_damage (province_id, permille) VALUES ($0, $1);",
+            snapshot.Damage.Select(entry => new object[] { entry.Province.Value, entry.Permille }));
         Execute(
             connection,
             transaction,
@@ -277,7 +284,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             """
             SELECT id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
-                strength, organisation, is_retreating, army_group_id
+                strength, organisation, is_retreating, army_group_id, mission
             FROM division ORDER BY id;
             """,
             row => new DivisionSnapshot(
@@ -292,7 +299,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.GetInt32(7),
                 row.GetInt32(8),
                 row.GetBoolean(9),
-                row.IsDBNull(10) ? null : new ArmyGroupId(row.GetInt32(10))));
+                row.IsDBNull(10) ? null : new ArmyGroupId(row.GetInt32(10)),
+                Enum.Parse<AirMission>(row.GetString(11))));
         var wars = Query(
             connection,
             "SELECT first_country_id, second_country_id, since_hour FROM war ORDER BY first_country_id, second_country_id;",
@@ -397,9 +405,13 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT country_id, points FROM unrest ORDER BY country_id;",
             row => new Unrest(new(row.GetString(0)), row.GetInt32(1)));
+        var damage = Query(
+            connection,
+            "SELECT province_id, permille FROM province_damage ORDER BY province_id;",
+            row => new ProvinceDamage(new(row.GetString(0)), row.GetInt32(1)));
         return Query(
                 connection,
-                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets FROM game;",
+                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces FROM game;",
                 row => new GameSnapshot(
                     row.GetString(0),
                     new GameTime(row.GetInt64(1)),
@@ -417,7 +429,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     research,
                     [.. memories.OrderBy(memory => memory.Holder).ThenBy(memory => memory.About).ThenBy(memory => memory.Kind)],
                     unrest,
-                    row.GetBoolean(5)))
+                    damage,
+                    row.GetBoolean(5),
+                    row.GetBoolean(6)))
             .Single();
     }
 

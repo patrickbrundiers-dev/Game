@@ -15,7 +15,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Freigegeben, [Bericht](docs/reports/M7.md) |
 | M8 | Start am 1. Februar 1933 statt 1936, kein festes Enddatum | Freigegeben, [Bericht](docs/reports/M8.md) |
 | M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Freigegeben, [Bericht](docs/reports/M9.md) |
-| M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Wartet auf Freigabe, [Bericht](docs/reports/M10.md) |
+| M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Freigegeben, [Bericht](docs/reports/M10.md) |
+| M11 | Luftwaffe: Jäger, Schlachtflugzeuge, Bomber, Flugplätze und Flugzeuge im Forschungsbaum | Wartet auf Freigabe, [Bericht](docs/reports/M11.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -143,5 +144,16 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Spieler sieht, was andere Länder von ihm halten und warum
 - [x] Besetzte Länder können wieder unabhängig werden, der Spieler kann es mit Truppen verhindern
 - [x] Verlauf bis 1941 ohne Eingriff wie in M9, geprüft in drei Durchläufen
+- [x] Ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M11
+
+- [x] Geschwader starten von Flugplätzen, haben eine Reichweite und eine Aufgabe, die der Spieler wählt
+- [x] Flugzeuge kämpfen gegeneinander und schaden Truppen, Schiffen und Fabriken, Fabriken werden danach repariert
+- [x] Der Forschungsbaum enthält Flugzeuge bis ins 22. Jahrhundert und Flugzeuge einzelner Länder mit Quellen
+- [x] Der Computer baut Flugzeuge, verlegt sie an die Front und setzt sie ein
+- [ ] Verlauf bis Juni 1940 ohne Eingriff nah an der Geschichte, geprüft in drei Durchläufen (teilweise: Alle Kriege beginnen am
+  richtigen Tag, aber der Westfeldzug dauert zu lange, in einem Durchlauf fällt Frankreich nicht)
 - [x] Ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

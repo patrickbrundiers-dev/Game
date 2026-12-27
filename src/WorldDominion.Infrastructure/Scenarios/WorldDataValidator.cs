@@ -261,6 +261,11 @@ public static class WorldDataValidator
                 problems.Add($"{type.Id} requires unknown technology {required}.");
             }
 
+            if (type.IsAir ? type.Range <= 0 : type.Range != 0)
+            {
+                problems.Add($"{type.Id} needs a range if it flies, and none otherwise.");
+            }
+
             if (type.Protection <= 0)
             {
                 problems.Add($"{type.Id} needs a positive protection.");
@@ -270,7 +275,7 @@ public static class WorldDataValidator
             var seen = new HashSet<UnitTypeId> { type.Id };
             for (var next = type.Successor; next is { } id; next = types[id].Successor)
             {
-                if (!types.TryGetValue(id, out var successor) || successor.IsNaval != type.IsNaval || !seen.Add(id))
+                if (!types.TryGetValue(id, out var successor) || successor.IsNaval != type.IsNaval || successor.IsAir != type.IsAir || !seen.Add(id))
                 {
                     problems.Add($"{type.Id} cannot be replaced by {id}.");
                     break;

@@ -36,6 +36,9 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
 
     public ArmyGroupId? ArmyGroup { get; set; }
 
+    /// <summary>What a wing of aircraft does. Everything else rests.</summary>
+    public AirMission Mission { get; set; } = type.UsualMission;
+
     /// <summary>Fighting power when attacking with the technologies of its country, in hundredths.</summary>
     public int Attack => Type.Attack * research.GetPercent(ResearchEffectKind.Attack, Type.Class);
 

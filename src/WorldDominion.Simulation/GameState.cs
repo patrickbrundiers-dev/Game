@@ -30,6 +30,9 @@ internal sealed class GameState(
     /// <summary>Every so many factories at the coast support one more division at sea.</summary>
     private const int FactoriesPerTransport = 4;
 
+    /// <summary>Wings of aircraft for which every province has room. Each factory brings room for another one.</summary>
+    private const int LeastWings = 2;
+
     /// <summary>Kilometres that ships travel per day with troops aboard.</summary>
     private const int TransportSpeed = 500;
 
@@ -43,6 +46,7 @@ internal sealed class GameState(
     private readonly Dictionary<CountryId, List<Division>> _byOwner = world.Countries.ToDictionary(country => country.Id, _ => new List<Division>());
     private readonly Dictionary<DivisionId, Division> _byId = [];
     private readonly List<Division> _divisions = [];
+    private readonly List<Division> _wings = [];
     private readonly List<GameEvent> _events = [];
     private SupplyMap? _supplyMap;
     private SeaMap? _seaMap;
@@ -77,6 +81,9 @@ internal sealed class GameState(
 
     /// <summary>All divisions, sorted by number.</summary>
     public IReadOnlyList<Division> Divisions => _divisions;
+
+    /// <summary>All wings of aircraft, sorted by number.</summary>
+    public IReadOnlyList<Division> Wings => _wings;
 
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
 
@@ -164,7 +171,7 @@ internal sealed class GameState(
 
         foreach (var division in _byPlace[province])
         {
-            if (!division.IsRetreating && IsAtWar(division.Owner, against))
+            if (division.Type.IsLand && !division.IsRetreating && IsAtWar(division.Owner, against))
             {
                 return true;
             }
@@ -183,6 +190,11 @@ internal sealed class GameState(
 
         Insert(_divisions, division);
         Insert(_byOwner[division.Owner], division);
+        if (division.Type.IsAir)
+        {
+            Insert(_wings, division);
+        }
+
         Insert(_byPlace[division.Location], division);
         return true;
     }
@@ -203,6 +215,7 @@ internal sealed class GameState(
     {
         _byId.Remove(division.Id);
         _divisions.Remove(division);
+        _wings.Remove(division);
         _byOwner[division.Owner].Remove(division);
         _byPlace[division.Location].Remove(division);
     }
@@ -219,7 +232,7 @@ internal sealed class GameState(
         }
 
         var controller = World.GetController(province);
-        if (IsAtWar(division.Owner, controller))
+        if (division.Type.IsLand && IsAtWar(division.Owner, controller))
         {
             var owner = World.GetOwner(province);
             SetController(province, IsAllied(owner, division.Owner) ? owner : division.Owner);
@@ -253,6 +266,13 @@ internal sealed class GameState(
         Industry.Forget();
     }
 
+    /// <summary>Changes how much of the factories in a province stands still, in thousandths.</summary>
+    public void SetDamage(int province, int permille)
+    {
+        World.SetDamage(province, permille);
+        Industry.Forget();
+    }
+
     /// <summary>A country builds only where it is at home and nobody else is in control.</summary>
     public bool CanBuildIn(CountryId country, int province) =>
         World.GetOwner(province) == country && World.GetController(province) == country
@@ -276,6 +296,9 @@ internal sealed class GameState(
             : (ports & Graph.GetSeaLinks(zone)) != 0 ? SupplyNearHarbour
             : SupplyOnOpenSea;
     }
+
+    /// <summary>How well troops of a country would be supplied in a province, from 0 to 100.</summary>
+    public int GetSupplyIn(CountryId country, int province) => Supply.Get(country, province);
 
     /// <summary>Whether a division consists of troops on transports.</summary>
     public bool IsAtSea(Division division) => Graph.IsSea(division.Location) && !division.Type.IsNaval;
@@ -316,6 +339,11 @@ internal sealed class GameState(
         if (division.Type.IsNaval != Graph.IsSea(target))
         {
             return CommandResult.NoAccess;
+        }
+
+        if (division.Type.IsAir)
+        {
+            return TryTransfer(division, target);
         }
 
         IReadOnlyList<int>? path = null;
@@ -362,11 +390,66 @@ internal sealed class GameState(
             Graph.FindSeaPath(division.Location, place => place == target, canEnter, LinksFor(division.Owner), division.Type.IsNaval);
     }
 
+    /// <summary>Lets a wing of aircraft fly to another airfield of its side.</summary>
+    private CommandResult TryTransfer(Division wing, int target)
+    {
+        if (!IsFriendly(wing.Owner, target))
+        {
+            return CommandResult.NoAccess;
+        }
+
+        if (target == wing.Location)
+        {
+            Stop(wing);
+            return CommandResult.Accepted;
+        }
+
+        var isUnderWay = wing.Path.TryPeek(out var next) && next == target;
+        if (!isUnderWay && CountWings(target) >= WingsFor(target))
+        {
+            return CommandResult.NoAirfield;
+        }
+
+        if (!isUnderWay)
+        {
+            FlyTo(wing, target);
+        }
+
+        return CommandResult.Accepted;
+    }
+
+    /// <summary>Sends a wing of aircraft on its way, whether there is room or not.</summary>
+    public void FlyTo(Division wing, int target)
+    {
+        wing.Path = new Queue<int>([target]);
+        wing.StageHoursLeft = StageHours(wing);
+    }
+
+    /// <summary>How many wings of aircraft the airfields of a province have room for.</summary>
+    public int WingsFor(int province) => LeastWings + World.GetIndustry(province);
+
+    /// <summary>The wings of aircraft that are in a province or on their way there.</summary>
+    public int CountWings(int province)
+    {
+        var wings = 0;
+        foreach (var division in _wings)
+        {
+            wings += (division.Path.TryPeek(out var next) ? next : division.Location) == province ? 1 : 0;
+        }
+
+        return wings;
+    }
+
     public int StageHours(Division division) => division.Path.TryPeek(out var next) ? StageHours(division, division.Location, next) : 0;
 
     /// <summary>Hours that a division needs from one place to the next.</summary>
     public int StageHours(Division division, int from, int to)
     {
+        if (division.Type.IsAir)
+        {
+            return division.HoursFor(Graph.GetDirectDistance(from, to));
+        }
+
         if (!Graph.IsSea(from) && !Graph.IsSea(to))
         {
             return division.HoursFor(Graph.GetDistance(from, to));
@@ -387,7 +470,7 @@ internal sealed class GameState(
             return (LinksFor(division.Owner)(Graph.ToZone(division.Location)) & (1UL << Graph.ToZone(place))) != 0;
         }
 
-        return division.IsRetreating ? IsFriendly(division.Owner, place) : MayEnter(division.Owner, place);
+        return division.IsRetreating || division.Type.IsAir ? IsFriendly(division.Owner, place) : MayEnter(division.Owner, place);
     }
 
     private Func<int, ulong> LinksFor(CountryId country)
@@ -531,18 +614,18 @@ internal sealed class GameState(
 
     /// <summary>The troops of a country on land, sorted by number.</summary>
     public IEnumerable<Division> TroopsOf(CountryId country) =>
-        ArmyOf(country).Where(division => !division.Type.IsNaval && !Graph.IsSea(division.Location));
+        ArmyOf(country).Where(division => division.Type.IsLand && !Graph.IsSea(division.Location));
 
     /// <summary>The warships of a country, sorted by number.</summary>
     public IEnumerable<Division> FleetOf(CountryId country) => ArmyOf(country).Where(division => division.Type.IsNaval);
 
-    /// <summary>Total fighting power of a country's army, without its fleet.</summary>
+    /// <summary>Total fighting power of a country's army, without ships and aircraft.</summary>
     public long PowerOf(CountryId country)
     {
         var power = 0L;
         foreach (var division in ArmyOf(country))
         {
-            power += division.Type.IsNaval ? 0 : division.Power;
+            power += division.Type.IsLand ? division.Power : 0;
         }
 
         return power;
@@ -600,7 +683,8 @@ internal sealed class GameState(
         {
             foreach (var division in _byPlace[link.Province])
             {
-                if (!division.IsRetreating
+                if (division.Type.IsLand
+                    && !division.IsRetreating
                     && division.Path.TryPeek(out var next)
                     && next == province
                     && IsAtWar(division.Owner, World.GetController(province)))

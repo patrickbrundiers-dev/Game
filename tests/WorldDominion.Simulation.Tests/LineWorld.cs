@@ -16,6 +16,9 @@ internal static class LineWorld
     public static readonly UnitTypeId Tank = new("unit.tank");
 
     public static readonly UnitTypeId Ship = new("unit.ship");
+    public static readonly UnitTypeId Fighter = new("unit.fighter");
+    public static readonly UnitTypeId Raider = new("unit.raider");
+    public static readonly UnitTypeId Bomber = new("unit.bomber");
 
     public static SeaZoneId Sea(int index) => new($"sea.s{index}");
 
@@ -35,6 +38,26 @@ internal static class LineWorld
             .. world.Divisions,
             .. ships.Select((ship, i) => new DivisionDefinition(
                 new(world.Divisions.Count + i + 1), $"{i + 1}. Geschwader", $"{i + 1}. Geschw.", Ship, Country(ship.Owner), Sea(ship.Zone))),
+        ],
+    };
+
+    /// <summary>
+    /// Adds aircraft that reach two provinces away and need no fuel. Fighters have hardly any bombs, bombers can hardly defend themselves.
+    /// </summary>
+    public static WorldData WithWings(this WorldData world, params (UnitTypeId Type, int Province)[] wings) => world with
+    {
+        UnitTypes =
+        [
+            .. world.UnitTypes,
+            new(Fighter, "Jäger", UnitSymbol.Fighter, 2400, 4, 40, 200, "Jagdgeschwader", "JG", 0, [], [], Range: 250),
+            new(Raider, "Schlachtflugzeug", UnitSymbol.AttackAircraft, 2400, 40, 5, 200, "Schlachtgeschwader", "SG", 0, [], [], Range: 250),
+            new(Bomber, "Bomber", UnitSymbol.Bomber, 2400, 60, 5, 200, "Kampfgeschwader", "KG", 0, [], [], Range: 250),
+        ],
+        Divisions =
+        [
+            .. world.Divisions,
+            .. wings.Select((wing, i) => new DivisionDefinition(
+                new(world.Divisions.Count + i + 1), $"{i + 1}. Geschwader", $"{i + 1}. G.", wing.Type, world.Ownerships[wing.Province].Country, Province(wing.Province))),
         ],
     };
 

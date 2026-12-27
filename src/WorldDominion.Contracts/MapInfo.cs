@@ -5,6 +5,7 @@ namespace WorldDominion.Contracts;
 /// <param name="ProvinceCount">Number of provinces it owns now.</param>
 /// <param name="AreaSquareKilometres">Total area of these provinces.</param>
 /// <param name="DivisionCount">Number of its divisions on land and on transports.</param>
+/// <param name="WingCount">Number of its wings of aircraft.</param>
 /// <param name="SquadronCount">Number of its squadrons of warships.</param>
 /// <param name="Transports">How many divisions it can have at sea at once.</param>
 /// <param name="FreeTransports">How many more it can send now.</param>
@@ -17,6 +18,7 @@ public sealed record CountryInfo(
     int ProvinceCount,
     long AreaSquareKilometres,
     int DivisionCount,
+    int WingCount,
     int SquadronCount,
     int Transports,
     int FreeTransports,
@@ -31,7 +33,18 @@ public sealed record CountryInfo(
 /// <param name="Controller">Whose troops hold it.</param>
 /// <param name="Industry">Number of factories now.</param>
 /// <param name="MaxIndustry">Number of factories it has room for.</param>
-public sealed record ProvinceInfo(ProvinceDefinition Definition, CountryId Owner, CountryId Controller, int Industry, int MaxIndustry);
+/// <param name="DamagePercent">How much of its factories stands still after attacks from the air.</param>
+/// <param name="WingCount">Wings of aircraft that are there or on their way.</param>
+/// <param name="MaxWings">Wings of aircraft that its airfields have room for.</param>
+public sealed record ProvinceInfo(
+    ProvinceDefinition Definition,
+    CountryId Owner,
+    CountryId Controller,
+    int Industry,
+    int MaxIndustry,
+    int DamagePercent,
+    int WingCount,
+    int MaxWings);
 
 /// <summary>Current facts about a sea zone as the player sees it, ready for display.</summary>
 /// <param name="Definition">Unchanging facts.</param>

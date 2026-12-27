@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Luftwaffe: 88 Geschwader zu Beginn, Jäger, Schlachtflugzeuge und Bomber mit fünf Aufgaben, Reichweite und Flugplätzen
+- Luftkämpfe, Angriffe auf Truppen und Schiffe, Bomben auf Fabriken, die danach repariert werden
+- 34 Technologien für Flugzeuge, 17 Flugzeuge einzelner Länder, 21 Flugzeugtypen vom Doppeldecker bis zum Orbitalbomber
 - KI mit eigenen Zielen ab 1946: Rivalen, Bündnisse auf Zeit, Kriegsgründe und begrenzte Kriege
 - Verhältnis zwischen Ländern mit Gründen, Erinnerungen an frühere Kriege, Seite „Diplomatie“
 - Unruhe in besetzten Ländern, die wieder unabhängig werden können

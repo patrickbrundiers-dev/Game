@@ -95,6 +95,9 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Italiens fünf Kolonialdivisionen und die Fabrik in Eritrea stehen für den Aufmarsch bis 1935, die kaiserliche Garde für das Heer Äthiopiens.
 - Vertragsdaten und Kriegsziele stammen aus Allgemeinwissen. Verträge mit Bedingungen fehlen, etwa die Kleine Entente, der Balkanpakt, das
   polnisch-rumänische Bündnis und die Beistandspakte der Sowjetunion mit Frankreich und der Tschechoslowakei.
+- 88 Fluggeschwader zu je etwa 120 Flugzeugen. Die Zahlen für Großbritannien (850), Frankreich (1.650), die USA (1.000 bis 1.100) und die
+  Sowjetunion (1.300 bis 1.500) folgen einer [Antwort im britischen Unterhaus vom 20.02.1934](https://api.parliament.uk/historic-hansard/written-answers/1934/feb/20/air-forces-comparative-strengths),
+  alle übrigen sind Schätzungen. Verteilung auf Typen und Flugplätze ist erfunden. Deutschland hat 1933 keine Luftwaffe.
 - Tagesleistung, Kampfwerte, Kosten, Fabriken und KI-Werte sind Spielwerte und keine historischen Angaben.
 - Die Fabriken sind gegenüber 1936 geschätzt verringert, die Einwohner mit geschätztem Wachstum zurückgerechnet.
 - Einwohnerzahlen, Fördermengen und die Zahl der Geschwader sind gerundete Schätzungen aus Allgemeinwissen, die Mengen zusätzlich für

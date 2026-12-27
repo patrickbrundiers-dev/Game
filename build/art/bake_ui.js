@@ -11,6 +11,7 @@ const cut = n => `clip-path:polygon(${n}px 0,calc(100% - ${n}px) 0,100% ${n}px,1
 const fields = {
   land: 'radial-gradient(ellipse at 50% 25%,#5b8052,#2c4a2c 65%,#1b301d)',
   sea: 'radial-gradient(ellipse at 50% 25%,#4684ae,#1d4a70 65%,#102e4a)',
+  air: 'radial-gradient(ellipse at 50% 25%,#a8564a,#6b2820 65%,#3c1512)',
 };
 const frames = {
   own: 'linear-gradient(135deg,#f2efe4,#8f9189 35%,#d6d4c8 60%,#6d6f69)',
@@ -88,13 +89,14 @@ const icons = {
   const mark = inner => `<div style="width:26px;height:14px;background:linear-gradient(#30363a,#14181a);border:1.5px solid #c9c7bb;display:grid;place-items:center">${inner}</div>`;
   await draw('units/mark_division', mark('<svg width="18" height="9" viewBox="0 0 18 9"><path d="M2 1l6 7M8 1L2 8M10 1l6 7M16 1l-6 7" stroke="#f2eee0" stroke-width="1.7"/></svg>'), 2);
   await draw('units/mark_squadron', mark('<svg width="11" height="11" viewBox="0 0 22 24"><path d="M11 7v14M5 10h12M2 14c1 9 17 9 18 0" stroke="#f2eee0" stroke-width="2.6" fill="none"/><circle cx="11" cy="4" r="2.6" stroke="#f2eee0" stroke-width="2" fill="none"/></svg>'), 2);
+  await draw('units/mark_wing', mark('<svg width="20" height="9" viewBox="0 0 20 9"><path d="M10 7L1 2M10 7l9-5M10 7L4 6.5M10 7l6-.5" stroke="#f2eee0" stroke-width="1.7"/><circle cx="10" cy="5.5" r="2" fill="#f2eee0"/></svg>'), 2);
   await draw('units/count', '<div style="width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#aaa695);border:1px solid #111"></div>', 2);
   const badge = (a, b) => `<div style="padding:5px"><div style="width:42px;height:42px;border-radius:50%;border:3px solid #efe7cd;background:radial-gradient(circle at 35% 28%,${a},${b} 75%);box-shadow:0 0 0 2px #000,0 3px 5px #000b"></div></div>`;
   await draw('units/battle_good', badge('#8fd66d', '#2b6a1f'), 2);
   await draw('units/battle_bad', badge('#f08063', '#8d1d10'), 2);
   await draw('units/battle_other', badge('#c5c8c4', '#5b605d'), 2);
   for (const symbol of [['Infantry', 'infanterie'], ['Mountain', 'gebirge'], ['Cavalry', 'kavallerie'], ['Armor', 'panzer'], ['Ship', 'schlachtschiff'],
-    ['Carrier', 'traeger'], ['Motorized', 'lastwagen'], ['Missile', 'rakete'], ['Drone', 'drohne'], ['Laser', 'laser'], ['Walker', 'laeufer']]) {
+    ['Carrier', 'traeger'], ['Motorized', 'lastwagen'], ['Missile', 'rakete'], ['Drone', 'drohne'], ['Laser', 'laser'], ['Walker', 'laeufer'], ['Fighter', 'jaeger'], ['AttackAircraft', 'schlachtflugzeug'], ['Bomber', 'bomber']]) {
     const data = fs.readFileSync(`${symbols}/${symbol[1]}.png`).toString('base64');
     await draw(`units/symbol_${symbol[0]}`, `<img width="120" height="73" src="data:image/png;base64,${data}" style="filter:brightness(1.22) drop-shadow(0 2px 1px #000b)">`, 2);
     await draw(`units/symbol_${symbol[0]}_small`, `<img width="60" height="37" src="data:image/png;base64,${data}" style="filter:brightness(1.55) drop-shadow(0 1px 1px #000)">`, 2);

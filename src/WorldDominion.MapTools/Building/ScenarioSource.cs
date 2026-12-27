@@ -44,7 +44,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 9;
+    private const int SupportedFormat = 10;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -107,7 +107,8 @@ internal sealed record SourceUnitType(
     IReadOnlyDictionary<string, int> DailyNeeds,
     int Protection = 100,
     string? Requires = null,
-    string? Successor = null);
+    string? Successor = null,
+    int Range = 0);
 
 /// <summary>A technology. The order in the file does not matter.</summary>
 internal sealed record SourceTechnology(

@@ -14,6 +14,12 @@ public sealed record MoveDivision(CountryId Issuer, DivisionId Division, PlaceId
 /// <summary>Stops a division where it is. Troops at sea cannot stop.</summary>
 public sealed record StopDivision(CountryId Issuer, DivisionId Division) : GameCommand(Issuer);
 
+/// <summary>Gives a wing of aircraft another mission.</summary>
+/// <param name="Issuer">Who gives the order.</param>
+/// <param name="Division">The wing.</param>
+/// <param name="Mission">What it shall do.</param>
+public sealed record SetAirMission(CountryId Issuer, DivisionId Division, AirMission Mission) : GameCommand(Issuer);
+
 /// <summary>Begins a war at once. Whoever has promised to defend the target joins it.</summary>
 public sealed record DeclareWar(CountryId Issuer, CountryId Target) : GameCommand(Issuer);
 
@@ -175,6 +181,9 @@ public enum CommandResult
 
     /// <summary>There is no such army group, or it belongs to another country.</summary>
     NotYourArmyGroup,
+
+    /// <summary>The airfields of the province are full.</summary>
+    NoAirfield,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -201,6 +210,13 @@ public sealed record DivisionFormed(GameTime Time, DivisionId Division, PlaceId 
 
 /// <summary>A new factory is ready.</summary>
 public sealed record FactoryBuilt(GameTime Time, ProvinceId Province, CountryId Country) : GameEvent(Time);
+
+/// <summary>Attacks from the air have brought another quarter of the factories in a province to a standstill.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Province">The province.</param>
+/// <param name="By">Who attacked last.</param>
+/// <param name="Percent">How much stands still now.</param>
+public sealed record FactoriesBombed(GameTime Time, ProvinceId Province, CountryId By, int Percent) : GameEvent(Time);
 
 /// <summary>A country knows a new technology.</summary>
 /// <param name="Time">When it happened.</param>

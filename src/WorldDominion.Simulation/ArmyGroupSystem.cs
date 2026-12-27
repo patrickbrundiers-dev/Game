@@ -92,7 +92,7 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
             .Select(link => link.Province)
             .Where(province => state.World.GetController(province) == target)
             .Distinct()
-            .Select(province => (Province: province, Defenders: state.DivisionsIn(province).Count(division => !division.IsRetreating)))
+            .Select(province => (Province: province, Defenders: state.DivisionsIn(province).Count(division => division.Type.IsLand && !division.IsRetreating)))
             .OrderBy(goal => goal.Defenders).ThenBy(goal => goal.Province);
         var used = new HashSet<DivisionId>();
         foreach (var (province, defenders) in goals)
@@ -134,7 +134,7 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
     {
         var weights = front.Select(province => 2 + state.Graph.GetNeighbours(province)
             .Where(link => state.World.GetController(link.Province) == target)
-            .Sum(link => state.DivisionsIn(link.Province).Count)).ToArray();
+            .Sum(link => state.DivisionsIn(link.Province).Count(division => division.Type.IsLand))).ToArray();
         if (!attacks)
         {
             return weights;
