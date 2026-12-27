@@ -5,6 +5,13 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Client.Map;
 
+/// <summary>A click on the map.</summary>
+/// <param name="Position">Where on the screen.</param>
+/// <param name="Province">The province there, or null on water.</param>
+/// <param name="IsOrder">Whether the right button was used, which gives orders.</param>
+/// <param name="Extends">Whether Shift was held, which adds to the selection.</param>
+public readonly record struct MapClick(Vector2 Position, ProvinceId? Province, bool IsOrder, bool Extends);
+
 /// <summary>Draws the world map and reports clicks on provinces.</summary>
 public partial class MapView : Node2D
 {
@@ -25,18 +32,36 @@ public partial class MapView : Node2D
     private MeshInstance2D _selectedProvince = null!;
     private Vector2? _pressedAt;
 
-    /// <summary>Raised on a click. The value is null when water was clicked.</summary>
-    public event Action<ProvinceId?>? ProvinceClicked;
+    /// <summary>Raised when the map was clicked, not when it was dragged.</summary>
+    public event Action<MapClick>? Clicked;
 
     /// <summary>The camera of this map.</summary>
     public MapCamera Camera => _camera;
 
     public override void _Ready() => _camera = GetNode<MapCamera>("Camera");
 
-    /// <summary>Builds all layers for a session.</summary>
+    /// <summary>Shows a session. The layers are only rebuilt when provinces belong to someone else than before.</summary>
     public void ShowSession(GameSession session)
     {
+        var previous = _session;
         _session = session;
+        if (previous is not null)
+        {
+            Select(null);
+            if (session.Geometries.All(geometry =>
+                session.GetProvince(geometry.Province).Owner == previous.GetProvince(geometry.Province).Owner))
+            {
+                return;
+            }
+
+            _camera.ViewChanged -= UpdateLineWidths;
+            _lines.Clear();
+            foreach (var layer in GetChildren().OfType<MeshInstance2D>())
+            {
+                layer.Free();
+            }
+        }
+
         var colors = session.Countries.ToDictionary(country => country.Id, country => Color.Color8(
             (byte)(country.ColorRgb >> 16), (byte)(country.ColorRgb >> 8), (byte)country.ColorRgb));
 
@@ -56,6 +81,7 @@ public partial class MapView : Node2D
 
         _camera.ViewChanged += UpdateLineWidths;
         _camera.SetWorld(WorldArea());
+        UpdateLineWidths();
     }
 
     /// <summary>Highlights a province and its country, or nothing.</summary>
@@ -81,7 +107,7 @@ public partial class MapView : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is not InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
+        if (@event is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } click)
         {
             return;
         }
@@ -92,10 +118,15 @@ public partial class MapView : Node2D
         }
         else if (_pressedAt is { } start && start.DistanceTo(click.Position) <= ClickTolerance)
         {
+            // Moving the mouse further in between means dragging the map.
             _pressedAt = null;
             var position = GetCanvasTransform().AffineInverse() * click.Position;
             var point = MapProjection.Unproject(position.X, position.Y);
-            ProvinceClicked?.Invoke(point is { } p ? _session?.FindProvince(p) : null);
+            Clicked?.Invoke(new MapClick(
+                click.Position,
+                point is { } p ? _session?.FindProvince(p) : null,
+                click.ButtonIndex == MouseButton.Right,
+                click.ShiftPressed));
         }
     }
 

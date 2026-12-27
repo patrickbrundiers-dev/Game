@@ -22,15 +22,23 @@ public partial class MapLabels : Control
     private List<Entry> _provinces = [];
     private MapCamera? _camera;
 
+    /// <summary>Where each province has room, in map coordinates.</summary>
+    public IReadOnlyDictionary<ProvinceId, Vector2> Anchors { get; private set; } = new Dictionary<ProvinceId, Vector2>();
+
     /// <summary>Prepares the names of a session.</summary>
     public void ShowSession(GameSession session, MapCamera camera)
     {
-        _provinces = [.. session.Geometries.Select(geometry => new Entry(
-            session.GetProvince(geometry.Province).Definition.Name,
-            LabelPlacer.Place([geometry.Polygons[0]])))];
+        var anchors = session.Geometries.ToDictionary(
+            geometry => geometry.Province, geometry => LabelPlacer.Place([geometry.Polygons[0]]));
+        Anchors = anchors.ToDictionary(pair => pair.Key, pair => new Vector2((float)pair.Value.X, (float)pair.Value.Y));
+        _provinces = [.. anchors.Select(pair => new Entry(session.GetProvince(pair.Key).Definition.Name, pair.Value))];
         _countries = [.. session.Countries.Select(country => new Entry(country.Name, Place(session, country)))];
-        _camera = camera;
-        camera.ViewChanged += QueueRedraw;
+        if (_camera is null)
+        {
+            _camera = camera;
+            camera.ViewChanged += QueueRedraw;
+        }
+
         QueueRedraw();
     }
 
