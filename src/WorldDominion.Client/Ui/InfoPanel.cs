@@ -90,6 +90,22 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Meter, "Durch Bomben ausgefallen", $"{province.DamagePercent} %", Sheet.Bad, province.DamagePercent));
         }
 
+        if (province.Terrain is { } terrain)
+        {
+            lines.Add(new(LineKind.Row, "Gelände", terrain.Name));
+            lines.Add(new(LineKind.Row, "Boden", Texts.Ground(province.Ground), province.Weather is null ? null : Sheet.Warning));
+            lines.Add(new(LineKind.Row, "Festung", province.Fortification == 0 ? "keine" : $"Stufe {province.Fortification} von {province.MaxFortification}"));
+            if (province.Rivers.Count > 0)
+            {
+                lines.Add(new(LineKind.Row, "Großer Fluss vor", Texts.Names(province.Rivers.Select(river => session.GetProvince(river).Definition.Name), 3)));
+            }
+
+            if (province.AttackPenalty > 0)
+            {
+                lines.Add(new(LineKind.Meter, "Schutz vor Angriffen", $"{province.AttackPenalty} %", Sheet.Good, province.AttackPenalty));
+            }
+        }
+
         lines.Add(new(LineKind.Row, "Flugplätze", $"{province.WingCount} von {province.MaxWings} Geschwadern"));
         if (province.Definition.Deposits.Count > 0)
         {
@@ -97,7 +113,12 @@ public partial class InfoPanel : PanelContainer
         }
 
         _sheet.Show(lines);
-        ShowActions(session.CanBuildFactory(id) ? [new BuildFactory(session.Player, id)] : [.. session.GetDiplomaticOptions(province.Owner)]);
+        GameCommand[] buildings =
+        [
+            .. session.CanBuildFactory(id) ? new GameCommand[] { new BuildFactory(session.Player, id) } : [],
+            .. session.CanFortify(id) ? new GameCommand[] { new BuildFortification(session.Player, id) } : [],
+        ];
+        ShowActions(buildings.Length > 0 ? buildings : [.. session.GetDiplomaticOptions(province.Owner)]);
         Show();
     }
 
