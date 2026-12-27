@@ -81,7 +81,7 @@ public partial class GameMenu : PanelContainer
         column.MoveChild(credits, halves.GetIndex());
         credits.AddChild(new Label
         {
-            Text = Godot.FileAccess.GetFileAsString(CreditsPath),
+            Text = LoadCredits(),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         });
@@ -119,6 +119,13 @@ public partial class GameMenu : PanelContainer
         _message.Text = message;
         _message.Visible = message.Length > 0;
         Show();
+    }
+
+    /// <summary>The licences demand these texts, so the game must not start without them.</summary>
+    private static string LoadCredits()
+    {
+        var text = Godot.FileAccess.GetFileAsString(CreditsPath);
+        return text.Length > 0 ? text : throw new FileNotFoundException($"{CreditsPath}: {Godot.FileAccess.GetOpenError()}");
     }
 
     private static VBoxContainer AddHalf(Container parent, string title)
