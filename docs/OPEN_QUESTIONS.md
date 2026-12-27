@@ -33,7 +33,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 
 - Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
 - Wissen tauschen, stehlen oder mit einem Land erobern
-- Kriege nach 1950: Die KI hat dann keine Kriegsziele mehr, und Geld sammelt sich an.
+- Kriege nach etwa 1960: Die KI hat dann keine Kriegsziele mehr, und Geld sammelt sich an.
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.
