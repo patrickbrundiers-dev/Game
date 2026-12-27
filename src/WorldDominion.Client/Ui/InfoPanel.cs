@@ -14,8 +14,12 @@ public partial class InfoPanel : PanelContainer
 
     private const float Width = 330;
 
+    /// <summary>Height of the bar at the top, the title and all margins.</summary>
+    private const float Reserved = 150;
+
     private TitleBar _title = null!;
     private Sheet _sheet = null!;
+    private ScrollContainer _scroll = null!;
     private readonly List<GameCommand> _commands = [];
     private VBoxContainer _buttons = null!;
     private CountryId? _country;
@@ -28,10 +32,24 @@ public partial class InfoPanel : PanelContainer
     {
         (_title, var column) = TitleBar.AddTo(this);
         _sheet = new Sheet(Width);
-        column.AddChild(_sheet);
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _scroll.AddChild(_sheet);
+        column.AddChild(_scroll);
         _buttons = new VBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 4);
         column.AddChild(_buttons);
+        _sheet.MinimumSizeChanged += Fit;
+        _buttons.MinimumSizeChanged += Fit;
+        GetViewport().SizeChanged += Fit;
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= Fit;
+
+    /// <summary>The panel grows with its text up to the bar at the top. Beyond that the text can be scrolled.</summary>
+    private void Fit()
+    {
+        var room = GetViewportRect().Size.Y - Reserved - _buttons.GetCombinedMinimumSize().Y;
+        _scroll.CustomMinimumSize = new Vector2(0, Math.Min(_sheet.GetCombinedMinimumSize().Y, room));
     }
 
     /// <summary>Fills and shows the panel.</summary>
@@ -92,8 +110,7 @@ public partial class InfoPanel : PanelContainer
 
         if (province.Terrain is { } terrain)
         {
-            lines.Add(new(LineKind.Row, "Gelände", terrain.Name));
-            lines.Add(new(LineKind.Row, "Boden", Texts.Ground(province.Ground), province.Weather is null ? null : Sheet.Warning));
+            lines.Add(new(LineKind.Row, "Gelände", $"{terrain.Name}, {Texts.Ground(province.Ground)}", province.Weather is null ? null : Sheet.Warning));
             lines.Add(new(LineKind.Row, "Festung", province.Fortification == 0 ? "keine" : $"Stufe {province.Fortification} von {province.MaxFortification}"));
             if (province.Rivers.Count > 0)
             {
