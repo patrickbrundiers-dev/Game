@@ -195,7 +195,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         var taxes = output - work + _workshop.Work;
         economy.Money += taxes;
         economy.Budget = economy.Budget with { Taxes = taxes };
-        Spend(economy, taxes + economy.Budget.Exports);
+        Spend(economy, taxes + economy.Budget.Exports, GetPay(army));
         economy.Shortage = _workshop.Shortage;
         for (var good = 0; good < economy.Usage.Length; good++)
         {
@@ -204,11 +204,13 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     }
 
     /// <summary>Pays for the people and for science, as far as the treasury allows. Both need some months to have an effect.</summary>
-    private static void Spend(CountryEconomy economy, long income)
+    private static void Spend(CountryEconomy economy, long income, long pay)
     {
         var (social, science) = (income * economy.Spending.Social / 100, income * economy.Spending.Science / 100);
         var wanted = social + science;
-        var paid = Math.Min(wanted, economy.Money);
+
+        // The soldiers want to be paid tomorrow as well.
+        var paid = Math.Min(wanted, Math.Max(0, economy.Money - pay));
         var (forSocial, forScience) = wanted == 0 ? (0, 0) : ((long)((Int128)social * paid / wanted), (long)((Int128)science * paid / wanted));
         economy.Money -= forSocial + forScience;
         economy.Budget = economy.Budget with { Social = forSocial, Science = forScience };
@@ -345,10 +347,14 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     private bool GetsReplacements(Division division) =>
         state.Graph.IsSea(division.Location) ? state.GetSupply(division) == 100 : state.GetSupply(division) > 0;
 
+    /// <summary>What the soldiers of an army get for a day.</summary>
+    public static long GetPay(IReadOnlyList<Division> army) =>
+        army.Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full) * PayPerSoldier / 1000;
+
     /// <returns>Whether the money was enough. Without pay nobody joins new divisions.</returns>
     private static bool Pay(CountryEconomy economy, IReadOnlyList<Division> army)
     {
-        var due = army.Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full) * PayPerSoldier / 1000;
+        var due = GetPay(army);
         var paid = Math.Min(due, economy.Money);
         economy.Money -= paid;
         economy.Budget = economy.Budget with { Pay = paid };
@@ -387,13 +393,13 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         {
             var item = economy.Construction[0];
             var province = state.World.IndexOf(item.Province);
-            if (!state.CanBuildIn(country.Id, province))
+            var bill = item.IsFortification ? state.FortificationBillOf(research) : state.FactoryBillOf(research);
+            if (bill is null || !(item.IsFortification ? state.CanFortify(country.Id, province) : state.CanBuildIn(country.Id, province)))
             {
                 economy.Construction.RemoveAt(0);
                 continue;
             }
 
-            var bill = state.FactoryBillOf(research);
             var progress = item.Progress + _workshop.Make(bill, item.Progress, bill.Size - item.Progress, _workshop.Work);
             if (progress < bill.Size)
             {
@@ -402,6 +408,14 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
             }
 
             economy.Construction.RemoveAt(0);
+            if (item.IsFortification)
+            {
+                var level = state.World.GetFortification(province) + 1;
+                state.World.SetFortification(province, level);
+                state.Report(new FortificationBuilt(state.Now, item.Province, country.Id, level));
+                continue;
+            }
+
             state.SetIndustry(province, state.World.GetIndustry(province) + 1);
             state.Report(new FactoryBuilt(state.Now, item.Province, country.Id));
         }

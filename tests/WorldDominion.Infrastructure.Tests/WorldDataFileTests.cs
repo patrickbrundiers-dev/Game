@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":10", "\"formatVersion\":9")]
+    [InlineData("\"formatVersion\":11", "\"formatVersion\":10")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -182,6 +182,41 @@ public class WorldDataFileTests
         Assert.Contains("population.north needs a growth of at most", message, StringComparison.Ordinal);
         Assert.Contains("population.south needs a growth of at most", message, StringComparison.Ordinal);
         Assert.Contains("population region", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Mistakes_in_the_land_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var broken = world with
+        {
+            Provinces =
+            [
+                world.Provinces[0] with { Terrain = new("terrain.x"), Climate = "SSM" },
+                world.Provinces[1] with { Climate = "DDDDDDXDDDDD", Fortification = 11 },
+                .. world.Provinces.Skip(2),
+            ],
+            Land = new LandDefinition(
+                [new(TestWorld.Hills, "Hügel", 101, 5, 125), new(TestWorld.Open, "Ebene", 0, 0, 99)],
+                [new(GroundCondition.Snow, "Schnee", 20, 130, 101), new(GroundCondition.Snow, "Schnee", 20, 130, 50)],
+                [new(TestWorld.B, TestWorld.A), new(TestWorld.A, new("province.x"))],
+                120,
+                new FortificationDefinition(10, 7, 40, [new(new("good.x"), 1)])),
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("province.a has unknown terrain terrain.x", message, StringComparison.Ordinal);
+        Assert.Contains("The climate of province.a needs", message, StringComparison.Ordinal);
+        Assert.Contains("The climate of province.b needs", message, StringComparison.Ordinal);
+        Assert.Contains("The fortifications of province.b have", message, StringComparison.Ordinal);
+        Assert.Contains("terrain.hills needs penalties", message, StringComparison.Ordinal);
+        Assert.Contains("terrain.open needs penalties", message, StringComparison.Ordinal);
+        Assert.Contains("The weather Snow needs shares", message, StringComparison.Ordinal);
+        Assert.Contains("The weather Snow is there several times", message, StringComparison.Ordinal);
+        Assert.Equal(2, message.Split("needs two known provinces in order").Length - 1);
+        Assert.Contains("Rivers and fortifications need penalties", message, StringComparison.Ordinal);
+        Assert.Contains("good.x", message, StringComparison.Ordinal);
     }
 
     [Fact]

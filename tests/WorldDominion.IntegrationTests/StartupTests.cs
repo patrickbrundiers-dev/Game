@@ -245,6 +245,38 @@ public sealed class StartupTests : IDisposable
         Assert.True(game.GetCountry(poland).DivisionCount > 0);
     }
 
+    [Theory]
+    [InlineData("Berlin", 13.40, 52.52, "Großstadt", GroundCondition.Dry)]
+    [InlineData("Innsbruck", 11.40, 47.26, "Gebirge", GroundCondition.Snow)]
+    [InlineData("Bastnach", 5.72, 50.00, "Wald", GroundCondition.Dry)]
+    [InlineData("Pinsk", 26.10, 52.11, "Sumpf", GroundCondition.Snow)]
+    [InlineData("Moskau", 37.62, 55.75, "Flachland", GroundCondition.Snow)]
+    [InlineData("Lhasa", 91.13, 29.65, "Gebirge", GroundCondition.Snow)]
+    [InlineData("Kairo", 31.24, 30.04, "Wüste", GroundCondition.Dry)]
+    [InlineData("Leopoldville", 15.31, -4.33, "Dschungel", GroundCondition.Dry)]
+    public void Land_and_weather_fit_well_known_places_in_February(string city, double longitude, double latitude, string terrain, GroundCondition ground)
+    {
+        var session = Start();
+
+        var province = session.FindProvince(At(longitude, latitude));
+
+        Assert.True(province is not null, $"{city} lies in no province.");
+        var info = session.GetProvince(province.Value);
+        Assert.Equal((terrain, ground), (info.Terrain?.Name, info.Ground));
+    }
+
+    [Fact]
+    public void The_Rhine_separates_Alsace_from_Baden_and_fortifications_stand_there()
+    {
+        var session = Start();
+        var alsace = session.GetProvince(session.FindProvince(At(7.75, 48.57))!.Value);
+        var baden = session.FindProvince(At(8.40, 49.00))!.Value;
+
+        Assert.Contains(baden, alsace.Rivers);
+        Assert.True(alsace.Fortification > 0);
+        Assert.All(session.Geometries, geometry => Assert.NotNull(session.GetProvince(geometry.Province).Terrain));
+    }
+
     [Fact]
     public void A_saved_game_continues_exactly_like_the_original()
     {

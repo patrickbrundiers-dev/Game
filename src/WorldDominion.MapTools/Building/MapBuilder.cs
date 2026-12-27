@@ -100,6 +100,12 @@ public static class MapBuilder
         var population = Populate(source, [.. ids.Select((id, i) => (id.Value, parts[id].Country.Value, AreaOf(clean[i])))]);
         var regions = source.PopulationRegions.SelectMany(region => region.Areas.Select(area => (area, region.Id)))
             .ToDictionary(entry => entry.area, entry => new PopulationRegionId(entry.Id));
+        var known = ids.Select(id => id.Value).ToHashSet();
+        if (source.Land?.Fortifications.Keys.FirstOrDefault(id => !known.Contains(id)) is { } lost)
+        {
+            throw new MapBuildException($"There are fortifications in unknown province '{lost}'.");
+        }
+
         var geometries = ids.Select((id, i) => new ProvinceGeometry(id, ToPolygons(simple[i]))).ToArray();
         log.WriteLine($"{geometries.Sum(CountPoints)} points after simplification.");
         return new WorldData(
@@ -112,7 +118,8 @@ public static class MapBuilder
                 id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value), population[id.Value],
                 [.. source.Deposits.Where(deposit => deposit.Value.ContainsKey(id.Value))
                     .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)],
-                FindRegion(id)))],
+                FindRegion(id), FindLand(id) is { } land ? new TerrainId(land[0]) : null, FindLand(id)?[1] ?? "",
+                source.Land?.Fortifications.GetValueOrDefault(id.Value) ?? 0))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))
                 .Concat(source.Transfers.Select(transfer =>
                     new ProvinceOwnership(new(transfer.Province), new(transfer.Country), ParseDate(transfer.From))))
@@ -167,7 +174,14 @@ public static class MapBuilder
                 technology.National))],
             [.. source.PopulationRegions.OrderBy(region => region.Id, StringComparer.Ordinal).Select(region => new PopulationRegion(
                 new(region.Id), region.Name, [.. region.Growth.Select(growth => new GrowthRate(growth[0], growth[1]))]))],
-            source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
+            source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
+            source.Land is { } rules ? ToDefinition(rules, known) : null);
+
+        // Every province needs an entry, so that a new border does not silently make land open.
+        string[]? FindLand(ProvinceId id) =>
+            source.Land is null ? null
+            : source.Land.Provinces.TryGetValue(id.Value, out var entry) && entry.Length == 2 ? entry
+            : throw new MapBuildException($"No terrain and climate for '{id}'.");
 
         // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
         PopulationRegionId FindRegion(ProvinceId id) => regions.TryGetValue(parts[id].Area, out var region)
@@ -185,6 +199,25 @@ public static class MapBuilder
     }
 
     private sealed record Area(string Iso, string Country, string Region, string? Name, Geometry Shape);
+
+    private static LandDefinition ToDefinition(SourceLand land, HashSet<string> provinces)
+    {
+        if (land.Rivers.FirstOrDefault(river => river.Length != 2 || !river.All(provinces.Contains)) is { } river)
+        {
+            throw new MapBuildException($"The river between '{string.Join("' and '", river)}' needs two known provinces.");
+        }
+
+        return new LandDefinition(
+            [.. land.Terrains.Select(terrain => new TerrainDefinition(
+                    new(terrain.Id), terrain.Name, terrain.AttackPenalty, terrain.VehiclePenalty, terrain.MarchPercent))
+                .OrderBy(terrain => terrain.Id)],
+            [.. land.Weathers.OrderBy(weather => weather.Ground)],
+            [.. land.Rivers.Select(pair => pair.Select(id => new ProvinceId(id)).Order().ToArray())
+                .Select(pair => new RiverDefinition(pair[0], pair[1])).OrderBy(entry => entry.First).ThenBy(entry => entry.Second)],
+            land.RiverPenalty,
+            new FortificationDefinition(
+                land.Fortification.MostLevels, land.Fortification.PenaltyPerLevel, land.Fortification.Cost, ToAmounts(land.Fortification.Materials)));
+    }
 
     private sealed record Part(CountryId Country, string Name, string Area, List<Geometry> Shapes);
 

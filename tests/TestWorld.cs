@@ -30,6 +30,8 @@ internal static class TestWorld
 
     public static readonly PopulationRegionId North = new("population.north");
     public static readonly PopulationRegionId South = new("population.south");
+    public static readonly TerrainId Hills = new("terrain.hills");
+    public static readonly TerrainId Open = new("terrain.open");
 
     public static WorldData Create() => new(
         "scenario.test",
@@ -37,10 +39,10 @@ internal static class TestWorld
         GameTime.Start,
         [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
         [
-            new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)], North),
-            new(B, "B", 200, 0, 40, []),
+            new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)], North, Fortification: 2),
+            new(B, "B", 200, 0, 40, [], Terrain: Open),
             new(C, "C", 10, 1, 0, []),
-            new(D, "D", 1000, 0, 1, [new(Iron, 1)]),
+            new(D, "D", 1000, 0, 1, [new(Iron, 1)], Terrain: Hills, Climate: "SSMDDDDDDDMS"),
         ],
         [Owner(A, Red), Owner(B, Red), Owner(C, Blue), Owner(D, Blue)],
         [
@@ -85,7 +87,13 @@ internal static class TestWorld
             new(Laser, "Laser", "Licht.", ResearchBranch.Weapons, 1961, 900, [Optics, Steam], [new(ResearchEffectKind.Research, null, 20)], [new(Red, 1960)], IsNational: true),
         ],
         [new(North, "Norden", [new(1933, 1500), new(1950, -20)]), new(South, "Süden", [new(2000, 0)])],
-        new WorldOrder(new(8760), 2));
+        new WorldOrder(new(8760), 2),
+        new LandDefinition(
+            [new(Hills, "Hügel", 15, 5, 125), new(Open, "Ebene", 0, 0, 100)],
+            [new(GroundCondition.Mud, "Schlamm", 15, 170, 75), new(GroundCondition.Snow, "Schnee", 20, 130, 50)],
+            [new(A, B)],
+            20,
+            new FortificationDefinition(10, 7, 40, [new(Steel, 2)])));
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

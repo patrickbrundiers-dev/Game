@@ -116,7 +116,7 @@ public class GameSimulationTests
             good with { Divisions = [tank with { Location = new("province.x") }] },
             good with { Divisions = [tank with { Path = [TestWorld.D] }] },
             good with { Divisions = [tank with { StageHoursLeft = 0 }] },
-            good with { Divisions = [tank with { StageHoursLeft = 24 }] },
+            good with { Divisions = [tank with { StageHoursLeft = 40 }] },
             good with { Divisions = [tank with { Path = [] }] },
             good with { Divisions = [tank with { Strength = 0 }] },
             good with { Divisions = [tank with { Organisation = 10_001 }] },

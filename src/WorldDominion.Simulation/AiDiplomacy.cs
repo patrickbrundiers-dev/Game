@@ -106,7 +106,8 @@ internal sealed class AiDiplomacy(
         return ThreatsOf(country).Except([partner]).Intersect(ThreatsOf(partner).Except([country])).Any();
     }
 
-    private IEnumerable<CountryId> ThreatsOf(CountryId country) => state.FindNeighbours(country, _ => true)
+    /// <summary>Aggressive neighbours that are not allies.</summary>
+    public IEnumerable<CountryId> ThreatsOf(CountryId country) => state.FindNeighbours(country, _ => true)
         .Where(other => state.World.GetCountry(other).Ai.Aggression >= ThreateningAggression && !state.IsAllied(country, other))
         .Union(state.EnemiesOf(country));
 

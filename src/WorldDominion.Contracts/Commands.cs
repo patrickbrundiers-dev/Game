@@ -55,6 +55,9 @@ public sealed record SetEconomyMode(CountryId Issuer, EconomyMode Mode) : GameCo
 /// <summary>Adds a factory to the end of the construction queue.</summary>
 public sealed record BuildFactory(CountryId Issuer, ProvinceId Province) : GameCommand(Issuer);
 
+/// <summary>Orders another level of fortifications in a province of its own.</summary>
+public sealed record BuildFortification(CountryId Issuer, ProvinceId Province) : GameCommand(Issuer);
+
 /// <summary>Removes an entry from the construction queue. The work already done is lost.</summary>
 /// <param name="Issuer">The country that gives the order.</param>
 /// <param name="Index">Place in the queue, starting at 0.</param>
@@ -213,6 +216,9 @@ public sealed record DivisionFormed(GameTime Time, DivisionId Division, PlaceId 
 
 /// <summary>A new factory is ready.</summary>
 public sealed record FactoryBuilt(GameTime Time, ProvinceId Province, CountryId Country) : GameEvent(Time);
+
+/// <summary>A province has better fortifications now.</summary>
+public sealed record FortificationBuilt(GameTime Time, ProvinceId Province, CountryId Country, int Level) : GameEvent(Time);
 
 /// <summary>Attacks from the air have brought another quarter of the factories in a province to a standstill.</summary>
 /// <param name="Time">When it happened.</param>

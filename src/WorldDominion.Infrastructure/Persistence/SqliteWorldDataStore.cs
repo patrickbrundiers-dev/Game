@@ -24,6 +24,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
     private const string Equipment = "Equipment";
     private const string DailyNeed = "DailyNeed";
     private const string Factory = "Factory";
+    private const string Fortification = "Fortification";
 
     /// <inheritdoc />
     /// <exception cref="WorldDataException">The scenario file is damaged or contradicts itself.</exception>
@@ -45,7 +46,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "world_order", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "population_growth", "population_region" })
+        foreach (var table in new[] { "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -136,7 +137,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Enum.Parse<EconomyMode>(row.GetString(12)))),
             Query(
                 connection,
-                "SELECT id, name, area_km2, industry, population, region_id FROM province ORDER BY id;",
+                "SELECT id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification FROM province ORDER BY id;",
                 row => new ProvinceDefinition(
                     new(row.GetString(0)),
                     row.GetString(1),
@@ -144,7 +145,10 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetInt32(3),
                     row.GetInt32(4),
                     Amounts(Deposit, row.GetString(0)),
-                    row.IsDBNull(5) ? null : new PopulationRegionId(row.GetString(5)))),
+                    row.IsDBNull(5) ? null : new PopulationRegionId(row.GetString(5)),
+                    row.IsDBNull(6) ? null : new TerrainId(row.GetString(6)),
+                    row.GetString(7),
+                    row.GetInt32(8))),
             Query(
                 connection,
                 "SELECT province_id, country_id, valid_from_hour FROM province_ownership ORDER BY province_id, valid_from_hour;",
@@ -246,7 +250,28 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             Query(
                 connection,
                 "SELECT from_hour, great_powers FROM world_order;",
-                row => new WorldOrder(new GameTime(row.GetInt64(0)), row.GetInt32(1))).SingleOrDefault());
+                row => new WorldOrder(new GameTime(row.GetInt64(0)), row.GetInt32(1))).SingleOrDefault(),
+            Query(
+                connection,
+                "SELECT river_penalty, fortification_levels, fortification_penalty, fortification_cost FROM land;",
+                row => new LandDefinition(
+                    Query(
+                        connection,
+                        "SELECT id, name, attack_penalty, vehicle_penalty, march_percent FROM terrain ORDER BY id;",
+                        entry => new TerrainDefinition(new(entry.GetString(0)), entry.GetString(1), entry.GetInt32(2), entry.GetInt32(3), entry.GetInt32(4))),
+                    [.. Query(
+                        connection,
+                        "SELECT ground, name, attack_penalty, march_percent, recovery_percent FROM weather;",
+                        entry => new WeatherDefinition(
+                            Enum.Parse<GroundCondition>(entry.GetString(0)), entry.GetString(1), entry.GetInt32(2), entry.GetInt32(3), entry.GetInt32(4)))
+                        .OrderBy(weather => weather.Ground)],
+                    Query(
+                        connection,
+                        "SELECT first_id, second_id FROM river ORDER BY first_id, second_id;",
+                        entry => new RiverDefinition(new(entry.GetString(0)), new(entry.GetString(1)))),
+                    row.GetInt32(0),
+                    new FortificationDefinition(row.GetInt32(1), row.GetInt32(2), row.GetInt32(3), Amounts(Fortification, string.Empty))))
+                .SingleOrDefault());
     }
 
     private static void InsertAll(
@@ -284,11 +309,24 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO province (id, name, area_km2, industry, population, region_id) VALUES ($0, $1, $2, $3, $4, $5);",
+            "INSERT INTO terrain (id, name, attack_penalty, vehicle_penalty, march_percent) VALUES ($0, $1, $2, $3, $4);",
+            (world.Land?.Terrains ?? []).Select(terrain => new object[]
+            {
+                terrain.Id.Value, terrain.Name, terrain.AttackPenalty, terrain.VehiclePenalty, terrain.MarchPercent,
+            }));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO province (id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            """,
             world.Provinces.Select(province => new object[]
             {
                 province.Id.Value, province.Name, province.AreaSquareKilometres, province.Industry, province.Population,
                 province.Region is { } region ? region.Value : DBNull.Value,
+                province.Terrain is { } terrain ? terrain.Value : DBNull.Value,
+                province.Climate, province.Fortification,
             }));
         Execute(
             connection,
@@ -303,7 +341,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 .Concat(world.Provinces.SelectMany(province => ToRows(Deposit, province.Id.Value, province.Deposits)))
                 .Concat(world.UnitTypes.SelectMany(type => ToRows(Equipment, type.Id.Value, type.Equipment)))
                 .Concat(world.UnitTypes.SelectMany(type => ToRows(DailyNeed, type.Id.Value, type.DailyNeeds)))
-                .Concat(ToRows(Factory, string.Empty, world.Factory.Materials)));
+                .Concat(ToRows(Factory, string.Empty, world.Factory.Materials))
+                .Concat(ToRows(Fortification, string.Empty, world.Land?.Fortification.Materials ?? [])));
         cancellationToken.ThrowIfCancellationRequested();
         Execute(
             connection,
@@ -398,6 +437,31 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             transaction,
             "INSERT INTO war_goal (position, country_id, target_id, from_hour) VALUES ($0, $1, $2, $3);",
             world.Goals.Select((goal, i) => new object[] { i, goal.Country.Value, goal.Target.Value, goal.From.HoursSinceStart }));
+        if (world.Land is { } land)
+        {
+            Execute(
+                connection,
+                transaction,
+                """
+                INSERT INTO land (id, river_penalty, fortification_levels, fortification_penalty, fortification_cost)
+                VALUES (1, $0, $1, $2, $3);
+                """,
+                [land.RiverPenalty, land.Fortification.MostLevels, land.Fortification.PenaltyPerLevel, land.Fortification.Cost]);
+            Execute(
+                connection,
+                transaction,
+                "INSERT INTO weather (ground, name, attack_penalty, march_percent, recovery_percent) VALUES ($0, $1, $2, $3, $4);",
+                land.Weathers.Select(weather => new object[]
+                {
+                    weather.Ground.ToString(), weather.Name, weather.AttackPenalty, weather.MarchPercent, weather.RecoveryPercent,
+                }));
+            Execute(
+                connection,
+                transaction,
+                "INSERT INTO river (first_id, second_id) VALUES ($0, $1);",
+                land.Rivers.Select(river => new object[] { river.First.Value, river.Second.Value }));
+        }
+
         if (world.Order is { } order)
         {
             Execute(

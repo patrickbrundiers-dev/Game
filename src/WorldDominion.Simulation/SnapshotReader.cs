@@ -88,6 +88,12 @@ internal static class SnapshotReader
             state.World.SetPopulation(state.World.IndexOf(id), count);
         }
 
+        foreach (var (id, level) in snapshot.Fortifications)
+        {
+            Check(level >= 0 && level <= state.Land.MostLevels && state.World.TryGetIndex(id, out _), $"Fortifications of {id}");
+            state.World.SetFortification(state.World.IndexOf(id), level);
+        }
+
         RestoreResearch(state, snapshot, start);
         var economies = snapshot.Economies.ToLookup(saved => saved.Country);
         Check(economies.All(group => state.World.Exists(group.Key) && group.Count() == 1), "The list of economies");
@@ -171,7 +177,8 @@ internal static class SnapshotReader
             && saved.Queue.All(item => state.Catalog.UnitTypes.ContainsKey(item.Type)
                 && item.Progress >= 0 && item.Progress <= state.Catalog.DivisionOf(item.Type).Size)
             && saved.Construction.All(item => state.World.TryGetIndex(item.Province, out _)
-                && item.Progress >= 0 && item.Progress <= state.Catalog.Factory.Size),
+                && item.Progress >= 0
+                && item.Progress <= (item.IsFortification ? state.Catalog.Fortification?.Size ?? 0 : state.Catalog.Factory.Size)),
             $"Economy of {saved.Country}");
         economy.FormedDivisions = saved.FormedDivisions;
         economy.Mode = saved.Mode;
@@ -241,7 +248,7 @@ internal static class SnapshotReader
 
         valid = valid && (division.Path.Count == 0
             ? saved.StageHoursLeft == 0
-            : division.StageHoursLeft > 0 && division.StageHoursLeft <= state.StageHours(division));
+            : division.StageHoursLeft > 0 && division.StageHoursLeft <= state.MostStageHours(division));
         Check(valid && state.TryAdd(division), $"Division {saved.Id}");
     }
 

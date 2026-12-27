@@ -19,6 +19,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Unrest">How restive conquered countries are, sorted by country. Those left out are calm.</param>
 /// <param name="Damage">Provinces whose factories are damaged, sorted by province.</param>
 /// <param name="Populations">The inhabitants of every province, sorted by province, or nothing if they are as many as usual at this time.</param>
+/// <param name="Fortifications">Provinces whose fortifications have changed since the start, sorted by province.</param>
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 /// <param name="LacksAirForces">The same for aircraft and everything about them in the technology tree.</param>
 public sealed record GameSnapshot(
@@ -40,6 +41,7 @@ public sealed record GameSnapshot(
     IReadOnlyList<Unrest> Unrest,
     IReadOnlyList<ProvinceDamage> Damage,
     IReadOnlyList<ProvincePopulation> Populations,
+    IReadOnlyList<ProvinceFortification> Fortifications,
     bool LacksFleets = false,
     bool LacksAirForces = false);
 
@@ -48,6 +50,9 @@ public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
 
 /// <summary>The inhabitants of a province now, in thousandths of a person, so that small provinces grow as well.</summary>
 public readonly record struct ProvincePopulation(ProvinceId Province, long Count);
+
+/// <summary>The level of the fortifications in a province now.</summary>
+public readonly record struct ProvinceFortification(ProvinceId Province, int Level);
 
 /// <summary>How much of the factories in a province stands still after attacks from the air.</summary>
 /// <param name="Province">The province.</param>
@@ -92,7 +97,7 @@ public sealed record ArmyGroupSnapshot(
 /// <param name="Fallen">Soldiers lost since the start.</param>
 /// <param name="LacksFuel">Whether the daily needs of its divisions were not met on the last day.</param>
 /// <param name="Queue">Divisions in production, the current one first.</param>
-/// <param name="Construction">Factories being built, the current one first.</param>
+/// <param name="Construction">Factories and fortifications being built, the current one first.</param>
 /// <param name="ModernisationPercent">Share of the work that goes into new equipment for old divisions.</param>
 /// <param name="ModernisationWork">What is done for the next division, in the steps of its new type.</param>
 /// <param name="Goods">Its goods. Those left out are neither in store nor needed.</param>
@@ -125,10 +130,11 @@ public readonly record struct Spending(int Social, int Science, int SocialLevel,
 /// <summary>What a country has of a good. See <see cref="GoodInfo"/>.</summary>
 public readonly record struct GoodSnapshot(GoodId Good, long Stock, long Usage, bool MayImport = true, bool MayExport = true);
 
-/// <summary>A factory being built.</summary>
+/// <summary>A factory or a level of fortifications being built.</summary>
 /// <param name="Province">Where it will stand.</param>
 /// <param name="Progress">Thousandths of a factory day already spent on it, without the work in its material.</param>
-public readonly record struct ConstructionItem(ProvinceId Province, long Progress);
+/// <param name="IsFortification">Whether it is a level of fortifications instead of a factory.</param>
+public readonly record struct ConstructionItem(ProvinceId Province, long Progress, bool IsFortification = false);
 
 /// <summary>A division in production.</summary>
 /// <param name="Type">Its unit type.</param>

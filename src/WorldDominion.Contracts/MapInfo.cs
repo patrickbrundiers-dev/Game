@@ -38,6 +38,13 @@ public sealed record CountryInfo(
 /// <param name="DamagePercent">How much of its factories stands still after attacks from the air.</param>
 /// <param name="WingCount">Wings of aircraft that are there or on their way.</param>
 /// <param name="MaxWings">Wings of aircraft that its airfields have room for.</param>
+/// <param name="Terrain">What kind of land it is, or null if it makes no difference.</param>
+/// <param name="Ground">What the ground is like now.</param>
+/// <param name="Weather">What that does to troops, or null if nothing.</param>
+/// <param name="Fortification">Level of the fortifications.</param>
+/// <param name="MaxFortification">The highest level.</param>
+/// <param name="AttackPenalty">Percent of their power that attackers on foot lose now, without rivers.</param>
+/// <param name="Rivers">Neighbours behind a large river.</param>
 public sealed record ProvinceInfo(
     ProvinceDefinition Definition,
     CountryId Owner,
@@ -48,7 +55,14 @@ public sealed record ProvinceInfo(
     int MaxIndustry,
     int DamagePercent,
     int WingCount,
-    int MaxWings);
+    int MaxWings,
+    TerrainDefinition? Terrain,
+    GroundCondition Ground,
+    WeatherDefinition? Weather,
+    int Fortification,
+    int MaxFortification,
+    int AttackPenalty,
+    IReadOnlyList<ProvinceId> Rivers);
 
 /// <summary>Current facts about a sea zone as the player sees it, ready for display.</summary>
 /// <param name="Definition">Unchanging facts.</param>

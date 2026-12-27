@@ -20,6 +20,7 @@ public sealed class WorldState
     private readonly int[] _homeIndex;
     private readonly int[] _industry;
     private readonly int[] _damage;
+    private readonly int[] _fortification;
     private readonly long[] _population;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
@@ -44,6 +45,7 @@ public sealed class WorldState
 
         _industry = [.. Provinces.Select(province => province.Industry)];
         _damage = new int[Provinces.Count];
+        _fortification = [.. Provinces.Select(province => province.Fortification)];
         _population = [.. Provinces.Select(GetPopulationAtStart)];
         _ownerIndex = new int[Provinces.Count];
         _controllerIndex = new int[Provinces.Count];
@@ -160,6 +162,11 @@ public sealed class WorldState
     internal int GetDamage(int province) => _damage[province];
 
     internal void SetDamage(int province, int permille) => _damage[province] = permille;
+
+    /// <summary>The level of the fortifications in a province.</summary>
+    internal int GetFortification(int province) => _fortification[province];
+
+    internal void SetFortification(int province, int level) => _fortification[province] = level;
 
     /// <summary>The inhabitants in thousandths of a person.</summary>
     internal long GetPopulation(int province) => _population[province];

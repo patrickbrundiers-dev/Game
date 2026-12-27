@@ -64,6 +64,7 @@ public static class WorldDataValidator
         problems.AddRange(world.Countries.Where(country => country.Economy == EconomyMode.War)
             .Select(country => $"{country.Id} begins with a war economy."));
         CheckPopulation(world, problems);
+        CheckLand(world, provinces, problems);
         CheckSeas(world, provinces, problems);
         CheckGoods(world, problems);
         CheckDivisions(world, owners, problems);
@@ -80,6 +81,40 @@ public static class WorldDataValidator
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    private static void CheckLand(WorldData world, HashSet<ProvinceId> provinces, List<string> problems)
+    {
+        var terrains = Unique((world.Land?.Terrains ?? []).Select(terrain => terrain.Id), "terrain", problems);
+        problems.AddRange(world.Provinces.Where(province => province.Terrain is { } terrain && !terrains.Contains(terrain))
+            .Select(province => $"{province.Id} has unknown terrain {province.Terrain}."));
+        problems.AddRange(world.Provinces.Where(province => province.Climate.Length is not (0 or 12) || province.Climate.Any(month => !"DMS".Contains(month)))
+            .Select(province => $"The climate of {province.Id} needs D, M or S for every month."));
+        problems.AddRange(world.Provinces
+            .Where(province => province.Fortification < 0 || province.Fortification > (world.Land?.Fortification.MostLevels ?? 0))
+            .Select(province => $"The fortifications of {province.Id} have an impossible level."));
+        if (world.Land is not { } land)
+        {
+            return;
+        }
+
+        problems.AddRange(land.Terrains
+            .Where(terrain => terrain.AttackPenalty is < 0 or > 100 || terrain.VehiclePenalty is < 0 or > 100 || terrain.MarchPercent < 100)
+            .Select(terrain => $"{terrain.Id} needs penalties between 0 and 100 and may not make marches faster."));
+        problems.AddRange(land.Weathers
+            .Where(weather => weather.AttackPenalty is < 0 or > 100 || weather.MarchPercent < 100 || weather.RecoveryPercent is < 0 or > 100)
+            .Select(weather => $"The weather {weather.Ground} needs shares between 0 and 100 and may not make marches faster."));
+        problems.AddRange(land.Weathers.GroupBy(weather => weather.Ground).Where(group => group.Count() > 1)
+            .Select(group => $"The weather {group.Key} is there several times."));
+        problems.AddRange(land.Rivers
+            .Where(river => !provinces.Contains(river.First) || !provinces.Contains(river.Second) || river.First.CompareTo(river.Second) >= 0)
+            .Select(river => $"{river} needs two known provinces in order."));
+        problems.AddRange(land.Rivers.GroupBy(river => river).Where(group => group.Count() > 1)
+            .Select(group => $"{group.Key} is there several times."));
+        if (land.RiverPenalty is < 0 or > 100 || land.Fortification is { MostLevels: < 0 } or { PenaltyPerLevel: < 0 or > 100 } or { Cost: <= 0 })
+        {
+            problems.Add("Rivers and fortifications need penalties between 0 and 100, and fortifications need a price.");
         }
     }
 
@@ -155,6 +190,11 @@ public static class WorldDataValidator
         }
 
         Check("A factory", world.Factory.Materials, goods);
+        if (world.Land?.Fortification is { } fortification)
+        {
+            Check("A fortification", fortification.Materials, goods);
+        }
+
         if (world.Factory.Cost <= 0)
         {
             problems.Add("A factory needs a positive cost.");

@@ -42,9 +42,18 @@ internal sealed class AiSystem(
     /// <summary>Share of construction while divisions are wanted as well.</summary>
     private const int ConstructionPercent = 20;
 
+    /// <summary>One building project in about this many is for fortifications, if a country needs them.</summary>
+    private const int FortificationEvery = 3;
+
+    /// <summary>The computer's countries are content with this level.</summary>
+    private const int FortificationLevel = 5;
+
     /// <summary>A country thinks about its expenses once in this many days and changes them by a small step.</summary>
     private const int SpendingDays = 30;
     private const int SpendingStep = 10;
+
+    /// <summary>In a war the troops come first, so expenses for people and science go down to this.</summary>
+    private const int WarSpendingPercent = 20;
 
     /// <summary>It spends more if the treasury holds its taxes for so many days, and less if they are fewer.</summary>
     private const int RichDays = 365;
@@ -71,6 +80,12 @@ internal sealed class AiSystem(
 
     /// <summary>A front against an enemy weighs more than a quiet border.</summary>
     private const int WarWeight = 15;
+
+    /// <summary>The front where the country attacks weighs still more.</summary>
+    private const int MainTargetWeight = 5 * WarWeight;
+
+    /// <summary>But only if supplies reach it to this share.</summary>
+    private const int LeastSupplyForMainTarget = 75;
 
     /// <summary>Helpers of a victim count this much of their power if they have no border with the attacker.</summary>
     private const int DistantHelperPercent = 25;
@@ -164,11 +179,17 @@ internal sealed class AiSystem(
 
         if (((state.Now.HoursSinceStart / HoursPerDay) + index) % SpendingDays == 0)
         {
-            LeadSpending(country, index);
+            LeadSpending(country, index, atWar);
         }
 
         if (atWar || own.Construction.Count > 0)
         {
+            return;
+        }
+
+        if (state.Now.HoursSinceStart / HoursPerDay % FortificationEvery == 0 && FindBorderToFortify(country) is { } border)
+        {
+            execute(new BuildFortification(country, state.World.Provinces[border].Id));
             return;
         }
 
@@ -187,12 +208,33 @@ internal sealed class AiSystem(
         }
     }
 
+    /// <summary>The weakest fortified border with a neighbour that is aggressive and stronger, and there the province with the most industry.</summary>
+    private int? FindBorderToFortify(CountryId country)
+    {
+        CountryId[] threats = [.. diplomacy.ThreatsOf(country).Where(threat => IsWeakerThan(country, [threat], 100))];
+        if (threats.Length == 0)
+        {
+            return null;
+        }
+
+        return Enumerable.Range(0, state.World.Provinces.Count)
+            .Where(province => state.CanFortify(country, province) && state.World.GetFortification(province) < FortificationLevel
+                && state.Graph.GetNeighbours(province).Any(link => threats.Contains(state.World.GetController(link.Province))))
+            .OrderBy(state.World.GetFortification).ThenByDescending(state.World.GetIndustry).ThenBy(province => province)
+            .Cast<int?>().FirstOrDefault();
+    }
+
     /// <summary>A full treasury is of no use to anybody. An empty one does not pay any soldiers.</summary>
-    private void LeadSpending(CountryId country, int index)
+    private void LeadSpending(CountryId country, int index, bool atWar)
     {
         var own = state.Economies[index];
         var income = state.Industry[index].Output * (100 - EconomySystem.StatePercent(own.Mode)) / 100;
         var step = own.Money > income * RichDays ? SpendingStep : own.Money < income * PoorDays ? -SpendingStep : 0;
+        if (atWar && Math.Max(own.Spending.Social, own.Spending.Science) > WarSpendingPercent)
+        {
+            step = -SpendingStep;
+        }
+
         var (social, science) = (Math.Clamp(own.Spending.Social + step, 0, 100), Math.Clamp(own.Spending.Science + step, 0, 100));
         if (social != own.Spending.Social || science != own.Spending.Science)
         {
@@ -203,6 +245,18 @@ internal sealed class AiSystem(
     private void Produce(CountryId country, int index, (int Industry, long Output, long Upkeep) budget, bool atWar)
     {
         var own = state.Economies[index];
+        if (own.LacksFuel)
+        {
+            // Without fuel nobody can build or use such equipment, and everything behind it in the queue would wait.
+            for (var i = own.Queue.Count - 1; i >= 0; i--)
+            {
+                if (state.Catalog.UnitTypes[own.Queue[i].Type].DailyNeeds.Count > 0)
+                {
+                    execute(new CancelProduction(country, i));
+                }
+            }
+        }
+
         var limit = budget.Output * (atWar ? WarUpkeepPercent : PeaceUpkeepPercent) / 100;
         if (own.Queue.Count >= QueueLength || budget.Upkeep >= limit)
         {
@@ -212,6 +266,7 @@ internal sealed class AiSystem(
         // Whatever has a successor that the country can raise is out of date.
         var types = state.Catalog.UnitTypes.Values
             .Where(type => state.CanRaise(country, type)
+                && !(own.LacksFuel && type.DailyNeeds.Count > 0)
                 && !(type.Successor is { } next && state.CanRaise(country, state.Catalog.UnitTypes[next])))
             .OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
         var troops = types.Where(type => type.IsLand).ToArray();
@@ -326,8 +381,9 @@ internal sealed class AiSystem(
             return;
         }
 
+        CountryId? goal = FindMainTarget(country, fronts) is { } target && CanSupplyFrontTo(country, target) ? target : null;
         var wanted = ArmyGroupSystem.Share(army.Count - guards, [.. fronts.Select(other =>
-            (state.TroopsOf(other).Count() + 2) * (state.IsAtWar(country, other) ? WarWeight : 1))]);
+            (state.TroopsOf(other).Count() + 2) * (other == goal ? MainTargetWeight : state.IsAtWar(country, other) ? WarWeight : 1))]);
         var members = army.ToLookup(division => division.ArmyGroup);
         var free = members[null].ToList();
         var missing = new List<(CountryId Front, int Count)>();
@@ -367,14 +423,13 @@ internal sealed class AiSystem(
     private void SetOrders(CountryId country)
     {
         var groups = state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray();
-        var weakest = groups.Select(group => group.Target).OfType<CountryId>().Where(target => state.IsAtWar(country, target))
-            .OrderBy(state.PowerOf).ThenBy(target => target).Select(target => (CountryId?)target).FirstOrDefault();
+        var goal = FindMainTarget(country, groups.Select(group => group.Target).OfType<CountryId>());
         foreach (var group in groups)
         {
             if (group.Target is { } target)
             {
                 var attacks = state.IsAtWar(country, target)
-                    && ((target == weakest && state.PowerOf(country) >= state.PowerOf(target))
+                    && (target == goal
                         || state.TroopsOf(country).Where(division => division.ArmyGroup == group.Id).Sum(division => (long)division.Power)
                             >= state.PowerOf(target));
                 var order = attacks ? ArmyGroupOrder.Attack : ArmyGroupOrder.Hold;
@@ -384,6 +439,27 @@ internal sealed class AiSystem(
                 }
             }
         }
+    }
+
+    /// <summary>The weakest enemy, unless the country is weaker itself. One enemy after the other is beaten with superior forces.</summary>
+    private CountryId? FindMainTarget(CountryId country, IEnumerable<CountryId> neighbours) =>
+        neighbours.Where(target => state.IsAtWar(country, target) && state.PowerOf(country) >= state.PowerOf(target))
+            .OrderBy(state.PowerOf).ThenBy(target => target).Select(target => (CountryId?)target).FirstOrDefault();
+
+    /// <summary>Whether a large army at the border with an enemy would get what it needs. Otherwise it starves far away, while others attack at home.</summary>
+    private bool CanSupplyFrontTo(CountryId country, CountryId target)
+    {
+        for (var province = 0; province < state.World.Provinces.Count; province++)
+        {
+            if (state.World.GetController(province) == country
+                && state.GetSupplyIn(country, province) >= LeastSupplyForMainTarget
+                && state.Graph.GetNeighbours(province).Any(link => state.World.GetController(link.Province) == target))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void Send(CountryId country, Division[] divisions, CountryId front)

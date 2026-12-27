@@ -137,6 +137,27 @@ public class LeadershipTests
     }
 
     [Fact]
+    public void The_computer_gathers_its_army_where_it_attacks()
+    {
+        // Green is much weaker than Red, and Blue is stronger than both.
+        var world = Create(
+            "GGBBBRR",
+            [(Foot, 1), .. Enumerable.Repeat((Foot, 3), 12), (Foot, 5), (Foot, 5), (Foot, 5), (Foot, 6)],
+            treaties: new TreatyDefinition(TreatyKind.Alliance, Red, Green, GameTime.Start, null));
+        var game = new GameSimulation(world with { Goals = [new WarGoal(Blue, Green, GameTime.Start)] }, Red);
+
+        Run(game, 72);
+
+        Assert.True(CountAgainst(Green) > 2 * CountAgainst(Red), $"{CountAgainst(Green)} against {CountAgainst(Red)}");
+
+        int CountAgainst(CountryId target)
+        {
+            var group = Assert.Single(game.ArmyGroups, group => group.Owner == Blue && group.Target == target).Id;
+            return game.Divisions.Count(division => division.ArmyGroup == group);
+        }
+    }
+
+    [Fact]
     public void The_computer_never_acts_for_the_player()
     {
         var game = new GameSimulation(

@@ -14,6 +14,8 @@ internal sealed class TradeSystem(GameState state)
     /// <summary>Gaps and surpluses are evened out over this many days.</summary>
     private const int SmoothingDays = 10;
 
+    private readonly long[] _reserved = new long[state.World.Countries.Count];
+
     /// <summary>Trades every good for one day.</summary>
     public void Trade()
     {
@@ -23,6 +25,9 @@ internal sealed class TradeSystem(GameState state)
             var economy = state.Economies[country];
             Array.Clear(economy.Trade);
             economy.Budget = default;
+
+            // The soldiers are paid later on the same day. Whoever spends their money abroad gets no new divisions.
+            _reserved[country] = EconomySystem.GetPay(state.ArmyOf(state.World.Countries[country].Id));
         }
 
         // Nobody spends everything on the first good and has nothing left for the others.
@@ -46,7 +51,7 @@ internal sealed class TradeSystem(GameState state)
             }
             else if (surplus < 0 && economy.MayImport[good])
             {
-                var wanted = Math.Min((-surplus / SmoothingDays) + economy.Usage[good], economy.Money / goodsLeft / price);
+                var wanted = Math.Min((-surplus / SmoothingDays) + economy.Usage[good], Math.Max(0, economy.Money - _reserved[country]) / goodsLeft / price);
                 if (wanted > 0)
                 {
                     buyers.Add((country, wanted));

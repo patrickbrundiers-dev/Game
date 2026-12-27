@@ -179,6 +179,22 @@ public class PopulationTests
     }
 
     [Fact]
+    public void The_computer_saves_money_for_its_troops_in_a_war()
+    {
+        // Green between them keeps the armies apart.
+        var game = new GameSimulation(World("RGB", [], []), Red);
+        Run(game, 4 * Year);
+        var before = game.GetCountry(Blue).Economy.Social.Percent;
+        Assert.True(before > 20, $"{before} %");
+
+        game.Execute(new DeclareWar(Red, Blue));
+        Run(game, 60 * 24);
+
+        Assert.True(game.IsAtWar(Red, Blue));
+        Assert.Equal(before - 20, game.GetCountry(Blue).Economy.Social.Percent);
+    }
+
+    [Fact]
     public void Older_games_get_the_inhabitants_that_are_usual_by_then()
     {
         var world = World("RB", [new(1933, 2000)], [new(1933, 500)]);

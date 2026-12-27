@@ -142,6 +142,15 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     public long EffectivePower(Division division, int power) =>
         (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 10_000 / (LacksFuel(division) ? 2 : 1);
 
+    /// <summary>What counts of the power of a division that attacks a place. Land, weather and fortifications take their part.</summary>
+    private long AttackOn(int place, Division division)
+    {
+        var power = EffectivePower(division, division.Attack);
+        return state.Graph.IsSea(place)
+            ? power
+            : power * state.Land.GetAttackPercent(division.Location, place, division.Type.DailyNeeds.Count > 0, state.Now) / 100;
+    }
+
     /// <summary>Whether a division needs goods every day that its country does not have.</summary>
     public bool LacksFuel(Division division) =>
         division.Type.DailyNeeds.Count > 0 && state.Economies[state.World.IndexOf(division.Owner)].LacksFuel;
@@ -157,7 +166,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     {
         var defenders = DefendersOf(province, attackers);
         var width = WidthFor(attackers);
-        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Attack))
+        var attack = Front(attackers, width).Sum(division => AttackOn(province, division))
             * (isLanding ? LandingPercent : 100) / 100 / DivisionCondition.Full;
         var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Defense)) / DivisionCondition.Full;
         return attack * attackers.Sum(Endurance) * 100 >= defense * defenders.Sum(Endurance) * SafeAdvantagePercent;
@@ -180,7 +189,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         }
 
         var attack = front.Sum(division =>
-            EffectivePower(division, division.Attack) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
+            AttackOn(province, division) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
         var defense = defenders.Sum(division => EffectivePower(division, division.Defense));
         Hurt(defenders, attack);
         Hurt(front, defense);
