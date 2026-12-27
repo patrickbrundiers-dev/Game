@@ -1,6 +1,6 @@
 # 0010: Szenario als JSON-Datei, zur Laufzeit in SQLite
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M1)
 
 ## Entscheidung
 

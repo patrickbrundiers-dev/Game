@@ -61,13 +61,18 @@ neben dem Projekt verlangt.
 | `CountryId`, `ProvinceId` | Contracts | Stabile IDs, je Art ein eigener Typ |
 | `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Besitz, Geometrie, Seen |
 | `CountryInfo`, `ProvinceInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
+| `GameCommand`, `CommandResult`, `GameEvent` | Contracts | Befehle an die Simulation, ihr Ergebnis und Ereignisse |
+| `DivisionInfo`, `GameSnapshot` | Contracts | Division zur Anzeige, vollständiger Zustand zum Speichern |
 | `ISimulationSystem` | Simulation | Eine Gruppe von Spielregeln, pro Tick einmal aufgerufen |
 | `SimulationEngine` | Simulation | Führt Ticks in fester Reihenfolge aus, abbrechbar und begrenzt |
-| `WorldState` | Simulation | Zustand der Welt, fest sortiert |
+| `GameSimulation` | Simulation | Ganze Welt: Zeit, Länder, Provinzen, Divisionen, Befehle |
+| `WorldState`, `ProvinceGraph` | Simulation | Besitz der Provinzen, Nachbarschaft und Wegsuche |
 | `IDatabaseInitializer`, `IWorldDataStore` | Application | Datenbank vorbereiten, Szenario übernehmen und laden |
 | `GameBootstrapper`, `GameSession` | Application | Startablauf und laufendes Spiel; einziger Zugang des Clients zu Spieldaten |
+| `GameClock` | Application | Pause, Geschwindigkeit, Umrechnung von Echtzeit in Spielstunden |
+| `ISaveGameStore` | Application | Spielstände schreiben, lesen und auflisten |
 | `MapProjection`, `ProvinceLocator`, `BorderBuilder`, `LabelPlacer` | Application | Projektion, Provinz an einer Position, Grenzen, Platz für Namen |
-| `SqliteDatabaseInitializer`, `SqliteWorldDataStore` | Infrastructure | Umsetzung mit SQLite |
+| `SqliteDatabaseInitializer`, `SqliteWorldDataStore`, `SqliteSaveGameStore` | Infrastructure | Umsetzung mit SQLite |
 | `WorldDataFile` | Infrastructure | Szenariodatei lesen, prüfen und schreiben |
 | `MapToolsCli` | MapTools | Befehle `init-db`, `build-map`, `validate-map` |
 
@@ -78,6 +83,12 @@ neben dem Projekt verlangt.
 3. `MapView` und `MapLabels` zeichnen die Karte aus der `GameSession`.
 4. Ein Klick wird in eine Position umgerechnet, `GameSession` nennt die Provinz, `InfoPanel` zeigt die Daten.
    Fehler beim Start werden geloggt und dem Spieler angezeigt.
+
+## Ablauf während des Spiels
+
+1. `Main` gibt in jedem Bild die vergangene Zeit an `GameSession.Update`. `GameClock` macht daraus Spielstunden.
+2. `GameSimulation` rechnet diese Stunden einzeln. Danach holt `Main` die Ereignisse ab und zeichnet neu.
+3. Klicks werden zu `GameCommand`. Die Simulation prüft sie und antwortet mit `CommandResult`.
 
 ## Logging
 

@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Echtzeit mit Pause und fünf Geschwindigkeiten
+- 130 Verbände für Deutschland, Frankreich, Großbritannien, Polen und die Sowjetunion, Aufstellung Anfang 1936
+- Divisionen auswählen, marschieren lassen und anhalten
+- Auswahl des eigenen Landes, Menü, Spielstände speichern und laden
+- Benchmarks für Marsch und Spielstände
 - Weltkarte vom 01.01.1936 mit 77 Ländern und 868 Provinzen, Europa im Detail
 - Zoom, Verschieben, Auswahl von Ländern und Provinzen, Infotafel
 - Stabile IDs, Weltmodell und Import des Szenarios in SQLite, Schemaversion 2
@@ -22,5 +27,6 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Szenariodateien haben Format 2 mit Einheitentypen und Divisionen, die Datenbank hat Schemaversion 3.
 - `GameBootstrapper.Start` liefert eine `GameSession`. Der `StartupReport` aus M0 entfällt.
 - Das Startbild aus M0 ist durch die Karte ersetzt.

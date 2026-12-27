@@ -1,6 +1,6 @@
 # 0009: Koordinaten, Projektion und Darstellung der Karte
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M1)
 
 ## Entscheidung
 

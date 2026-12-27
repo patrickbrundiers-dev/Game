@@ -25,6 +25,8 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | Abschnitt | Bedeutung |
 | --- | --- |
 | `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe |
+| `unitTypes` | Arten von Divisionen mit Symbol und Tagesleistung |
+| `divisions` | Aufstellung zu Beginn. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
 | `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1936 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
 | `overrides` | Fasst einzelne Gebiete (ISO 3166-2) oder Regionen zu einer Provinz zusammen und geht den Regeln vor |
 | `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
@@ -50,3 +52,11 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Vatikanstadt und Monaco fehlen, weil sie zu klein zum Anklicken sind.
 - Chinas Machtbereiche der Kriegsherren sind nicht dargestellt.
 - Zuordnung und Namen stammen aus Allgemeinwissen, eine Prüfung gegen historische Karten steht aus.
+
+## Aufstellung der Divisionen
+
+- Nummern und Standorte stammen aus Allgemeinwissen und sind nicht gegen Quellen geprüft.
+- Enthalten ist nur ein Teil: aktive Heeresverbände der fünf spielbaren Länder, keine Kolonialtruppen und keine Reserven.
+  Bei Frankreich, Polen und der Sowjetunion fehlen vor allem Kavallerieverbände.
+- Verbände anderer Größe, etwa die 1. Kavalleriebrigade oder sowjetische Mechanisierte Korps, zählen als eine Division.
+- Die Tagesleistung ist ein Spielwert.

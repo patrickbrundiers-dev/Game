@@ -1,7 +1,7 @@
 # World Dominion
 
 Eigenständiges Grand-Strategy-Spiel für Windows, Zeitraum 1936–2026.
-Aktueller Stand: **M1, Weltkarte 1936**. Die Karte lässt sich ansehen, zoomen und anklicken. Spielregeln gibt es noch nicht.
+Aktueller Stand: **M2, Zeit und Divisionen**. Land wählen, Divisionen marschieren lassen, speichern und laden. Krieg, Wirtschaft und KI gibt es noch nicht.
 
 ## Voraussetzungen
 
@@ -27,7 +27,16 @@ godot --path src/WorldDominion.Client
 `godot` steht für die Godot-Programmdatei. Der Import ist nur beim ersten Mal nötig.
 Mit `-- --smoke-test` am Ende beendet sich das Spiel nach dem Start selbst (Exit-Code 0 oder 1).
 
-Bedienung: Mausrad zoomt, rechte oder mittlere Maustaste, Pfeiltasten und WASD verschieben, Linksklick wählt aus.
+Bedienung: Mausrad zoomt, rechte oder mittlere Maustaste, Pfeiltasten und WASD verschieben.
+
+| Eingabe | Wirkung |
+| --- | --- |
+| Linksklick | Division oder Provinz auswählen, mit Umschalttaste weitere Divisionen dazu |
+| Rechtsklick auf eine Provinz | Ausgewählte Divisionen marschieren dorthin |
+| Leertaste | Pause |
+| 1 bis 5 | Geschwindigkeit: 1, 6, 24, 72 oder 168 Spielstunden je Sekunde |
+| F5, F9 | Schnell speichern und laden |
+| Esc | Menü |
 
 ## Benchmarks
 
