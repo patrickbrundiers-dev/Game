@@ -5,14 +5,14 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 
 | Meilenstein | Ziel | Status |
 | --- | --- | --- |
-| M0 | Technisches Fundament | In Prüfung, [Bericht](docs/reports/M0.md) |
-| M1 | Europakarte 1936: anzeigen, zoomen, Länder und Provinzen auswählen | Wartet auf Freigabe |
+| M0 | Technisches Fundament | Freigegeben, [Bericht](docs/reports/M0.md) |
+| M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Wartet auf Freigabe, [Bericht](docs/reports/M1.md) |
 | M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Geplant |
 | M3 | Erster Prototyp: Armeegruppen, einfache KI, erste Produktion und Versorgung | Geplant |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
-- Realistische Karte Europas
+- Realistische Karte Europas (M1)
 - Deutschland, Frankreich, Polen, Großbritannien und Sowjetunion
 - Historischer Start 1936
 - Echtzeit mit Pause
@@ -35,13 +35,19 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 
 ## Abnahmekriterien M1
 
-- [ ] Weltkarte wird angezeigt
-- [ ] Länder und Provinzen sind auswählbar
-- [ ] Zoomen und Verschieben funktionieren
-- [ ] Länderinformationen werden angezeigt
-- [ ] Die Karte bleibt auch bei hoher Zoomstufe performant
+- [x] Weltkarte wird angezeigt
+- [x] Ländergrenzen von 1936 und stabile Länder-IDs
+- [x] Europa besitzt detaillierte Provinzen
+- [x] Länder und Provinzen sind auswählbar
+- [x] Zoomen und Verschieben funktionieren
+- [x] Länderinformationen stammen aus dem Weltmodell
+- [x] Kartenimport ist reproduzierbar, Geometrie wird geprüft
+- [x] Messwerte sind dokumentiert, der Aufwand steigt bei hohem Zoom nicht
+- [ ] Bildrate auf einem echten Windows-PC mit Grafikkarte geprüft
 
 ## Danach
 
-Vollständige Weltkarte und alle Länder, Politik und Diplomatie, Forschung, ausgebaute Wirtschaft,
-militärische Automatisierung, Verlauf bis 2026. Reihenfolge und Zuschnitt werden nach M3 festgelegt.
+Erste Veröffentlichung ist der Zeitraum 1936 bis 1945, die Zeit bis 2026 folgt später. Nach dem Prototyp werden die Systeme
+in dieser Reihenfolge ausgebaut: Wirtschaft, Militär und Logistik, KI, Politik mit Diplomatie, Forschung und Ereignissen.
+Darauf folgt eine kleine, vollständige Kampagne, die externe Tester spielen. Erst wenn sie überzeugt, kommen weitere Inhalte
+dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.

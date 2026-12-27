@@ -1,7 +1,7 @@
 # World Dominion
 
 Eigenständiges Grand-Strategy-Spiel für Windows, Zeitraum 1936–2026.
-Aktueller Stand: **M0, technisches Fundament**. Es gibt noch keine Spielinhalte.
+Aktueller Stand: **M1, Weltkarte 1936**. Die Karte lässt sich ansehen, zoomen und anklicken. Spielregeln gibt es noch nicht.
 
 ## Voraussetzungen
 
@@ -27,6 +27,14 @@ godot --path src/WorldDominion.Client
 `godot` steht für die Godot-Programmdatei. Der Import ist nur beim ersten Mal nötig.
 Mit `-- --smoke-test` am Ende beendet sich das Spiel nach dem Start selbst (Exit-Code 0 oder 1).
 
+Bedienung: Mausrad zoomt, rechte oder mittlere Maustaste, Pfeiltasten und WASD verschieben, Linksklick wählt aus.
+
+## Benchmarks
+
+```
+dotnet run -c Release --project benchmarks/WorldDominion.Benchmarks -- --filter '*' --job short
+```
+
 ## Windows-Version exportieren
 
 Einmalig die Exportvorlagen für Godot 4.8 (.NET) installieren, dann:
@@ -47,6 +55,10 @@ Die CI erledigt das bei jedem Pull Request und stellt das Ergebnis als Artefakt 
 | [Roadmap](ROADMAP.md) | Meilensteine und Abnahmekriterien |
 | [Implementierungsplan](docs/implementation-plan.md) | Schritte je Meilenstein |
 | [Testplan](docs/test-plan.md) | Testarten und Zuordnung |
+| [Kartendaten](docs/map-data.md) | Aufbau der Karte, neu bauen, Vereinfachungen |
+| [Daten und Lizenzen](docs/DATA_AND_LICENSES.md) | Register aller fremden Daten und Bibliotheken |
+| [Offene Fragen](docs/OPEN_QUESTIONS.md) | Was wann zu entscheiden ist |
+| [Regeln für Agenten](AGENTS.md) | Arbeitsweise in diesem Repository |
 | [Datenbankschema](docs/database-schema.md) | Tabellen und Migrationen |
 | [Repository-Analyse](docs/repository-analysis.md) | Ausgangslage vor M0 |
 | [Änderungen](CHANGELOG.md) | Verlauf |

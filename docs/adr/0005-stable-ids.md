@@ -1,6 +1,6 @@
 # 0005: Stabile, sprechende IDs
 
-Status: Vorgeschlagen, 27.12.2026. Umsetzung in M1 mit dem ersten Datentyp, der IDs braucht.
+Status: Angenommen, 27.12.2026 (Freigabe von M0). Umgesetzt in M1.
 
 ## Kontext
 

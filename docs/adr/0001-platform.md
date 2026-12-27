@@ -1,6 +1,6 @@
 # 0001: .NET 10 LTS und Godot 4.8
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M0)
 
 ## Kontext
 

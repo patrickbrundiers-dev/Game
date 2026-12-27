@@ -6,10 +6,21 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Weltkarte vom 01.01.1936 mit 77 Ländern und 868 Provinzen, Europa im Detail
+- Zoom, Verschieben, Auswahl von Ländern und Provinzen, Infotafel
+- Stabile IDs, Weltmodell und Import des Szenarios in SQLite, Schemaversion 2
+- Befehle `build-map` und `validate-map` in MapTools
+- Benchmarks für Karte und Datenbank
+- Lizenzregister, offene Fragen und `AGENTS.md`
 - Sechs Module mit erzwungenen Grenzen und sieben Testprojekte
 - Spielzeit in Stunden von 1936 bis 2026 und deterministischer Tick-Ablauf
 - SQLite-Datenbank mit Migrationen, Schemaversion 1
-- Godot-Startbild mit Spielzeit und Schemaversion
+- Godot-Projekt mit Startablauf
 - Befehl `init-db` in MapTools
 - CI mit Tests unter Linux und Windows sowie geprüftem Windows-Export
 - Architekturübersicht, ADRs, Implementierungsplan und Testplan
+
+### Geändert
+
+- `GameBootstrapper.Start` liefert eine `GameSession`. Der `StartupReport` aus M0 entfällt.
+- Das Startbild aus M0 ist durch die Karte ersetzt.

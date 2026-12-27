@@ -1,6 +1,6 @@
 # 0004: SQLite mit nummerierten SQL-Migrationen
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M0)
 
 ## Kontext
 
