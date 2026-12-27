@@ -194,10 +194,11 @@ public static class WorldDataValidator
 
             var isMutual = treaty.Kind != TreatyKind.Guarantee;
             if (world.Treaties.Take(i).Any(other => other.Kind == treaty.Kind
+                && !(other.Until <= treaty.From) && !(treaty.Until <= other.From)
                 && ((other.First, other.Second) == (treaty.First, treaty.Second)
                     || (isMutual && (other.Second, other.First) == (treaty.First, treaty.Second)))))
             {
-                problems.Add($"{treaty} exists twice.");
+                problems.Add($"{treaty} exists twice at the same time.");
             }
         }
     }

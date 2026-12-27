@@ -196,6 +196,13 @@ public sealed record WarDeclared(
 /// <summary>A country gave up. Its provinces went to those who occupied them, the rest to the victor.</summary>
 public sealed record CountrySurrendered(GameTime Time, CountryId Country, CountryId Victor) : GameEvent(Time);
 
+/// <summary>A province changed its owner in peace, as the scenario planned it.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Province">The province.</param>
+/// <param name="From">Its former owner.</param>
+/// <param name="To">Its new owner.</param>
+public sealed record ProvinceTransferred(GameTime Time, ProvinceId Province, CountryId From, CountryId To) : GameEvent(Time);
+
 /// <summary>A country entered a war to defend another one.</summary>
 /// <param name="Time">When it happened.</param>
 /// <param name="Country">Who joined.</param>

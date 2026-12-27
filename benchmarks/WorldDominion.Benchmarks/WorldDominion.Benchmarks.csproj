@@ -13,6 +13,6 @@
     <ProjectReference Include="..\..\src\WorldDominion.Simulation\WorldDominion.Simulation.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\..\src\WorldDominion.Client\scenarios\world-1936.json" Link="world-1936.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\WorldDominion.Client\scenarios\world-1933.json" Link="world-1933.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

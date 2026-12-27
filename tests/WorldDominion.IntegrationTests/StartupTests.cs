@@ -28,6 +28,7 @@ public sealed class StartupTests : IDisposable
 
     [Theory]
     [InlineData("Berlin", 13.40, 52.52, "country.germany")]
+    [InlineData("Saarbrücken", 7.00, 49.24, "country.saar")]
     [InlineData("Breslau", 17.03, 51.11, "country.germany")]
     [InlineData("Königsberg", 20.51, 54.71, "country.germany")]
     [InlineData("Gleiwitz", 18.67, 50.29, "country.germany")]
@@ -47,7 +48,7 @@ public sealed class StartupTests : IDisposable
     [InlineData("Seoul", 126.99, 37.55, "country.japan")]
     [InlineData("Harbin", 126.64, 45.75, "country.manchukuo")]
     [InlineData("Manila", 121.00, 14.60, "country.united-states")]
-    public void Cities_belong_to_their_owner_of_1936(string city, double longitude, double latitude, string owner)
+    public void Cities_belong_to_their_owner_of_1933(string city, double longitude, double latitude, string owner)
     {
         var session = Start();
 
@@ -108,6 +109,43 @@ public sealed class StartupTests : IDisposable
                 geometry.Province != division.Location
                 && game.Execute(new MoveDivision(country.Id, division.Id, geometry.Province)) == CommandResult.Accepted));
         }
+    }
+
+    [Fact]
+    public void Game_begins_shortly_after_the_seizure_of_power_and_the_Saar_returns_in_1935()
+    {
+        var germany = new CountryId("country.germany");
+        var game = Start().StartNew(germany);
+        Assert.Equal("1933-02-01 00:00", game.CurrentTime.ToString());
+        var saar = game.FindProvince(At(7.00, 49.24))!.Value;
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1935, 3, 2, 0, 0, 0, DateTimeKind.Utc)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.Equal(germany, game.GetProvince(saar).Owner);
+        var events = game.TakeEvents();
+        var transfer = Assert.Single(events.OfType<ProvinceTransferred>());
+        Assert.Equal((new CountryId("country.saar"), "1935-03-01"), (transfer.From, transfer.Time.ToString()[..10]));
+        Assert.Empty(events.OfType<WarDeclared>());
+    }
+
+    [Fact]
+    public void The_world_still_works_in_the_year_2200()
+    {
+        var session = Start();
+        var start = session.StartNew(new CountryId("country.germany")).CreateSnapshot();
+        var game = session.Continue(start with { Time = GameTime.FromDateTime(new DateTime(2200, 1, 1)) });
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(2200, 1, 10)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.True(game.GetCountry(game.Player).Economy.DailyOutput > 0);
     }
 
     [Fact]
@@ -185,7 +223,7 @@ public sealed class StartupTests : IDisposable
     {
         var path = _directory.File("game.db");
         using var scenario = File.OpenRead(Path.Combine(
-            Path.GetDirectoryName(thisFile)!, "..", "..", "src", "WorldDominion.Client", "scenarios", "world-1936.json"));
+            Path.GetDirectoryName(thisFile)!, "..", "..", "src", "WorldDominion.Client", "scenarios", "world-1933.json"));
         return new GameBootstrapper(
             new SqliteDatabaseInitializer(path, NullLogger<SqliteDatabaseInitializer>.Instance),
             new SqliteWorldDataStore(path, NullLogger<SqliteWorldDataStore>.Instance),

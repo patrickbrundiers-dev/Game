@@ -25,15 +25,15 @@ public class MapBenchmarks
     private int[] _numbers = [];
 
     /// <summary>Which world to measure.</summary>
-    [Params("1936", "Grid")]
+    [Params("1933", "Grid")]
     public string World { get; set; } = string.Empty;
 
     [GlobalSetup]
     public void Setup()
     {
-        if (World == "1936")
+        if (World == "1933")
         {
-            using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "world-1936.json"));
+            using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "world-1933.json"));
             var world = WorldDataFile.Read(stream);
             _geometries = [.. world.Geometries];
             _owners = world.Ownerships.ToDictionary(entry => entry.Province, entry => entry.Country);

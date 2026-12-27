@@ -68,10 +68,11 @@ public static class MapBuilder
 
         var ids = parts.Keys.ToArray();
         var unknown = source.Industry.Keys.Concat(source.Populations.Keys).Concat(source.Deposits.Values.SelectMany(places => places.Keys))
+            .Concat(source.Transfers.Select(transfer => transfer.Province))
             .Except(ids.Select(id => id.Value)).ToArray();
         if (unknown.Length > 0)
         {
-            throw new MapBuildException($"Industry, population or deposits in unknown provinces: {string.Join(", ", unknown)}.");
+            throw new MapBuildException($"Industry, population, deposits or transfers in unknown provinces: {string.Join(", ", unknown)}.");
         }
 
         var rough = ids.Select(id => UnaryUnionNG.Union(parts[id].Shapes, Factory, Grid)).ToArray();
@@ -109,7 +110,10 @@ public static class MapBuilder
                 id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value), population[id.Value],
                 [.. source.Deposits.Where(deposit => deposit.Value.ContainsKey(id.Value))
                     .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)]))],
-            [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
+            [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))
+                .Concat(source.Transfers.Select(transfer =>
+                    new ProvinceOwnership(new(transfer.Province), new(transfer.Country), ParseDate(transfer.From))))
+                .OrderBy(entry => entry.Province).ThenBy(entry => entry.ValidFrom)],
             geometries,
             lakePolygons,
             SeaBuilder.Build(source.Seas, geometries),

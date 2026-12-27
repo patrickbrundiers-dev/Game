@@ -29,6 +29,7 @@ module.exports = {
   denmark: nordic(R, W), norway: nordic(R, W, N), sweden: nordic('#2a6aa8', Y), finland: nordic(W, '#23478f'), iceland: nordic(B, W, R),
   estonia: rows('#3f86c6', K, W), latvia: box(0, 0, 30, 20, '#8e2436') + box(0, 8, 30, 4, W), lithuania: rows(Y, G, R), ireland: cols(G, W, '#e88a35'),
   danzig: box(0, 0, 30, 20, R) + box(6, 10, 4, 1.4, W) + box(7.3, 8.7, 1.4, 4, W) + box(6, 15, 4, 1.4, W) + box(7.3, 13.7, 1.4, 4, W) + path('M5.5 4l1.5 2 1-2 1 2 1.5-2v3.4h-5z', Y),
+  saar: rows('#2f63ad', W, K),
   andorra: cols(B, Y, R), liechtenstein: rows(B, R) + path('M5 4l2 2 1.5-2.4L10 6l2-2v4H5z', Y), 'san-marino': rows(W, S),
   'united-states': rows(R, W, R, W, R, W, R, W, R, W, R, W, R) + box(0, 0, 13, 10.8, N) + [2, 5, 8, 11].flatMap(x => [2, 5.4, 8.8].map(y => disc(x, y, .7, W))).join(''),
   canada: corner(R) + path('M20 7h6v5q0 3-3 4-3-1-3-4z', W), mexico: cols(G, W, R) + disc(15, 10, 2, '#8a6a3a'), guatemala: cols(S, W, S),

@@ -12,7 +12,7 @@ public class SimulationEngineTests
 
         Assert.Equal(48, engine.Advance(48, TestContext.Current.CancellationToken));
 
-        Assert.Equal("1936-01-03 00:00", engine.CurrentTime.ToString());
+        Assert.Equal("1933-02-03 00:00", engine.CurrentTime.ToString());
     }
 
     [Fact]

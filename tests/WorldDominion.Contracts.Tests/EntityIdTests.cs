@@ -32,7 +32,7 @@ public class EntityIdTests
     [Fact]
     public void Game_time_converts_from_dates()
     {
-        Assert.Equal(new GameTime(25), GameTime.FromDateTime(new DateTime(1936, 1, 2, 1, 0, 0)));
-        Assert.Throws<ArgumentException>(() => GameTime.FromDateTime(new DateTime(1936, 1, 1, 0, 30, 0)));
+        Assert.Equal(new GameTime(25), GameTime.FromDateTime(new DateTime(1933, 2, 2, 1, 0, 0)));
+        Assert.Throws<ArgumentException>(() => GameTime.FromDateTime(new DateTime(1933, 2, 1, 0, 30, 0)));
     }
 }

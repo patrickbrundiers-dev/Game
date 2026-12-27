@@ -39,7 +39,9 @@ public class GameSessionTests
         var saved = game.CreateSnapshot();
 
         Assert.Equal(new GameTime(6), _session.Continue(saved).CurrentTime);
-        Assert.Throws<SaveGameException>(() => _session.Continue(saved with { ScenarioId = "scenario.other" }));
+        Assert.Throws<SaveGameException>(() => _session.Continue(saved with { Player = new("country.x") }));
+        var foreign = Assert.Throws<ForeignScenarioException>(() => _session.Continue(saved with { ScenarioId = "scenario.other" }));
+        Assert.Equal("scenario.other", foreign.ScenarioId);
     }
 
     [Fact]

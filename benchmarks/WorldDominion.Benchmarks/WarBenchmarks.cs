@@ -19,7 +19,7 @@ public class WarBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "world-1936.json"));
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "world-1933.json"));
         _world = WorldDataFile.Read(stream);
         var game = new GameSimulation(_world, new CountryId("country.poland"));
         var earliest = GameTime.FromDateTime(new DateTime(1938, 1, 1, 0, 0, 0, DateTimeKind.Utc));

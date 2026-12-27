@@ -55,7 +55,10 @@ public sealed record FactoryDefinition(int Cost, IReadOnlyList<GoodAmount> Mater
 public sealed record ProvinceDefinition(
     ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits);
 
-/// <summary>From <paramref name="ValidFrom"/> on, the province belongs to the country, until a later entry replaces it.</summary>
+/// <summary>
+/// From <paramref name="ValidFrom"/> on, the province belongs to the country, until a later entry replaces it. Entries after the
+/// start are plans: they come true only if the owner before them still holds the province in peace.
+/// </summary>
 /// <param name="Province">The province.</param>
 /// <param name="Country">Its owner.</param>
 /// <param name="ValidFrom">Start of the ownership.</param>
@@ -105,7 +108,7 @@ public sealed record SeaZoneDefinition(
 public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOnlyList<ProvinceId> Guards);
 
 /// <summary>Everything a scenario defines about the world. Lists are sorted by ID unless told otherwise.</summary>
-/// <param name="ScenarioId">Stable ID, for example <c>scenario.world-1936</c>.</param>
+/// <param name="ScenarioId">Stable ID, for example <c>scenario.world-1933</c>.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="StartTime">Where the game begins.</param>
 /// <param name="Countries">All countries.</param>

@@ -33,7 +33,7 @@ public class WorldDataFileTests
     [InlineData("#ff0000", "red")]
     [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
-    [InlineData("\"from\":\"1936-01-01\"", "\"from\":\"1.1.1936\"")]
+    [InlineData("\"from\":\"1933-02-01\"", "\"from\":\"1.2.1933\"")]
     [InlineData("\"polygons\":[[[", "\"polygons\":[[[1,")]
     public void Wrong_values_are_reported(string original, string replacement)
     {

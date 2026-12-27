@@ -53,7 +53,7 @@ public partial class GameMenu : PanelContainer
         var halves = new HBoxContainer();
         halves.AddThemeConstantOverride("separation", 24);
         column.AddChild(halves);
-        _countries = AddHalf(halves, "Neues Spiel 1936");
+        _countries = AddHalf(halves, "Neues Spiel 1933");
         var right = AddHalf(halves, "Spielstände");
         _saveRow = new HBoxContainer();
         right.AddChild(_saveRow);

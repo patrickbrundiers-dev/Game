@@ -36,7 +36,7 @@ internal sealed class AiSystem(
     /// <summary>Scale for comparing divisions by strength and price.</summary>
     private const long Precision = 1_000_000_000;
 
-    /// <summary>A country arms this long before the first of its aims.</summary>
+    /// <summary>A country arms this long before the first of its aims, or before it looks for victims of its own.</summary>
     private const int ArmingDays = 4 * 365;
 
     /// <summary>Share of construction while divisions are wanted as well.</summary>
@@ -90,8 +90,7 @@ internal sealed class AiSystem(
         var theaters = Fronts.FindTheaters(state, country.Id);
         CountryId[] borders = [.. theaters.SelectMany(theater => theater.Neighbours).Distinct().Order()];
         var ownGoals = goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
-        var hasPlans = country.Ai.Aggression > 0
-            || ownGoals.Any(goal => goal.From.HoursSinceStart - time.HoursSinceStart < ArmingDays * HoursPerDay);
+        var hasPlans = (country.Ai.Aggression > 0 && IsNear(country.Ai.ExpansionFrom, time)) || ownGoals.Any(goal => IsNear(goal.From, time));
         LeadEconomy(country.Id, index, hasPlans || IsWeakerThan(country.Id, borders, HopelessPowerPercent), enemies.Length > 0);
         if (hasPlans || enemies.Length > 0 || IsWeakerThan(country.Id, borders, DefensivePowerPercent))
         {
@@ -127,6 +126,8 @@ internal sealed class AiSystem(
         SetOrders(country.Id);
         navy.Act(country.Id, time, index, theaters);
     }
+
+    private static bool IsNear(GameTime plan, GameTime now) => plan.HoursSinceStart - now.HoursSinceStart < ArmingDays * HoursPerDay;
 
     /// <summary>Chooses the mode of the economy and builds factories where industry is strongest. During a war everything goes to the troops.</summary>
     private void LeadEconomy(CountryId country, int index, bool arms, bool atWar)

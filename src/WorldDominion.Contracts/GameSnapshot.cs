@@ -36,7 +36,7 @@ public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
 
 /// <summary>Who owns a province now, and whose troops hold it.</summary>
 /// <param name="Province">The province.</param>
-/// <param name="Country">Its owner under law. It changes only when a country gives up.</param>
+/// <param name="Country">Its owner under law. It changes when a country gives up, in a peace and through transfers of the scenario.</param>
 /// <param name="Controller">Who holds it. During a war this can be an enemy of the owner.</param>
 public readonly record struct ProvinceOwner(ProvinceId Province, CountryId Country, CountryId Controller)
 {
