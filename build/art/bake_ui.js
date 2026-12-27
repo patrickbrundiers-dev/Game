@@ -93,7 +93,8 @@ const icons = {
   await draw('units/battle_good', badge('#8fd66d', '#2b6a1f'), 2);
   await draw('units/battle_bad', badge('#f08063', '#8d1d10'), 2);
   await draw('units/battle_other', badge('#c5c8c4', '#5b605d'), 2);
-  for (const symbol of [['Infantry', 'infanterie'], ['Mountain', 'gebirge'], ['Cavalry', 'kavallerie'], ['Armor', 'panzer'], ['Ship', 'schlachtschiff']]) {
+  for (const symbol of [['Infantry', 'infanterie'], ['Mountain', 'gebirge'], ['Cavalry', 'kavallerie'], ['Armor', 'panzer'], ['Ship', 'schlachtschiff'],
+    ['Carrier', 'traeger'], ['Motorized', 'lastwagen'], ['Missile', 'rakete'], ['Drone', 'drohne'], ['Laser', 'laser'], ['Walker', 'laeufer']]) {
     const data = fs.readFileSync(`${symbols}/${symbol[1]}.png`).toString('base64');
     await draw(`units/symbol_${symbol[0]}`, `<img width="120" height="73" src="data:image/png;base64,${data}" style="filter:brightness(1.22) drop-shadow(0 2px 1px #000b)">`, 2);
     await draw(`units/symbol_${symbol[0]}_small`, `<img width="60" height="37" src="data:image/png;base64,${data}" style="filter:brightness(1.55) drop-shadow(0 1px 1px #000)">`, 2);
