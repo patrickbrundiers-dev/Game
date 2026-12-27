@@ -67,6 +67,12 @@ public static class MapBuilder
         cancellationToken.ThrowIfCancellationRequested();
 
         var ids = parts.Keys.ToArray();
+        var unknown = source.Industry.Keys.Except(ids.Select(id => id.Value)).ToArray();
+        if (unknown.Length > 0)
+        {
+            throw new MapBuildException($"Industry in unknown provinces: {string.Join(", ", unknown)}.");
+        }
+
         var rough = ids.Select(id => UnaryUnionNG.Union(parts[id].Shapes, Factory, Grid)).ToArray();
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -88,23 +94,43 @@ public static class MapBuilder
             throw new MapBuildException("The simplified provinces overlap or have gaps.");
         }
 
-        var start = GameTime.FromDateTime(
-            DateTime.ParseExact(source.StartDate, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+        var start = ParseDate(source.StartDate);
         var geometries = ids.Select((id, i) => new ProvinceGeometry(id, ToPolygons(simple[i]))).ToArray();
         log.WriteLine($"{geometries.Sum(CountPoints)} points after simplification.");
         return new WorldData(
             source.Id,
             source.Name,
             start,
-            [.. source.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
-            [.. ids.Select((id, i) => new ProvinceDefinition(id, parts[id].Name, AreaOf(clean[i])))],
+            [.. source.Countries.Select(country => ToDefinition(country, start, FindCapitalProvince(country)))
+                .OrderBy(country => country.Id)],
+            [.. ids.Select((id, i) => new ProvinceDefinition(
+                id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value)))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
             geometries,
             lakePolygons,
-            [.. source.UnitTypes.Select(type => new UnitTypeDefinition(new(type.Id), type.Name, type.Symbol, type.KilometresPerDay))
+            [.. source.UnitTypes.Select(type => new UnitTypeDefinition(
+                    new(type.Id),
+                    type.Name,
+                    type.Symbol,
+                    type.KilometresPerDay,
+                    type.Attack,
+                    type.Defense,
+                    type.Cost,
+                    type.DivisionName,
+                    type.DivisionShortName))
                 .OrderBy(type => type.Id)],
             [.. source.Divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))]);
+
+        // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
+        ProvinceId FindCapitalProvince(SourceCountry country)
+        {
+            var capital = Factory.CreatePoint(new Coordinate(country.Capital.Longitude, country.Capital.Latitude));
+            var own = Enumerable.Range(0, ids.Length).Where(i => parts[ids[i]].Country.Value == country.Id).ToArray();
+            return own.Length > 0
+                ? ids[own.MinBy(i => clean[i].Distance(capital))]
+                : throw new MapBuildException($"{country.Id} has no provinces.");
+        }
     }
 
     private sealed record Area(string Iso, string Country, string Region, string? Name, Geometry Shape);
@@ -330,14 +356,19 @@ public static class MapBuilder
         return Math.Max(1, (int)Math.Round(area));
     }
 
-    private static CountryDefinition ToDefinition(SourceCountry country) => new(
+    private static CountryDefinition ToDefinition(SourceCountry country, GameTime start, ProvinceId capital) => new(
         new(country.Id),
         country.Name,
         country.OfficialName,
         country.Government,
         country.Capital,
         int.Parse(country.Color.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture),
-        country.Playable);
+        country.Playable,
+        capital,
+        new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)));
+
+    private static GameTime ParseDate(string text) =>
+        GameTime.FromDateTime(DateTime.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));
 
     /// <summary>Turns a code of the source data into the last part of an ID.</summary>
     private static string Slug(string code)
