@@ -1,0 +1,188 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Infrastructure.Scenarios;
+
+/// <summary>
+/// Reads and writes scenario files. The format is JSON with one entry per line, so that changes stay reviewable.
+/// Rings are flat number lists: longitude, latitude, longitude, latitude and so on.
+/// </summary>
+public static class WorldDataFile
+{
+    /// <summary>Version of the file format.</summary>
+    public const int FormatVersion = 1;
+
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+    };
+
+    private sealed record FileModel(
+        int FormatVersion,
+        string Id,
+        string Name,
+        string StartDate,
+        IReadOnlyList<CountryModel> Countries,
+        IReadOnlyList<ProvinceModel> Provinces,
+        IReadOnlyList<IReadOnlyList<int[]>> Lakes);
+
+    private sealed record CountryModel(
+        string Id,
+        string Name,
+        string OfficialName,
+        string Government,
+        CapitalDefinition Capital,
+        string Color,
+        bool Playable);
+
+    private sealed record ProvinceModel(
+        string Id,
+        string Name,
+        int Area,
+        IReadOnlyList<OwnerModel> Owners,
+        IReadOnlyList<IReadOnlyList<int[]>> Polygons);
+
+    private sealed record OwnerModel(string Country, string From);
+
+    /// <summary>Reads and validates a scenario.</summary>
+    /// <exception cref="WorldDataException">The file is damaged or contradicts itself.</exception>
+    public static WorldData Read(Stream stream)
+    {
+        WorldData world;
+        try
+        {
+            var file = JsonSerializer.Deserialize<FileModel>(stream, Options)
+                ?? throw new WorldDataException("The scenario file is empty.");
+            if (file.FormatVersion != FormatVersion)
+            {
+                throw new WorldDataException(
+                    $"The scenario file has format {file.FormatVersion}, but this game reads format {FormatVersion}.");
+            }
+
+            world = ToWorldData(file);
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException or FormatException)
+        {
+            throw new WorldDataException($"The scenario file is damaged: {exception.Message}", exception);
+        }
+
+        WorldDataValidator.Validate(world);
+        return world;
+    }
+
+    /// <summary>Validates a scenario and writes it. Equal data always gives identical bytes.</summary>
+    public static void Write(Stream stream, WorldData world)
+    {
+        WorldDataValidator.Validate(world);
+        using var writer = new StreamWriter(stream, leaveOpen: true) { NewLine = "\n" };
+        writer.WriteLine("{");
+        writer.WriteLine($"\"formatVersion\":{FormatVersion},");
+        writer.WriteLine($"\"id\":{Json(world.ScenarioId)},");
+        writer.WriteLine($"\"name\":{Json(world.Name)},");
+        writer.WriteLine($"\"startDate\":{Json(FormatDate(world.StartTime))},");
+        WriteList(writer, "countries", world.Countries.OrderBy(country => country.Id).Select(ToModel));
+        writer.WriteLine(",");
+
+        var geometries = world.Geometries.ToDictionary(geometry => geometry.Province);
+        var owners = world.Ownerships.ToLookup(entry => entry.Province);
+        WriteList(writer, "provinces", world.Provinces.OrderBy(province => province.Id)
+            .Select(province => ToModel(province, owners[province.Id], geometries[province.Id])));
+        writer.WriteLine(",");
+        WriteList(writer, "lakes", world.Lakes.Select(ToModel));
+        writer.WriteLine();
+        writer.WriteLine("}");
+    }
+
+    private static void WriteList<T>(StreamWriter writer, string name, IEnumerable<T> items)
+    {
+        writer.WriteLine($"\"{name}\":[");
+        writer.WriteLine(string.Join(",\n", items.Select(Json)));
+        writer.Write("]");
+    }
+
+    private static string Json<T>(T value) => JsonSerializer.Serialize(value, Options);
+
+    private static WorldData ToWorldData(FileModel file) => new(
+        file.Id,
+        file.Name,
+        ParseDate(file.StartDate),
+        [.. file.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
+        [.. file.Provinces.Select(province => new ProvinceDefinition(new(province.Id), province.Name, province.Area))
+            .OrderBy(province => province.Id)],
+        [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
+                new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
+            .OrderBy(entry => entry.Province).ThenBy(entry => entry.ValidFrom)],
+        [.. file.Provinces.Select(province => new ProvinceGeometry(
+                new(province.Id),
+                [.. province.Polygons.Select(ToPolygon)]))
+            .OrderBy(geometry => geometry.Province)],
+        [.. file.Lakes.Select(ToPolygon)]);
+
+    private static CountryDefinition ToDefinition(CountryModel country) => new(
+        new(country.Id),
+        country.Name,
+        country.OfficialName,
+        country.Government,
+        country.Capital,
+        country.Color is ['#', _, _, _, _, _, _]
+            ? int.Parse(country.Color.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)
+            : throw new FormatException($"'{country.Color}' is not a colour of the form #rrggbb."),
+        country.Playable);
+
+    private static CountryModel ToModel(CountryDefinition country) => new(
+        country.Id.Value,
+        country.Name,
+        country.OfficialName,
+        country.Government,
+        country.Capital,
+        $"#{country.ColorRgb:x6}",
+        country.Playable);
+
+    private static ProvinceModel ToModel(
+        ProvinceDefinition province,
+        IEnumerable<ProvinceOwnership> owners,
+        ProvinceGeometry geometry) => new(
+        province.Id.Value,
+        province.Name,
+        province.AreaSquareKilometres,
+        [.. owners.OrderBy(entry => entry.ValidFrom)
+            .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],
+        [.. geometry.Polygons.Select(ToModel)]);
+
+    private static IReadOnlyList<int[]> ToModel(MapPolygon polygon) =>
+        [Flatten(polygon.Shell), .. polygon.Holes.Select(Flatten)];
+
+    private static MapPolygon ToPolygon(IReadOnlyList<int[]> rings) => rings.Count > 0
+        ? new MapPolygon(ToRing(rings[0]), [.. rings.Skip(1).Select(ToRing)])
+        : throw new FormatException("A polygon has no rings.");
+
+    private static GeoPoint[] ToRing(int[] numbers)
+    {
+        if (numbers.Length % 2 != 0)
+        {
+            throw new FormatException("A ring has a longitude without a latitude.");
+        }
+
+        var ring = new GeoPoint[numbers.Length / 2];
+        for (var i = 0; i < ring.Length; i++)
+        {
+            ring[i] = new GeoPoint(numbers[2 * i], numbers[(2 * i) + 1]);
+        }
+
+        return ring;
+    }
+
+    private static int[] Flatten(IReadOnlyList<GeoPoint> ring) =>
+        [.. ring.SelectMany(point => new[] { point.Longitude, point.Latitude })];
+
+    private static GameTime ParseDate(string text) => GameTime.FromDateTime(
+        DateTime.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+
+    private static string FormatDate(GameTime time) =>
+        time.ToDateTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
