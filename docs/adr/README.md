@@ -30,3 +30,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0023](0023-air-force.md) | Luftwaffe: Geschwader, Flugplätze, Aufgaben, Bomben |
 | [0024](0024-population-and-money.md) | Einwohner je Provinz, Wachstumsregionen, Ausgaben für Soziales und Wissenschaft |
 | [0025](0025-land-weather-fortifications.md) | Gelände, Wetter im Jahresgang, Flüsse, Festungen, Schwerpunkt der KI |
+| [0026](0026-peace-conference.md) | Friedenskonferenz, Zahlungen, Abrüstung, Ländervergleich |

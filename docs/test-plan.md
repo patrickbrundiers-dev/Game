@@ -34,6 +34,7 @@ und wird über den Smoke-Test geprüft.
 | Luftwaffe | M11 | Verlegen, Platz auf Flugplätzen, Aufgaben, Reichweite, Erdkampf, Bomben und Reparatur, Abfangen, Begleitschutz, Angriff auf Schiffe, verlorene Flugplätze, Treibstoff, KI, gleicher Verlauf nach dem Laden, ältere Spielstände |
 | Einwohner und Geld | M12 | Wachstum, Übergang zwischen Jahren, Besatzung, Gefallene, Platz für Fabriken, Ausgaben und Wirkung, leere Kasse, KI, gleicher Verlauf nach dem Laden, ältere Spielstände, fehlerhafte Daten |
 | Gelände, Wetter, Festungen | M13 | Abzüge und Deckel, Marschdauer und Wegsuche, Jahresgang, Erholung, Flüsse, Bau, Eroberung, KI, Schwerpunkt, Sold vor Einkauf, fehlender Treibstoff, bekannte Orte der echten Karte, gleicher Verlauf nach dem Laden, fehlerhafte Daten |
+| Friedenskonferenz, Ländervergleich | M14 | Frist, Verteilung, erlaubte Empfänger, Hauptstadt, Befreiung, Zahlungen, Abrüstung, Ende der Pflichten, KI, Entwurf des Spielers, gleicher Verlauf nach dem Laden, fehlerhafte Spielstände, Zahlen der Tabelle |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln

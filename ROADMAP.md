@@ -18,8 +18,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Freigegeben, [Bericht](docs/reports/M10.md) |
 | M11 | Luftwaffe: Jäger, Schlachtflugzeuge, Bomber, Flugplätze und Flugzeuge im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M11.md) |
 | M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Freigegeben, [Bericht](docs/reports/M12.md) |
-| M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Wartet auf Freigabe, [Bericht](docs/reports/M13.md) |
-| M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Geplant |
+| M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Freigegeben, [Bericht](docs/reports/M13.md) |
+| M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Wartet auf Freigabe, [Bericht](docs/reports/M14.md) |
 | M15 | Ereignisse mit Auswahl und Weltzeitung | Geplant |
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Geplant |
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Geplant, eher groß |
@@ -189,3 +189,12 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Frankreich gibt 1940 in allen sechs Durchläufen gegenüber Deutschland auf
 - [x] Ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M14
+
+- [x] Der Sieger verteilt Provinzen auf der Karte, auch an Verbündete und befreite Länder
+- [x] Zahlungen und Abrüstung wirken und enden nach zehn Jahren oder mit einem neuen Krieg
+- [x] Der Computer entscheidet mit demselben Befehl
+- [x] Eine sortierbare Tabelle vergleicht alle Länder
+- [x] Offene Konferenzen und Pflichten werden gespeichert, ältere Spielstände laufen weiter
+- [ ] Exportierte Windows-Version startet in der CI
