@@ -19,6 +19,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Startdatum | 1. Februar 1933, kurz nach der Machtübernahme, [ADR 0020](adr/0020-start-1933.md) |
 | Enddatum | Offen gelassen, [ADR 0020](adr/0020-start-1933.md) |
 | Forschung | Technologiebaum bis ins Jahr 2200 mit Entwicklungen einzelner Länder, [ADR 0021](adr/0021-research.md) |
+| Ziele der KI nach dem Zweiten Weltkrieg | Rivalen, Bündnisse, Kriegsgründe und Unruhe, [ADR 0022](adr/0022-world-order.md) |
 | Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
@@ -31,9 +32,10 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 
 ## Für die Zeit nach dem Prototyp
 
-- Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
+- Bedingte Verträge, Bitte des Spielers um Hilfe bei eigenen Angriffen
 - Wissen tauschen, stehlen oder mit einem Land erobern
-- Kriege nach etwa 1960: Die KI hat dann keine Kriegsziele mehr, und Geld sammelt sich an.
+- Geld sammelt sich bei großen Ländern an.
+- Neue Staaten aus Kolonien, Weltanschauung als Teil des Verhältnisses
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.

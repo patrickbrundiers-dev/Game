@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiNavy navy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private const int HoursPerDay = 24;
 
@@ -69,6 +69,7 @@ internal sealed class AiSystem(
 
     public void Tick(GameTime time)
     {
+        strategy.Begin();
         for (var i = (int)(time.HoursSinceStart % HoursPerDay); i < state.World.Countries.Count; i += HoursPerDay)
         {
             var country = state.World.Countries[i];
@@ -92,14 +93,18 @@ internal sealed class AiSystem(
 
         var theaters = Fronts.FindTheaters(state, country.Id);
         CountryId[] borders = [.. theaters.SelectMany(theater => theater.Neighbours).Distinct().Order()];
-        var ownGoals = goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
-        var hasPlans = (country.Ai.Aggression > 0 && IsNear(country.Ai.ExpansionFrom, time)) || ownGoals.Any(goal => IsNear(goal.From, time));
+
+        // Later on, countries follow their own strategy instead of the plans of the scenario.
+        var ownGoals = strategy.IsActive ? [] : goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
+        var hasPlans = (country.Ai.Aggression > 0 && IsNear(country.Ai.ExpansionFrom, time)) || ownGoals.Any(goal => IsNear(goal.From, time))
+            || strategy.WantsArms(country.Id);
         LeadEconomy(country.Id, index, hasPlans || IsWeakerThan(country.Id, borders, HopelessPowerPercent), enemies.Length > 0);
         if (hasPlans || enemies.Length > 0 || IsWeakerThan(country.Id, borders, DefensivePowerPercent))
         {
             Produce(country.Id, index, budget, enemies.Length > 0);
         }
 
+        strategy.Act(country, time, index, borders);
         if (army.Count == 0)
         {
             return;
@@ -112,6 +117,7 @@ internal sealed class AiSystem(
         if (ownGoals.Length == 0
             && !enemies.Intersect(borders).Any()
             && country.Ai.Aggression > 0
+            && !strategy.IsTired(country.Id)
             && time >= country.Ai.ExpansionFrom
             && ((time.HoursSinceStart / HoursPerDay) + index) % WarPlanDays == 0)
         {
@@ -239,6 +245,7 @@ internal sealed class AiSystem(
     {
         var victim = Fronts.FindNeighboursOfMainland(state, country)
             .Where(other => !state.IsAtWar(country.Id, other) && !state.Relations.IsBound(country.Id, other))
+            .Where(other => !strategy.HasFoughtRecently(country.Id, other))
             .Where(other => SideAgainst(country.Id, other) * 100
                 >= SideOf(other, country.Id) * (CautiousAdvantage - country.Ai.Aggression))
             .Select(other => (Country: other, economy.GetBudget(other).Industry))

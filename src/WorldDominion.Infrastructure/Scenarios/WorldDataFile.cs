@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 7;
+    public const int FormatVersion = 8;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -40,7 +40,10 @@ public static class WorldDataFile
         IReadOnlyList<DivisionModel> Divisions,
         IReadOnlyList<TreatyModel> Treaties,
         IReadOnlyList<GoalModel> Goals,
-        IReadOnlyList<TechnologyModel> Technologies);
+        IReadOnlyList<TechnologyModel> Technologies,
+        OrderModel? Order);
+
+    private sealed record OrderModel(string From, int GreatPowers);
 
     private sealed record TechnologyModel(
         string Id,
@@ -231,7 +234,8 @@ public static class WorldDataFile
             [.. technology.Effects.Select(effect => new EffectModel(effect.Kind, effect.Units, effect.Percent))],
             [.. technology.Origins.Select(origin => new OriginModel(origin.Country.Value, origin.Year))],
             technology.IsNational)));
-        writer.WriteLine();
+        writer.WriteLine(",");
+        writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)}");
         writer.WriteLine("}");
     }
 
@@ -313,7 +317,8 @@ public static class WorldDataFile
             [.. technology.Requires.Select(required => new TechnologyId(required))],
             [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
             [.. technology.Origins.Select(origin => new TechnologyOrigin(new(origin.Country), origin.Year))],
-            technology.National))]);
+            technology.National))],
+        file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
         new(country.Id),

@@ -28,6 +28,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `treaties` | Verträge: `alliance`, `guarantee` (der erste garantiert den zweiten) oder `nonAggression`, mit `from` und `until`. Ohne `from` gelten sie von Beginn an. |
 | `transfers` | Provinzen, die an einem Tag im Frieden den Besitzer wechseln. Es geschieht nur, wenn der bisherige Besitzer sie dann noch hält. |
 | `goals` | Wen die KI eines Landes ab wann erobern will |
+| `order` | Ab wann Länder statt dieser Pläne eigene Ziele verfolgen (`from`) und wie viele Großmächte es gibt (`greatPowers`). Darf `null` sein |
 | `industry` | Fabriken je Provinz |
 | `populations` | Einwohner in Tausend für einzelne Provinzen, vor allem Kolonien. Auf die übrigen verteilen sich die Einwohner des Landes nach Fläche und Fabriken. |
 | `goods` | Güter mit Preis (nur Rohstoffe), Arbeit und Vorprodukten |

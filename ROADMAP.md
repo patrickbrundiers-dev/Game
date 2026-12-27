@@ -14,7 +14,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Freigegeben, [Bericht](docs/reports/M6.md) |
 | M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Freigegeben, [Bericht](docs/reports/M7.md) |
 | M8 | Start am 1. Februar 1933 statt 1936, kein festes Enddatum | Freigegeben, [Bericht](docs/reports/M8.md) |
-| M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Wartet auf Freigabe, [Bericht](docs/reports/M9.md) |
+| M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Freigegeben, [Bericht](docs/reports/M9.md) |
+| M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Wartet auf Freigabe, [Bericht](docs/reports/M10.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -133,4 +134,14 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Technologien wirken auf Truppen, Industrie, Förderung und Bau und schalten neue Truppentypen frei
 - [x] Ältere Spielstände mit Start 1933 laufen weiter
 - [x] Bis Herbst 1939 bleibt der Verlauf ohne Eingriff nah an der Geschichte, geprüft in drei Durchläufen
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M10
+
+- [x] Länder haben ab 1946 Rivalen, Bündnisse und Kriegsgründe, die aus der Lage folgen
+- [x] In drei Durchläufen bis zum Jahr 2200 gibt es auch nach 1960 Kriege, Friedensschlüsse und wechselnde Bündnisse
+- [x] Der Spieler sieht, was andere Länder von ihm halten und warum
+- [x] Besetzte Länder können wieder unabhängig werden, der Spieler kann es mit Truppen verhindern
+- [x] Verlauf bis 1941 ohne Eingriff wie in M9, geprüft in drei Durchläufen
+- [x] Ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

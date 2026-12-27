@@ -80,7 +80,8 @@ internal static class TestWorld
             new(Optics, "Optik", "Glas.", ResearchBranch.Weapons, 1933, 200, [Steam],
                 [new(ResearchEffectKind.Defense, null, 5), new(ResearchEffectKind.Attack, UnitClass.Infantry, 10)], [new(Blue, 1931)]),
             new(Laser, "Laser", "Licht.", ResearchBranch.Weapons, 1961, 900, [Optics, Steam], [new(ResearchEffectKind.Research, null, 20)], [new(Red, 1960)], IsNational: true),
-        ]);
+        ],
+        new WorldOrder(new(8760), 2));
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

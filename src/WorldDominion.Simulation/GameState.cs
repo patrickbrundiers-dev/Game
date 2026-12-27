@@ -1,3 +1,4 @@
+using System.Globalization;
 using WorldDominion.Contracts;
 
 namespace WorldDominion.Simulation;
@@ -35,6 +36,9 @@ internal sealed class GameState(
     /// <summary>Going aboard or ashore takes a day.</summary>
     private const int HarbourHours = 24;
 
+    /// <summary>New divisions are numbered from here, so that they never share a name with those of the scenario.</summary>
+    private const int FirstNewNumber = 101;
+
     private readonly List<Division>[] _byPlace = [.. Enumerable.Range(0, graph.Provinces + graph.SeaZones).Select(_ => new List<Division>())];
     private readonly Dictionary<CountryId, List<Division>> _byOwner = world.Countries.ToDictionary(country => country.Id, _ => new List<Division>());
     private readonly Dictionary<DivisionId, Division> _byId = [];
@@ -49,6 +53,12 @@ internal sealed class GameState(
 
     /// <summary>Who is at war, allied or bound by a treaty. Changes that need consequences go through <see cref="DiplomacyRules"/>.</summary>
     public Diplomacy Relations { get; } = relations;
+
+    /// <summary>What countries remember about each other.</summary>
+    public MemoryBook Memories { get; } = new(world);
+
+    /// <summary>How restive conquered countries are, by the number of the country. See <see cref="Contracts.Unrest"/>.</summary>
+    public int[] Unrest { get; } = new int[world.Countries.Count];
 
     /// <summary>Who controls the sea.</summary>
     public SeaMap Seas => _seaMap ??= new SeaMap(this);
@@ -175,6 +185,18 @@ internal sealed class GameState(
         Insert(_byOwner[division.Owner], division);
         Insert(_byPlace[division.Location], division);
         return true;
+    }
+
+    /// <summary>Raises a new division with the next free number and name.</summary>
+    public Division Form(CountryId country, UnitTypeDefinition type, int place)
+    {
+        var index = World.IndexOf(country);
+        var number = (FirstNewNumber + Economies[index].FormedDivisions++).ToString(CultureInfo.InvariantCulture);
+        var division = new Division(
+            NextDivision, $"{number}. {type.DivisionName}", $"{number}. {type.DivisionShortName}", type, country, place, Research[index]);
+        NextDivision = new DivisionId(NextDivision.Value + 1);
+        TryAdd(division);
+        return division;
     }
 
     public void Remove(Division division)

@@ -24,6 +24,7 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceDivision> Divisions,
     IReadOnlyList<SourceTreaty> Treaties,
     IReadOnlyList<SourceGoal> Goals,
+    SourceOrder? Order,
     IReadOnlyList<SourceRule> Rules,
     IReadOnlyList<SourceOverride> Overrides,
     IReadOnlyList<SourceCut> Cuts,
@@ -43,7 +44,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 8;
+    private const int SupportedFormat = 9;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -131,6 +132,8 @@ internal sealed record SourceDivision(string Name, string ShortName, string Type
 internal sealed record SourceTreaty(TreatyKind Kind, string First, string Second, string? From = null, string? Until = null);
 
 /// <summary>A country that the computer wants to conquer from a certain day on.</summary>
+internal sealed record SourceOrder(string From, int GreatPowers);
+
 internal sealed record SourceGoal(string Country, string Target, string From);
 
 /// <summary>A province that gets another owner on a certain day, if its owner still holds it in peace.</summary>

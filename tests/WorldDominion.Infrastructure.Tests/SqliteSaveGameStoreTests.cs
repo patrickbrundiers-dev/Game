@@ -49,7 +49,13 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         [
             new(TestWorld.Blue, false, [TestWorld.Steam], [new(TestWorld.Optics, 5_000_000_000)], [TestWorld.Optics, TestWorld.Laser]),
             new(TestWorld.Red, true, [], [], []),
-        ]);
+        ],
+        [
+            new(TestWorld.Blue, TestWorld.Red, MemoryKind.Attacked, new(1000)),
+            new(TestWorld.Blue, TestWorld.Red, MemoryKind.Fought, new(900)),
+            new(TestWorld.Red, TestWorld.Blue, MemoryKind.Helped, new(800)),
+        ],
+        [new(new("country.a"), 700)]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;

@@ -45,7 +45,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "world_order", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -231,7 +231,11 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     [.. requirements[row.GetString(0)]],
                     [.. effects[row.GetString(0)]],
                     [.. origins[row.GetString(0)]],
-                    row.GetBoolean(6))));
+                    row.GetBoolean(6))),
+            Query(
+                connection,
+                "SELECT from_hour, great_powers FROM world_order;",
+                row => new WorldOrder(new GameTime(row.GetInt64(0)), row.GetInt32(1))).SingleOrDefault());
     }
 
     private static void InsertAll(
@@ -370,6 +374,15 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             transaction,
             "INSERT INTO war_goal (position, country_id, target_id, from_hour) VALUES ($0, $1, $2, $3);",
             world.Goals.Select((goal, i) => new object[] { i, goal.Country.Value, goal.Target.Value, goal.From.HoursSinceStart }));
+        if (world.Order is { } order)
+        {
+            Execute(
+                connection,
+                transaction,
+                "INSERT INTO world_order (id, from_hour, great_powers) VALUES (1, $0, $1);",
+                [order.From.HoursSinceStart, order.GreatPowers]);
+        }
+
         Execute(
             connection,
             transaction,

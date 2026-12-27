@@ -36,6 +36,21 @@ internal static class SnapshotReader
                 $"{offer}");
         }
 
+        foreach (var memory in snapshot.Memories)
+        {
+            Check(
+                Enum.IsDefined(memory.Kind) && state.World.Exists(memory.Holder) && state.World.Exists(memory.About)
+                && memory.Holder != memory.About && memory.Since <= snapshot.Time,
+                $"{memory}");
+            state.Memories.Add(memory);
+        }
+
+        foreach (var (country, points) in snapshot.Unrest)
+        {
+            Check(state.World.Exists(country) && points is >= 0 and <= Unrest.Full, $"Unrest in {country}");
+            state.Unrest[state.World.IndexOf(country)] = points;
+        }
+
         foreach (var saved in snapshot.ArmyGroups)
         {
             var group = new ArmyGroup(saved.Id, saved.Owner, saved.Number) { Order = saved.Order, Target = saved.Target };

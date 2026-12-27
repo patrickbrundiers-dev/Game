@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "id": "scenario.world-1933",
   "name": "Welt 1933",
   "startDate": "1933-02-01",
@@ -1939,6 +1939,7 @@
     {"kind": "alliance", "first": "country.germany", "second": "country.bulgaria", "from": "1941-03-01"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.japan", "from": "1941-04-13", "until": "1945-08-08"}
   ],
+  "order": { "from": "1946-01-01", "greatPowers": 6 },
   "goals": [
     {"country": "country.italy", "target": "country.ethiopia", "from": "1935-10-03"},
     {"country": "country.japan", "target": "country.china", "from": "1937-07-07"},

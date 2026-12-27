@@ -1,6 +1,6 @@
 # 0021: Forschung, Technologiebaum bis 2200, Modernisierung
 
-Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0015](0015-army-groups-and-ai.md) und
+Status: Angenommen, 27.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0015](0015-army-groups-and-ai.md) und
 [ADR 0017](0017-economy.md).
 
 ## Entscheidung
