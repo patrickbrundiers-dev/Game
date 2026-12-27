@@ -213,7 +213,8 @@ public partial class CountryPanel : PanelContainer
 
         // Whatever has a successor that the country can raise is out of date.
         UnitTypeDefinition[] types = [.. session.UnitTypes.Where(type =>
-            session.CanRaise(type.Id) && !(type.Successor is { } next && session.CanRaise(next)))];
+            session.CanRaise(type.Id) && !(type.Successor is { } next && session.CanRaise(next)))
+            .OrderBy(type => type.IsAir ? 2 : type.IsNaval ? 1 : 0)];
         if (!types.Select(type => type.Id).SequenceEqual(_typeIds))
         {
             _typeIds = [.. types.Select(type => type.Id)];

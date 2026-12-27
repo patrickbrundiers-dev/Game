@@ -100,7 +100,7 @@ internal sealed class AiAirForce(GameState state, AirSystem air, Func<GameComman
         state.Graph.GetDirectDistance(airfield, place) <= wing.Type.Range * WantedRangePercent / 100;
 
     /// <summary>
-    /// The province at the enemy where most own troops are. Without a border it is the coast that is nearest to the enemy's capital.
+    /// The province at the enemy where most troops of the own side are. Without a border it is the coast that is nearest to the enemy's capital.
     /// </summary>
     private int? FindFront(CountryId country)
     {
@@ -110,8 +110,9 @@ internal sealed class AiAirForce(GameState state, AirSystem air, Func<GameComman
             if (state.IsFriendly(country, province)
                 && state.Graph.GetNeighbours(province).Any(link => state.IsAtWar(country, state.World.GetController(link.Province))))
             {
-                var troops = state.DivisionsIn(province).Count(division => division.Type.IsLand
-                    && (division.Owner == country || state.IsAllied(country, division.Owner)));
+                // An ally that stays out of the war has troops there, but no front.
+                var troops = state.DivisionsIn(province).Count(division => division.Type.IsLand && (division.Owner == country
+                    || (state.IsAllied(country, division.Owner) && state.EnemiesOf(division.Owner).Any(enemy => state.IsAtWar(country, enemy)))));
                 if (troops > most)
                 {
                     (best, most) = (province, troops);

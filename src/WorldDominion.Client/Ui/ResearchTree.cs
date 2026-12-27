@@ -39,6 +39,9 @@ internal sealed partial class ResearchTree : Control
     /// <summary>How far the view has been moved. The names of the branches stay in sight.</summary>
     public float Offset { get; set; }
 
+    /// <summary>The same from top to bottom. The years stay in sight.</summary>
+    public float TopOffset { get; set; }
+
     /// <summary>Shows the tree of a country and its state.</summary>
     public void Show(CountryId country, IReadOnlyList<TechnologyDefinition> all, ResearchInfo research)
     {
@@ -119,13 +122,6 @@ internal sealed partial class ResearchTree : Control
         }
 
         DrawBranches();
-        for (var column = 0; column < _layout.Columns.Count; column++)
-        {
-            var x = LabelWidth + (column * ColumnWidth);
-            var (first, latest) = _layout.Columns[column];
-            DrawString(_font, new Vector2(x, 20), first == latest ? $"{first}" : $"{first} bis {latest}", HorizontalAlignment.Center, NodeSize.X, 17, Gold);
-        }
-
         foreach (var (technology, _, _) in _layout.Places)
         {
             foreach (var required in technology.Requires)
@@ -145,6 +141,23 @@ internal sealed partial class ResearchTree : Control
         }
 
         DrawLabels();
+        DrawYears();
+    }
+
+    private void DrawYears()
+    {
+        DrawRect(new Rect2(Offset, TopOffset, Size.X - Offset, HeaderHeight - 2), new Color("15191b"));
+        for (var column = 0; column < _layout!.Columns.Count; column++)
+        {
+            // A column that has left the view on the left would cover the names of the branches.
+            var x = LabelWidth + (column * ColumnWidth);
+            if (x >= Offset + LabelWidth - 14)
+            {
+                var (first, latest) = _layout.Columns[column];
+                DrawString(
+                    _font, new Vector2(x, TopOffset + 20), first == latest ? $"{first}" : $"{first} bis {latest}", HorizontalAlignment.Center, NodeSize.X, 17, Gold);
+            }
+        }
     }
 
     private float TopOf(int row) =>

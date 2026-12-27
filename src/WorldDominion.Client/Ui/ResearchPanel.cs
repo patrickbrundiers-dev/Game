@@ -66,6 +66,11 @@ public partial class ResearchPanel : PanelContainer
             _tree.Offset = (float)value;
             _tree.QueueRedraw();
         };
+        _scroll.GetVScrollBar().ValueChanged += value =>
+        {
+            _tree.TopOffset = (float)value;
+            _tree.QueueRedraw();
+        };
         var side = new VBoxContainer { CustomMinimumSize = new Vector2(DetailWidth, 0) };
         side.AddThemeConstantOverride("separation", 8);
         body.AddChild(side);

@@ -335,6 +335,28 @@ public class AirTests
     }
 
     [Fact]
+    public void An_ally_that_stays_out_of_the_war_has_no_front()
+    {
+        // Green has the larger army at the border of Blue, but it is at peace.
+        var world = Create("GGGBRRRRR", [(Foot, 2), (Foot, 2), (Foot, 2), (Foot, 4)], _ => 3).WithWings((Raider, 6));
+        var game = new GameSimulation(world with
+        {
+            UnitTypes = [.. world.UnitTypes.Select(type => type.IsAir ? type with { Range = 400 } : type)],
+        }, Blue);
+        game.Execute(new DeclareWar(Blue, Red));
+        var war = game.CreateSnapshot();
+        game = new GameSimulation(world with
+        {
+            UnitTypes = [.. world.UnitTypes.Select(type => type.IsAir ? type with { Range = 400 } : type)],
+        }, war with { Treaties = [new Treaty(TreatyKind.Alliance, Green, Red, null)] });
+
+        Run(game, 4 * Day);
+
+        Assert.True(game.IsAtWar(Red, Blue) && !game.IsAtWar(Green, Blue));
+        Assert.InRange(int.Parse(Get(game, 5).Location.Value[^1..], System.Globalization.CultureInfo.InvariantCulture), 4, 6);
+    }
+
+    [Fact]
     public void The_computer_builds_aircraft_in_proportion_to_its_army()
     {
         // Green keeps the enemies apart, so the war only makes both of them arm.
