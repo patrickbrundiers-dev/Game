@@ -30,7 +30,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Güter und Rohstoffe, Bau von Fabriken
 - Flaggen von 1936: Verfassungsfeindliche Symbole kommen nicht ins Spiel, der Ersatz ist zu entscheiden.
-- Tempo der Eroberungen: Frankreich fällt meist schon im Herbst 1939, die Sowjetunion in zwei bis drei Monaten.
+- Tempo der Eroberungen: Frankreich fällt ohne Eingriff des Spielers schon im Herbst 1939.
 - Maßstab und Aufbau einer Division
 
 ## Später
