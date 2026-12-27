@@ -1,6 +1,6 @@
 # 0015: Armeegruppen und Computergegner
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026. Kriegsentscheidungen ergänzt durch [ADR 0016](0016-diplomacy.md).
 
 ## Entscheidung
 

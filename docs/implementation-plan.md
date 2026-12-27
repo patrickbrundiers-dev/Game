@@ -49,3 +49,9 @@ Die fünf Länder des Prototyps sind als spielbar markiert. Alle übrigen Lände
 3. Erste Versorgungsberechnung
 4. Einfache KI, die dieselben Befehle wie der Spieler verwendet
 5. Szenario 1936 mit den fünf Ländern abstimmen
+
+## M4: Bündnisse und Diplomatie
+
+1. Verträge, Verteidigungsfall, Durchmarsch, Frieden
+2. Verträge und Kriegsziele im Szenario, KI nutzt sie
+3. Verhandlungen in der Oberfläche

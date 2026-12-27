@@ -62,6 +62,7 @@ neben dem Projekt verlangt.
 | `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Besitz, Geometrie, Seen |
 | `CountryInfo`, `ProvinceInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
 | `GameCommand`, `CommandResult`, `GameEvent` | Contracts | Befehle an die Simulation, ihr Ergebnis und Ereignisse |
+| `Treaty`, `DiplomaticOffer`, `WarGoal` | Contracts | Verträge, Angebote und Kriegsziele |
 | `DivisionInfo`, `ArmyGroupInfo`, `BattleInfo`, `GameSnapshot` | Contracts | Divisionen, Armeegruppen und Schlachten zur Anzeige, vollständiger Zustand zum Speichern |
 | `ISimulationSystem` | Simulation | Eine Gruppe von Spielregeln, pro Tick einmal aufgerufen |
 | `SimulationEngine` | Simulation | Führt Ticks in fester Reihenfolge aus, abbrechbar und begrenzt |
@@ -92,10 +93,10 @@ neben dem Projekt verlangt.
 
 ## Reihenfolge der Regeln je Spielstunde
 
-Zeit, Kampf, Organisation und Versorgung, Bewegung, Kapitulation, Wirtschaft, Armeegruppen, KI. Die Reihenfolge steht in
+Zeit, Ablauf von Verträgen, Kampf, Organisation und Versorgung, Bewegung, Kapitulation, Wirtschaft, Armeegruppen, KI. Die Reihenfolge steht in
 `GameSimulation` und ist Teil des Ergebnisses. Alle Systeme teilen sich `GameState`, das nur innerhalb der Simulation sichtbar
 ist. Regeln: [Krieg](adr/0013-war-and-combat.md), [Produktion und Versorgung](adr/0014-production-and-supply.md),
-[Armeegruppen und KI](adr/0015-army-groups-and-ai.md).
+[Armeegruppen und KI](adr/0015-army-groups-and-ai.md), [Diplomatie](adr/0016-diplomacy.md).
 
 ## Logging
 

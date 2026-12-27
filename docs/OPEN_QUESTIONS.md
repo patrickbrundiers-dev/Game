@@ -13,6 +13,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Grundtakt der Simulation, Determinismus | [ADR 0003](adr/0003-deterministic-simulation.md) |
 | Bewegung, Befehle, Spielstände | [ADR 0011](adr/0011-commands-events-movement.md), [ADR 0012](adr/0012-save-games.md) |
 | Krieg, Produktion, Versorgung, Armeegruppen, KI im Prototyp | [ADR 0013](adr/0013-war-and-combat.md), [ADR 0014](adr/0014-production-and-supply.md), [ADR 0015](adr/0015-army-groups-and-ai.md) |
+| Bündnisse, Verträge, Frieden, Nähe zur Geschichte | [ADR 0016](adr/0016-diplomacy.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
 ## Noch offen aus M2
@@ -24,12 +25,12 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 
 ## Für die Zeit nach dem Prototyp
 
-- Bündnisse, Friedensverhandlungen, Durchmarschrechte und Garantien. Ohne sie kämpft jedes Land allein.
+- Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
 - Seetransport, Meerengen und Flotten. Inseln sind nicht erreichbar.
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Güter und Rohstoffe, Bau von Fabriken
 - Flaggen von 1936: Verfassungsfeindliche Symbole kommen nicht ins Spiel, der Ersatz ist zu entscheiden.
-- Wie nah der Verlauf ohne Eingriff des Spielers an der Geschichte bleiben soll
+- Tempo der Eroberungen: Frankreich fällt meist schon im Herbst 1939, die Sowjetunion in zwei bis drei Monaten.
 - Maßstab und Aufbau einer Division
 
 ## Später

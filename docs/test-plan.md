@@ -24,8 +24,9 @@ und wird über den Smoke-Test geprüft.
 | Einheitenbewegung | M2 | Marschdauer, Wegsuche, Hindernisse, Datumsgrenze, abgelehnte Befehle, gesperrte Provinzen |
 | Krieg und Kämpfe | M3 | Kriegserklärung, Frontbreite, Rückzug, Vernichtung, Besatzung, Befreiung, Kapitulation |
 | Wirtschaft | M3 | Unterhalt, Auffrischung, Warteschlange, besetzte Fabriken, Versorgung nach Entfernung, Einkesselung |
+| Diplomatie | M4 | Kriegseintritt, Bindung an beide Seiten, Kündigung, Frieden, Durchmarsch, Befreiung, Verträge und Ziele des Szenarios, September 1939 auf der echten Karte |
 | Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
-| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Version 1, unsichere Namen |
+| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 und 2, unsichere Namen |
 
 ## Regeln
 
