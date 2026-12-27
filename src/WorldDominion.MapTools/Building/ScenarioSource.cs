@@ -15,6 +15,8 @@ internal sealed record ScenarioSource(
     SourceDataset Source,
     SourceDataset Lakes,
     IReadOnlyList<SourceCountry> Countries,
+    IReadOnlyList<SourceUnitType> UnitTypes,
+    IReadOnlyList<SourceDivision> Divisions,
     IReadOnlyList<SourceRule> Rules,
     IReadOnlyList<SourceOverride> Overrides,
     IReadOnlyList<SourceCut> Cuts,
@@ -25,13 +27,21 @@ internal sealed record ScenarioSource(
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false) },
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
     };
 
-    public static ScenarioSource Read(Stream stream) =>
-        JsonSerializer.Deserialize<ScenarioSource>(stream, Options)
-        ?? throw new MapBuildException("The scenario source is empty.");
+    private const int SupportedFormat = 2;
+
+    public static ScenarioSource Read(Stream stream)
+    {
+        var source = JsonSerializer.Deserialize<ScenarioSource>(stream, Options)
+            ?? throw new MapBuildException("The scenario source is empty.");
+        return source.FormatVersion == SupportedFormat
+            ? source
+            : throw new MapBuildException($"The scenario source has format {source.FormatVersion}, expected {SupportedFormat}.");
+    }
 }
 
 internal sealed record SourceDataset(string Name, string Url, string Sha256, string License);
@@ -44,6 +54,12 @@ internal sealed record SourceCountry(
     CapitalDefinition Capital,
     string Color,
     bool Playable);
+
+/// <summary>A kind of division.</summary>
+internal sealed record SourceUnitType(string Id, string Name, UnitSymbol Symbol, int KilometresPerDay);
+
+/// <summary>A division at the start. Its number follows from its place in the list, so new ones are added at the end.</summary>
+internal sealed record SourceDivision(string Name, string ShortName, string Type, string Country, string Province);
 
 /// <summary>Default for all areas of one modern country. Split is "unit", "region" or "none".</summary>
 internal sealed record SourceRule(string Country, string Source, string Split, string? Name = null);

@@ -67,6 +67,16 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Divisions_are_numbered_and_must_stand_in_their_own_country()
+    {
+        var division = Assert.Single(BuildAndRead(Source()).Divisions);
+        Assert.Equal((1, "1. Div."), (division.Id.Value, division.ShortName));
+
+        Assert.Equal(MapToolsCli.Failure, Build(Source(province: "province.bb-e"), "bad.json"));
+        Assert.Contains("does not belong to country.a", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Only_large_lakes_are_kept() => Assert.Single(BuildAndRead(Source()).Lakes);
 
     [Fact]
@@ -138,13 +148,15 @@ public sealed class BuildMapTests : IDisposable
         Assert.Contains("country.c", _error.ToString(), StringComparison.Ordinal);
     }
 
-    private static string Source(string overrides = NoOverrides, string cuts = "[]") => $$"""
-        {"formatVersion":1,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w") => $$"""
+        {"formatVersion":2,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
         {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":5,"latitude":1},"color":"#0000FF","playable":false},
         {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true}],
+        "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30}],
+        "divisions":[{"name":"1. Division","shortName":"1. Div.","type":"unit.foot","country":"country.a","province":"{{province}}"}],
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
         "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"exclude":[]}
         """;
