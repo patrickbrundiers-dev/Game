@@ -37,22 +37,39 @@ public static class WorldDataValidator
             }
         }
 
-        CheckDivisions(world, problems);
+        problems.AddRange(world.Provinces.Where(province => province.Industry < 0)
+            .Select(province => $"{province.Id} has negative industry."));
+        var owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
+            .GroupBy(entry => entry.Province)
+            .ToDictionary(group => group.Key, group => group.MaxBy(entry => entry.ValidFrom)!.Country);
+        foreach (var country in world.Countries)
+        {
+            if (!owners.TryGetValue(country.CapitalProvince, out var owner) || owner != country.Id)
+            {
+                problems.Add($"The capital province {country.CapitalProvince} does not belong to {country.Id}.");
+            }
+
+            if (country.Ai.Aggression is < 0 or > 100)
+            {
+                problems.Add($"The aggression of {country.Id} is not between 0 and 100.");
+            }
+        }
+
+        CheckDivisions(world, owners, problems);
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
         }
     }
 
-    private static void CheckDivisions(WorldData world, List<string> problems)
+    private static void CheckDivisions(
+        WorldData world, Dictionary<ProvinceId, CountryId> owners, List<string> problems)
     {
         var types = Unique(world.UnitTypes.Select(type => type.Id), "unit type", problems);
-        problems.AddRange(world.UnitTypes.Where(type => type.KilometresPerDay <= 0)
-            .Select(type => $"{type.Id} has no speed."));
+        problems.AddRange(world.UnitTypes
+            .Where(type => type.KilometresPerDay <= 0 || type.Attack <= 0 || type.Defense <= 0 || type.Cost <= 0)
+            .Select(type => $"{type.Id} needs a positive speed, attack, defense and cost."));
         Unique(world.Divisions.Select(division => division.Id), "division", problems);
-        var owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
-            .GroupBy(entry => entry.Province)
-            .ToDictionary(group => group.Key, group => group.MaxBy(entry => entry.ValidFrom)!.Country);
         foreach (var division in world.Divisions)
         {
             if (division.Id.Value <= 0)

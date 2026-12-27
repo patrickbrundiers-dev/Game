@@ -86,7 +86,7 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
             command.ExecuteNonQuery();
         }
 
-        Migrate(3);
+        Migrate(Migration.LoadEmbedded().Count);
         var store = new SqliteWorldDataStore(path, NullLogger<SqliteWorldDataStore>.Instance);
         file.Position = 0;
 

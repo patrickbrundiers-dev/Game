@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":2", "\"formatVersion\":1")]
+    [InlineData("\"formatVersion\":3", "\"formatVersion\":2")]
     [InlineData("#ff0000", "red")]
     [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
@@ -48,16 +48,19 @@ public class WorldDataFileTests
         var world = TestWorld.Create();
         var broken = world with
         {
-            Countries = [world.Countries[0]],
-            Provinces = [.. world.Provinces, world.Provinces[0], new(new("province.x"), "X", 1)],
+            Countries = [world.Countries[0] with { CapitalProvince = TestWorld.A, Ai = new(101, GameTime.Start) }],
+            Provinces = [.. world.Provinces, world.Provinces[0], new(new("province.x"), "X", 1, -1)],
             Geometries = [.. world.Geometries.Skip(1), new(new("province.y"), [])],
         };
 
         var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
 
         Assert.Contains("belongs to unknown country country.red", message, StringComparison.Ordinal);
+        Assert.Contains("capital province province.a does not belong to country.blue", message, StringComparison.Ordinal);
+        Assert.Contains("aggression of country.blue is not between", message, StringComparison.Ordinal);
         Assert.Contains("Duplicate province province.a", message, StringComparison.Ordinal);
         Assert.Contains("province.x has no owner at the start", message, StringComparison.Ordinal);
+        Assert.Contains("province.x has negative industry", message, StringComparison.Ordinal);
         Assert.Contains("province.a has no geometry", message, StringComparison.Ordinal);
         Assert.Contains("Geometry for unknown province province.y", message, StringComparison.Ordinal);
         Assert.Contains("province.y has an empty or degenerate shape", message, StringComparison.Ordinal);

@@ -114,24 +114,59 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
-            "INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, $0, $1, $2, $3);",
-            [snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value, snapshot.NextDivision.Value]);
+            """
+            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id)
+            VALUES (1, $0, $1, $2, $3, $4);
+            """,
+            [
+                snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value,
+                snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value,
+            ]);
         Execute(
             connection,
             transaction,
-            "INSERT INTO province_owner (province_id, country_id) VALUES ($0, $1);",
-            snapshot.Owners.Select(owner => new object[] { owner.Province.Value, owner.Country.Value }));
+            "INSERT INTO province_owner (province_id, country_id, controller_id) VALUES ($0, $1, $2);",
+            snapshot.Owners.Select(owner => new object[] { owner.Province.Value, owner.Country.Value, owner.Controller.Value }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO war (first_country_id, second_country_id) VALUES ($0, $1);",
+            snapshot.Wars.Select(war => new object[] { war.First.Value, war.Second.Value }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO army_group (id, country_id, number, order_name, target_country_id) VALUES ($0, $1, $2, $3, $4);",
+            snapshot.ArmyGroups.Select(group => new object[]
+            {
+                group.Id.Value, group.Owner.Value, group.Number, group.Order.ToString(),
+                group.Target is { } target ? target.Value : DBNull.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO production (country_id, formed_divisions) VALUES ($0, $1);",
+            snapshot.Production.Select(entry => new object[] { entry.Country.Value, entry.FormedDivisions }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO production_queue (country_id, position, unit_type_id, progress) VALUES ($0, $1, $2, $3);",
+            snapshot.Production.SelectMany(entry => entry.Queue.Select(
+                (item, position) => new object[] { entry.Country.Value, position, item.Type.Value, item.Progress })));
         Execute(
             connection,
             transaction,
             """
-            INSERT INTO division (id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left)
-            VALUES ($0, $1, $2, $3, $4, $5, $6);
+            INSERT INTO division (
+                id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left,
+                strength, organisation, is_retreating, army_group_id)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
             """,
             snapshot.Divisions.Select(division => new object[]
             {
                 division.Id.Value, division.Name, division.ShortName, division.Type.Value,
                 division.Owner.Value, division.Location.Value, division.StageHoursLeft,
+                division.Strength, division.Organisation, division.IsRetreating ? 1 : 0,
+                division.ArmyGroup is { } group ? group.Value : DBNull.Value,
             }));
         Execute(
             connection,
@@ -150,11 +185,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             .ToLookup(row => row.Division, row => row.Province);
         var owners = Query(
             connection,
-            "SELECT province_id, country_id FROM province_owner ORDER BY province_id;",
-            row => new ProvinceOwner(new(row.GetString(0)), new(row.GetString(1))));
+            "SELECT province_id, country_id, controller_id FROM province_owner ORDER BY province_id;",
+            row => new ProvinceOwner(new(row.GetString(0)), new(row.GetString(1)), new(row.GetString(2))));
         var divisions = Query(
             connection,
-            "SELECT id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left FROM division ORDER BY id;",
+            """
+            SELECT id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left,
+                strength, organisation, is_retreating, army_group_id
+            FROM division ORDER BY id;
+            """,
             row => new DivisionSnapshot(
                 new(row.GetInt32(0)),
                 row.GetString(1),
@@ -163,17 +202,47 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 new(row.GetString(4)),
                 new(row.GetString(5)),
                 [.. paths[row.GetInt32(0)]],
-                row.GetInt32(6)));
+                row.GetInt32(6),
+                row.GetInt32(7),
+                row.GetInt32(8),
+                row.GetBoolean(9),
+                row.IsDBNull(10) ? null : new ArmyGroupId(row.GetInt32(10))));
+        var wars = Query(
+            connection,
+            "SELECT first_country_id, second_country_id FROM war ORDER BY first_country_id, second_country_id;",
+            row => new War(new(row.GetString(0)), new(row.GetString(1))));
+        var groups = Query(
+            connection,
+            "SELECT id, country_id, number, order_name, target_country_id FROM army_group ORDER BY id;",
+            row => new ArmyGroupSnapshot(
+                new(row.GetInt32(0)),
+                new(row.GetString(1)),
+                row.GetInt32(2),
+                Enum.Parse<ArmyGroupOrder>(row.GetString(3)),
+                row.IsDBNull(4) ? null : new CountryId(row.GetString(4))));
+        var queues = Query(
+                connection,
+                "SELECT country_id, unit_type_id, progress FROM production_queue ORDER BY country_id, position;",
+                row => (Country: row.GetString(0), Item: new ProductionItem(new(row.GetString(1)), row.GetInt64(2))))
+            .ToLookup(row => row.Country, row => row.Item);
+        var production = Query(
+            connection,
+            "SELECT country_id, formed_divisions FROM production ORDER BY country_id;",
+            row => new ProductionSnapshot(new(row.GetString(0)), row.GetInt32(1), [.. queues[row.GetString(0)]]));
         return Query(
                 connection,
-                "SELECT scenario_id, hour, player_id, next_division_id FROM game;",
+                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id FROM game;",
                 row => new GameSnapshot(
                     row.GetString(0),
                     new GameTime(row.GetInt64(1)),
                     new(row.GetString(2)),
                     owners,
                     divisions,
-                    new(row.GetInt32(3))))
+                    new(row.GetInt32(3)),
+                    wars,
+                    groups,
+                    new(row.GetInt32(4)),
+                    production))
             .Single();
     }
 

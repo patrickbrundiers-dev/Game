@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 2;
+    public const int FormatVersion = 3;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -42,16 +42,29 @@ public static class WorldDataFile
         string Government,
         CapitalDefinition Capital,
         string Color,
-        bool Playable);
+        bool Playable,
+        string CapitalProvince,
+        int Aggression,
+        string ExpansionFrom);
 
     private sealed record ProvinceModel(
         string Id,
         string Name,
         int Area,
+        int Industry,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
 
-    private sealed record UnitTypeModel(string Id, string Name, UnitSymbol Symbol, int KilometresPerDay);
+    private sealed record UnitTypeModel(
+        string Id,
+        string Name,
+        UnitSymbol Symbol,
+        int KilometresPerDay,
+        int Attack,
+        int Defense,
+        int Cost,
+        string DivisionName,
+        string DivisionShortName);
 
     private sealed record DivisionModel(int Id, string Name, string ShortName, string Type, string Country, string Province);
 
@@ -104,7 +117,16 @@ public static class WorldDataFile
         WriteList(writer, "lakes", world.Lakes.Select(ToModel));
         writer.WriteLine(",");
         WriteList(writer, "unitTypes", world.UnitTypes.OrderBy(type => type.Id)
-            .Select(type => new UnitTypeModel(type.Id.Value, type.Name, type.Symbol, type.KilometresPerDay)));
+            .Select(type => new UnitTypeModel(
+                type.Id.Value,
+                type.Name,
+                type.Symbol,
+                type.KilometresPerDay,
+                type.Attack,
+                type.Defense,
+                type.Cost,
+                type.DivisionName,
+                type.DivisionShortName)));
         writer.WriteLine(",");
         WriteList(writer, "divisions", world.Divisions.OrderBy(division => division.Id)
             .Select(division => new DivisionModel(
@@ -132,7 +154,8 @@ public static class WorldDataFile
         file.Name,
         ParseDate(file.StartDate),
         [.. file.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
-        [.. file.Provinces.Select(province => new ProvinceDefinition(new(province.Id), province.Name, province.Area))
+        [.. file.Provinces.Select(province => new ProvinceDefinition(
+                new(province.Id), province.Name, province.Area, province.Industry))
             .OrderBy(province => province.Id)],
         [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
                 new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
@@ -142,7 +165,16 @@ public static class WorldDataFile
                 [.. province.Polygons.Select(ToPolygon)]))
             .OrderBy(geometry => geometry.Province)],
         [.. file.Lakes.Select(ToPolygon)],
-        [.. file.UnitTypes.Select(type => new UnitTypeDefinition(new(type.Id), type.Name, type.Symbol, type.KilometresPerDay))
+        [.. file.UnitTypes.Select(type => new UnitTypeDefinition(
+                new(type.Id),
+                type.Name,
+                type.Symbol,
+                type.KilometresPerDay,
+                type.Attack,
+                type.Defense,
+                type.Cost,
+                type.DivisionName,
+                type.DivisionShortName))
             .OrderBy(type => type.Id)],
         [.. file.Divisions.Select(division => new DivisionDefinition(
                 new(division.Id),
@@ -162,7 +194,9 @@ public static class WorldDataFile
         country.Color is ['#', _, _, _, _, _, _]
             ? int.Parse(country.Color.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)
             : throw new FormatException($"'{country.Color}' is not a colour of the form #rrggbb."),
-        country.Playable);
+        country.Playable,
+        new(country.CapitalProvince),
+        new AiProfile(country.Aggression, ParseDate(country.ExpansionFrom)));
 
     private static CountryModel ToModel(CountryDefinition country) => new(
         country.Id.Value,
@@ -171,7 +205,10 @@ public static class WorldDataFile
         country.Government,
         country.Capital,
         $"#{country.ColorRgb:x6}",
-        country.Playable);
+        country.Playable,
+        country.CapitalProvince.Value,
+        country.Ai.Aggression,
+        FormatDate(country.Ai.ExpansionFrom));
 
     private static ProvinceModel ToModel(
         ProvinceDefinition province,
@@ -180,6 +217,7 @@ public static class WorldDataFile
         province.Id.Value,
         province.Name,
         province.AreaSquareKilometres,
+        province.Industry,
         [.. owners.OrderBy(entry => entry.ValidFrom)
             .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],
         [.. geometry.Polygons.Select(ToModel)]);
