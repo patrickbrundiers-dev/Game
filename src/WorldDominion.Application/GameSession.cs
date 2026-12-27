@@ -81,6 +81,20 @@ public sealed class GameSession
     /// <summary>All unit types, sorted by ID.</summary>
     public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
 
+    /// <summary>The technology tree, sorted by year.</summary>
+    public IReadOnlyList<TechnologyDefinition> Technologies => _scenario.Technologies;
+
+    /// <summary>Research of the player's country.</summary>
+    public ResearchInfo Research => _simulation.GetResearch(Player);
+
+    /// <summary>Research of any country.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public ResearchInfo GetResearch(CountryId country) => _simulation.GetResearch(country);
+
+    /// <summary>Whether the player can raise a unit type now.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
+    public bool CanRaise(UnitTypeId type) => _simulation.CanRaise(type);
+
     /// <summary>All work in a division and its equipment, in thousandths of a factory day.</summary>
     /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
     public long GetWork(UnitTypeId type) => _simulation.GetWork(type);

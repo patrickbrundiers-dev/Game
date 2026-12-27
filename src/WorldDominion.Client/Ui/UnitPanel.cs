@@ -119,8 +119,9 @@ public partial class UnitPanel : PanelContainer
             }
             else
             {
-                lines.Add(new(LineKind.Section, $"{division.Type.Name}, {division.Type.KilometresPerDay} km am Tag"));
+                lines.Add(new(LineKind.Section, $"{division.Type.Name}, {division.KilometresPerDay} km am Tag"));
                 lines.Add(new(LineKind.Text, state, Color: isBad ? Sheet.Bad : null));
+                lines.Add(new(LineKind.Row, "Angriff, Abwehr", $"{division.Attack}, {division.Defense}"));
             }
 
             AddMeter("Stärke", Texts.Percent(division.Strength), Sheet.Warning);

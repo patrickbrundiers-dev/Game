@@ -22,7 +22,7 @@ public sealed class StartupTests : IDisposable
 
         Assert.Equal(Migration.LoadEmbedded().Count, first.SchemaVersion);
         Assert.Equal(GameTime.Start, first.CurrentTime);
-        Assert.Equal(first.Countries, second.Countries);
+        Assert.Equivalent(first.Countries, second.Countries, strict: true);
         Assert.Equal(first.Geometries.Count, second.Geometries.Count);
     }
 
@@ -146,6 +146,52 @@ public sealed class StartupTests : IDisposable
         }
 
         Assert.True(game.GetCountry(game.Player).Economy.DailyOutput > 0);
+    }
+
+    [Fact]
+    public void The_technology_tree_reaches_from_1933_to_2200()
+    {
+        var session = Start();
+        var technologies = session.Technologies;
+
+        Assert.Equal(2200, technologies[^1].Year);
+        foreach (var branch in Enum.GetValues<ResearchBranch>())
+        {
+            // No branch pauses for more than a generation.
+            int[] years = [1933, .. technologies.Where(technology => technology.Branch == branch && technology.Year > 1933).Select(technology => technology.Year), 2200];
+            Assert.All(years.Zip(years.Skip(1)), gap => Assert.InRange(gap.Second - gap.First, 0, 40));
+        }
+
+        Assert.All(session.Countries.Where(country => country.Playable), country =>
+        {
+            var research = session.StartNew(country.Id).Research;
+            Assert.Contains(research.Technologies, technology => technology.IsKnown);
+            Assert.DoesNotContain(research.Technologies, technology => technology.IsKnown && technology.Year > 1933);
+
+            // Every playable country has something that nobody else can build.
+            Assert.True(technologies.Count(technology => technology.IsNational && technology.Origins.Any(origin => origin.Country == country.Id)) >= 4);
+        });
+    }
+
+    [Fact]
+    public void Countries_develop_on_their_own_and_a_saved_game_keeps_it()
+    {
+        var germany = new CountryId("country.germany");
+        var game = Start().StartNew(germany);
+        var before = game.Research.Technologies.Count(technology => technology.IsKnown);
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1936, 1, 1)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.True(game.Research.Technologies.Count(technology => technology.IsKnown) > before);
+        Assert.True(game.TakeEvents().OfType<TechnologyLearned>().Select(learned => learned.Country).Distinct().Count() > 10);
+        var store = new SqliteSaveGameStore(_directory.File("saves"), NullLogger<SqliteSaveGameStore>.Instance);
+        store.Save("Forschung", game.CreateSnapshot(), TestContext.Current.CancellationToken);
+        var loaded = Start().Continue(store.Load("Forschung", TestContext.Current.CancellationToken));
+        Assert.Equivalent(game.Research, loaded.Research, strict: true);
     }
 
     [Fact]

@@ -40,6 +40,8 @@ internal static class Texts
         CommandResult.NoHarbour => "Schiffe kannst du nur in einer eigenen Küstenprovinz bauen.",
         CommandResult.Retreating => "Diese Division zieht sich zurück und nimmt keine Befehle an.",
         CommandResult.QueueFull => "Die Warteschlange ist voll.",
+        CommandResult.NotResearched => "Dafür fehlt deinem Land die Technologie.",
+        CommandResult.AlreadyResearched => "Daran arbeitet dein Land schon oder es kennt sie bereits.",
         CommandResult.ChangedRecently => "Die Wirtschaft lässt sich nur alle 90 Tage umstellen.",
         CommandResult.NotYourProvince => "Bauen kannst du nur in eigenen, nicht besetzten Provinzen.",
         CommandResult.NoRoom => "In dieser Provinz ist kein Platz für weitere Fabriken.",
@@ -74,6 +76,39 @@ internal static class Texts
         OfferKind.NonAggression => "einen Nichtangriffspakt an",
         OfferKind.StatusQuoPeace => "Frieden an. Beide geben besetzte Gebiete zurück",
         _ => "Frieden an. Beide behalten, was sie besetzt haben, nur Hauptstädte kehren zurück",
+    };
+
+    /// <summary>A part of the technology tree.</summary>
+    public static string Branch(ResearchBranch branch) => branch switch
+    {
+        ResearchBranch.Industry => "Industrie",
+        ResearchBranch.Resources => "Energie",
+        ResearchBranch.Electronics => "Elektronik",
+        ResearchBranch.Infantry => "Infanterie",
+        ResearchBranch.Armor => "Panzer",
+        ResearchBranch.Weapons => "Waffen",
+        _ => "Marine",
+    };
+
+    /// <summary>What a technology improves.</summary>
+    public static string EffectName(ResearchEffect effect) => effect.Kind switch
+    {
+        ResearchEffectKind.Attack => $"Angriff{For(effect.Units)}",
+        ResearchEffectKind.Defense => $"Abwehr{For(effect.Units)}",
+        ResearchEffectKind.Speed => $"Tempo{For(effect.Units)}",
+        ResearchEffectKind.Industry => "Leistung der Fabriken",
+        ResearchEffectKind.Extraction => "Förderung",
+        ResearchEffectKind.Construction => "Tempo beim Fabrikbau",
+        _ => "Forschung",
+    };
+
+    private static string For(UnitClass? units) => units switch
+    {
+        null => " aller Truppen",
+        UnitClass.Infantry => " der Infanterie",
+        UnitClass.Armor => " der Panzer",
+        UnitClass.Artillery => " der Fernwaffen",
+        _ => " der Marine",
     };
 
     /// <summary>A date such as 01.09.1939.</summary>

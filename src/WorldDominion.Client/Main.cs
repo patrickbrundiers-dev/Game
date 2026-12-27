@@ -34,6 +34,7 @@ public partial class Main : Node
     private TimeBar _timeBar = null!;
     private UnitPanel _unitPanel = null!;
     private CountryPanel _country = null!;
+    private ResearchPanel _research = null!;
     private OfferPanel _offer = null!;
     private GameMenu _menu = null!;
     private NewsFeed _news = null!;
@@ -49,6 +50,7 @@ public partial class Main : Node
         _timeBar = GetNode<TimeBar>("Hud/TopBar");
         _unitPanel = GetNode<UnitPanel>("Hud/Selection");
         _country = GetNode<CountryPanel>("Hud/Country");
+        _research = GetNode<ResearchPanel>("Hud/Research");
         _offer = GetNode<OfferPanel>("Hud/Offer");
         _menu = GetNode<GameMenu>("Hud/Menu");
         _news = GetNode<NewsFeed>("Hud/News");
@@ -106,6 +108,12 @@ public partial class Main : Node
 
         if (key.Keycode == Key.Escape)
         {
+            if (_research.Visible)
+            {
+                _research.Hide();
+                return;
+            }
+
             ToggleMenu();
         }
         else if (_menu.Visible)
@@ -123,6 +131,10 @@ public partial class Main : Node
         else if (key.Keycode == Key.P)
         {
             ToggleCountryPanel();
+        }
+        else if (key.Keycode == Key.F)
+        {
+            ToggleResearch();
         }
         else if (key.Keycode == Key.F5)
         {
@@ -167,6 +179,8 @@ public partial class Main : Node
         _timeBar.SpeedChosen += SetSpeed;
         _timeBar.MenuOpened += ToggleMenu;
         _timeBar.CountryToggled += ToggleCountryPanel;
+        _timeBar.ResearchToggled += ToggleResearch;
+        _research.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
         _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null && !division.Type.IsNaval);
@@ -217,6 +231,7 @@ public partial class Main : Node
         _timeBar.Refresh(_session!);
         _unitPanel.Refresh(_session!, selected);
         _country.Refresh(_session!);
+        _research.Refresh(_session!);
         PlaceUnitPanel();
         _offer.Refresh(_session!);
         _map.RefreshSeas();
@@ -235,6 +250,9 @@ public partial class Main : Node
     {
         string Country(CountryId id) => session.GetCountry(id).Definition.Name;
         string Province(ProvinceId id) => session.GetProvince(id).Definition.Name;
+        string Technology(TechnologyId id) => session.Technologies.First(technology => technology.Id == id).Name;
+        string NewTypes(TechnologyId id) =>
+            string.Concat(session.UnitTypes.Where(type => type.Requires == id).Select(type => $" Neue Truppe: {type.Name}."));
         var (hasNewControllers, hasNewOwners) = (false, false);
         foreach (var happened in session.TakeEvents())
         {
@@ -322,6 +340,15 @@ public partial class Main : Node
                     break;
                 case FactoryBuilt built when built.Country == session.Player:
                     ShowMessage($"In {Province(built.Province)} arbeitet eine neue Fabrik.", NewsTone.Good);
+                    break;
+                case TechnologyLearned learned when learned.Country == session.Player:
+                    ShowMessage($"Forschung abgeschlossen: {Technology(learned.Technology)}.{NewTypes(learned.Technology)}", NewsTone.Good);
+                    break;
+                case TechnologyLearned { IsFirst: true } learned:
+                    ShowMessage($"{Country(learned.Country)} beherrscht als erstes Land: {Technology(learned.Technology)}.");
+                    break;
+                case DivisionModernised modernised when FindOwn(modernised.Division) is { } division:
+                    ShowMessage($"{division.Name} hat neue Ausrüstung: {division.Type.Name}.", NewsTone.Good);
                     break;
                 case WarEconomyEnded ended when ended.Country == session.Player:
                     ShowMessage("Der Krieg ist vorbei. Die Kriegswirtschaft endet.");
@@ -435,6 +462,23 @@ public partial class Main : Node
         }
     }
 
+    private void ToggleResearch()
+    {
+        if (_menu.Visible)
+        {
+            return;
+        }
+
+        if (_research.Visible)
+        {
+            _research.Hide();
+        }
+        else
+        {
+            _research.Open(_session!);
+        }
+    }
+
     private void TogglePause()
     {
         if (_isRunning && !_menu.Visible)
@@ -534,8 +578,9 @@ public partial class Main : Node
         // Take part in a war as well, so that all rules have run once in the exported game.
         var neighbour = _session.GetNeighbours(_session.Player)[0];
         Execute(new DeclareWar(_session.Player, neighbour));
-        Execute(new ProduceDivision(_session.Player, _session.UnitTypes[0].Id));
+        Execute(new ProduceDivision(_session.Player, _session.UnitTypes.First(type => _session.CanRaise(type.Id)).Id));
         Execute(new SetEconomyMode(_session.Player, EconomyMode.War));
+        Execute(new QueueResearch(_session.Player, _session.Technologies[^1].Id));
         Execute(new BuildFactory(_session.Player, _session.GetCountry(_session.Player).Definition.CapitalProvince));
         var ship = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsNaval);
         Execute(new MoveDivision(_session.Player, ship.Id, _session.GetSeaZone(ship.Location.Zone!.Value).Definition.Links[0]));
