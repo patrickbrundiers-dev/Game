@@ -156,6 +156,11 @@ public class PopulationTests
         Assert.Equal(32, game.GetProvince(Province(0)).MaxIndustry);
         Assert.Equal(22 + 1000 + 2, game.GetProvince(Province(1)).MaxIndustry);
         Assert.Equal(22, game.GetProvince(Province(2)).MaxIndustry);
+
+        // Factories that were built in better times stay, but there is no room for another one.
+        var later = new GameSimulation(world, snapshot with { Factories = [new(Province(0), 30)] });
+        Assert.Equal((30, 30), (later.GetProvince(Province(0)).Industry, later.GetProvince(Province(0)).MaxIndustry));
+        Assert.False(later.CanBuildFactory(Province(0)));
     }
 
     [Fact]

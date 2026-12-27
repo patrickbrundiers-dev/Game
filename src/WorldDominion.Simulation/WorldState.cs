@@ -171,9 +171,12 @@ public sealed class WorldState
     {
         var (atStart, start) = (Provinces[province].Industry, GetPopulationAtStart(Provinces[province]));
         var more = Math.Max(0, _population[province] - start);
-        return (atStart * 2) + EmptyProvinceRoom
+        var room = (atStart * 2) + EmptyProvinceRoom
             + (start == 0 ? 0 : (int)(atStart * more / start))
             + (int)(more / PeoplePerNewFactory);
+
+        // Factories stay when the people who made room for them have become fewer.
+        return Math.Max(room, _industry[province]);
     }
 
     internal void SetIndustry(int province, int factories) => _industry[province] = factories;
