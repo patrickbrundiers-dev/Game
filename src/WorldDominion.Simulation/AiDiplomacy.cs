@@ -17,7 +17,10 @@ internal sealed class AiDiplomacy(
     private const int LeastWarDays = 90;
 
     /// <summary>After this many days without a decision, a country wants peace.</summary>
-    private const int StalemateDays = 365;
+    private const int StalemateDays = 730;
+
+    /// <summary>After this many days, enemies that cannot reach each other make peace.</summary>
+    private const int UnreachableDays = 180;
 
     /// <summary>From this loss on, a much weaker country gives up provinces for peace. See <see cref="SurrenderSystem.GetPercent"/>.</summary>
     private const int DesperatePercent = 50;
@@ -131,7 +134,7 @@ internal sealed class AiDiplomacy(
             {
                 execute(new MakeOffer(country, enemy, OfferKind.ConquestPeace));
             }
-            else if (days >= StalemateDays / 2 && !Fronts.CanReach(state, country, enemy) && !Fronts.CanReach(state, enemy, country))
+            else if (days >= UnreachableDays && !Fronts.CanReach(state, country, enemy) && !Fronts.CanReach(state, enemy, country))
             {
                 execute(new MakeOffer(country, enemy, own <= other ? OfferKind.ConquestPeace : OfferKind.StatusQuoPeace));
             }

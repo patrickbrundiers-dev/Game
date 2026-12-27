@@ -31,6 +31,8 @@ public sealed class WorldState
         ArgumentNullException.ThrowIfNull(owners);
         Countries = [.. data.Countries.OrderBy(country => country.Id)];
         Provinces = [.. data.Provinces.OrderBy(province => province.Id)];
+        Seas = data.Seas;
+        Straits = data.Straits;
         _countryIndex = Countries.Select((country, index) => (country.Id, index)).ToDictionary(x => x.Id, x => x.index);
         _provinceIndex = Provinces.Select((province, index) => (province.Id, index)).ToDictionary(x => x.Id, x => x.index);
 
@@ -71,6 +73,12 @@ public sealed class WorldState
 
     /// <summary>All provinces, sorted by ID.</summary>
     public IReadOnlyList<ProvinceDefinition> Provinces { get; }
+
+    /// <summary>All sea zones, in the order of the scenario.</summary>
+    public IReadOnlyList<SeaZoneDefinition> Seas { get; }
+
+    /// <summary>Links between sea zones that somebody on land controls.</summary>
+    public IReadOnlyList<StraitDefinition> Straits { get; }
 
     /// <summary>Looks up a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>

@@ -45,7 +45,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -73,6 +73,16 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 row => (Key: (row.GetString(0), row.GetString(1)), Amount: new GoodAmount(new(row.GetString(2)), row.GetInt32(3))))
             .ToLookup(row => row.Key, row => row.Amount);
         GoodAmount[] Amounts(string purpose, string owner) => [.. amounts[(purpose, owner)]];
+        var links = Query(
+                connection,
+                "SELECT from_id, to_id FROM sea_link ORDER BY from_id, to_id;",
+                row => (Zone: row.GetString(0), Link: new SeaZoneId(row.GetString(1))))
+            .ToLookup(row => row.Zone, row => row.Link);
+        var coasts = Query(
+                connection,
+                "SELECT zone_id, province_id FROM sea_coast ORDER BY zone_id, province_id;",
+                row => (Zone: row.GetString(0), Coast: new ProvinceId(row.GetString(1))))
+            .ToLookup(row => row.Zone, row => row.Coast);
         return new WorldData(
             id,
             ReadMetadata(connection, NameKey)!,
@@ -81,7 +91,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 connection,
                 """
                 SELECT id, name, official_name, government, capital_name, capital_longitude, capital_latitude, color_rgb, playable,
-                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy, navy
+                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy
                 FROM country ORDER BY id;
                 """,
                 row => new CountryDefinition(
@@ -94,8 +104,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetBoolean(8),
                     new(row.GetString(9)),
                     new AiProfile(row.GetInt32(10), new GameTime(row.GetInt64(11))),
-                    Enum.Parse<EconomyMode>(row.GetString(12)),
-                    row.GetInt32(13))),
+                    Enum.Parse<EconomyMode>(row.GetString(12)))),
             Query(
                 connection,
                 "SELECT id, name, area_km2, industry, population FROM province ORDER BY id;",
@@ -116,6 +125,22 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 row => new ProvinceGeometry(new(row.GetString(0)), PolygonBlob.Read(row.GetFieldValue<byte[]>(1)))),
             [.. Query(connection, "SELECT polygons FROM lake ORDER BY id;", row => PolygonBlob.Read(row.GetFieldValue<byte[]>(0)))
                 .SelectMany(polygons => polygons)],
+            Query(
+                connection,
+                "SELECT id, name, centre_longitude, centre_latitude, polygons FROM sea_zone ORDER BY position;",
+                row => new SeaZoneDefinition(
+                    new(row.GetString(0)),
+                    row.GetString(1),
+                    new GeoPoint(row.GetInt32(2), row.GetInt32(3)),
+                    PolygonBlob.Read(row.GetFieldValue<byte[]>(4)),
+                    [.. links[row.GetString(0)]],
+                    [.. coasts[row.GetString(0)]])),
+            [.. Query(
+                    connection,
+                    "SELECT first_id, second_id, province_id FROM strait_guard ORDER BY first_id, second_id, province_id;",
+                    row => (First: row.GetString(0), Second: row.GetString(1), Guard: new ProvinceId(row.GetString(2))))
+                .GroupBy(row => (row.First, row.Second), row => row.Guard)
+                .Select(strait => new StraitDefinition(new(strait.Key.First), new(strait.Key.Second), [.. strait]))],
             new FactoryDefinition(
                 int.Parse(ReadMetadata(connection, FactoryCostKey)!, CultureInfo.InvariantCulture), Amounts(Factory, string.Empty)),
             Query(
@@ -144,7 +169,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Amounts(DailyNeed, row.GetString(0)))),
             Query(
                 connection,
-                "SELECT id, name, short_name, unit_type_id, country_id, province_id FROM division_start ORDER BY id;",
+                "SELECT id, name, short_name, unit_type_id, country_id, place_id FROM division_start ORDER BY id;",
                 row => new DivisionDefinition(
                     new(row.GetInt32(0)),
                     row.GetString(1),
@@ -173,14 +198,14 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);",
+            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);",
             world.Countries.Select(country => new object[]
             {
                 country.Id.Value, country.Name, country.OfficialName, country.Government,
                 country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
                 country.ColorRgb, country.Playable ? 1 : 0,
                 country.CapitalProvince.Value, country.Ai.Aggression, country.Ai.ExpansionFrom.HoursSinceStart,
-                country.Economy.ToString(), country.Navy,
+                country.Economy.ToString(),
             }));
         Execute(
             connection,
@@ -228,6 +253,33 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             connection,
             transaction,
             """
+            INSERT INTO sea_zone (position, id, name, centre_longitude, centre_latitude, polygons)
+            VALUES ($0, $1, $2, $3, $4, $5);
+            """,
+            world.Seas.Select((zone, i) => new object[]
+            {
+                i, zone.Id.Value, zone.Name, zone.Centre.Longitude, zone.Centre.Latitude, PolygonBlob.Write(zone.Shapes),
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO sea_link (from_id, to_id) VALUES ($0, $1);",
+            world.Seas.SelectMany(zone => zone.Links.Select(link => new object[] { zone.Id.Value, link.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO sea_coast (zone_id, province_id) VALUES ($0, $1);",
+            world.Seas.SelectMany(zone => zone.Coasts.Select(coast => new object[] { zone.Id.Value, coast.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO strait_guard (first_id, second_id, province_id) VALUES ($0, $1, $2);",
+            world.Straits.SelectMany(strait =>
+                strait.Guards.Select(guard => new object[] { strait.First.Value, strait.Second.Value, guard.Value })));
+        Execute(
+            connection,
+            transaction,
+            """
             INSERT INTO unit_type (id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers)
             VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
             """,
@@ -240,7 +292,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             connection,
             transaction,
             """
-            INSERT INTO division_start (id, name, short_name, unit_type_id, country_id, province_id)
+            INSERT INTO division_start (id, name, short_name, unit_type_id, country_id, place_id)
             VALUES ($0, $1, $2, $3, $4, $5);
             """,
             world.Divisions.Select(division => new object[]

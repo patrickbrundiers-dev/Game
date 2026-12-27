@@ -23,12 +23,25 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 internal sealed class GameState(
     WorldState world, ProvinceGraph graph, Diplomacy relations, Catalog catalog)
 {
-    private readonly List<Division>[] _byProvince = [.. world.Provinces.Select(_ => new List<Division>())];
+    private const int SupplyNearHarbour = 75;
+    private const int SupplyOnOpenSea = 50;
+
+    /// <summary>Every so many factories at the coast support one more division at sea.</summary>
+    private const int FactoriesPerTransport = 4;
+
+    /// <summary>Kilometres that ships travel per day with troops aboard.</summary>
+    private const int TransportSpeed = 500;
+
+    /// <summary>Going aboard or ashore takes a day.</summary>
+    private const int HarbourHours = 24;
+
+    private readonly List<Division>[] _byPlace = [.. Enumerable.Range(0, graph.Provinces + graph.SeaZones).Select(_ => new List<Division>())];
     private readonly Dictionary<CountryId, List<Division>> _byOwner = world.Countries.ToDictionary(country => country.Id, _ => new List<Division>());
     private readonly Dictionary<DivisionId, Division> _byId = [];
     private readonly List<Division> _divisions = [];
     private readonly List<GameEvent> _events = [];
-    private readonly SupplyMap _supply = new(world, graph, relations);
+    private SupplyMap? _supplyMap;
+    private SeaMap? _seaMap;
 
     public WorldState World { get; } = world;
 
@@ -36,6 +49,9 @@ internal sealed class GameState(
 
     /// <summary>Who is at war, allied or bound by a treaty. Changes that need consequences go through <see cref="DiplomacyRules"/>.</summary>
     public Diplomacy Relations { get; } = relations;
+
+    /// <summary>Who controls the sea.</summary>
+    public SeaMap Seas => _seaMap ??= new SeaMap(this);
 
     /// <summary>Goods and unit types.</summary>
     public Catalog Catalog { get; } = catalog;
@@ -90,9 +106,14 @@ internal sealed class GameState(
         return World.Countries.Where((_, other) => Relations.IsAllied(index, other)).Select(other => other.Id);
     }
 
-    /// <summary>Whether a country or one of its allies holds a province.</summary>
+    /// <summary>Whether a country or one of its allies holds a province. The sea is open to everyone.</summary>
     public bool IsFriendly(CountryId country, int province)
     {
+        if (Graph.IsSea(province))
+        {
+            return true;
+        }
+
         var (own, controller) = (World.IndexOf(country), World.GetControllerIndex(province));
         return own == controller || Relations.IsAllied(own, controller);
     }
@@ -101,16 +122,24 @@ internal sealed class GameState(
     public bool MayEnter(CountryId country, int province) =>
         IsFriendly(country, province) || Relations.IsAtWar(World.IndexOf(country), World.GetControllerIndex(province));
 
-    /// <summary>The divisions in a province, sorted by number.</summary>
-    public IReadOnlyList<Division> DivisionsIn(int province) => _byProvince[province];
+    /// <summary>The divisions in a province or sea zone, sorted by number.</summary>
+    public IReadOnlyList<Division> DivisionsIn(int province) => _byPlace[province];
 
     /// <summary>The divisions of a country, sorted by number.</summary>
     public IReadOnlyList<Division> ArmyOf(CountryId country) => _byOwner[country];
 
-    /// <summary>Whether enemies of a country defend a province. Retreating divisions no longer do.</summary>
+    /// <summary>
+    /// Whether enemies of a country defend a province. Retreating divisions no longer do. Nobody defends the sea like that,
+    /// because ships meet inside a zone.
+    /// </summary>
     public bool IsDefended(int province, CountryId against)
     {
-        foreach (var division in _byProvince[province])
+        if (Graph.IsSea(province))
+        {
+            return false;
+        }
+
+        foreach (var division in _byPlace[province])
         {
             if (!division.IsRetreating && IsAtWar(division.Owner, against))
             {
@@ -131,7 +160,7 @@ internal sealed class GameState(
 
         Insert(_divisions, division);
         Insert(_byOwner[division.Owner], division);
-        Insert(_byProvince[division.Location], division);
+        Insert(_byPlace[division.Location], division);
         return true;
     }
 
@@ -140,15 +169,20 @@ internal sealed class GameState(
         _byId.Remove(division.Id);
         _divisions.Remove(division);
         _byOwner[division.Owner].Remove(division);
-        _byProvince[division.Location].Remove(division);
+        _byPlace[division.Location].Remove(division);
     }
 
-    /// <summary>Puts a division into another province. If an enemy holds it, the division takes it, for an ally if it is the ally's.</summary>
+    /// <summary>Puts a division into another province or sea zone. If an enemy holds it, the division takes it, for an ally if it is the ally's.</summary>
     public void Relocate(Division division, int province)
     {
-        _byProvince[division.Location].Remove(division);
+        _byPlace[division.Location].Remove(division);
         division.Location = province;
-        Insert(_byProvince[province], division);
+        Insert(_byPlace[province], division);
+        if (Graph.IsSea(province))
+        {
+            return;
+        }
+
         var controller = World.GetController(province);
         if (IsAtWar(division.Owner, controller))
         {
@@ -189,28 +223,92 @@ internal sealed class GameState(
         World.GetOwner(province) == country && World.GetController(province) == country
         && World.GetIndustry(province) < World.GetMaxIndustry(province);
 
-    /// <summary>Kilometres between the capitals of two countries, given by number.</summary>
-    public int GetCapitalDistance(int a, int b) => Graph.GetDirectDistance(
-        World.IndexOf(World.Countries[a].CapitalProvince), World.IndexOf(World.Countries[b].CapitalProvince));
-
     /// <summary>Must be called when an alliance begins or ends.</summary>
-    public void ForgetAllSupply() => _supply.Clear();
+    public void ForgetAllSupply() => Supply.Clear();
 
-    /// <summary>How well troops of the holder are supplied in a province, from 0 to 100.</summary>
-    public int GetSupply(Division division) => _supply.Get(division.Owner, division.Location);
+    /// <summary>How well a division is supplied, from 0 to 100. Warships depend on the next harbour of their side.</summary>
+    public int GetSupply(Division division)
+    {
+        if (!Graph.IsSea(division.Location))
+        {
+            return Supply.Get(division.Owner, division.Location);
+        }
+
+        var zone = Graph.ToZone(division.Location);
+        var ports = PortsOf(division.Owner);
+        return !division.Type.IsNaval ? SupplyOnOpenSea
+            : (ports & (1UL << zone)) != 0 ? 100
+            : (ports & Graph.GetSeaLinks(zone)) != 0 ? SupplyNearHarbour
+            : SupplyOnOpenSea;
+    }
+
+    /// <summary>Whether a division consists of troops on transports.</summary>
+    public bool IsAtSea(Division division) => Graph.IsSea(division.Location) && !division.Type.IsNaval;
+
+    /// <summary>Whether troops are on transports or on their way to them.</summary>
+    public bool UsesTransport(Division division) =>
+        !division.Type.IsNaval && (Graph.IsSea(division.Location) || division.Path.Any(Graph.IsSea));
+
+    /// <summary>How many more divisions a country can send across the sea now.</summary>
+    public int FreeTransportsOf(CountryId country) => TransportsOf(country) - ArmyOf(country).Count(UsesTransport);
+
+    /// <summary>How many divisions a country can have at sea at once. Large harbours need industry.</summary>
+    public int TransportsOf(CountryId country) => 1 + (Industry[World.IndexOf(country)].CoastalIndustry / FactoriesPerTransport);
+
+    /// <summary>The sea zones at the coasts of a country and its allies, as the bits of a number.</summary>
+    public ulong PortsOf(CountryId country)
+    {
+        var own = World.IndexOf(country);
+        var ports = Industry[own].Ports;
+        for (var other = 0; other < World.Countries.Count; other++)
+        {
+            ports |= Relations.IsAllied(own, other) ? Industry[other].Ports : 0;
+        }
+
+        return ports;
+    }
+
+    /// <summary>Finds out anew who controls the sea.</summary>
+    public void UpdateSeas() => Seas.Update(country => ForgetSupply(World.Countries[country].Id));
 
     /// <summary>Sends a division on its way.</summary>
     /// <param name="division">The division.</param>
     /// <param name="target">Where it shall go.</param>
     /// <param name="avoidsEnemies">Whether it stays in the provinces of its side.</param>
-    /// <returns>False if there is no way.</returns>
-    public bool TryOrder(Division division, int target, bool avoidsEnemies = false)
+    /// <returns>Why there is no way, if so.</returns>
+    public CommandResult TryOrder(Division division, int target, bool avoidsEnemies = false)
     {
-        var path = Graph.FindPath(division.Location, target, province =>
-            avoidsEnemies ? IsFriendly(division.Owner, province) : MayEnter(division.Owner, province));
+        if (division.Type.IsNaval != Graph.IsSea(target))
+        {
+            return CommandResult.NoAccess;
+        }
+
+        IReadOnlyList<int>? path = null;
+        if (target == division.Location)
+        {
+            path = [];
+        }
+        else if (!Graph.IsSea(division.Location))
+        {
+            path = Graph.FindPath(division.Location, target, CanEnter);
+        }
+
         if (path is null)
         {
-            return false;
+            if (!division.Type.IsNaval && !UsesTransport(division) && FreeTransportsOf(division.Owner) <= 0)
+            {
+                return CommandResult.NoTransports;
+            }
+
+            // Closed zones are only used if there is no other way, and never without a player's order.
+            var closed = division.Type.IsNaval ? 0 : Seas.BlockedFor(World.IndexOf(division.Owner));
+            path = FindSeaPath(place => Graph.IsSea(place) ? (closed & (1UL << Graph.ToZone(place))) == 0 : CanEnter(place))
+                ?? (avoidsEnemies ? null : FindSeaPath(place => Graph.IsSea(place) || CanEnter(place)));
+        }
+
+        if (path is null)
+        {
+            return CommandResult.NoPath;
         }
 
         // Whoever keeps marching to the same neighbour does not start again.
@@ -221,12 +319,110 @@ internal sealed class GameState(
             division.StageHoursLeft = StageHours(division);
         }
 
-        return true;
+        return CommandResult.Accepted;
+
+        bool CanEnter(int province) => avoidsEnemies ? IsFriendly(division.Owner, province) : MayEnter(division.Owner, province);
+
+        IReadOnlyList<int>? FindSeaPath(Func<int, bool> canEnter) =>
+            Graph.FindSeaPath(division.Location, place => place == target, canEnter, LinksFor(division.Owner), division.Type.IsNaval);
     }
 
-    public int StageHours(Division division) => division.Path.TryPeek(out var next)
-        ? division.HoursFor(Graph.GetDistance(division.Location, next))
-        : 0;
+    public int StageHours(Division division) => division.Path.TryPeek(out var next) ? StageHours(division, division.Location, next) : 0;
+
+    /// <summary>Hours that a division needs from one place to the next.</summary>
+    public int StageHours(Division division, int from, int to)
+    {
+        if (!Graph.IsSea(from) && !Graph.IsSea(to))
+        {
+            return division.HoursFor(Graph.GetDistance(from, to));
+        }
+
+        // The way between a harbour and the open sea counts as well, otherwise a stop in a harbour would be a shortcut.
+        var kilometres = Graph.GetDirectDistance(from, to);
+        return division.Type.IsNaval
+            ? division.HoursFor(kilometres)
+            : Math.Max(1, kilometres * 24 / TransportSpeed) + (Graph.IsSea(from) && Graph.IsSea(to) ? 0 : HarbourHours);
+    }
+
+    /// <summary>Whether a division may take its next step.</summary>
+    public bool CanGoTo(Division division, int place)
+    {
+        if (Graph.IsSea(division.Location) && Graph.IsSea(place))
+        {
+            return (LinksFor(division.Owner)(Graph.ToZone(division.Location)) & (1UL << Graph.ToZone(place))) != 0;
+        }
+
+        return division.IsRetreating ? IsFriendly(division.Owner, place) : MayEnter(division.Owner, place);
+    }
+
+    private Func<int, ulong> LinksFor(CountryId country)
+    {
+        var own = World.IndexOf(country);
+        return zone => Seas.LinksFor(own, zone);
+    }
+
+    /// <summary>Lets troops at sea return to the nearest harbour of their side. If there is none, they are lost.</summary>
+    public void SailHome(Division division)
+    {
+        Stop(division);
+        if (Graph.FindSeaPath(
+            division.Location,
+            place => !Graph.IsSea(place),
+            place => IsFriendly(division.Owner, place),
+            LinksFor(division.Owner)) is not { } path)
+        {
+            Destroy(division);
+            return;
+        }
+
+        division.Path = new Queue<int>(path);
+        division.StageHoursLeft = StageHours(division);
+        division.IsRetreating = true;
+    }
+
+    /// <summary>
+    /// Lets a beaten squadron leave its sea zone, if possible for a harbour of its side or at least away from the enemy.
+    /// </summary>
+    private void RetreatAtSea(Division division)
+    {
+        var ports = PortsOf(division.Owner);
+        var links = LinksFor(division.Owner)(Graph.ToZone(division.Location));
+        var goals = Enumerable.Range(0, Graph.SeaZones)
+            .Where(next => (links & (1UL << next)) != 0)
+            .OrderBy(next => Seas.PowersIn(next, division.Owner).Enemies > 0)
+            .ThenBy(next => (ports & (1UL << next)) == 0)
+            .ThenBy(next => Graph.GetDirectDistance(division.Location, Graph.ToPlace(next)))
+            .ToArray();
+        if (goals.Length == 0)
+        {
+            Destroy(division);
+            return;
+        }
+
+        division.Path.Enqueue(Graph.ToPlace(goals[0]));
+        division.StageHoursLeft = StageHours(division);
+        division.IsRetreating = true;
+        Report(new DivisionRetreated(Now, division.Id, GetPlaceId(division.Location)));
+    }
+
+    /// <summary>The ID of a province or sea zone.</summary>
+    public PlaceId GetPlaceId(int place) => Graph.IsSea(place) ? World.Seas[Graph.ToZone(place)].Id : World.Provinces[place].Id;
+
+    /// <summary>The number of a province or sea zone.</summary>
+    /// <exception cref="ArgumentException">There is no such place.</exception>
+    public int IndexOf(PlaceId id) => TryGetIndex(id, out var place) ? place : throw new ArgumentException($"Unknown place {id}.", nameof(id));
+
+    public bool TryGetIndex(PlaceId id, out int place)
+    {
+        if (id.Province is { } province)
+        {
+            return World.TryGetIndex(province, out place);
+        }
+
+        var zone = World.Seas.TakeWhile(sea => id != sea.Id).Count();
+        place = Graph.ToPlace(zone);
+        return zone < World.Seas.Count;
+    }
 
     /// <summary>Lets a division stand where it is.</summary>
     public static void Stop(Division division)
@@ -243,6 +439,12 @@ internal sealed class GameState(
     public void Retreat(Division division)
     {
         Stop(division);
+        if (division.Type.IsNaval)
+        {
+            RetreatAtSea(division);
+            return;
+        }
+
         var (best, bestKey) = (-1, (Threatened: true, Kilometres: int.MaxValue));
         foreach (var link in Graph.GetNeighbours(division.Location))
         {
@@ -269,7 +471,7 @@ internal sealed class GameState(
     {
         Economies[World.IndexOf(division.Owner)].Fallen += division.Type.Soldiers;
         Remove(division);
-        Report(new DivisionDestroyed(Now, division.Name, division.Owner, World.Provinces[division.Location].Id));
+        Report(new DivisionDestroyed(Now, division.Name, division.Owner, GetPlaceId(division.Location)));
     }
 
     /// <summary>Every country whose provinces touch the chosen provinces of this one, sorted by ID.</summary>
@@ -292,16 +494,43 @@ internal sealed class GameState(
         return [.. World.Countries.Where((_, i) => touched[i]).Select(other => other.Id)];
     }
 
-    /// <summary>Total fighting power of a country's army.</summary>
+    /// <summary>The troops of a country on land, sorted by number.</summary>
+    public IEnumerable<Division> TroopsOf(CountryId country) =>
+        ArmyOf(country).Where(division => !division.Type.IsNaval && !Graph.IsSea(division.Location));
+
+    /// <summary>The warships of a country, sorted by number.</summary>
+    public IEnumerable<Division> FleetOf(CountryId country) => ArmyOf(country).Where(division => division.Type.IsNaval);
+
+    /// <summary>Total fighting power of a country's army, without its fleet.</summary>
     public long PowerOf(CountryId country)
     {
         var power = 0L;
         foreach (var division in ArmyOf(country))
         {
-            power += division.Power;
+            power += division.Type.IsNaval ? 0 : division.Power;
         }
 
         return power;
+    }
+
+    /// <summary>
+    /// The province at the coast where a country builds warships: the capital, or else where most of its industry is.
+    /// </summary>
+    public int? FindShipyard(CountryId country)
+    {
+        var capital = World.IndexOf(World.GetCountry(country).CapitalProvince);
+        int? best = null;
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            if (Graph.IsCoastal(province) && World.GetOwner(province) == country && World.GetController(province) == country
+                && (best is not { } other || province == capital
+                    || (other != capital && World.GetIndustry(province) > World.GetIndustry(other))))
+            {
+                best = province;
+            }
+        }
+
+        return best;
     }
 
     /// <summary>Whether a country still has provinces.</summary>
@@ -318,13 +547,15 @@ internal sealed class GameState(
         return false;
     }
 
+    private SupplyMap Supply => _supplyMap ??= new SupplyMap(World, Graph, Relations, () => Seas);
+
     /// <summary>Supplies also come through the provinces of allies.</summary>
     private void ForgetSupply(CountryId country)
     {
-        _supply.Forget(country);
+        Supply.Forget(country);
         foreach (var ally in AlliesOf(country))
         {
-            _supply.Forget(ally);
+            Supply.Forget(ally);
         }
     }
 
@@ -332,7 +563,7 @@ internal sealed class GameState(
     {
         foreach (var link in Graph.GetNeighbours(province))
         {
-            foreach (var division in _byProvince[link.Province])
+            foreach (var division in _byPlace[link.Province])
             {
                 if (!division.IsRetreating
                     && division.Path.TryPeek(out var next)

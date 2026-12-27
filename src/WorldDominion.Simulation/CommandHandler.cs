@@ -35,7 +35,7 @@ internal static class CommandHandler
             return check;
         }
 
-        if (!state.World.TryGetIndex(command.Target, out var target))
+        if (!state.TryGetIndex(command.Target, out var target))
         {
             return CommandResult.UnknownProvince;
         }
@@ -45,18 +45,23 @@ internal static class CommandHandler
             return CommandResult.NoAccess;
         }
 
-        if (!state.TryOrder(division, target))
+        var result = state.TryOrder(division, target);
+        if (result == CommandResult.Accepted)
         {
-            return CommandResult.NoPath;
+            Leave(state, division);
         }
 
-        Leave(state, division);
-        return CommandResult.Accepted;
+        return result;
     }
 
     private static CommandResult Stop(GameState state, StopDivision command)
     {
         var check = CheckOwn(state, command.Issuer, command.Division, out var division);
+        if (check == CommandResult.Accepted && state.IsAtSea(division))
+        {
+            return CommandResult.AtSea;
+        }
+
         if (check == CommandResult.Accepted)
         {
             GameState.Stop(division);
@@ -68,9 +73,14 @@ internal static class CommandHandler
 
     private static CommandResult Produce(GameState state, ProduceDivision command)
     {
-        if (!state.Catalog.UnitTypes.ContainsKey(command.Type))
+        if (!state.Catalog.UnitTypes.TryGetValue(command.Type, out var type))
         {
             return CommandResult.UnknownUnitType;
+        }
+
+        if (type.IsNaval && state.FindShipyard(command.Issuer) is null)
+        {
+            return CommandResult.NoHarbour;
         }
 
         var queue = EconomyOf(state, command).Queue;
@@ -194,6 +204,11 @@ internal static class CommandHandler
             return CommandResult.NotYourDivision;
         }
 
+        if (HasShips(state, command.Divisions))
+        {
+            return CommandResult.AtSea;
+        }
+
         var used = state.ArmyGroups.Values.Where(group => group.Owner == command.Issuer).Select(group => group.Number).ToHashSet();
         var number = 1;
         while (used.Contains(number))
@@ -218,6 +233,11 @@ internal static class CommandHandler
         if (!OwnsAll(state, command.Issuer, command.Divisions))
         {
             return CommandResult.NotYourDivision;
+        }
+
+        if (command.Group is not null && HasShips(state, command.Divisions))
+        {
+            return CommandResult.AtSea;
         }
 
         Join(state, command.Divisions, command.Group);
@@ -257,6 +277,9 @@ internal static class CommandHandler
 
     private static bool OwnsAll(GameState state, CountryId issuer, IReadOnlyList<DivisionId> divisions) =>
         divisions.All(id => state.FindDivision(id)?.Owner == issuer);
+
+    private static bool HasShips(GameState state, IReadOnlyList<DivisionId> divisions) =>
+        divisions.Any(id => state.FindDivision(id)!.Type.IsNaval);
 
     private static void Join(GameState state, IReadOnlyList<DivisionId> divisions, ArmyGroupId? group)
     {

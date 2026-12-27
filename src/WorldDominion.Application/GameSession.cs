@@ -60,6 +60,9 @@ public sealed class GameSession
     /// <summary>Large lakes, for display only.</summary>
     public IReadOnlyList<MapPolygon> Lakes => _scenario.Lakes;
 
+    /// <summary>All sea zones. Where shapes overlap, the first one counts.</summary>
+    public IReadOnlyList<SeaZoneDefinition> Seas => _scenario.Seas;
+
     /// <summary>All divisions, sorted by number.</summary>
     public IEnumerable<DivisionInfo> Divisions => _simulation.Divisions;
 
@@ -138,6 +141,21 @@ public sealed class GameSession
 
     /// <summary>The province at a position, or null on water.</summary>
     public ProvinceId? FindProvince(GeoPoint point) => _locator.Find(point);
+
+    /// <summary>The province at a position or else the sea zone, or null where there is neither.</summary>
+    public PlaceId? FindPlace(GeoPoint point) => FindProvince(point) is { } province
+        ? province
+        : Seas.FirstOrDefault(zone => zone.Shapes.Any(shape => ProvinceLocator.Contains(shape, point)))?.Id;
+
+    /// <summary>Current facts about a sea zone, as the player sees it.</summary>
+    /// <exception cref="ArgumentException">There is no such zone.</exception>
+    public SeaZoneInfo GetSeaZone(SeaZoneId id) => _simulation.GetSeaZone(id);
+
+    /// <summary>Display name of a province or sea zone.</summary>
+    /// <exception cref="ArgumentException">There is no such place.</exception>
+    public string GetName(PlaceId place) => place.Province is { } province
+        ? GetProvince(province).Definition.Name
+        : GetSeaZone(place.Zone!.Value).Definition.Name;
 
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>

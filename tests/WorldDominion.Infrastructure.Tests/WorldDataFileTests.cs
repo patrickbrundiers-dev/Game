@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":5", "\"formatVersion\":4")]
+    [InlineData("\"formatVersion\":6", "\"formatVersion\":5")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -64,6 +64,20 @@ public class WorldDataFileTests
             ],
         };
 
+        broken = broken with
+        {
+            Seas =
+            [
+                world.Seas[0] with { Coasts = [new("province.z")] },
+                world.Seas[1] with { Links = [], Shapes = [] },
+            ],
+            Divisions =
+            [
+                world.Divisions[0] with { Type = TestWorld.Ship },
+                world.Divisions[3] with { Location = TestWorld.West },
+            ],
+        };
+
         var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
 
         Assert.Contains("belongs to unknown country country.red", message, StringComparison.Ordinal);
@@ -79,6 +93,12 @@ public class WorldDataFileTests
         Assert.Contains("recipe of good.steel cannot contain 1 of good.coal", message, StringComparison.Ordinal);
         Assert.Contains("factory cannot contain 1 of good.x", message, StringComparison.Ordinal);
         Assert.Contains("factory needs a positive cost", message, StringComparison.Ordinal);
+        Assert.Contains("link from sea.west to sea.east does not lead", message, StringComparison.Ordinal);
+        Assert.Contains("strait between sea.east and sea.west needs", message, StringComparison.Ordinal);
+        Assert.Contains("sea.west has unknown coast province.z", message, StringComparison.Ordinal);
+        Assert.Contains("sea.east has an empty or degenerate shape", message, StringComparison.Ordinal);
+        Assert.Contains("Division 1 of type unit.ship cannot be in province.a", message, StringComparison.Ordinal);
+        Assert.Contains("Division 4 stands in sea.west", message, StringComparison.Ordinal);
         Assert.Contains("province.a has no geometry", message, StringComparison.Ordinal);
         Assert.Contains("Geometry for unknown province province.y", message, StringComparison.Ordinal);
         Assert.Contains("province.y has an empty or degenerate shape", message, StringComparison.Ordinal);

@@ -42,6 +42,8 @@ internal static class GridWorld
             [.. geometries.Select(geometry => new ProvinceOwnership(geometry.Province, country, GameTime.Start))],
             geometries,
             [],
+            [],
+            [],
             new FactoryDefinition(1000, []),
             [],
             [new(type, "Infantry", UnitSymbol.Infantry, 30, 12, 20, 900, "Infantry", "Inf.", 15000, [], [])],

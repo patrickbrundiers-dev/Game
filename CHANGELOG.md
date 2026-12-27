@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- 39 Seegebiete, Meerengen und Kanäle, 58 Geschwader zu Beginn, Bau weiterer Geschwader
+- Truppentransport über See, Landungen, Seegefechte und Verluste durch feindliche Flotten
+- Handel und Versorgung über Seewege, die von echten Schiffen gesperrt werden
+- Seegebiete auswählen, Schiffe und Transporte auf der Karte
+- KI für Flotten, Landungen und Küstenschutz
 - Wirtschaft mit Kohle, Eisenerz, Erdöl, Stahl, Waffen und Fahrzeugen, Lagern und Haushalt
 - Einwohner, Rekruten und drei Ausrichtungen der Wirtschaft
 - Handel mit Rohstoffen, Seeblockade durch die stärkere Flotte
@@ -43,6 +48,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Szenariodateien haben Format 6, die Datenbank Schemaversion 7 und Spielstände Schemaversion 5. Ältere Spielstände bekommen die Flotten des Szenarios.
+- Die Flottenstärke je Land entfällt, an ihre Stelle treten Geschwader.
+- Die KI greift zuerst den schwächsten Gegner an und hält die anderen Fronten.
 - Szenariodateien haben Format 5, die Datenbank Schemaversion 6 und Spielstände Schemaversion 4. Ältere Spielstände laufen mit leeren Lagern weiter.
 - Divisionen kosten Aufstellung und Ausrüstung. Die KI rüstet nur noch mit Grund auf, Kämpfe dauern länger.
 - Szenariodateien haben Format 4, die Datenbank Schemaversion 5 und Spielstände Schemaversion 3. Ältere Spielstände laufen ohne Verträge weiter.

@@ -9,14 +9,14 @@ namespace WorldDominion.Simulation;
 /// </param>
 internal sealed record Theater(IReadOnlyList<Division> Troops, CountryId[] Neighbours);
 
-/// <summary>Finds out where a country can fight. There are no ships yet, so every coast is an end.</summary>
+/// <summary>Finds out where a country can fight. Troops on ships belong to no theater until they are ashore.</summary>
 internal static class Fronts
 {
     /// <summary>Divides the divisions of a country into those that are connected through its own or allied provinces.</summary>
     public static List<Theater> FindTheaters(GameState state, CountryId country)
     {
         var theaters = new List<Theater>();
-        var rest = state.ArmyOf(country);
+        IReadOnlyList<Division> rest = [.. state.TroopsOf(country).Where(division => !state.UsesTransport(division))];
         while (rest.Count > 0)
         {
             var distances = DistancesFrom(state, country, rest[0].Location);
@@ -28,9 +28,20 @@ internal static class Fronts
         return theaters;
     }
 
-    /// <summary>Whether troops of a country can get to a border with another one.</summary>
+    /// <summary>Whether troops of a country can get to a border or a coast of another one.</summary>
     public static bool CanReach(GameState state, CountryId country, CountryId enemy) =>
-        FindTheaters(state, country).Exists(theater => theater.Neighbours.Contains(enemy));
+        CanLand(state, country, enemy) || FindTheaters(state, country).Exists(theater => theater.Neighbours.Contains(enemy));
+
+    /// <summary>Whether no enemy fleet closes the way over sea from one country to another.</summary>
+    public static bool CanLand(GameState state, CountryId country, CountryId target)
+    {
+        var own = state.World.IndexOf(country);
+        return (ReachOf(state, country, state.Industry[own].Ports) & state.Industry[state.World.IndexOf(target)].Ports) != 0;
+    }
+
+    /// <summary>The sea zones that a country can reach from some of them without meeting a stronger enemy fleet.</summary>
+    public static ulong ReachOf(GameState state, CountryId country, ulong ports) =>
+        state.Seas.ReachOf(state.World.IndexOf(country), ports);
 
     /// <summary>The neighbours of the area around the capital. See <see cref="Theater.Neighbours"/>.</summary>
     public static CountryId[] FindNeighboursOfMainland(GameState state, CountryDefinition country) =>

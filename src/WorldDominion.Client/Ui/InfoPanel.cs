@@ -4,11 +4,13 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Client.Ui;
 
-/// <summary>Shows facts about the selected province and its country, and lets the player deal with it.</summary>
+/// <summary>Shows facts about the selected sea zone or province and its country, and lets the player deal with it.</summary>
 public partial class InfoPanel : PanelContainer
 {
     /// <summary>The end of a treaty is shown this long before.</summary>
     private const int NoticeHours = 90 * 24;
+
+    private const int MostHarbours = 6;
 
     private RichTextLabel _text = null!;
     private readonly List<GameCommand> _commands = [];
@@ -59,7 +61,7 @@ public partial class InfoPanel : PanelContainer
             Fläche: {country.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km²
             Einwohner: {Texts.Whole(country.Economy.Population / 1000.0)} Mio.
             Fabriken: {country.Economy.Industry}
-            Divisionen: {country.DivisionCount}{war}{DescribeTreaties(country, Name, session.CurrentTime)}
+            Divisionen: {country.DivisionCount}, Geschwader: {country.SquadronCount}{war}{DescribeTreaties(country, Name, session.CurrentTime)}
 
             [b]Ausgewählt: {province.Definition.Name}[/b]
             Fläche: {province.Definition.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km², Einwohner: {Texts.Whole(province.Definition.Population)} Tsd.
@@ -69,6 +71,37 @@ public partial class InfoPanel : PanelContainer
         Show();
 
         // A panel grows with its content but never shrinks on its own.
+        ResetSize();
+    }
+
+    /// <summary>Fills and shows the panel with a sea zone.</summary>
+    public void ShowSeaZone(GameSession session, SeaZoneId id)
+    {
+        var zone = session.GetSeaZone(id);
+        var player = session.GetCountry(session.Player);
+        var harbours = zone.Definition.Coasts.Select(session.GetProvince).Where(province => province.Controller == session.Player)
+            .Select(province => province.Definition.Name).ToArray();
+        var state = zone.IsClosed
+            ? "[color=#e0705f]Feindliche Schiffe sind hier stärker. Handel und Nachschub kommen nicht durch, Transporter werden angegriffen.[/color]"
+            : "Für deine Schiffe offen.";
+        var straits = zone.ClosedLinks.Count == 0
+            ? string.Empty
+            : $"\n[color=#e0b45f]Meerenge für dich gesperrt: {string.Join(", ", zone.ClosedLinks.Select(link => session.GetName(link)))}[/color]";
+        _text.Text = $"""
+            [font_size=22][b]{zone.Definition.Name}[/b][/font_size]
+            Seegebiet
+
+            {state}{straits}
+
+            Eigene und verbündete Geschwader: {zone.FriendlySquadrons}
+            Feindliche Geschwader: {zone.HostileSquadrons}
+            Eigene Küsten: {(harbours.Length == 0 ? "keine" : string.Join(", ", harbours.Take(MostHarbours)))}{(harbours.Length > MostHarbours ? $" und {harbours.Length - MostHarbours} weitere" : string.Empty)}
+
+            Frei für Truppentransport: {player.FreeTransports} von {player.Transports} Divisionen
+            """;
+        _country = null;
+        ShowActions([]);
+        Show();
         ResetSize();
     }
 

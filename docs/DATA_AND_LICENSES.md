@@ -9,7 +9,7 @@ darf nicht in eine Veröffentlichung.
 | --- | --- | --- | --- | --- | --- | --- |
 | [Admin 1, States and Provinces, 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) | Natural Earth 5.1.2 | [Gemeinfrei](https://www.naturalearthdata.com/about/terms-of-use/), keine Namensnennung nötig | 27.12.2026 | Zusammengefasst, geteilt, bereinigt, vereinfacht | `world-1936.json` | Ja |
 | [Lakes, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/) | Natural Earth 5.1.2 | Gemeinfrei | 27.12.2026 | Kleine Seen entfernt, vereinfacht | `world-1936.json` | Ja |
-| Zuordnung für 1936, Schnittlinien, Namen, Farben, Aufstellung, Fabriken, Einwohner, Rohstoffe, Verträge, Kriegsziele, Spielwerte | Eigene Arbeit | Projekt | | | `world-1936.source.json` | Ja |
+| Zuordnung für 1936, Schnittlinien, Seegebiete und Meerengen, Namen, Farben, Aufstellung, Fabriken, Einwohner, Rohstoffe, Verträge, Kriegsziele, Spielwerte | Eigene Arbeit | Projekt | | | `world-1936.source.json` | Ja |
 
 ## Bestandteile des ausgelieferten Spiels
 

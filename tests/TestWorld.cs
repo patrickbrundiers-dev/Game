@@ -14,17 +14,21 @@ internal static class TestWorld
     public static readonly ProvinceId C = new("province.c");
     public static readonly ProvinceId D = new("province.d");
 
+    public static readonly SeaZoneId West = new("sea.west");
+    public static readonly SeaZoneId East = new("sea.east");
+
     public static readonly GoodId Coal = new("good.coal");
     public static readonly GoodId Iron = new("good.iron");
     public static readonly GoodId Steel = new("good.steel");
     public static readonly UnitTypeId Foot = new("unit.foot");
     public static readonly UnitTypeId Tank = new("unit.tank");
+    public static readonly UnitTypeId Ship = new("unit.ship");
 
     public static WorldData Create() => new(
         "scenario.test",
         "Testwelt",
         GameTime.Start,
-        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament, Navy = 7 }],
+        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
         [
             new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)]),
             new(B, "B", 200, 0, 40, []),
@@ -39,6 +43,11 @@ internal static class TestWorld
             new(D, [new(Square(-1_800_000, -50_000, 30_000), [])]),
         ],
         [new(Square(12_000, 12_000, 2_000), [])],
+        [
+            new(West, "Westmeer", new(-900_000, 0), [new(Square(-1_770_000, -50_000, 1_700_000), [])], [East], [A, D]),
+            new(East, "Ostmeer", new(500_000, 0), [new(Square(40_000, 0, 900_000), []), new(Square(0, 20_000, 9_000), [])], [West], [B]),
+        ],
+        [new(East, West, [B, D])],
         new FactoryDefinition(50, [new(Steel, 4)]),
         [
             new(Iron, "Eisen", 2, 0, []),
@@ -48,11 +57,13 @@ internal static class TestWorld
         [
             new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div.", 1000, [new(Steel, 3)], []),
             new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 60, "Panzerdivision", "Pz.Div.", 500, [new(Steel, 9)], [new(Coal, 1)]),
+            new(Ship, "Schiffe", UnitSymbol.Ship, 480, 20, 20, 90, "Geschwader", "Geschw.", 800, [new(Steel, 20)], [new(Coal, 1)]),
         ],
         [
             new(new(1), "1. Division", "1. Div.", Foot, Red, A),
             new(new(2), "2. Panzerdivision", "2. Pz.Div.", Tank, Red, A),
             new(new(3), "Blaue Division", "Bl. Div.", Foot, Blue, C),
+            new(new(4), "1. Geschwader", "1. Geschw.", Ship, Red, East),
         ],
         [
             new(TreatyKind.Guarantee, Red, Blue, GameTime.Start, null),

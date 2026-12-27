@@ -5,6 +5,9 @@ namespace WorldDominion.Infrastructure.Scenarios;
 /// <summary>Checks that a scenario is complete and free of contradictions.</summary>
 public static class WorldDataValidator
 {
+    /// <summary>The simulation keeps sets of sea zones and straits as the bits of a number.</summary>
+    private const int MaxSeaZones = 64;
+
     /// <summary>Returns normally only if the data can be used.</summary>
     /// <exception cref="WorldDataException">Lists every problem found.</exception>
     public static void Validate(WorldData world)
@@ -55,8 +58,9 @@ public static class WorldDataValidator
             }
         }
 
-        problems.AddRange(world.Countries.Where(country => country.Navy < 0 || country.Economy == EconomyMode.War)
-            .Select(country => $"{country.Id} has a negative navy or begins with a war economy."));
+        problems.AddRange(world.Countries.Where(country => country.Economy == EconomyMode.War)
+            .Select(country => $"{country.Id} begins with a war economy."));
+        CheckSeas(world, provinces, problems);
         CheckGoods(world, problems);
         CheckDivisions(world, owners, problems);
         CheckTreaties(world, countries, problems);
@@ -66,6 +70,35 @@ public static class WorldDataValidator
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    private static void CheckSeas(WorldData world, HashSet<ProvinceId> provinces, List<string> problems)
+    {
+        var zones = Unique(world.Seas.Select(zone => zone.Id), "sea zone", problems);
+        if (zones.Count > MaxSeaZones || world.Straits.Count > MaxSeaZones)
+        {
+            problems.Add($"There are {zones.Count} sea zones and {world.Straits.Count} straits, but only {MaxSeaZones} are possible.");
+        }
+
+        var links = world.Seas.SelectMany(zone => zone.Links.Select(link => (From: zone.Id, To: link))).ToHashSet();
+        problems.AddRange(links.Where(link => link.From == link.To || !links.Contains((link.To, link.From)))
+            .Select(link => $"The link from {link.From} to {link.To} does not lead to another zone and back."));
+        foreach (var strait in world.Straits)
+        {
+            if (!links.Contains((strait.First, strait.Second)) || strait.Guards.Count == 0 || !strait.Guards.All(provinces.Contains))
+            {
+                problems.Add($"The strait between {strait.First} and {strait.Second} needs a link and known provinces.");
+            }
+        }
+
+        foreach (var zone in world.Seas)
+        {
+            problems.AddRange(zone.Coasts.Where(coast => !provinces.Contains(coast)).Select(coast => $"{zone.Id} has unknown coast {coast}."));
+            if (zone.Shapes.Count == 0 || zone.Shapes.Any(shape => shape.Shell.Count < 3))
+            {
+                problems.Add($"{zone.Id} has an empty or degenerate shape.");
+            }
         }
     }
 
@@ -128,8 +161,16 @@ public static class WorldDataValidator
             {
                 problems.Add($"Division {division.Id} has unknown type {division.Type}.");
             }
+            else if (world.UnitTypes.First(type => type.Id == division.Type).IsNaval != division.Location.IsSea)
+            {
+                problems.Add($"Division {division.Id} of type {division.Type} cannot be in {division.Location}.");
+            }
 
-            if (!owners.TryGetValue(division.Location, out var owner) || owner != division.Owner)
+            // Warships belong into a sea zone with a province of their own.
+            ProvinceId[] places = division.Location.Province is { } province
+                ? [province]
+                : [.. world.Seas.Where(zone => zone.Id == division.Location.Zone).SelectMany(zone => zone.Coasts)];
+            if (!places.Any(place => owners.TryGetValue(place, out var owner) && owner == division.Owner))
             {
                 problems.Add($"Division {division.Id} stands in {division.Location}, which does not belong to {division.Owner}.");
             }

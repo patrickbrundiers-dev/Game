@@ -14,6 +14,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Treaties">All treaties in force, sorted.</param>
 /// <param name="Offers">All proposals without an answer, sorted.</param>
 /// <param name="Factories">Provinces whose number of factories has changed since the start, sorted by province.</param>
+/// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -27,7 +28,8 @@ public sealed record GameSnapshot(
     IReadOnlyList<EconomySnapshot> Economies,
     IReadOnlyList<Treaty> Treaties,
     IReadOnlyList<DiplomaticOffer> Offers,
-    IReadOnlyList<ProvinceFactories> Factories);
+    IReadOnlyList<ProvinceFactories> Factories,
+    bool LacksFleets = false);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
@@ -104,8 +106,8 @@ public readonly record struct ProductionItem(UnitTypeId Type, long Progress);
 /// <param name="ShortName">Name for the map.</param>
 /// <param name="Type">Its unit type.</param>
 /// <param name="Owner">The country it belongs to.</param>
-/// <param name="Location">The province it is in.</param>
-/// <param name="Path">The provinces still to reach, the target last.</param>
+/// <param name="Location">The province or sea zone it is in.</param>
+/// <param name="Path">The provinces and sea zones still to reach, the target last.</param>
 /// <param name="StageHoursLeft">Hours left in the current stage, 0 while it stands.</param>
 /// <param name="Strength">See <see cref="DivisionInfo"/>.</param>
 /// <param name="Organisation">See <see cref="DivisionInfo"/>.</param>
@@ -117,8 +119,8 @@ public sealed record DivisionSnapshot(
     string ShortName,
     UnitTypeId Type,
     CountryId Owner,
-    ProvinceId Location,
-    IReadOnlyList<ProvinceId> Path,
+    PlaceId Location,
+    IReadOnlyList<PlaceId> Path,
     int StageHoursLeft,
     int Strength = DivisionCondition.Full,
     int Organisation = DivisionCondition.Full,

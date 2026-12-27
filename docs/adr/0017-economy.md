@@ -1,6 +1,6 @@
 # 0017: Wirtschaft mit Gütern, Handel und Fabrikbau
 
-Status: Vorgeschlagen, 27.12.2026. Ersetzt aus [ADR 0014](0014-production-and-supply.md) die Teile zu Produktion und Gütern.
+Status: Angenommen mit M5, 27.12.2026. Flottenstärke und Seeblockade ersetzt durch [ADR 0018](0018-naval.md). Ersetzt aus [ADR 0014](0014-production-and-supply.md) die Teile zu Produktion und Gütern.
 Die Regeln zur Versorgung gelten weiter.
 
 ## Entscheidung

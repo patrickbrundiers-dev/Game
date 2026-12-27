@@ -10,7 +10,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Freigegeben, [Bericht](docs/reports/M2.md) |
 | M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Freigegeben, [Bericht](docs/reports/M3.md) |
 | M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Freigegeben, [Bericht](docs/reports/M4.md) |
-| M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Wartet auf Freigabe, [Bericht](docs/reports/M5.md) |
+| M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Freigegeben, [Bericht](docs/reports/M5.md) |
+| M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Wartet auf Freigabe, [Bericht](docs/reports/M6.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -86,6 +87,15 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Spieler und KI bauen Fabriken, handeln und stellen die Wirtschaft um, mit denselben Befehlen
 - [x] Aufrüstung und Eroberungen laufen langsamer als in M4
 - [x] Spielstände aus M2 bis M4 lassen sich weiter laden
+
+## Abnahmekriterien M6
+
+- [x] Seegebiete, Häfen, Meerengen und Geschwader stehen im Szenario
+- [x] Truppen erreichen Inseln und andere Erdteile über See und landen an feindlichen Küsten
+- [x] Flotten kämpfen, sperren Seegebiete und schützen Transporte
+- [x] Handel und Nachschub nutzen die Seewege, die stärkere Flotte unterbricht sie
+- [x] Spieler und KI führen Flotten und Landungen mit denselben Befehlen
+- [x] Spielstände aus älteren Meilensteinen lassen sich weiter laden
 
 ## Danach
 

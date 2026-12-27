@@ -85,7 +85,7 @@ public sealed class BuildMapTests : IDisposable
 
         Assert.Equal([600, 1000, 300], world.Provinces.Select(province => province.Population));
         Assert.Equal(new GoodAmount(new("good.iron"), 3), Assert.Single(world.Provinces[0].Deposits));
-        Assert.Equal((EconomyMode.Rearmament, 5), (world.Countries[0].Economy, world.Countries[0].Navy));
+        Assert.Equal(EconomyMode.Rearmament, world.Countries[0].Economy);
         Assert.Equal((800, 2), (world.Factory.Cost, world.Goods.Count));
 
         // The capital of B lies half a degree off the coast.
@@ -95,6 +95,21 @@ public sealed class BuildMapTests : IDisposable
 
         Assert.Equal(MapToolsCli.Failure, Build(Source(industry: "province.x"), "bad.json"));
         Assert.Contains("unknown provinces: province.x", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Coasts_belong_to_the_first_sea_zone_around_them()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Equal(["sea.north", "sea.south"], world.Seas.Select(zone => zone.Id.Value));
+        Assert.Equal(["province.aa-m", "province.aa-w", "province.bb-e"], world.Seas[0].Coasts.Select(coast => coast.Value));
+
+        // The southern coast of the east lies outside of both rings. The border between west and middle is no coast.
+        Assert.Equal(["province.aa-m", "province.aa-w"], world.Seas[1].Coasts.Select(coast => coast.Value));
+        Assert.Equal(new SeaZoneId("sea.north"), Assert.Single(world.Seas[1].Links));
+        Assert.Equal(new ProvinceId("province.aa-w"), Assert.Single(Assert.Single(world.Straits).Guards));
+        Assert.Equal(new GeoPoint(10_000, -10_000), world.Seas[1].Centre);
     }
 
     [Fact]
@@ -170,14 +185,18 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m") => $$"""
-        {"formatVersion":5,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":6,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
         {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":6.5,"latitude":1},"color":"#0000FF","playable":false,"population":300},
-        {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true,"population":1000,"navy":5,"economy":"rearmament","aggression":40,"expansionFrom":"1937-02-03"}],
+        {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true,"population":1000,"economy":"rearmament","aggression":40,"expansionFrom":"1937-02-03"}],
         "factory":{"cost":800,"materials":{"good.steel":4} },
         "goods":[{"id":"good.iron","name":"Eisen","price":2,"work":0,"inputs":{} },{"id":"good.steel","name":"Stahl","price":0,"work":250,"inputs":{"good.iron":1} }],
+        "seas":[
+        {"id":"sea.north","name":"Nordmeer","centre":[1,3],"links":["sea.south"],"rings":[[[-9,1],[9,1],[9,9],[-9,9]]]},
+        {"id":"sea.south","name":"Südmeer","centre":[1,-1],"links":["sea.north"],"rings":[[[-9,-9],[3.9,-9],[3.9,9],[-9,9]]]}],
+        "straits":[{"first":"sea.south","second":"sea.north","guards":["province.aa-w"]}],
         "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30,"attack":12,"defense":20,"cost":900,"divisionName":"Division","divisionShortName":"Div.","soldiers":15000,"equipment":{"good.steel":3},"dailyNeeds":{} }],
         "divisions":[{"name":"1. Division","shortName":"1. Div.","type":"unit.foot","country":"country.a","province":"{{province}}"}],
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],

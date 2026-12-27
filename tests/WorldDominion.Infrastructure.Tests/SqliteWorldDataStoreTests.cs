@@ -48,6 +48,8 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
             Provinces = [.. world.Provinces.Take(3)],
             Ownerships = [.. world.Ownerships.Take(3)],
             Geometries = [.. world.Geometries.Take(3)],
+            Seas = [world.Seas[1] with { Links = [] }],
+            Straits = [],
             Divisions = [world.Divisions[0]],
         };
 
@@ -91,7 +93,7 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
         file.Position = 0;
 
         Assert.True(store.ImportIfChanged(file, TestContext.Current.CancellationToken));
-        Assert.Equal(3, store.Load().Divisions.Count);
+        Assert.Equal(4, store.Load().Divisions.Count);
     }
 
     [Fact]

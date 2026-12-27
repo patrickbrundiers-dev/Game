@@ -42,10 +42,11 @@ public sealed class GameSimulation
         Player = snapshot.Player;
         _state = new GameState(
             World,
-            new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)]),
+            new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)], scenario.Seas),
             new Diplomacy(World),
             new Catalog(scenario));
-        SnapshotReader.Restore(_state, snapshot);
+        SnapshotReader.Restore(_state, snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot);
+        _state.UpdateSeas();
 
         _combat = new CombatSystem(_state);
         _economy = new EconomySystem(_state);
@@ -55,13 +56,15 @@ public sealed class GameSimulation
             [
                 new ClockSystem(_state),
                 new DiplomacySystem(_state),
+                new SeaSystem(_state),
                 _combat,
                 new ConditionSystem(_state),
                 new MovementSystem(_state),
                 _surrender,
                 _economy,
                 new ArmyGroupSystem(_state, _combat),
-                new AiSystem(_state, _economy, new AiDiplomacy(_state, _surrender, scenario.Treaties, Player, Execute), scenario.Goals, Player, Execute),
+                new AiSystem(_state, _economy, new AiDiplomacy(_state, _surrender, scenario.Treaties, Player, Execute), new AiNavy(_state, _combat, Execute), scenario.Goals, Player, Execute),
+                new ActionSystem(_state.UpdateSeas),
             ]);
         _state.Now = snapshot.Time;
         _combat.FindBattles();
@@ -104,7 +107,7 @@ public sealed class GameSimulation
                 var attack = attackers.Sum(division => Remaining(division, division.Type.Attack));
                 var defense = defenders.Sum(division => Remaining(division, division.Type.Defense));
                 yield return new BattleInfo(
-                    World.Provinces[province].Id,
+                    _state.GetPlaceId(province),
                     attackers[0].Owner,
                     defenders[0].Owner,
                     attackers.Count,
@@ -122,7 +125,16 @@ public sealed class GameSimulation
     public int Advance(int ticks, CancellationToken cancellationToken = default) => _engine.Advance(ticks, cancellationToken);
 
     /// <summary>Carries out a command or rejects it without changing anything.</summary>
-    public CommandResult Execute(GameCommand command) => CommandHandler.Execute(_state, command);
+    public CommandResult Execute(GameCommand command)
+    {
+        var result = CommandHandler.Execute(_state, command);
+        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty)
+        {
+            _state.UpdateSeas();
+        }
+
+        return result;
+    }
 
     /// <summary>Returns the events since the last call, oldest first.</summary>
     public IReadOnlyList<GameEvent> TakeEvents() => _state.TakeEvents();
@@ -163,11 +175,30 @@ public sealed class GameSimulation
             World.GetCountry(id),
             provinces.Length,
             provinces.Sum(province => (long)province.AreaSquareKilometres),
-            army.Count,
+            army.Count(division => !division.Type.IsNaval),
+            army.Count(division => division.Type.IsNaval),
+            _state.TransportsOf(id),
+            _state.FreeTransportsOf(id),
             [.. _state.EnemiesOf(id)],
             _surrender.GetPercent(id),
             _economy.Describe(id),
             [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)]);
+    }
+
+    /// <summary>Current facts about a sea zone, as the player sees it.</summary>
+    /// <exception cref="ArgumentException">There is no such zone.</exception>
+    public SeaZoneInfo GetSeaZone(SeaZoneId id)
+    {
+        var place = _state.IndexOf(id);
+        var (zone, player) = (_state.Graph.ToZone(place), World.IndexOf(Player));
+        var ships = _state.DivisionsIn(place).Where(division => division.Type.IsNaval).ToArray();
+        var closed = _state.Graph.GetSeaLinks(zone) & ~_state.Seas.LinksFor(player, zone);
+        return new SeaZoneInfo(
+            World.Seas[zone],
+            ships.Count(ship => ship.Owner == Player || _state.IsAllied(Player, ship.Owner)),
+            ships.Count(ship => _state.IsAtWar(Player, ship.Owner)),
+            (_state.Seas.BlockedFor(player) & (1UL << zone)) != 0,
+            [.. World.Seas.Where((_, i) => (closed & (1UL << i)) != 0).Select(other => other.Id)]);
     }
 
     /// <summary>Copies everything that is needed to continue this game later.</summary>
@@ -183,8 +214,8 @@ public sealed class GameSimulation
             division.ShortName,
             division.Type.Id,
             division.Owner,
-            World.Provinces[division.Location].Id,
-            [.. division.Path.Select(province => World.Provinces[province].Id)],
+            _state.GetPlaceId(division.Location),
+            [.. division.Path.Select(_state.GetPlaceId)],
             division.StageHoursLeft,
             division.Strength,
             division.Organisation,
@@ -201,6 +232,25 @@ public sealed class GameSimulation
         [.. World.Provinces.Select((province, index) => (Province: province, Count: World.GetIndustry(index)))
             .Where(entry => entry.Count != entry.Province.Industry)
             .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))]);
+
+    /// <summary>Games from before there were ships get the fleets of the scenario, except for countries that no longer exist.</summary>
+    private static GameSnapshot AddFleets(WorldData scenario, GameSnapshot snapshot)
+    {
+        var naval = scenario.UnitTypes.Where(type => type.IsNaval).Select(type => type.Id).ToHashSet();
+        var alive = snapshot.Owners.Select(entry => entry.Country).ToHashSet();
+        var next = snapshot.NextDivision.Value;
+        return snapshot with
+        {
+            Divisions =
+            [
+                .. snapshot.Divisions,
+                .. scenario.Divisions.Where(division => naval.Contains(division.Type) && alive.Contains(division.Owner))
+                    .Select(division => new DivisionSnapshot(
+                        new(next++), division.Name, division.ShortName, division.Type, division.Owner, division.Location, [], 0)),
+            ],
+            NextDivision = new(next),
+        };
+    }
 
     private EconomySnapshot ToSnapshot(CountryId country, CountryEconomy economy) => new(
         country,
@@ -244,7 +294,7 @@ public sealed class GameSimulation
         var path = division.Path.ToArray();
         for (var i = 1; i < path.Length; i++)
         {
-            hours += division.HoursFor(_state.Graph.GetDistance(path[i - 1], path[i]));
+            hours += _state.StageHours(division, path[i - 1], path[i]);
         }
 
         return new DivisionInfo(
@@ -253,8 +303,8 @@ public sealed class GameSimulation
             division.ShortName,
             division.Type,
             division.Owner,
-            World.Provinces[division.Location].Id,
-            [.. path.Select(province => World.Provinces[province].Id)],
+            _state.GetPlaceId(division.Location),
+            [.. path.Select(_state.GetPlaceId)],
             _state.StageHours(division),
             division.StageHoursLeft,
             hours,
@@ -264,6 +314,12 @@ public sealed class GameSimulation
             division.IsFighting,
             division.IsRetreating,
             division.ArmyGroup);
+    }
+
+    /// <summary>Runs last, so that a loaded game sees the same sea as the running one.</summary>
+    private sealed class ActionSystem(Action action) : ISimulationSystem
+    {
+        public void Tick(GameTime time) => action();
     }
 
     /// <summary>Runs first, so that all events of a tick carry the hour at which its results become visible.</summary>

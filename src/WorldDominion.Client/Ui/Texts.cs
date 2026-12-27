@@ -26,8 +26,11 @@ internal static class Texts
     public static string Refusal(CommandResult result) => result switch
     {
         CommandResult.NotYourDivision => "Diese Division gehört dir nicht.",
-        CommandResult.NoAccess => "Deine Truppen dürfen diese Provinz nicht betreten. Dafür brauchst du ein Bündnis oder einen Krieg.",
-        CommandResult.NoPath => "Dorthin führt kein Weg über Land.",
+        CommandResult.NoAccess => "Dorthin dürfen diese Einheiten nicht. Fremde Provinzen öffnet nur ein Bündnis oder ein Krieg, Schiffe bleiben auf See.",
+        CommandResult.NoPath => "Dorthin führt kein offener Weg.",
+        CommandResult.NoTransports => "Alle Transporter sind unterwegs. Mehr Fabriken an der Küste bringen mehr Transporter.",
+        CommandResult.AtSea => "Das geht auf See nicht. Truppen auf See können nur ein neues Ziel bekommen, Schiffe gehören zu keiner Heeresgruppe.",
+        CommandResult.NoHarbour => "Schiffe kannst du nur in einer eigenen Küstenprovinz bauen.",
         CommandResult.Retreating => "Diese Division zieht sich zurück und nimmt keine Befehle an.",
         CommandResult.QueueFull => "Die Warteschlange ist voll.",
         CommandResult.ChangedRecently => "Die Wirtschaft lässt sich nur alle 90 Tage umstellen.",

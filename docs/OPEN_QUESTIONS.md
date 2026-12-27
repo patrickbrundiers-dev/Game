@@ -15,6 +15,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Krieg, Produktion, Versorgung, Armeegruppen, KI im Prototyp | [ADR 0013](adr/0013-war-and-combat.md), [ADR 0014](adr/0014-production-and-supply.md), [ADR 0015](adr/0015-army-groups-and-ai.md) |
 | Bündnisse, Verträge, Frieden, Nähe zur Geschichte | [ADR 0016](adr/0016-diplomacy.md) |
 | Güter, Rohstoffe, Bevölkerung, Handel, Bau von Fabriken | [ADR 0017](adr/0017-economy.md) |
+| Seetransport, Meerengen, Flotten, Seeblockade | [ADR 0018](adr/0018-naval.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
 ## Noch offen aus M2
@@ -27,10 +28,10 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 ## Für die Zeit nach dem Prototyp
 
 - Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
-- Seetransport, Meerengen und Flotten. Inseln sind nicht erreichbar.
+- U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen von 1936: Verfassungsfeindliche Symbole kommen nicht ins Spiel, der Ersatz ist zu entscheiden.
-- Tempo der Eroberungen: Frankreich fällt ohne Eingriff des Spielers im Dezember 1939, rund ein halbes Jahr zu früh.
+- Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
 
 ## Später

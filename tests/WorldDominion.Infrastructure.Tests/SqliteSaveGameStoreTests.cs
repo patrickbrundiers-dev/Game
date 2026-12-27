@@ -16,6 +16,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         [
             new(new(1), "1. Division", "1. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.A, [TestWorld.B, TestWorld.A], 17),
             new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0, 1234, 567, true, new(3)),
+            new(new(5), "5. Division", "5. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.West, [TestWorld.East, TestWorld.B], 30),
         ],
         new(9),
         [new(TestWorld.Blue, TestWorld.Red, new(1000))],
@@ -188,6 +189,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Equal([new ProductionItem(TestWorld.Tank, 1000), new(TestWorld.Foot, 0)], economy.Queue);
         Assert.Empty(economy.Goods);
         Assert.Empty(game.Factories);
+        Assert.True(game.LacksFleets);
     }
 
     [Fact]

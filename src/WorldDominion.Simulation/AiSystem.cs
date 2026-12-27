@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiNavy navy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private const int HoursPerDay = 24;
 
@@ -45,6 +45,18 @@ internal sealed class AiSystem(
     /// <summary>One division in this many is of the strongest type, if the industry can afford it.</summary>
     private const int EliteEvery = 5;
     private const int EliteIndustry = 25;
+
+    /// <summary>A naval power builds one squadron for this many divisions.</summary>
+    private const int SquadronEvery = 6;
+
+    /// <summary>One division in this many guards the coast if enemies can land there.</summary>
+    private const int CoastGuardEvery = 12;
+
+    /// <summary>Whoever has this many squadrons is a naval power.</summary>
+    private const int LeastSquadrons = 2;
+
+    /// <summary>With fewer transports, nobody begins a war across the sea.</summary>
+    private const int LeastTransports = 3;
 
     /// <summary>A front against an enemy weighs more than a quiet border.</summary>
     private const int WarWeight = 15;
@@ -107,10 +119,13 @@ internal sealed class AiSystem(
         ReleaseIdleGroups(country.Id, army, borders);
         foreach (var theater in theaters)
         {
-            Deploy(country.Id, theater.Troops, theater.Neighbours);
+            var threat = navy.FindThreat(country.Id, theater);
+            Deploy(country.Id, theater.Troops, theater.Neighbours, threat == 0 ? 0 : theater.Troops.Count / CoastGuardEvery);
+            navy.GuardCoast(country.Id, theater, threat);
         }
 
         SetOrders(country.Id);
+        navy.Act(country.Id, time, index, theaters);
     }
 
     /// <summary>Chooses the mode of the economy and builds factories where industry is strongest. During a war everything goes to the troops.</summary>
@@ -157,12 +172,20 @@ internal sealed class AiSystem(
             return;
         }
 
-        var types = state.Catalog.UnitTypes.Values.OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
+        var types = state.Catalog.UnitTypes.Values.Where(type => !type.IsNaval).OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
         var number = own.FormedDivisions + own.Queue.Count + 1;
         var elite = budget.Industry >= EliteIndustry && number % EliteEvery == 0 && !own.LacksFuel;
 
         // The usual division is the one that holds best for its price.
         var type = elite ? types[^1] : types.MaxBy(type => type.Defense * Precision / CostOf(type))!;
+        if (number % SquadronEvery == 0
+            && state.FleetOf(country).Count() >= LeastSquadrons
+            && state.FindShipyard(country) is not null
+            && state.Catalog.UnitTypes.Values.FirstOrDefault(type => type.IsNaval) is { } ship)
+        {
+            type = ship;
+        }
+
         execute(new ProduceDivision(country, type.Id));
 
         long CostOf(UnitTypeDefinition type) => state.Catalog.FullWorkOf(state.Catalog.DivisionOf(type.Id));
@@ -181,7 +204,8 @@ internal sealed class AiSystem(
                 && !state.IsAtWar(country, goal.Target)
                 && !state.Relations.IsBound(country, goal.Target)
                 && state.PowerOf(country) * 100 >= state.PowerOf(goal.Target) * GoalAdvantage
-                && borders.Contains(goal.Target))
+                && (borders.Contains(goal.Target)
+                    || (state.TransportsOf(country) >= LeastTransports && Fronts.CanLand(state, country, goal.Target))))
             {
                 execute(new DeclareWar(country, goal.Target));
             }
@@ -218,7 +242,7 @@ internal sealed class AiSystem(
     }
 
     private bool NeedsTroops(CountryId country, CountryId neighbour) =>
-        state.ArmyOf(neighbour).Count > 0 || state.IsAtWar(country, neighbour);
+        state.TroopsOf(neighbour).Any() || state.IsAtWar(country, neighbour);
 
     private void ReleaseIdleGroups(CountryId country, IReadOnlyList<Division> army, CountryId[] borders)
     {
@@ -232,8 +256,8 @@ internal sealed class AiSystem(
         }
     }
 
-    /// <summary>Keeps one army group on every border of a theater that needs troops.</summary>
-    private void Deploy(CountryId country, IReadOnlyList<Division> army, CountryId[] borders)
+    /// <summary>Keeps one army group on every border of a theater that needs troops, and some divisions free for the coast.</summary>
+    private void Deploy(CountryId country, IReadOnlyList<Division> army, CountryId[] borders, int guards)
     {
         var fronts = borders.Where(other => NeedsTroops(country, other)).ToArray();
         var groups = state.ArmyGroups.Values.Where(group => group.Owner == country).ToList();
@@ -242,8 +266,8 @@ internal sealed class AiSystem(
             return;
         }
 
-        var wanted = ArmyGroupSystem.Share(army.Count, [.. fronts.Select(other =>
-            (state.ArmyOf(other).Count + 2) * (state.IsAtWar(country, other) ? WarWeight : 1))]);
+        var wanted = ArmyGroupSystem.Share(army.Count - guards, [.. fronts.Select(other =>
+            (state.TroopsOf(other).Count() + 2) * (state.IsAtWar(country, other) ? WarWeight : 1))]);
         var members = army.ToLookup(division => division.ArmyGroup);
         var free = members[null].ToList();
         var missing = new List<(CountryId Front, int Count)>();
@@ -274,13 +298,24 @@ internal sealed class AiSystem(
         }
     }
 
+    /// <summary>
+    /// Attacks the weakest enemy first, if the country is not weaker itself. On all other fronts an army group holds,
+    /// because defenders have the advantage, until it is as strong as all troops of the enemy.
+    /// </summary>
     private void SetOrders(CountryId country)
     {
-        foreach (var group in state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray())
+        var groups = state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray();
+        var weakest = groups.Select(group => group.Target).OfType<CountryId>().Where(target => state.IsAtWar(country, target))
+            .OrderBy(state.PowerOf).ThenBy(target => target).Select(target => (CountryId?)target).FirstOrDefault();
+        foreach (var group in groups)
         {
             if (group.Target is { } target)
             {
-                var order = state.IsAtWar(country, target) ? ArmyGroupOrder.Attack : ArmyGroupOrder.Hold;
+                var attacks = state.IsAtWar(country, target)
+                    && ((target == weakest && state.PowerOf(country) >= state.PowerOf(target))
+                        || state.TroopsOf(country).Where(division => division.ArmyGroup == group.Id).Sum(division => (long)division.Power)
+                            >= state.PowerOf(target));
+                var order = attacks ? ArmyGroupOrder.Attack : ArmyGroupOrder.Hold;
                 if (group.Order != order)
                 {
                     execute(new SetArmyGroupOrder(country, group.Id, order, target));

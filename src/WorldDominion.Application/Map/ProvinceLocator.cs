@@ -64,7 +64,8 @@ public sealed class ProvinceLocator
     private static int Row(int latitude) =>
         Math.Min(Rows - 1, (latitude + (90 * GeoPoint.UnitsPerDegree)) / GeoPoint.UnitsPerDegree);
 
-    private static bool Contains(MapPolygon polygon, GeoPoint point)
+    /// <summary>Whether a point lies inside of a polygon and in none of its holes.</summary>
+    internal static bool Contains(MapPolygon polygon, GeoPoint point)
     {
         // Every ring crossed flips the side, so holes need no special treatment.
         var inside = Crosses(polygon.Shell, point);

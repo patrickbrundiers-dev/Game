@@ -7,10 +7,11 @@ namespace WorldDominion.Simulation;
 /// <param name="Output">Work per day in thousandths of a factory day.</param>
 /// <param name="Extraction">Raw materials per day in thousandths.</param>
 /// <param name="Population">Thousands of inhabitants, without occupied provinces.</param>
-/// <param name="HasCoast">Whether it can trade over sea.</param>
+/// <param name="Ports">The sea zones at its coasts, as the bits of a number.</param>
+/// <param name="CoastalIndustry">Factories in its own provinces at the coast.</param>
 /// <param name="Neighbours">Countries with a common border, by number.</param>
 internal sealed record CountryIndustry(
-    int Industry, long Output, long[] Extraction, long Population, bool HasCoast, bool[] Neighbours);
+    int Industry, long Output, long[] Extraction, long Population, ulong Ports, int CoastalIndustry, bool[] Neighbours);
 
 /// <summary>Adds up all provinces by the country that holds them. The result follows from the map and is therefore not saved.</summary>
 internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog catalog)
@@ -32,7 +33,7 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
     {
         var countries = world.Countries.Count;
         var (industry, output, population) = (new int[countries], new long[countries], new long[countries]);
-        var coast = new bool[countries];
+        var (ports, coastal) = (new ulong[countries], new int[countries]);
         var extraction = world.Countries.Select(_ => new long[catalog.Goods.Count]).ToArray();
         var neighbours = world.Countries.Select(_ => new bool[countries]).ToArray();
         for (var province = 0; province < world.Provinces.Count; province++)
@@ -44,7 +45,12 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
             industry[holder] += factories;
             output[holder] += (long)factories * Catalog.Unit * percent / 100;
             population[holder] += isOwn ? world.Provinces[province].Population : 0;
-            coast[holder] |= graph.IsCoastal(province);
+            foreach (var zone in graph.GetSeas(province))
+            {
+                ports[holder] |= 1UL << zone;
+            }
+
+            coastal[holder] += isOwn && graph.IsCoastal(province) ? factories : 0;
             if (_deposits[province] is { } deposits)
             {
                 for (var good = 0; good < deposits.Length; good++)
@@ -60,6 +66,6 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
         }
 
         return [.. Enumerable.Range(0, countries).Select(i =>
-            new CountryIndustry(industry[i], output[i], extraction[i], population[i], coast[i], neighbours[i]))];
+            new CountryIndustry(industry[i], output[i], extraction[i], population[i], ports[i], coastal[i], neighbours[i]))];
     }
 }

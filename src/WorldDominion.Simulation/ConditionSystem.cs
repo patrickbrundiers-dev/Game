@@ -2,7 +2,8 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Simulation;
 
-/// <summary>Lets divisions recover while they do not fight, and wears down those that are cut off from supplies.</summary>
+/// <summary>Lets divisions recover while they do not fight, and wears down those that are cut off from supplies.
+/// Troops on transports carry what they need, but find no rest.</summary>
 internal sealed class ConditionSystem(GameState state) : ISimulationSystem
 {
     /// <summary>About ten days from exhausted to fresh.</summary>
@@ -20,7 +21,7 @@ internal sealed class ConditionSystem(GameState state) : ISimulationSystem
         _lost.Clear();
         foreach (var division in state.Divisions)
         {
-            if (division.IsRetreating)
+            if (division.IsRetreating || state.IsAtSea(division))
             {
                 continue;
             }

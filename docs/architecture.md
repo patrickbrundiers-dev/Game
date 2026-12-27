@@ -58,9 +58,9 @@ neben dem Projekt verlangt.
 | Schnittstelle | Modul | Zweck |
 | --- | --- | --- |
 | `GameTime` | Contracts | Spielzeit als ganze Stunden seit 01.01.1936 |
-| `CountryId`, `ProvinceId`, `DivisionId`, `ArmyGroupId`, `GoodId` | Contracts | Stabile IDs, je Art ein eigener Typ |
-| `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Besitz, Geometrie, Seen |
-| `CountryInfo`, `ProvinceInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
+| `CountryId`, `ProvinceId`, `SeaZoneId`, `PlaceId`, `DivisionId`, `ArmyGroupId`, `GoodId` | Contracts | Stabile IDs, je Art ein eigener Typ. `PlaceId` ist eine Provinz oder ein Seegebiet. |
+| `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Seegebiete, Meerengen, Besitz, Geometrie, Seen |
+| `CountryInfo`, `ProvinceInfo`, `SeaZoneInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
 | `GameCommand`, `CommandResult`, `GameEvent` | Contracts | Befehle an die Simulation, ihr Ergebnis und Ereignisse |
 | `Treaty`, `DiplomaticOffer`, `WarGoal` | Contracts | Verträge, Angebote und Kriegsziele |
 | `GoodDefinition`, `EconomyInfo`, `BudgetInfo`, `GoodInfo` | Contracts | Güter, Haushalt, Lager und Aufträge eines Landes |
@@ -94,10 +94,11 @@ neben dem Projekt verlangt.
 
 ## Reihenfolge der Regeln je Spielstunde
 
-Zeit, Ablauf von Verträgen, Kampf, Organisation und Versorgung, Bewegung, Kapitulation, Wirtschaft, Armeegruppen, KI. Die Reihenfolge steht in
+Zeit, Ablauf von Verträgen, Seeherrschaft, Kampf, Organisation und Versorgung, Bewegung, Kapitulation, Wirtschaft, Armeegruppen, KI. Die Reihenfolge steht in
 `GameSimulation` und ist Teil des Ergebnisses. Alle Systeme teilen sich `GameState`, das nur innerhalb der Simulation sichtbar
 ist. Regeln: [Krieg](adr/0013-war-and-combat.md), [Versorgung](adr/0014-production-and-supply.md), [Wirtschaft](adr/0017-economy.md),
-[Armeegruppen und KI](adr/0015-army-groups-and-ai.md), [Diplomatie](adr/0016-diplomacy.md).
+[Armeegruppen und KI](adr/0015-army-groups-and-ai.md), [Diplomatie](adr/0016-diplomacy.md),
+[See](adr/0018-naval.md).
 
 ## Logging
 

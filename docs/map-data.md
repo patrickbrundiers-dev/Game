@@ -24,7 +24,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 
 | Abschnitt | Bedeutung |
 | --- | --- |
-| `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, Einwohnern in Tausend (ohne die unter `populations` genannten Provinzen), Flottenstärke (`navy`) und Ausrichtung der Wirtschaft (`economy`), dazu `aggression` und `expansionFrom` für die KI |
+| `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, Einwohnern in Tausend (ohne die unter `populations` genannten Provinzen), und Ausrichtung der Wirtschaft (`economy`), dazu `aggression` und `expansionFrom` für die KI |
 | `treaties` | Verträge: `alliance`, `guarantee` (der erste garantiert den zweiten) oder `nonAggression`, mit `from` und `until`. Ohne `from` gelten sie von Beginn an. |
 | `goals` | Wen die KI eines Landes ab wann erobern will |
 | `industry` | Fabriken je Provinz |
@@ -33,7 +33,9 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `deposits` | Förderung je Tag, nach Rohstoff und Provinz |
 | `factory` | Arbeit und Material für eine neue Fabrik |
 | `unitTypes` | Arten von Divisionen mit Symbol, Tagesleistung, Angriff, Verteidigung, Aufstellung in Fabriktagen, Soldaten, Ausrüstung und Tagesbedarf |
-| `divisions` | Aufstellung zu Beginn. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
+| `divisions` | Aufstellung zu Beginn, Geschwader in Seegebieten. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
+| `seas` | Seegebiete mit Name, Mittelpunkt (`centre`), Nachbarn (`links`) und Umrissen (`rings`). Land wird beim Bau ausgeschnitten, Häfen ergeben sich aus der Küste. |
+| `straits` | Meerengen zwischen zwei Seegebieten und die Provinzen, die sie bewachen (`guards`) |
 | `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1936 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
 | `overrides` | Fasst einzelne Gebiete (ISO 3166-2) oder Regionen zu einer Provinz zusammen und geht den Regeln vor |
 | `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
@@ -70,5 +72,5 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Vertragsdaten und Kriegsziele stammen aus Allgemeinwissen. Verträge mit Bedingungen fehlen, etwa die Kleine Entente, das
   polnisch-rumänische Bündnis und die Beistandspakte der Sowjetunion mit Frankreich und der Tschechoslowakei.
 - Tagesleistung, Kampfwerte, Kosten, Fabriken und KI-Werte sind Spielwerte und keine historischen Angaben.
-- Einwohnerzahlen, Fördermengen und Flottenstärken sind gerundete Schätzungen aus Allgemeinwissen, die Mengen zusätzlich für
+- Einwohnerzahlen, Fördermengen und die Zahl der Geschwader sind gerundete Schätzungen aus Allgemeinwissen, die Mengen zusätzlich für
   das Gleichgewicht angepasst.

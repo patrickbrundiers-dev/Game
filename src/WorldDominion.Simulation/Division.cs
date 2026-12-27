@@ -2,7 +2,7 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Simulation;
 
-/// <summary>A division in the running simulation. Provinces are numbered as in <see cref="ProvinceGraph"/>.</summary>
+/// <summary>A division in the running simulation. Places are numbered as in <see cref="ProvinceGraph"/>.</summary>
 internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location)
 {
     public DivisionId Id { get; } = id;
@@ -15,19 +15,20 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
 
     public CountryId Owner { get; } = owner;
 
+    /// <summary>The province or sea zone it is in.</summary>
     public int Location { get; set; } = location;
 
-    /// <summary>The provinces still to reach, the target last.</summary>
+    /// <summary>The places still to reach, the target last.</summary>
     public Queue<int> Path { get; set; } = [];
 
-    /// <summary>Hours left until the next province of the path is reached.</summary>
+    /// <summary>Hours left until the next place of the path is reached.</summary>
     public int StageHoursLeft { get; set; }
 
     public int Strength { get; set; } = DivisionCondition.Full;
 
     public int Organisation { get; set; } = DivisionCondition.Full;
 
-    /// <summary>A retreating division marches to the only province of its path and takes no orders.</summary>
+    /// <summary>A retreating division marches to the end of its path and takes no orders.</summary>
     public bool IsRetreating { get; set; }
 
     /// <summary>Found anew by <see cref="CombatSystem"/> in every tick, so it is not saved.</summary>

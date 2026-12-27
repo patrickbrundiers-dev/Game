@@ -17,7 +17,6 @@ public sealed record CapitalDefinition(string Name, double Longitude, double Lat
 /// <param name="CapitalProvince">The province of the capital. New divisions appear there.</param>
 /// <param name="Ai">How the computer leads it.</param>
 /// <param name="Economy">How its industry works at the start.</param>
-/// <param name="Navy">Strength of its fleet compared with others. It decides who can trade over sea during a war.</param>
 public sealed record CountryDefinition(
     CountryId Id,
     string Name,
@@ -28,8 +27,7 @@ public sealed record CountryDefinition(
     bool Playable,
     ProvinceId CapitalProvince,
     AiProfile Ai,
-    EconomyMode Economy = EconomyMode.Peace,
-    int Navy = 0);
+    EconomyMode Economy = EconomyMode.Peace);
 
 /// <summary>How the computer leads a country.</summary>
 /// <param name="Aggression">0 never begins a war. The higher up to 100, the smaller the advantage it waits for.</param>
@@ -82,7 +80,31 @@ public sealed record MapPolygon(IReadOnlyList<GeoPoint> Shell, IReadOnlyList<IRe
 /// <param name="Polygons">Its areas, largest first.</param>
 public sealed record ProvinceGeometry(ProvinceId Province, IReadOnlyList<MapPolygon> Polygons);
 
-/// <summary>Everything a scenario defines about the world. All lists are sorted by ID.</summary>
+/// <summary>A part of the sea. Fleets and transports move from one to the next.</summary>
+/// <param name="Id">Stable ID.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="Centre">Where ships are drawn. Distances are measured from here.</param>
+/// <param name="Shapes">Its areas. They may reach below the land and below zones that come earlier in the list.</param>
+/// <param name="Links">The zones that ships can reach from here. Every link exists in both directions.</param>
+/// <param name="Coasts">The provinces that lie at this zone.</param>
+public sealed record SeaZoneDefinition(
+    SeaZoneId Id,
+    string Name,
+    GeoPoint Centre,
+    IReadOnlyList<MapPolygon> Shapes,
+    IReadOnlyList<SeaZoneId> Links,
+    IReadOnlyList<ProvinceId> Coasts);
+
+/// <summary>
+/// A link between two sea zones that is controlled from land. Whoever holds one of the guarding provinces, or has an ally there,
+/// may pass. Enemies may not, and neutral guards let ships of countries at war pass only for trade.
+/// </summary>
+/// <param name="First">One of the zones.</param>
+/// <param name="Second">The other zone.</param>
+/// <param name="Guards">The provinces at the strait or canal.</param>
+public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOnlyList<ProvinceId> Guards);
+
+/// <summary>Everything a scenario defines about the world. Lists are sorted by ID unless told otherwise.</summary>
 /// <param name="ScenarioId">Stable ID, for example <c>scenario.world-1936</c>.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="StartTime">Where the game begins.</param>
@@ -91,6 +113,8 @@ public sealed record ProvinceGeometry(ProvinceId Province, IReadOnlyList<MapPoly
 /// <param name="Ownerships">Who owns which province from when.</param>
 /// <param name="Geometries">One shape per province.</param>
 /// <param name="Lakes">Large lakes, for display only. They lie on top of the provinces.</param>
+/// <param name="Seas">All sea zones. Where shapes overlap, the first one counts.</param>
+/// <param name="Straits">Links between sea zones that somebody on land controls.</param>
 /// <param name="Factory">What a new factory costs.</param>
 /// <param name="Goods">All goods. Whatever a good is made of comes before it.</param>
 /// <param name="UnitTypes">All unit types.</param>
@@ -106,6 +130,8 @@ public sealed record WorldData(
     IReadOnlyList<ProvinceOwnership> Ownerships,
     IReadOnlyList<ProvinceGeometry> Geometries,
     IReadOnlyList<MapPolygon> Lakes,
+    IReadOnlyList<SeaZoneDefinition> Seas,
+    IReadOnlyList<StraitDefinition> Straits,
     FactoryDefinition Factory,
     IReadOnlyList<GoodDefinition> Goods,
     IReadOnlyList<UnitTypeDefinition> UnitTypes,

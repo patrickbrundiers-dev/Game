@@ -7,12 +7,12 @@ namespace WorldDominion.Client.Map;
 
 /// <summary>A click on the map.</summary>
 /// <param name="Position">Where on the screen.</param>
-/// <param name="Province">The province there, or null on water.</param>
+/// <param name="Place">The province or sea zone there, or null.</param>
 /// <param name="IsOrder">Whether the right button was used, which gives orders.</param>
 /// <param name="Extends">Whether Shift was held, which adds to the selection.</param>
-public readonly record struct MapClick(Vector2 Position, ProvinceId? Province, bool IsOrder, bool Extends);
+public readonly record struct MapClick(Vector2 Position, PlaceId? Place, bool IsOrder, bool Extends);
 
-/// <summary>Draws the world map and reports clicks on provinces.</summary>
+/// <summary>Draws the world map and reports clicks on provinces and sea zones.</summary>
 public partial class MapView : Node2D
 {
     private const float ClickTolerance = 6f;
@@ -25,6 +25,11 @@ public partial class MapView : Node2D
 
     private static readonly Color SelectedCountryColor = new(1f, 1f, 1f, 0.16f);
     private static readonly Color SelectedProvinceColor = new(1f, 0.85f, 0.25f, 0.55f);
+    private static readonly Color SelectedSeaColor = new("3f6f92");
+    private static readonly Color ClosedSeaColor = new("6b3a3f");
+
+    /// <summary>Neighbouring sea zones get different shades, so no lines are needed.</summary>
+    private static readonly Color[] SeaColors = [new("20384f"), new("254059"), new("1c3247"), new("2a4862"), new("182b3e")];
     private static readonly Color LakeColor = new("274863");
 
     private readonly List<(ShaderMaterial Material, float PixelWidth)> _lines = [];
@@ -34,7 +39,10 @@ public partial class MapView : Node2D
     private MeshInstance2D _countryBorders = null!;
     private MeshInstance2D _provinces = null!;
     private ProvinceFill _fill = null!;
-    private ProvinceId? _selected;
+    private PlaceId? _selected;
+    private MeshInstance2D _seas = null!;
+    private Dictionary<SeaZoneId, Color> _seaColors = [];
+    private SeaZoneId[] _closedSeas = [];
     private MeshInstance2D _selectedCountry = null!;
     private MeshInstance2D _selectedProvince = null!;
     private Vector2? _pressedAt;
@@ -77,16 +85,33 @@ public partial class MapView : Node2D
         Select(_selected);
     }
 
-    /// <summary>Highlights a province and its country, or nothing.</summary>
-    public void Select(ProvinceId? province)
+    /// <summary>Marks the sea zones where enemies are stronger. Cheap if nothing has changed.</summary>
+    public void RefreshSeas()
+    {
+        SeaZoneId[] closed = [.. _session!.Seas.Select(zone => zone.Id).Where(id => _session.GetSeaZone(id).IsClosed)];
+        if (!closed.SequenceEqual(_closedSeas))
+        {
+            _closedSeas = closed;
+            DrawSeas();
+        }
+    }
+
+    /// <summary>Highlights a province and its country, a sea zone, or nothing.</summary>
+    public void Select(PlaceId? place)
     {
         if (_session is null)
         {
             return;
         }
 
-        _selected = province;
-        if (province is not { } id)
+        var wasSea = _selected?.IsSea ?? false;
+        _selected = place;
+        if (wasSea || place is { IsSea: true })
+        {
+            DrawSeas();
+        }
+
+        if (place?.Province is not { } id)
         {
             _selectedCountry.Mesh = new ArrayMesh();
             _selectedProvince.Mesh = new ArrayMesh();
@@ -118,7 +143,7 @@ public partial class MapView : Node2D
             var point = MapProjection.Unproject(position.X, position.Y);
             Clicked?.Invoke(new MapClick(
                 click.Position,
-                point is { } p ? _session?.FindProvince(p) : null,
+                point is { } p ? _session?.FindPlace(p) : null,
                 click.ButtonIndex == MouseButton.Right,
                 click.ShiftPressed));
         }
@@ -129,6 +154,9 @@ public partial class MapView : Node2D
     private void BuildLayers(GameSession session)
     {
         _fill = new ProvinceFill(session.Geometries);
+        _seas = AddLayer(new ArrayMesh());
+        _seaColors = ChooseSeaColors(session.Seas);
+        DrawSeas();
         _provinces = AddLayer(new ArrayMesh());
         _selectedCountry = AddLayer(new ArrayMesh());
         _selectedProvince = AddLayer(new ArrayMesh());
@@ -143,6 +171,27 @@ public partial class MapView : Node2D
         _camera.ViewChanged += UpdateLineWidths;
         _camera.SetWorld(WorldArea());
         UpdateLineWidths();
+    }
+
+    private void DrawSeas() => _seas.Mesh = MapMeshes.Fill(
+        _session!.Seas.Reverse().SelectMany(zone => zone.Shapes.Select(shape => (shape, ColorOf(zone.Id)))), keepOrder: true);
+
+    private Color ColorOf(SeaZoneId zone)
+    {
+        var color = Array.IndexOf(_closedSeas, zone) >= 0 ? ClosedSeaColor : _seaColors[zone];
+        return _selected?.Zone == zone ? color.Lerp(SelectedSeaColor, 0.6f) : color;
+    }
+
+    private static Dictionary<SeaZoneId, Color> ChooseSeaColors(IReadOnlyList<SeaZoneDefinition> seas)
+    {
+        var colors = new Dictionary<SeaZoneId, Color>();
+        foreach (var zone in seas)
+        {
+            var used = zone.Links.Where(colors.ContainsKey).Select(link => colors[link]).ToHashSet();
+            colors.Add(zone.Id, SeaColors.FirstOrDefault(color => !used.Contains(color), SeaColors[0]));
+        }
+
+        return colors;
     }
 
     private IEnumerable<(MapPolygon Polygon, Color Color)> Shapes(Func<ProvinceGeometry, bool> filter, Color color) =>

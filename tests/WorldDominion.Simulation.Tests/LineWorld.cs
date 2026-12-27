@@ -15,6 +15,29 @@ internal static class LineWorld
     public static readonly UnitTypeId Foot = new("unit.foot");
     public static readonly UnitTypeId Tank = new("unit.tank");
 
+    public static readonly UnitTypeId Ship = new("unit.ship");
+
+    public static SeaZoneId Sea(int index) => new($"sea.s{index}");
+
+    /// <summary>Adds sea zones in a row, each linked to the next one, with their harbours, and warships in them.</summary>
+    public static WorldData WithSeas(this WorldData world, int[][] coasts, params (char Owner, int Zone)[] ships) => world with
+    {
+        Seas = [.. coasts.Select((provinces, i) => new SeaZoneDefinition(
+            Sea(i),
+            $"S{i}",
+            new(i * 5 * GeoPoint.UnitsPerDegree, -5 * GeoPoint.UnitsPerDegree),
+            [new MapPolygon(TestWorld.Square(i * 5 * GeoPoint.UnitsPerDegree, -9 * GeoPoint.UnitsPerDegree, 5 * GeoPoint.UnitsPerDegree), [])],
+            [.. new[] { i - 1, i + 1 }.Where(link => link >= 0 && link < coasts.Length).Select(Sea)],
+            [.. provinces.Select(Province)]))],
+        UnitTypes = [.. world.UnitTypes, new(Ship, "Schiffe", UnitSymbol.Ship, 480, 20, 20, 300, "Geschwader", "Geschw.", 0, [], [])],
+        Divisions =
+        [
+            .. world.Divisions,
+            .. ships.Select((ship, i) => new DivisionDefinition(
+                new(world.Divisions.Count + i + 1), $"{i + 1}. Geschwader", $"{i + 1}. Geschw.", Ship, Country(ship.Owner), Sea(ship.Zone))),
+        ],
+    };
+
     public static CountryId Country(char letter) => new($"country.{char.ToLowerInvariant(letter)}");
 
     public static ProvinceId Province(int index) => new($"province.p{index}");
@@ -39,6 +62,8 @@ internal static class LineWorld
             [.. provinces.Select(i => new ProvinceOwnership(Province(i), Country(map[i]), GameTime.Start))],
             [.. provinces.Select(i => new ProvinceGeometry(
                 Province(i), [new MapPolygon(TestWorld.Square(i * GeoPoint.UnitsPerDegree, 0, GeoPoint.UnitsPerDegree), [])]))],
+            [],
+            [],
             [],
             new FactoryDefinition(50, []),
             [],

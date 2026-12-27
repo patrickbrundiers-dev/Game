@@ -112,6 +112,10 @@ public static class MapBuilder
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
             geometries,
             lakePolygons,
+            SeaBuilder.Build(source.Seas, geometries),
+            [.. source.Straits.OrderBy(strait => strait.First, StringComparer.Ordinal).ThenBy(strait => strait.Second, StringComparer.Ordinal)
+                .Select(strait => new StraitDefinition(
+                    new(strait.First), new(strait.Second), [.. strait.Guards.Select(guard => new ProvinceId(guard)).Order()]))],
             new FactoryDefinition(source.Factory.Cost, ToAmounts(source.Factory.Materials)),
             [.. source.Goods.Select(good => new GoodDefinition(new(good.Id), good.Name, good.Price, good.Work, ToAmounts(good.Inputs)))],
             [.. source.UnitTypes.Select(type => new UnitTypeDefinition(
@@ -384,8 +388,7 @@ public static class MapBuilder
         country.Playable,
         capital,
         new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)),
-        country.Economy,
-        country.Navy);
+        country.Economy);
 
     private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
         [.. goods.Select(entry => new GoodAmount(new(entry.Key), entry.Value)).OrderBy(entry => entry.Good)];

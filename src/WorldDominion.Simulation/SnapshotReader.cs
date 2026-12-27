@@ -115,9 +115,9 @@ internal static class SnapshotReader
 
         state.World.GetCountry(saved.Owner);
         var division = new Division(
-            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.World.IndexOf(saved.Location))
+            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location))
         {
-            Path = new Queue<int>(saved.Path.Select(state.World.IndexOf)),
+            Path = new Queue<int>(saved.Path.Select(state.IndexOf)),
             StageHoursLeft = saved.StageHoursLeft,
             Strength = saved.Strength,
             Organisation = saved.Organisation,
@@ -128,12 +128,14 @@ internal static class SnapshotReader
         var valid = saved.Id.Value > 0 && saved.Id < state.NextDivision
             && saved.Strength is > 0 and <= DivisionCondition.Full
             && saved.Organisation is >= 0 and <= DivisionCondition.Full
-            && (!saved.IsRetreating || saved.Path.Count == 1)
+            && (!saved.IsRetreating || saved.Path.Count > 0)
+            && (!type.IsNaval || (state.Graph.IsSea(division.Location) && division.Path.All(state.Graph.IsSea)))
+            && (type.IsNaval || !state.Graph.IsSea(division.Location) || division.Path.Count > 0)
             && (saved.ArmyGroup is not { } id || (state.ArmyGroups.TryGetValue(id, out var group) && group.Owner == saved.Owner));
         var from = division.Location;
         foreach (var to in division.Path)
         {
-            valid &= state.Graph.GetNeighbours(from).Any(link => link.Province == to);
+            valid &= state.Graph.AreLinked(from, to);
             from = to;
         }
 
