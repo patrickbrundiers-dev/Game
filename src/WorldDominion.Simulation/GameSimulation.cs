@@ -15,6 +15,8 @@ public sealed class GameSimulation
     private readonly EconomySystem _economy;
     private readonly SurrenderSystem _surrender;
     private readonly ResearchSystem _research;
+    private readonly UnrestSystem _unrest;
+    private readonly WorldOrder? _order;
 
     /// <summary>Creates the world at the start of a scenario or continues a saved game.</summary>
     /// <param name="scenario">The scenario.</param>
@@ -55,6 +57,9 @@ public sealed class GameSimulation
         _economy = new EconomySystem(_state);
         _surrender = new SurrenderSystem(_state);
         _research = new ResearchSystem(_state);
+        _order = scenario.Order;
+        _unrest = new UnrestSystem(_state, _order);
+        var strategy = new AiStrategy(_state, _order, Player, Execute);
         _engine = new SimulationEngine(
             snapshot.Time,
             [
@@ -66,10 +71,19 @@ public sealed class GameSimulation
                 new ConditionSystem(_state),
                 new MovementSystem(_state),
                 _surrender,
+                _unrest,
                 _economy,
                 _research,
                 new ArmyGroupSystem(_state, _combat),
-                new AiSystem(_state, _economy, new AiDiplomacy(_state, _surrender, scenario.Treaties, Player, Execute), new AiNavy(_state, _combat, Execute), scenario.Goals, Player, Execute),
+                new AiSystem(
+                    _state,
+                    _economy,
+                    new AiDiplomacy(_state, _surrender, strategy, scenario.Treaties, Player, Execute),
+                    strategy,
+                    new AiNavy(_state, _combat, Execute),
+                    scenario.Goals,
+                    Player,
+                    Execute),
                 new ActionSystem(_state.UpdateSeas),
             ]);
         _state.Now = snapshot.Time;
@@ -133,7 +147,7 @@ public sealed class GameSimulation
     /// <summary>Carries out a command or rejects it without changing anything.</summary>
     public CommandResult Execute(GameCommand command)
     {
-        var result = CommandHandler.Execute(_state, command);
+        var result = CommandHandler.Execute(_state, command, _order);
         if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty)
         {
             _state.UpdateSeas();
@@ -178,6 +192,29 @@ public sealed class GameSimulation
 
     /// <summary>Whether two countries are at war.</summary>
     public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
+
+    /// <summary>What a country thinks of another one, and why.</summary>
+    /// <exception cref="ArgumentException">One of the countries does not exist.</exception>
+    public RelationInfo GetRelation(CountryId country, CountryId other) =>
+        CreateBoard().Describe(World.GetCountry(country).Id, World.GetCountry(other).Id);
+
+    /// <summary>What a country thinks of all others that still exist, the most hostile relations first.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public IReadOnlyList<RelationInfo> GetRelations(CountryId country)
+    {
+        var board = CreateBoard();
+        World.GetCountry(country);
+        return [.. World.Countries.Where(other => other.Id != country && _state.IsAlive(other.Id))
+            .Select(other => board.Describe(country, other.Id))
+            .OrderBy(relation => relation.Points).ThenBy(relation => relation.Country)];
+    }
+
+    /// <summary>The great power that a country sees as its strongest opponent, if it is one itself.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public CountryId? GetRival(CountryId country) => CreateBoard().RivalOf(World.GetCountry(country).Id);
+
+    /// <summary>All conquered countries and how restive they are, sorted by ID.</summary>
+    public IEnumerable<UnrestInfo> Unrest => _unrest.Describe();
 
     /// <summary>The countries whose provinces touch those of a country now, sorted by ID.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
@@ -251,7 +288,11 @@ public sealed class GameSimulation
         [.. World.Provinces.Select((province, index) => (Province: province, Count: World.GetIndustry(index)))
             .Where(entry => entry.Count != entry.Province.Industry)
             .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))],
-        [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Research[index]))]);
+        [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Research[index]))],
+        [.. _state.Memories.All],
+        [.. World.Countries.Select((country, index) => new Unrest(country.Id, _state.Unrest[index])).Where(entry => entry.Points > 0)]);
+
+    private RelationBoard CreateBoard() => new(_state, _order);
 
     /// <summary>Games from before there were ships get the fleets of the scenario, except for countries that no longer exist.</summary>
     private static GameSnapshot AddFleets(WorldData scenario, GameSnapshot snapshot)
@@ -318,6 +359,8 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
+            [],
             [],
             [],
             []);

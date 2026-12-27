@@ -224,11 +224,18 @@ public sealed record ProvinceCaptured(GameTime Time, ProvinceId Province, Countr
 /// <param name="Defender">Who was attacked.</param>
 /// <param name="AttackerPower">Fighting power of the attacker's army.</param>
 /// <param name="DefenderPower">Fighting power of the defender's army.</param>
+/// <param name="Reason">What spoils the relation of the two most, if anything does.</param>
 public sealed record WarDeclared(
-    GameTime Time, CountryId Attacker, CountryId Defender, long AttackerPower, long DefenderPower) : GameEvent(Time);
+    GameTime Time, CountryId Attacker, CountryId Defender, long AttackerPower, long DefenderPower, RelationReasonKind? Reason = null) : GameEvent(Time);
 
 /// <summary>A country gave up. Its provinces went to those who occupied them, the rest to the victor.</summary>
 public sealed record CountrySurrendered(GameTime Time, CountryId Country, CountryId Victor) : GameEvent(Time);
+
+/// <summary>A conquered country is independent again.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="From">Who held its capital until then.</param>
+public sealed record CountryRestored(GameTime Time, CountryId Country, CountryId From) : GameEvent(Time);
 
 /// <summary>A province changed its owner in peace, as the scenario planned it.</summary>
 /// <param name="Time">When it happened.</param>

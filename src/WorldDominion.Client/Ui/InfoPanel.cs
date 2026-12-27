@@ -10,6 +10,8 @@ public partial class InfoPanel : PanelContainer
     /// <summary>The end of a treaty is shown this long before.</summary>
     private const int NoticeHours = 90 * 24;
 
+    private const int MostReasons = 3;
+
     private const float Width = 330;
 
     private TitleBar _title = null!;
@@ -60,9 +62,11 @@ public partial class InfoPanel : PanelContainer
             new(LineKind.Row, "Geschwader", Texts.Whole(country.SquadronCount)),
         ];
         SheetLine[] relations = [.. DescribeTreaties(country, Name, session.CurrentTime)];
-        if (relations.Length > 0 || country.Enemies.Count > 0)
+        SheetLine[] attitude = [.. DescribeAttitude(session, definition.Id, Name)];
+        if (attitude.Length > 0 || relations.Length > 0 || country.Enemies.Count > 0)
         {
             lines.Add(new(LineKind.Section, "Beziehungen"));
+            lines.AddRange(attitude);
             lines.AddRange(relations);
         }
 
@@ -128,6 +132,25 @@ public partial class InfoPanel : PanelContainer
     private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) =>
         string.Join(", ", province.Deposits.Select(deposit =>
             $"{deposit.Amount} {country.Economy.Goods.First(good => good.Definition.Id == deposit.Good).Definition.Name}"));
+
+    /// <summary>What the country thinks of the player, with the most important reasons, and whom it sees as its rival.</summary>
+    private static IEnumerable<SheetLine> DescribeAttitude(GameSession session, CountryId id, Func<CountryId, string> name)
+    {
+        if (id != session.Player)
+        {
+            var relation = session.GetRelation(id, session.Player);
+            yield return new(LineKind.Row, "Haltung zu dir", Texts.Relation(relation.Points), Texts.RelationColor(relation.Points));
+            foreach (var reason in relation.Reasons.Take(MostReasons))
+            {
+                yield return new(LineKind.Row, $"   {Texts.Reason(reason.Kind)}", Texts.Signed(reason.Points), reason.Points < 0 ? Sheet.Bad : Sheet.Good);
+            }
+        }
+
+        if (session.GetRival(id) is { } rival)
+        {
+            yield return new(LineKind.Row, "Rivale", name(rival), Sheet.Warning);
+        }
+    }
 
     private static IEnumerable<SheetLine> DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
     {

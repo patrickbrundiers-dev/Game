@@ -153,6 +153,19 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            "INSERT INTO memory (holder_id, about_id, kind, since_hour) VALUES ($0, $1, $2, $3);",
+            snapshot.Memories.Select(memory => new object[]
+            {
+                memory.Holder.Value, memory.About.Value, memory.Kind.ToString(), memory.Since.HoursSinceStart,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO unrest (country_id, points) VALUES ($0, $1);",
+            snapshot.Unrest.Select(entry => new object[] { entry.Country.Value, entry.Points }));
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO army_group (id, country_id, number, order_name, target_country_id) VALUES ($0, $1, $2, $3, $4);",
             snapshot.ArmyGroups.Select(group => new object[]
             {
@@ -375,6 +388,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 [.. known[row.GetString(0)]],
                 [.. progress[row.GetString(0)]],
                 [.. plans[row.GetString(0)]]));
+        var memories = Query(
+            connection,
+            "SELECT holder_id, about_id, kind, since_hour FROM memory;",
+            row => new Memory(
+                new(row.GetString(0)), new(row.GetString(1)), Enum.Parse<MemoryKind>(row.GetString(2)), new GameTime(row.GetInt64(3))));
+        var unrest = Query(
+            connection,
+            "SELECT country_id, points FROM unrest ORDER BY country_id;",
+            row => new Unrest(new(row.GetString(0)), row.GetInt32(1)));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets FROM game;",
@@ -393,6 +415,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)],
                     factories,
                     research,
+                    [.. memories.OrderBy(memory => memory.Holder).ThenBy(memory => memory.About).ThenBy(memory => memory.Kind)],
+                    unrest,
                     row.GetBoolean(5)))
             .Single();
     }

@@ -68,6 +68,11 @@ public static class WorldDataValidator
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
+        if (world.Order is { } order && (order.GreatPowers < 0 || order.From < world.StartTime))
+        {
+            problems.Add($"{order} needs a number of great powers and may not begin before the scenario.");
+        }
+
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");

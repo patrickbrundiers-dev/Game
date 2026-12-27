@@ -127,6 +127,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="Treaties">The treaties of the time, sorted by their beginning.</param>
 /// <param name="Goals">What the computer's countries want to conquer, sorted by time.</param>
 /// <param name="Technologies">The technology tree, sorted by year. Whatever a technology requires comes before it.</param>
+/// <param name="Order">How countries deal with each other after these plans, or null if they have nothing but them.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -144,4 +145,5 @@ public sealed record WorldData(
     IReadOnlyList<DivisionDefinition> Divisions,
     IReadOnlyList<TreatyDefinition> Treaties,
     IReadOnlyList<WarGoal> Goals,
-    IReadOnlyList<TechnologyDefinition> Technologies);
+    IReadOnlyList<TechnologyDefinition> Technologies,
+    WorldOrder? Order = null);

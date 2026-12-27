@@ -5,11 +5,11 @@ namespace WorldDominion.Simulation;
 /// <summary>Checks and carries out commands. A rejected command changes nothing.</summary>
 internal static class CommandHandler
 {
-    public static CommandResult Execute(GameState state, GameCommand command) => command switch
+    public static CommandResult Execute(GameState state, GameCommand command, WorldOrder? worldOrder) => command switch
     {
         MoveDivision move => Move(state, move),
         StopDivision stop => Stop(state, stop),
-        DeclareWar declare => DiplomacyRules.Declare(state, declare),
+        DeclareWar declare => DiplomacyRules.Declare(state, declare, worldOrder),
         MakeOffer offer => DiplomacyRules.Offer(state, offer),
         AnswerOffer answer => DiplomacyRules.Answer(state, answer),
         GiveGuarantee guarantee => DiplomacyRules.Guarantee(state, guarantee),

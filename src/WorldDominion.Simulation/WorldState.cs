@@ -14,6 +14,7 @@ public sealed class WorldState
     private readonly Dictionary<CountryId, int> _countryIndex;
     private readonly int[] _ownerIndex;
     private readonly int[] _controllerIndex;
+    private readonly int[] _homeIndex;
     private readonly int[] _industry;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
@@ -49,6 +50,13 @@ public sealed class WorldState
             int Find(CountryId id) => _countryIndex.TryGetValue(id, out var country)
                 ? country
                 : throw new ArgumentException($"{entry.Province} belongs to unknown country {id}.", nameof(owners));
+        }
+
+        // The last entry counts, so that whoever gets a province by a plan is at home there from the start.
+        _homeIndex = [.. _ownerIndex];
+        foreach (var entry in data.Ownerships.OrderBy(entry => entry.ValidFrom))
+        {
+            _homeIndex[IndexOf(entry.Province)] = IndexOf(entry.Country);
         }
 
         var ownerless = Array.IndexOf(_ownerIndex, -1);
@@ -126,6 +134,9 @@ public sealed class WorldState
     internal int GetControllerIndex(int province) => _controllerIndex[province];
 
     internal int GetOwnerIndex(int province) => _ownerIndex[province];
+
+    /// <summary>The number of the country whose homeland a province is, according to the scenario.</summary>
+    internal int GetHomeIndex(int province) => _homeIndex[province];
 
     internal int GetIndustry(int province) => _industry[province];
 

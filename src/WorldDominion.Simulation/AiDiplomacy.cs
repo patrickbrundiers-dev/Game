@@ -6,7 +6,7 @@ namespace WorldDominion.Simulation;
 /// Decides for the computer's countries about treaties and peace. Like <see cref="AiSystem"/> it acts only through commands.
 /// </summary>
 internal sealed class AiDiplomacy(
-    GameState state, SurrenderSystem surrender, IReadOnlyList<TreatyDefinition> plan, CountryId player, Func<GameCommand, CommandResult> execute)
+    GameState state, SurrenderSystem surrender, AiStrategy strategy, IReadOnlyList<TreatyDefinition> plan, CountryId player, Func<GameCommand, CommandResult> execute)
 {
     private const int HoursPerDay = 24;
 
@@ -24,6 +24,12 @@ internal sealed class AiDiplomacy(
 
     /// <summary>From this loss on, a much weaker country gives up provinces for peace. See <see cref="SurrenderSystem.GetPercent"/>.</summary>
     private const int DesperatePercent = 50;
+
+    /// <summary>Under the <see cref="WorldOrder"/> wars are about provinces, not about the end of a country.
+    /// From this loss on, the loser gives up what it has lost, and the winner is content with it.</summary>
+    private const int LimitedPercent = 25;
+    private const int LimitedDays = 120;
+    private const int LimitedStalemateDays = 365;
 
     /// <summary>A difference of losses up to this is a draw.</summary>
     private const int DrawPercent = 10;
@@ -74,7 +80,8 @@ internal sealed class AiDiplomacy(
 
     private bool Accepts(DiplomaticOffer offer) => offer.Kind switch
     {
-        OfferKind.Alliance => IsPlanned(offer, TreatyKind.Alliance) || HaveCommonThreat(offer.To, offer.From),
+        OfferKind.Alliance => IsPlanned(offer, TreatyKind.Alliance) || HaveCommonThreat(offer.To, offer.From)
+            || strategy.WantsAlliance(offer.To, offer.From),
         OfferKind.NonAggression => IsPlanned(offer, TreatyKind.NonAggression)
             || state.World.GetCountry(offer.To).Ai.Aggression == 0
             || state.PowerOf(offer.To) < state.PowerOf(offer.From),
@@ -117,11 +124,17 @@ internal sealed class AiDiplomacy(
             return true;
         }
 
+        // Whoever has what it wanted stops, if the enemy pays for it.
+        if (strategy.IsActive && offer.Kind == OfferKind.ConquestPeace && enemy - own >= LimitedPercent && days >= LimitedDays)
+        {
+            return true;
+        }
+
         // Whoever is winning goes on, and whoever is losing buys time only without giving up provinces.
         var isWinning = enemy - own > DrawPercent;
         return offer.Kind == OfferKind.StatusQuoPeace
             ? !isWinning && days >= LeastWarDays
-            : own <= enemy && days >= (isWinning ? StalemateDays : LeastWarDays);
+            : own <= enemy && days >= (isWinning ? LongWarDays : LeastWarDays);
     }
 
     private void SeekPeace(CountryId country)
@@ -138,12 +151,18 @@ internal sealed class AiDiplomacy(
             {
                 execute(new MakeOffer(country, enemy, own <= other ? OfferKind.ConquestPeace : OfferKind.StatusQuoPeace));
             }
-            else if (days >= StalemateDays && Math.Abs(own - other) <= DrawPercent)
+            else if (strategy.IsActive && days >= LimitedDays && own - other >= LimitedPercent)
+            {
+                execute(new MakeOffer(country, enemy, OfferKind.ConquestPeace));
+            }
+            else if (days >= LongWarDays && Math.Abs(own - other) <= DrawPercent)
             {
                 execute(new MakeOffer(country, enemy, own < other ? OfferKind.ConquestPeace : OfferKind.StatusQuoPeace));
             }
         }
     }
+
+    private int LongWarDays => strategy.IsActive ? LimitedStalemateDays : StalemateDays;
 
     private bool IsMuchWeaker(CountryId country, CountryId enemy) => state.PowerOf(country) * 2 < state.PowerOf(enemy);
 

@@ -160,7 +160,8 @@ public static class MapBuilder
                 [.. technology.Requires.Select(required => new TechnologyId(required))],
                 [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
                 [.. (technology.Origins ?? new Dictionary<string, int>()).Select(origin => new TechnologyOrigin(new(origin.Key), origin.Value))],
-                technology.National))]);
+                technology.National))],
+            source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
 
         // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
         ProvinceId FindCapitalProvince(SourceCountry country)

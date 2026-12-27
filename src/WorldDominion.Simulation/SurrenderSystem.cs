@@ -63,6 +63,8 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
     {
         var victor = FindVictor(loser);
         state.Report(new CountrySurrendered(state.Now, loser, victor));
+        state.Memories.Add(new Memory(loser, victor, MemoryKind.Conquered, state.Now));
+        state.Unrest[state.World.IndexOf(loser)] = 0;
         for (var province = 0; province < state.World.Provinces.Count; province++)
         {
             var controller = state.World.GetController(province);

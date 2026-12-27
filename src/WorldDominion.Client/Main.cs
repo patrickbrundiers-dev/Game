@@ -261,7 +261,8 @@ public partial class Main : Node
                 case WarDeclared war:
                     LogWarDeclared(_logger, war.Time, war.Attacker, war.Defender, war.AttackerPower, war.DefenderPower);
                     ShowMessage($"{Country(war.Attacker)} erklärt {Country(war.Defender)} den Krieg "
-                        + $"(Kampfkraft {war.AttackerPower} gegen {war.DefenderPower}).", NewsTone.Bad);
+                        + $"(Kampfkraft {war.AttackerPower} gegen {war.DefenderPower})."
+                        + (war.Reason is { } reason ? $" Grund: {Texts.Reason(reason)}." : string.Empty), NewsTone.Bad);
                     if (war.Defender == session.Player)
                     {
                         session.Clock.SetPaused(true);
@@ -317,6 +318,17 @@ public partial class Main : Node
                     {
                         session.Clock.SetPaused(true);
                         OpenMenu("Dein Land hat kapituliert. Du kannst weiter zusehen oder ein neues Spiel beginnen.");
+                    }
+
+                    break;
+                case CountryRestored restored:
+                    LogRestored(_logger, restored.Time, restored.Country, restored.From);
+                    hasNewOwners = true;
+                    ShowMessage($"{Country(restored.Country)} ist wieder unabhängig. Bisher herrschte dort {Country(restored.From)}.",
+                        restored.From == session.Player ? NewsTone.Bad : NewsTone.Good);
+                    if (restored.Country == session.Player)
+                    {
+                        session.Clock.SetPaused(true);
                     }
 
                     break;
@@ -614,6 +626,10 @@ public partial class Main : Node
     [LoggerMessage(EventId = 3006, Level = LogLevel.Information,
         Message = "Peace made. Time={Time} First={First} Second={Second} Terms={Terms}")]
     private static partial void LogPeaceMade(ILogger logger, GameTime time, CountryId first, CountryId second, OfferKind terms);
+
+    [LoggerMessage(EventId = 3007, Level = LogLevel.Information,
+        Message = "Country restored. Time={Time} Country={Country} From={From}")]
+    private static partial void LogRestored(ILogger logger, GameTime time, CountryId country, CountryId from);
 
     [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Saving failed.")]
     private static partial void LogSaveFailed(ILogger logger, Exception exception);

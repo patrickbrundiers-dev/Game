@@ -39,7 +39,7 @@ internal static class DiplomacyRules
         return all.Where(command => Check(state, command) == CommandResult.Accepted);
     }
 
-    public static CommandResult Declare(GameState state, DeclareWar command)
+    public static CommandResult Declare(GameState state, DeclareWar command, WorldOrder? order)
     {
         var (attacker, target) = (command.Issuer, command.Target);
         var check = Check(state, command);
@@ -49,12 +49,15 @@ internal static class DiplomacyRules
         }
 
         var helpers = HelpersOf(state, target, attacker).ToArray();
+        var reason = new RelationBoard(state, order).GetWorstReason(attacker, target);
         state.Relations.AddWar(attacker, target, state.Now);
-        state.Report(new WarDeclared(state.Now, attacker, target, state.PowerOf(attacker), state.PowerOf(target)));
+        state.Report(new WarDeclared(state.Now, attacker, target, state.PowerOf(attacker), state.PowerOf(target), reason));
+        state.Memories.Add(new Memory(target, attacker, MemoryKind.Attacked, state.Now));
         foreach (var helper in helpers)
         {
             state.Relations.AddWar(helper, attacker, state.Now);
             state.Report(new WarJoined(state.Now, helper, target, attacker));
+            state.Memories.Add(new Memory(target, helper, MemoryKind.Helped, state.Now));
 
             // Whoever fights for a country becomes its ally, so that they can use each other's provinces.
             if (!state.IsAllied(helper, target) && !state.IsAtWar(helper, target))
@@ -147,6 +150,7 @@ internal static class DiplomacyRules
         {
             state.Relations.Remove(TreatyKind.NonAggression, by, partner);
             Add(state, new Treaty(TreatyKind.NonAggression, by, partner, After(state, NoticeDays)));
+            state.Memories.Add(new Memory(partner, by, MemoryKind.BrokenTreaty, state.Now));
         }
 
         state.Report(new TreatyCancelled(state.Now, kind, by, partner));
@@ -162,6 +166,10 @@ internal static class DiplomacyRules
             Settlement.SendTroopsHome(state);
         }
     }
+
+    /// <summary>Binds two countries that have no treaty yet to keep the peace for some time.</summary>
+    public static void PromisePeace(GameState state, CountryId a, CountryId b, int days) =>
+        Add(state, new Treaty(TreatyKind.NonAggression, a, b, After(state, days)));
 
     private static void MakePeace(GameState state, CountryId a, CountryId b, OfferKind terms)
     {
@@ -180,6 +188,8 @@ internal static class DiplomacyRules
 
         state.Relations.EndWar(a, b);
         Add(state, new Treaty(TreatyKind.NonAggression, a, b, After(state, TruceDays)));
+        state.Memories.Add(new Memory(a, b, MemoryKind.Fought, state.Now));
+        state.Memories.Add(new Memory(b, a, MemoryKind.Fought, state.Now));
         Settlement.Settle(state);
         state.Report(new PeaceMade(state.Now, a, b, terms));
     }

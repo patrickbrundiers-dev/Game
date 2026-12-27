@@ -78,6 +78,46 @@ internal static class Texts
         _ => "Frieden an. Beide behalten, was sie besetzt haben, nur Hauptstädte kehren zurück",
     };
 
+    /// <summary>Why a country likes or dislikes another one, seen from the first one.</summary>
+    public static string Reason(RelationReasonKind kind) => kind switch
+    {
+        RelationReasonKind.War => "Krieg",
+        RelationReasonKind.HoldsHomeland => "hält Heimatgebiet",
+        RelationReasonKind.Rival => "Rivale um die Vormacht",
+        RelationReasonKind.Conqueror => "Eroberer fremder Länder",
+        RelationReasonKind.Attacked => "früherer Überfall",
+        RelationReasonKind.Conquered => "frühere Besatzung",
+        RelationReasonKind.BrokenTreaty => "gekündigter Vertrag",
+        RelationReasonKind.Fought => "früherer Krieg",
+        RelationReasonKind.Alliance => "Bündnis",
+        RelationReasonKind.Treaty => "Vertrag",
+        RelationReasonKind.CommonEnemy => "gemeinsamer Feind",
+        RelationReasonKind.CommonRival => "gemeinsamer Rivale",
+        _ => "Hilfe im Krieg",
+    };
+
+    /// <summary>The name for a relation, for example "feindlich (-45)".</summary>
+    public static string Relation(int points) => (points switch
+    {
+        <= -40 => "feindlich",
+        <= -15 => "angespannt",
+        < 15 => "neutral",
+        < 40 => "freundlich",
+        _ => "eng",
+    }) + $" ({Signed(points)})";
+
+    /// <summary>The colour that goes with <see cref="Relation"/>.</summary>
+    public static Color? RelationColor(int points) => points switch
+    {
+        <= -40 => Sheet.Bad,
+        <= -15 => Sheet.Warning,
+        >= 15 => Sheet.Good,
+        _ => null,
+    };
+
+    /// <summary>A number that always has its sign.</summary>
+    public static string Signed(int number) => number.ToString("+0;−0;0", CultureInfo.InvariantCulture);
+
     /// <summary>A part of the technology tree.</summary>
     public static string Branch(ResearchBranch branch) => branch switch
     {

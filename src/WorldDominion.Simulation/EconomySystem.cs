@@ -22,9 +22,6 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
     /// <summary>Losses are made up for in about this time.</summary>
     private const int GenerationDays = 20 * 365;
 
-    /// <summary>New divisions are numbered from here, so that they never share a name with those of the scenario.</summary>
-    private const int FirstNewNumber = 101;
-
     /// <summary>Days after which the mode can be changed again.</summary>
     public const int ModeDays = 90;
 
@@ -346,18 +343,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
 
             recruits -= type.Soldiers;
             economy.Queue.RemoveAt(0);
-            var number = (FirstNewNumber + economy.FormedDivisions++).ToString(CultureInfo.InvariantCulture);
-            var division = new Division(
-                state.NextDivision,
-                $"{number}. {type.DivisionName}",
-                $"{number}. {type.DivisionShortName}",
-                type,
-                country.Id,
-                place,
-                state.Research[state.World.IndexOf(country.Id)]);
-            state.NextDivision = new DivisionId(state.NextDivision.Value + 1);
-            state.TryAdd(division);
-            state.Report(new DivisionFormed(state.Now, division.Id, state.GetPlaceId(place)));
+            state.Report(new DivisionFormed(state.Now, state.Form(country.Id, type, place).Id, state.GetPlaceId(place)));
         }
     }
 

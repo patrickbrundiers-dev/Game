@@ -75,6 +75,18 @@ public sealed class GameSession
     /// <summary>Every diplomatic step of the player towards a country that is possible now.</summary>
     public IEnumerable<GameCommand> GetDiplomaticOptions(CountryId target) => _simulation.GetDiplomaticOptions(target);
 
+    /// <inheritdoc cref="GameSimulation.GetRelation"/>
+    public RelationInfo GetRelation(CountryId country, CountryId other) => _simulation.GetRelation(country, other);
+
+    /// <inheritdoc cref="GameSimulation.GetRelations"/>
+    public IReadOnlyList<RelationInfo> GetRelations(CountryId country) => _simulation.GetRelations(country);
+
+    /// <inheritdoc cref="GameSimulation.GetRival"/>
+    public CountryId? GetRival(CountryId country) => _simulation.GetRival(country);
+
+    /// <inheritdoc cref="GameSimulation.Unrest"/>
+    public IEnumerable<UnrestInfo> Unrest => _simulation.Unrest;
+
     /// <summary>All proposals that wait for an answer of the player.</summary>
     public IEnumerable<DiplomaticOffer> OffersToPlayer => _simulation.OffersToPlayer;
 

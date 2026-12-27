@@ -15,6 +15,9 @@ public partial class CountryPanel : PanelContainer
     ];
 
     private const float PageWidth = 500;
+    private const int MostOpponents = 6;
+    private const int MostFriends = 5;
+    private const int MostRestive = 5;
 
     private readonly List<(Label Text, HBoxContainer Row)> _queue = [];
     private readonly List<(Label Text, HBoxContainer Row)> _construction = [];
@@ -37,6 +40,7 @@ public partial class CountryPanel : PanelContainer
     private Label _emptyGroups = null!;
     private Button _free = null!;
     private Label _modernisation = null!;
+    private Sheet _relations = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -59,6 +63,8 @@ public partial class CountryPanel : PanelContainer
         CreateEconomyPage(AddPage(pages, "Wirtschaft"));
         CreateProductionPage(AddPage(pages, "Produktion"));
         CreateArmyPage(AddPage(pages, "Heeresgruppen"));
+        _relations = new Sheet(PageWidth);
+        AddPage(pages, "Diplomatie").AddChild(_relations);
     }
 
     /// <summary>Shows the current numbers. Rows are reused, so that a click is never lost while time runs.</summary>
@@ -74,6 +80,7 @@ public partial class CountryPanel : PanelContainer
         RefreshEconomy(session, economy);
         RefreshProduction(session, economy);
         RefreshGroups(session);
+        RefreshRelations(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)
@@ -308,6 +315,54 @@ public partial class CountryPanel : PanelContainer
             division.Owner == session.Player && division.ArmyGroup is null && !division.Type.IsNaval);
         _free.Text = $"Alle freien Divisionen auswählen ({free})";
         _free.Visible = free > 0;
+    }
+
+    /// <summary>Who dislikes and who likes the player's country, and where its occupied lands are restive.</summary>
+    private void RefreshRelations(GameSession session)
+    {
+        if (!_relations.IsVisibleInTree())
+        {
+            return;
+        }
+
+        // What others think of the player counts, because it decides who attacks and who offers an alliance.
+        var relations = session.Countries.Where(country => country.Id != session.Player && session.GetCountry(country.Id).ProvinceCount > 0)
+            .Select(country => (country.Name, Relation: session.GetRelation(country.Id, session.Player)))
+            .OrderBy(entry => entry.Relation.Points).ToArray();
+        var rival = session.GetRival(session.Player);
+        List<SheetLine> lines =
+        [
+            new(LineKind.Row, "Dein Rivale", rival is { } id ? session.GetCountry(id).Definition.Name : "keiner", rival is null ? null : Sheet.Warning),
+            new(LineKind.Section, "Wer dir feindlich gesinnt ist"),
+            .. relations.Where(entry => entry.Relation.Points < 0).Take(MostOpponents).Select(Describe),
+        ];
+        if (lines.Count == 2)
+        {
+            lines.Add(new(LineKind.Text, "Niemand.", Color: Sheet.Muted));
+        }
+
+        lines.Add(new(LineKind.Section, "Wer dir freundlich gesinnt ist"));
+        SheetLine[] friends = [.. relations.Where(entry => entry.Relation.Points > 0).Reverse().Take(MostFriends).Select(Describe)];
+        lines.AddRange(friends.Length > 0 ? friends : [new(LineKind.Text, "Niemand.", Color: Sheet.Muted)]);
+        UnrestInfo[] restive = [.. session.Unrest.Where(entry => entry.Occupier == session.Player).OrderByDescending(entry => entry.Percent)];
+        if (restive.Length > 0)
+        {
+            lines.Add(new(LineKind.Section, "Unruhe in besetzten Ländern"));
+            lines.AddRange(restive.Take(MostRestive).Select(entry => new SheetLine(
+                LineKind.Row,
+                session.GetCountry(entry.Country).Definition.Name,
+                $"{entry.Percent} %, Truppen dort: {entry.Garrison} von {entry.NeededGarrison} nötigen",
+                entry.Percent >= 70 ? Sheet.Bad : entry.Garrison >= entry.NeededGarrison ? Sheet.Good : Sheet.Warning)));
+            lines.Add(new(LineKind.Text, "Bei 100 % wird das Land unabhängig. Genug Truppen im Land senken die Unruhe.", Color: Sheet.Muted));
+        }
+
+        _relations.Show(lines);
+
+        static SheetLine Describe((string Name, RelationInfo Relation) entry) => new(
+            LineKind.Row,
+            entry.Name,
+            $"{string.Join(", ", entry.Relation.Reasons.Where(reason => reason.Points < 0 == entry.Relation.Points < 0).Take(2).Select(reason => Texts.Reason(reason.Kind)))}  {Texts.Signed(entry.Relation.Points)}",
+            Texts.RelationColor(entry.Relation.Points));
     }
 
     /// <summary>Name and order of an army group.</summary>

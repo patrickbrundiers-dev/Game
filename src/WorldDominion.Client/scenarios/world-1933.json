@@ -1,5 +1,5 @@
 {
-"formatVersion":7,
+"formatVersion":8,
 "id":"scenario.world-1933",
 "name":"Welt 1933",
 "startDate":"1933-02-01",
@@ -1786,5 +1786,6 @@
 {"id":"tech.dyson-industry","name":"Sonnenindustrie","text":"Werke in Sonnennähe versorgen ganze Kontinente.","branch":"industry","year":2192,"cost":36600,"requires":["tech.matter-printer","tech.solar-swarm"],"effects":[{"kind":"industry","units":null,"percent":20}],"origins":[],"national":false},
 {"id":"tech.antimatter","name":"Antimaterie-Speicher","text":"Die dichteste Energiequelle, die die Physik kennt.","branch":"resources","year":2196,"cost":37300,"requires":["tech.solar-swarm"],"effects":[{"kind":"industry","units":null,"percent":15}],"origins":[],"national":false},
 {"id":"tech.graviton","name":"Gravitonenwaffe","text":"Sie krümmt den Raum am Ziel.","branch":"weapons","year":2200,"cost":38000,"requires":["tech.orbital-laser","tech.antimatter"],"effects":[{"kind":"attack","units":null,"percent":35}],"origins":[],"national":false}
-]
+],
+"order":{"from":"1946-01-01","greatPowers":6}
 }

@@ -1,0 +1,179 @@
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Simulation;
+
+/// <summary>
+/// What countries think of each other at one moment. Everything follows from the state, so nothing of it is saved,
+/// and it has to be made anew whenever the state may have changed.
+/// </summary>
+internal sealed class RelationBoard
+{
+    /// <summary>A factory counts as much as this many provinces, as in <see cref="SurrenderSystem"/>.</summary>
+    private const int FactoryWeight = 10;
+
+    /// <summary>A great power sees a rival only in countries with this share of its own industry.</summary>
+    private const int RivalPercent = 40;
+
+    /// <summary>Nobody sees a rival in a country it likes at least this much.</summary>
+    private const int FriendlyPoints = 30;
+
+    private const int Limit = 100;
+
+    private readonly GameState _state;
+    private readonly int _countries;
+
+    /// <summary>Weight of the homeland of every country that others own: [homeland, owner].</summary>
+    private readonly long[] _held;
+    private readonly long[] _homes;
+    private readonly long[] _foreign;
+    private readonly long _world;
+    private readonly CountryId?[] _rivals;
+    private readonly int?[] _points;
+
+    public RelationBoard(GameState state, WorldOrder? order)
+    {
+        _state = state;
+        var world = state.World;
+        _countries = world.Countries.Count;
+        _points = new int?[_countries * _countries];
+        (_held, _homes, _foreign) = (new long[_countries * _countries], new long[_countries], new long[_countries]);
+        var alive = new bool[_countries];
+        for (var province = 0; province < world.Provinces.Count; province++)
+        {
+            var (home, owner, weight) = (world.GetHomeIndex(province), world.GetOwnerIndex(province), 1L + (world.GetIndustry(province) * FactoryWeight));
+            _homes[home] += weight;
+            _world += weight;
+            alive[owner] = true;
+            if (home != owner)
+            {
+                _held[(home * _countries) + owner] += weight;
+                _foreign[owner] += weight;
+            }
+        }
+
+        _rivals = new CountryId?[_countries];
+        if (order is not null && state.Now >= order.From)
+        {
+            int[] powers = [.. Enumerable.Range(0, _countries).Where(country => alive[country])
+                .OrderByDescending(country => state.Industry[country].Industry).ThenBy(country => country).Take(order.GreatPowers)];
+            var most = Math.Max(1, state.Industry[powers.FirstOrDefault()].Industry);
+            foreach (var power in powers)
+            {
+                _rivals[power] = powers
+                    .Where(other => other != power
+                        && state.Industry[other].Industry * 100 >= state.Industry[power].Industry * RivalPercent)
+                    .Select(other => (Country: other, Points: GetHistory(world.Countries[power].Id, world.Countries[other].Id).Sum(reason => reason.Points)))
+                    .Where(other => other.Points < FriendlyPoints)
+                    .OrderByDescending(other => ((long)state.Industry[other.Country].Industry * 100 / most) - other.Points)
+                    .ThenBy(other => other.Country)
+                    .Select(other => (CountryId?)world.Countries[other.Country].Id)
+                    .FirstOrDefault();
+            }
+        }
+    }
+
+    /// <summary>The strongest opponent of a great power. Other countries have none.</summary>
+    public CountryId? RivalOf(CountryId country) => _rivals[_state.World.IndexOf(country)];
+
+    /// <summary>How much of the owner's land is the homeland of others, in percent.</summary>
+    public int GetForeignPercent(CountryId owner)
+    {
+        var index = _state.World.IndexOf(owner);
+        var own = _homes[index] + _foreign[index];
+        for (var other = 0; other < _countries; other++)
+        {
+            own -= _held[(index * _countries) + other];
+        }
+
+        return own <= 0 ? 0 : (int)(_foreign[index] * 100 / own);
+    }
+
+    public int GetPoints(CountryId country, CountryId other) =>
+        _points[(_state.World.IndexOf(country) * _countries) + _state.World.IndexOf(other)]
+            ??= Math.Clamp(GetReasons(country, other).Sum(reason => reason.Points), -Limit, Limit);
+
+    public RelationInfo Describe(CountryId country, CountryId other) => new(
+        other,
+        GetPoints(country, other),
+        [.. GetReasons(country, other).OrderByDescending(reason => Math.Abs(reason.Points)).ThenBy(reason => reason.Kind)]);
+
+    /// <summary>What spoils a relation most. War itself does not count.</summary>
+    public RelationReasonKind? GetWorstReason(CountryId country, CountryId other) => GetReasons(country, other)
+        .Where(reason => reason.Points < 0 && reason.Kind != RelationReasonKind.War)
+        .OrderBy(reason => reason.Points).ThenBy(reason => reason.Kind)
+        .Select(reason => (RelationReasonKind?)reason.Kind).FirstOrDefault();
+
+    private IEnumerable<RelationReason> GetReasons(CountryId country, CountryId other)
+    {
+        foreach (var reason in GetHistory(country, other))
+        {
+            yield return reason;
+        }
+
+        if (_state.IsAtWar(country, other))
+        {
+            yield return new(RelationReasonKind.War, -Limit);
+        }
+
+        if (_state.IsAllied(country, other))
+        {
+            yield return new(RelationReasonKind.Alliance, 40);
+        }
+        else if (_state.Relations.IsBound(country, other) || _state.Relations.Has(TreatyKind.Guarantee, other, country))
+        {
+            yield return new(RelationReasonKind.Treaty, 10);
+        }
+
+        if (_state.EnemiesOf(country).Intersect(_state.EnemiesOf(other)).Any())
+        {
+            yield return new(RelationReasonKind.CommonEnemy, 25);
+        }
+
+        var (own, theirs) = (RivalOf(country), RivalOf(other));
+        if (own == other)
+        {
+            yield return new(RelationReasonKind.Rival, -45);
+        }
+        else if (own is not null && own == theirs)
+        {
+            yield return new(RelationReasonKind.CommonRival, 20);
+        }
+    }
+
+    /// <summary>The reasons that follow from the past, without those that follow from treaties and rivals.</summary>
+    private IEnumerable<RelationReason> GetHistory(CountryId country, CountryId other)
+    {
+        var (own, theirs) = (_state.World.IndexOf(country), _state.World.IndexOf(other));
+        var held = _held[(own * _countries) + theirs];
+        if (held > 0)
+        {
+            yield return new(RelationReasonKind.HoldsHomeland, -(int)(20 + (held * 40 / _homes[own])));
+        }
+
+        var conquests = (_foreign[theirs] - held) * 100 / Math.Max(1, _world);
+        if (conquests > 0)
+        {
+            yield return new(RelationReasonKind.Conqueror, -(int)Math.Min(35, conquests * 2));
+        }
+
+        foreach (var kind in MemoryBook.Kinds)
+        {
+            if (_state.Memories.Find(own, theirs, kind) is { } since)
+            {
+                var (reason, most) = kind switch
+                {
+                    MemoryKind.Attacked => (RelationReasonKind.Attacked, -60),
+                    MemoryKind.Conquered => (RelationReasonKind.Conquered, -70),
+                    MemoryKind.Helped => (RelationReasonKind.Helped, 45),
+                    MemoryKind.BrokenTreaty => (RelationReasonKind.BrokenTreaty, -30),
+                    _ => (RelationReasonKind.Fought, -15),
+                };
+                var points = (int)(most * MemoryBook.GetFreshness(kind, since, _state.Now) / 1000);
+                if (points != 0)
+                {
+                    yield return new(reason, points);
+                }
+            }
+        }
+    }
+}
