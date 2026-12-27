@@ -26,7 +26,8 @@ und wird über den Smoke-Test geprüft.
 | Wirtschaft | M3, erweitert in M5 | Unterhalt, Auffrischung, Warteschlange, besetzte Fabriken, Güterketten, Mangel, Handel, Blockade, Fabrikbau, Haushalt, Rekruten, KI, Versorgung nach Entfernung, Einkesselung |
 | Diplomatie | M4 | Kriegseintritt, Bindung an beide Seiten, Kündigung, Frieden, Durchmarsch, Befreiung, Verträge und Ziele des Szenarios, September 1939 auf der echten Karte |
 | Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
-| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 3, unsichere Namen |
+| See | M6 | Transport, Platz, Umkehr, Landung, Seegefecht, Blockade, Handel, Meerengen, Nachschub, Schiffbau, KI, Seegebiete der echten Karte |
+| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln
 

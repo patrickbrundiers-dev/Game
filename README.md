@@ -1,7 +1,7 @@
 # World Dominion
 
 Eigenständiges Grand-Strategy-Spiel für Windows, Zeitraum 1936–2026.
-Aktueller Stand: **M5, Wirtschaft**. Land wählen, Rohstoffe und Fabriken nutzen, Divisionen aufstellen und führen, Verträge schließen, Krieg erklären, Länder erobern, speichern und laden. Die übrigen Länder führt der Computer.
+Aktueller Stand: **M6, Seetransport und Flotten**. Land wählen, Rohstoffe und Fabriken nutzen, Divisionen und Geschwader aufstellen und führen, Truppen übersetzen, Verträge schließen, Krieg erklären, Länder erobern, speichern und laden. Die übrigen Länder führt der Computer.
 
 ## Voraussetzungen
 
@@ -32,7 +32,8 @@ Bedienung: Mausrad zoomt, rechte oder mittlere Maustaste, Pfeiltasten und WASD v
 | Eingabe | Wirkung |
 | --- | --- |
 | Linksklick | Division oder Provinz auswählen, mit Umschalttaste weitere Divisionen dazu |
-| Rechtsklick auf eine Provinz | Ausgewählte Divisionen marschieren dorthin, im Krieg greifen sie an |
+| Rechtsklick auf eine Provinz | Ausgewählte Divisionen marschieren dorthin, im Krieg greifen sie an. Ohne Landweg fahren sie über See. |
+| Rechtsklick auf ein Seegebiet | Ausgewählte Geschwader fahren dorthin |
 | P | Wirtschaft und Heer: Haushalt, Handel, Divisionen und Fabriken bauen, Heeresgruppen führen |
 | Schaltflächen in der Infotafel | In eigenen Provinzen Fabriken bauen, sonst mit dem ausgewählten Land verhandeln. „Krieg erklären“ verlangt einen zweiten Klick. |
 | Leertaste | Pause |
