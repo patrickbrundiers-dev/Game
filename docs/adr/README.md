@@ -1,6 +1,6 @@
 # Architekturentscheidungen
 
-Die ADRs 0001 bis 0023 sind angenommen. 0024 gilt mit der Freigabe von M12.
+Die ADRs 0001 bis 0024 sind angenommen. 0025 gilt mit der Freigabe von M13.
 Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 
 | Nr. | Entscheidung |
@@ -29,3 +29,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0022](0022-world-order.md) | Eigene Ziele der KI ab 1946: Rivalen, Bündnisse, Kriegsgründe, Unruhe |
 | [0023](0023-air-force.md) | Luftwaffe: Geschwader, Flugplätze, Aufgaben, Bomben |
 | [0024](0024-population-and-money.md) | Einwohner je Provinz, Wachstumsregionen, Ausgaben für Soziales und Wissenschaft |
+| [0025](0025-land-weather-fortifications.md) | Gelände, Wetter im Jahresgang, Flüsse, Festungen, Schwerpunkt der KI |

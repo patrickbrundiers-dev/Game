@@ -17,8 +17,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Freigegeben, [Bericht](docs/reports/M9.md) |
 | M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Freigegeben, [Bericht](docs/reports/M10.md) |
 | M11 | Luftwaffe: Jäger, Schlachtflugzeuge, Bomber, Flugplätze und Flugzeuge im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M11.md) |
-| M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Wartet auf Freigabe, [Bericht](docs/reports/M12.md) |
-| M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Geplant |
+| M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Freigegeben, [Bericht](docs/reports/M12.md) |
+| M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Wartet auf Freigabe, [Bericht](docs/reports/M13.md) |
 | M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Geplant |
 | M15 | Ereignisse mit Auswahl und Weltzeitung | Geplant |
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Geplant |
@@ -178,5 +178,14 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Spieler und Computer geben Geld für Soziales und Wissenschaft aus, mit denselben Befehlen
 - [x] Geld sammelt sich bei Ländern des Computers nicht mehr ohne Grenze an, geprüft in drei Durchläufen bis 2200
 - [x] Verlauf bis Sommer 1940 ohne Eingriff mindestens so nah an der Geschichte wie in M11, geprüft in drei Durchläufen
+- [x] Ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M13
+
+- [x] Gelände, Flüsse, Schlamm und Schnee wirken auf Angriff, Marsch und Erholung, für alle 868 Provinzen aus Daten bestimmt
+- [x] Spieler und Computer bauen Festungen mit demselben Befehl
+- [x] Die Infotafel zeigt Gelände, Boden, Flüsse, Festung und den Schutz vor Angriffen
+- [x] Frankreich gibt 1940 in allen sechs Durchläufen gegenüber Deutschland auf
 - [x] Ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

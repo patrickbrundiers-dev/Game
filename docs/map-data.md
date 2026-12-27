@@ -32,6 +32,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `industry` | Fabriken je Provinz |
 | `populations` | Einwohner in Tausend für einzelne Provinzen, vor allem Kolonien. Auf die übrigen verteilen sich die Einwohner des Landes nach Fläche und Fabriken. |
 | `populationRegions` | Gebiete mit gleichem Wachstum: heutige Staaten (`areas`, Ländercodes) und neue Einwohner je 100.000 und Jahr für einzelne Jahre (`growth`) |
+| `land` | Geländearten (`terrains`), Wirkung von Schlamm und Schnee (`weathers`), Regeln für Flüsse (`riverPenalty`) und Festungen (`fortification`), Festungen zu Beginn (`fortifications`), Grenzen an großen Flüssen (`rivers`) und je Provinz Geländeart und zwölf Monate (`provinces`: D trocken, M Schlamm, S Schnee) |
 | `goods` | Güter mit Preis (nur Rohstoffe), Arbeit und Vorprodukten |
 | `deposits` | Förderung je Tag, nach Rohstoff und Provinz |
 | `factory` | Arbeit und Material für eine neue Fabrik |
@@ -45,6 +46,15 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
 | `names` | Deutsche Namen, die von der Quelle abweichen |
 | `exclude` | Nicht enthaltene Gebiete, etwa die Antarktis und einzelne Kleinstinseln |
+
+## Gelände, Flüsse und Wetter neu bestimmen
+
+Nötig nur, wenn sich Provinzen ändern. Gebraucht werden Python mit `numpy`, `scipy` und `Pillow` und derselbe Datenordner wie unten.
+
+1. `python build/map/fetch_land.py <Daten>` lädt Höhenkacheln und Wetterdaten, etwa 1 GB.
+2. `NE2.tif` und `rivers.geojson` wie unten beschrieben in den Ordner legen.
+3. `python build/map/land.py <gebautes Szenario> <Quelle> <Daten>` schreibt `rivers` und `provinces` in etwa 70 Sekunden. Danach die Karte neu bauen.
+   Neue Provinzen brauchen vorher einen vorläufigen Eintrag, sonst bricht der Bau ab.
 
 ## Geländebilder neu malen
 
