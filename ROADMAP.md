@@ -64,7 +64,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Alle übrigen Länder werden von der KI geführt, mit denselben Befehlen wie der Spieler
 - [x] Gleiche Befehle ergeben denselben Verlauf, auch mitten im Krieg nach Speichern und Laden
 - [x] Spielstände aus M2 lassen sich weiter laden
-- [ ] Exportierte Windows-Version führt in der CI Krieg, speichert und lädt
+- [x] Exportierte Windows-Version erklärt in der CI Krieg, speichert und lädt
+- [ ] Auf einem echten Windows-PC gespielt
 
 ## Danach
 
