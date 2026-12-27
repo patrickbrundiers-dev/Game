@@ -18,7 +18,8 @@ public partial class Main : Node
     private const string SmokeTestArgument = "--smoke-test";
     private const string ScenarioPath = "res://scenarios/world-1936.json";
     private const string QuickSaveName = "Schnellspeicherung";
-    private const double MessageSeconds = 5;
+    private const double MessageSeconds = 7;
+    private const int MaxMessages = 6;
 
     private readonly HashSet<DivisionId> _selected = [];
     private ILoggerFactory? _loggerFactory;
@@ -26,13 +27,15 @@ public partial class Main : Node
     private SqliteSaveGameStore _saves = null!;
     private GameSession? _session;
     private bool _isRunning;
-    private double _messageLeft;
+    private readonly List<(string Text, double SecondsLeft)> _news = [];
+    private ProvinceId? _province;
     private MapView _map = null!;
     private MapLabels _labels = null!;
     private UnitLayer _units = null!;
     private InfoPanel _info = null!;
     private TimeBar _timeBar = null!;
     private UnitPanel _unitPanel = null!;
+    private CountryPanel _country = null!;
     private GameMenu _menu = null!;
     private Label _message = null!;
 
@@ -46,6 +49,7 @@ public partial class Main : Node
         _info = GetNode<InfoPanel>("Hud/Info");
         _timeBar = GetNode<TimeBar>("Hud/TopBar");
         _unitPanel = GetNode<UnitPanel>("Hud/Selection");
+        _country = GetNode<CountryPanel>("Hud/Country");
         _menu = GetNode<GameMenu>("Hud/Menu");
         _message = GetNode<Label>("Hud/Message");
         _saves = new SqliteSaveGameStore(
@@ -83,22 +87,13 @@ public partial class Main : Node
 
     public override void _Process(double delta)
     {
-        _messageLeft -= delta;
-        _message.Visible = _messageLeft > 0;
+        ShowNews(delta);
         if (_session is null || _menu.Visible || _session.Update(TimeSpan.FromSeconds(delta)) == 0)
         {
             return;
         }
 
-        foreach (var arrival in _session.TakeEvents().OfType<DivisionArrived>())
-        {
-            var division = _session.Divisions.First(division => division.Id == arrival.Division);
-            if (division.Owner == _session.Player)
-            {
-                ShowMessage($"{division.Name} ist in {_session.GetProvince(arrival.Province).Definition.Name} angekommen.");
-            }
-        }
-
+        ReportEvents(_session);
         RefreshGame();
     }
 
@@ -124,6 +119,10 @@ public partial class Main : Node
         else if (key.Keycode is >= Key.Key1 and < Key.Key1 + 5)
         {
             SetSpeed((int)(key.Keycode - Key.Key1) + 1);
+        }
+        else if (key.Keycode == Key.P)
+        {
+            ToggleCountryPanel();
         }
         else if (key.Keycode == Key.F5)
         {
@@ -167,13 +166,24 @@ public partial class Main : Node
         _timeBar.PauseToggled += TogglePause;
         _timeBar.SpeedChosen += SetSpeed;
         _timeBar.MenuOpened += ToggleMenu;
+        _timeBar.CountryToggled += ToggleCountryPanel;
+        _country.ProductionRequested += type => Execute(new ProduceDivision(_session!.Player, type));
+        _country.ProductionCancelled += index => Execute(new CancelProduction(_session!.Player, index));
+        _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
+        _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null);
+        _info.WarDeclared += target => Execute(new DeclareWar(_session!.Player, target));
+        _unitPanel.GroupRequested += FormGroup;
+        _unitPanel.GroupDissolved += group => Execute(new AssignToArmyGroup(
+            _session!.Player, null, [.. _session.Divisions.Where(division => division.ArmyGroup == group).Select(division => division.Id)]));
+        _unitPanel.GroupOrdered += (group, order, target) =>
+            Execute(new SetArmyGroupOrder(_session!.Player, group, order, target));
         _unitPanel.StopPressed += () => Order(division => new StopDivision(_session!.Player, division));
         _menu.CountryChosen += country =>
         {
             BeginGame(_session!.StartNew(country));
             var capital = _session.GetCountry(country).Definition.Capital;
             _map.Camera.ShowArea(Area(
-                capital.Longitude - 14, capital.Latitude + 7, capital.Longitude + 14, capital.Latitude - 7));
+                capital.Longitude - 11, capital.Latitude + 5, capital.Longitude + 11, capital.Latitude - 5));
         };
         _menu.SaveRequested += Save;
         _menu.LoadRequested += Load;
@@ -187,7 +197,8 @@ public partial class Main : Node
         _map.ShowSession(session);
         _labels.ShowSession(session, _map.Camera);
         _units.ShowSession(session, _map.Camera, _labels.Anchors);
-        _info.Hide();
+        _news.Clear();
+        SelectProvince(null);
         RefreshGame();
     }
 
@@ -200,9 +211,91 @@ public partial class Main : Node
 
     private void RefreshGame()
     {
+        DivisionInfo[] selected = [.. _session!.Divisions.Where(division => _selected.Contains(division.Id))];
+        _selected.IntersectWith(selected.Select(division => division.Id));
         _units.Refresh(_selected);
         _timeBar.Refresh(_session!);
-        _unitPanel.Refresh(_session!, [.. _session!.Divisions.Where(division => _selected.Contains(division.Id))]);
+        _unitPanel.Refresh(_session!, selected);
+        _country.Refresh(_session!);
+        if (_province is { } province)
+        {
+            _info.ShowProvince(_session!, province);
+        }
+    }
+
+    /// <summary>Tells the player what happened and redraws the map where provinces changed hands.</summary>
+    private void ReportEvents(GameSession session)
+    {
+        string Country(CountryId id) => session.GetCountry(id).Definition.Name;
+        string Province(ProvinceId id) => session.GetProvince(id).Definition.Name;
+        var (hasNewControllers, hasNewOwners) = (false, false);
+        foreach (var happened in session.TakeEvents())
+        {
+            switch (happened)
+            {
+                case WarDeclared war:
+                    LogWarDeclared(_logger, war.Time, war.Attacker, war.Defender, war.AttackerPower, war.DefenderPower);
+                    ShowMessage($"{Country(war.Attacker)} erklärt {Country(war.Defender)} den Krieg "
+                        + $"(Kampfkraft {war.AttackerPower} gegen {war.DefenderPower}).");
+                    if (war.Defender == session.Player)
+                    {
+                        session.Clock.SetPaused(true);
+                    }
+
+                    break;
+                case CountrySurrendered surrender:
+                    LogSurrendered(_logger, surrender.Time, surrender.Country, surrender.Victor);
+                    hasNewOwners = true;
+                    ShowMessage($"{Country(surrender.Country)} kapituliert vor {Country(surrender.Victor)}.");
+                    if (surrender.Country == session.Player)
+                    {
+                        session.Clock.SetPaused(true);
+                        OpenMenu("Dein Land hat kapituliert. Du kannst weiter zusehen oder ein neues Spiel beginnen.");
+                    }
+
+                    break;
+                case ProvinceCaptured capture:
+                    hasNewControllers = true;
+                    if (capture.By == session.Player)
+                    {
+                        ShowMessage($"{Province(capture.Province)} erobert.");
+                    }
+                    else if (capture.From == session.Player)
+                    {
+                        ShowMessage($"{Province(capture.Province)} ist an {Country(capture.By)} verloren.");
+                    }
+
+                    break;
+                case DivisionDestroyed loss when loss.Owner == session.Player:
+                    ShowMessage($"{loss.Name} wurde in {Province(loss.Province)} vernichtet.");
+                    break;
+                case DivisionFormed formed when FindOwn(formed.Division) is { } division:
+                    ShowMessage($"{division.Name} steht in {Province(formed.Province)} bereit.");
+                    break;
+                case AttackFailed failed when FindOwn(failed.Division) is { } division:
+                    ShowMessage($"{division.Name} bricht den Angriff auf {Province(failed.Province)} ab.");
+                    break;
+                case DivisionRetreated retreat when FindOwn(retreat.Division) is { } division:
+                    ShowMessage($"{division.Name} zieht sich aus {Province(retreat.From)} zurück.");
+                    break;
+                case DivisionArrived arrival when FindOwn(arrival.Division) is { ArmyGroup: null } division:
+                    ShowMessage($"{division.Name} ist in {Province(arrival.Province)} angekommen.");
+                    break;
+            }
+        }
+
+        if (hasNewControllers || hasNewOwners)
+        {
+            _map.Refresh();
+        }
+
+        if (hasNewOwners)
+        {
+            _labels.Refresh(session);
+        }
+
+        DivisionInfo? FindOwn(DivisionId id) =>
+            session.Divisions.FirstOrDefault(division => division.Id == id && division.Owner == session.Player);
     }
 
     private void OnMapClicked(MapClick click)
@@ -228,7 +321,12 @@ public partial class Main : Node
             _selected.Clear();
         }
 
-        _selected.UnionWith(divisions.Select(division => division.Id));
+        // Foreign divisions can be looked at, but not gathered with others.
+        if (divisions.Count > 0 && (!click.Extends || divisions[0].Owner == _session!.Player))
+        {
+            _selected.UnionWith(divisions.Select(division => division.Id));
+        }
+
         SelectProvince(divisions.Count > 0 ? null : click.Province);
         RefreshGame();
     }
@@ -240,16 +338,47 @@ public partial class Main : Node
         var refusal = results.FirstOrDefault(result => result != CommandResult.Accepted);
         if (refusal != CommandResult.Accepted)
         {
-            ShowMessage(refusal switch
-            {
-                CommandResult.NotYourDivision => "Diese Division gehört dir nicht.",
-                CommandResult.NoAccess => "Deine Truppen dürfen diese Provinz nicht betreten.",
-                CommandResult.NoPath => "Dorthin führt kein Weg über Land.",
-                _ => "Der Befehl ist nicht möglich.",
-            });
+            ShowMessage(Texts.Refusal(refusal));
         }
 
         RefreshGame();
+    }
+
+    private void Execute(GameCommand command)
+    {
+        var result = _session!.Execute(command);
+        if (result != CommandResult.Accepted)
+        {
+            ShowMessage(Texts.Refusal(result));
+        }
+
+        ReportEvents(_session);
+        RefreshGame();
+    }
+
+    private void FormGroup()
+    {
+        var own = _session!.Divisions.Where(division => _selected.Contains(division.Id) && division.Owner == _session.Player);
+        Execute(new CreateArmyGroup(_session.Player, [.. own.Select(division => division.Id)]));
+    }
+
+    private void SelectOwn(Func<DivisionInfo, bool> filter)
+    {
+        _selected.Clear();
+        _selected.UnionWith(_session!.Divisions
+            .Where(division => division.Owner == _session.Player && filter(division))
+            .Select(division => division.Id));
+        RefreshGame();
+    }
+
+    private void ToggleCountryPanel()
+    {
+        if (!_menu.Visible)
+        {
+            _country.Visible = !_country.Visible;
+            SelectProvince(null);
+            RefreshGame();
+        }
     }
 
     private void TogglePause()
@@ -319,22 +448,34 @@ public partial class Main : Node
 
     private void ShowMessage(string text)
     {
-        _message.Text = text;
-        _messageLeft = MessageSeconds;
+        _news.Add((text, MessageSeconds));
+        _news.RemoveRange(0, Math.Max(0, _news.Count - MaxMessages));
+        ShowNews(0);
     }
 
+    /// <summary>Shows the latest messages and lets old ones disappear.</summary>
+    private void ShowNews(double elapsed)
+    {
+        for (var i = 0; i < _news.Count; i++)
+        {
+            _news[i] = _news[i] with { SecondsLeft = _news[i].SecondsLeft - elapsed };
+        }
+
+        _news.RemoveAll(message => message.SecondsLeft <= 0);
+        _message.Text = string.Join('\n', _news.Select(message => message.Text));
+        _message.Visible = _news.Count > 0;
+
+        // A label grows with its text but never shrinks on its own.
+        _message.ResetSize();
+    }
+
+    /// <summary>The panels of a province and of the player's country share their place, so only one is open.</summary>
     private void SelectProvince(ProvinceId? id)
     {
+        _province = id;
         _map.Select(id);
-        if (id is { } province)
-        {
-            var info = _session!.GetProvince(province);
-            _info.ShowProvince(info, _session.GetCountry(info.Owner));
-        }
-        else
-        {
-            _info.Hide();
-        }
+        _info.Visible = id is not null;
+        _country.Visible &= id is null;
     }
 
     /// <summary>Plays two days, saves and loads. This proves that the exported game can write and read its files.</summary>
@@ -348,10 +489,16 @@ public partial class Main : Node
             _session.Update(TimeSpan.FromSeconds(0.2));
         }
 
+        // Take part in a war as well, so that all rules have run once in the exported game.
+        var neighbour = _session.GetNeighbours(_session.Player)[0];
+        Execute(new DeclareWar(_session.Player, neighbour));
+        Execute(new ProduceDivision(_session.Player, _session.UnitTypes[0].Id));
+        _session.Clock.SetPaused(false);
+        _session.Update(TimeSpan.FromSeconds(8));
         var time = _session.CurrentTime;
         _saves.Save(Name, _session.CreateSnapshot());
         BeginGame(_session.Continue(_saves.Load(Name)));
-        if (time == GameTime.Start || _session.CurrentTime != time)
+        if (time == GameTime.Start || _session.CurrentTime != time || !_session.IsAtWar(_session.Player, neighbour))
         {
             throw new InvalidOperationException($"The loaded game shows {_session.CurrentTime} instead of {time}.");
         }
@@ -359,6 +506,15 @@ public partial class Main : Node
 
     [LoggerMessage(EventId = 3000, Level = LogLevel.Critical, Message = "The client could not start.")]
     private static partial void LogStartFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 3003, Level = LogLevel.Information,
+        Message = "War declared. Time={Time} Attacker={Attacker} Defender={Defender} AttackerPower={AttackerPower} DefenderPower={DefenderPower}")]
+    private static partial void LogWarDeclared(
+        ILogger logger, GameTime time, CountryId attacker, CountryId defender, long attackerPower, long defenderPower);
+
+    [LoggerMessage(EventId = 3004, Level = LogLevel.Information,
+        Message = "Country surrendered. Time={Time} Country={Country} Victor={Victor}")]
+    private static partial void LogSurrendered(ILogger logger, GameTime time, CountryId country, CountryId victor);
 
     [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Saving failed.")]
     private static partial void LogSaveFailed(ILogger logger, Exception exception);

@@ -233,6 +233,26 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
         Report(new DivisionDestroyed(Now, division.Name, division.Owner, World.Provinces[division.Location].Id));
     }
 
+    /// <summary>Every country whose provinces touch the chosen provinces of this one, sorted by ID.</summary>
+    public CountryId[] FindNeighbours(CountryId country, Func<int, bool> filter)
+    {
+        var own = World.IndexOf(country);
+        var touched = new bool[World.Countries.Count];
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            if (World.GetControllerIndex(province) == own && filter(province))
+            {
+                foreach (var link in Graph.GetNeighbours(province))
+                {
+                    touched[World.GetControllerIndex(link.Province)] = true;
+                }
+            }
+        }
+
+        touched[own] = false;
+        return [.. World.Countries.Where((_, i) => touched[i]).Select(other => other.Id)];
+    }
+
     /// <summary>Total fighting power of a country's army.</summary>
     public long PowerOf(CountryId country)
     {

@@ -20,6 +20,9 @@ public partial class TimeBar : PanelContainer
     /// <summary>Raised when the player chooses a speed from 1.</summary>
     public event Action<int>? SpeedChosen;
 
+    /// <summary>Raised when the player opens or closes the panel of the country.</summary>
+    public event Action? CountryToggled;
+
     /// <summary>Raised when the player opens the menu.</summary>
     public event Action? MenuOpened;
 
@@ -29,42 +32,43 @@ public partial class TimeBar : PanelContainer
         row.AddThemeConstantOverride("separation", 8);
         AddChild(row);
 
-        _country = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        Texts.AddButton(row, "Produktion und Heer", () => CountryToggled?.Invoke(), "Taste P");
+        _country = new Label
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+        };
         row.AddChild(_country);
         _date = new Label { CustomMinimumSize = new Vector2(250, 0), HorizontalAlignment = HorizontalAlignment.Right };
         row.AddChild(_date);
-        _pause = AddButton(row, string.Empty, "Leertaste", () => PauseToggled?.Invoke());
+        _pause = Texts.AddButton(row, string.Empty, () => PauseToggled?.Invoke(), "Leertaste");
         _pause.CustomMinimumSize = new Vector2(90, 0);
         for (var speed = 1; speed <= GameClock.SpeedCount; speed++)
         {
             var chosen = speed;
-            var button = AddButton(row, $"{speed}", $"Geschwindigkeit {speed}, Taste {speed}", () => SpeedChosen?.Invoke(chosen));
+            var button = Texts.AddButton(
+                row, $"{speed}", () => SpeedChosen?.Invoke(chosen), $"Geschwindigkeit {speed}, Taste {speed}");
             button.ToggleMode = true;
             _speeds.Add(button);
         }
 
-        AddButton(row, "Menü", "Esc", () => MenuOpened?.Invoke());
+        Texts.AddButton(row, "Menü", () => MenuOpened?.Invoke(), "Esc");
     }
 
     /// <summary>Shows the state of a session.</summary>
     public void Refresh(GameSession session)
     {
         var time = session.CurrentTime.ToDateTime();
-        _country.Text = session.GetCountry(session.Player).Definition.OfficialName;
+        var country = session.GetCountry(session.Player);
+        _country.Text = country.Enemies.Count == 0
+            ? country.Definition.OfficialName
+            : $"{country.Definition.OfficialName}   –   Krieg gegen "
+                + string.Join(", ", country.Enemies.Select(enemy => session.GetCountry(enemy).Definition.Name));
         _date.Text = $"{Weekdays[(int)time.DayOfWeek]}, {time:dd.MM.yyyy HH} Uhr";
         _pause.Text = session.Clock.IsPaused ? "Start" : "Pause";
         for (var i = 0; i < _speeds.Count; i++)
         {
             _speeds[i].SetPressedNoSignal(i + 1 == session.Clock.Speed);
         }
-    }
-
-    private static Button AddButton(Container parent, string text, string tooltip, Action pressed)
-    {
-        // Without focus the space bar keeps working as pause key.
-        var button = new Button { Text = text, TooltipText = tooltip, FocusMode = FocusModeEnum.None };
-        button.Pressed += pressed;
-        parent.AddChild(button);
-        return button;
     }
 }

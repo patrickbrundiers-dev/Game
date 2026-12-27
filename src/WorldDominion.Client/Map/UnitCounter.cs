@@ -55,6 +55,10 @@ internal static class UnitCounter
                 font, stripe.Position + new Vector2(0, 10), divisions[0].ShortName, HorizontalAlignment.Center, stripe.Size.X, 10, Ink);
         }
 
+        // Average organisation in green and strength in orange.
+        DrawBar(canvas, new Rect2(box.Position.X + 3, box.End.Y + 2, box.Size.X - 6, 3), divisions.Average(division => division.Organisation), new Color("63b04f"));
+        DrawBar(canvas, new Rect2(box.Position.X + 3, box.End.Y + 6, box.Size.X - 6, 3), divisions.Average(division => division.Strength), new Color("d58a2a"));
+
         if (divisions.Count > 1)
         {
             var badge = new Vector2(box.End.X - 1, box.Position.Y + 1);
@@ -63,6 +67,12 @@ internal static class UnitCounter
             canvas.DrawString(
                 font, badge + new Vector2(-9, 4), $"{divisions.Count}", HorizontalAlignment.Center, 18, 11, Shade);
         }
+    }
+
+    private static void DrawBar(CanvasItem canvas, Rect2 box, double value, Color color)
+    {
+        canvas.DrawRect(box.Grow(1), Shade);
+        canvas.DrawRect(new Rect2(box.Position, new Vector2(box.Size.X * (float)(value / DivisionCondition.Full), box.Size.Y)), color);
     }
 
     /// <summary>Two crosses stand for a division.</summary>

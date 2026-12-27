@@ -18,8 +18,9 @@ public partial class MapLabels : Control
     // Names may be a little wider than their area. Otherwise most small countries would stay unnamed.
     private const float AllowedOverhang = 1.25f;
 
-    private List<Entry> _countries = [];
+    private readonly Dictionary<CountryId, Entry> _countries = [];
     private List<Entry> _provinces = [];
+    private Dictionary<ProvinceId, CountryId> _owners = [];
     private MapCamera? _camera;
 
     /// <summary>Where each province has room, in map coordinates.</summary>
@@ -28,15 +29,42 @@ public partial class MapLabels : Control
     /// <summary>Prepares the names of a session.</summary>
     public void ShowSession(GameSession session, MapCamera camera)
     {
-        var anchors = session.Geometries.ToDictionary(
-            geometry => geometry.Province, geometry => LabelPlacer.Place([geometry.Polygons[0]]));
-        Anchors = anchors.ToDictionary(pair => pair.Key, pair => new Vector2((float)pair.Value.X, (float)pair.Value.Y));
-        _provinces = [.. anchors.Select(pair => new Entry(session.GetProvince(pair.Key).Definition.Name, pair.Value))];
-        _countries = [.. session.Countries.Select(country => new Entry(country.Name, Place(session, country)))];
+        if (_provinces.Count == 0)
+        {
+            // All sessions have the same provinces.
+            var anchors = session.Geometries.ToDictionary(
+                geometry => geometry.Province, geometry => LabelPlacer.Place([geometry.Polygons[0]]));
+            Anchors = anchors.ToDictionary(pair => pair.Key, pair => new Vector2((float)pair.Value.X, (float)pair.Value.Y));
+            _provinces = [.. anchors.Select(pair => new Entry(session.GetProvince(pair.Key).Definition.Name, pair.Value))];
+        }
+
+        Refresh(session);
         if (_camera is null)
         {
             _camera = camera;
             camera.ViewChanged += QueueRedraw;
+        }
+
+        QueueRedraw();
+    }
+
+    /// <summary>Places the names of countries anew whose territory has changed.</summary>
+    public void Refresh(GameSession session)
+    {
+        var owners = session.Geometries.ToDictionary(
+            geometry => geometry.Province, geometry => session.GetProvince(geometry.Province).Owner);
+        var changed = owners.Where(pair => !_owners.TryGetValue(pair.Key, out var before) || before != pair.Value)
+            .SelectMany(pair => _owners.TryGetValue(pair.Key, out var before) ? new[] { before, pair.Value } : [pair.Value])
+            .ToHashSet();
+        _owners = owners;
+        foreach (var country in session.Countries.Where(country => changed.Contains(country.Id)))
+        {
+            _countries.Remove(country.Id);
+            var owned = session.Geometries.Where(geometry => owners[geometry.Province] == country.Id).ToList();
+            if (owned.Count > 0)
+            {
+                _countries.Add(country.Id, new Entry(country.Name, Place(country, owned)));
+            }
         }
 
         QueueRedraw();
@@ -59,10 +87,10 @@ public partial class MapLabels : Control
 
         var used = new List<Rect2>();
         var detailed = _camera.Zoom.X >= ProvinceZoom;
-        DrawNames(detailed ? _provinces : _countries, detailed ? ProvinceFontSize : CountryFontSize, used);
+        DrawNames(detailed ? _provinces : _countries.Values, detailed ? ProvinceFontSize : CountryFontSize, used);
     }
 
-    private void DrawNames(List<Entry> entries, int fontSize, List<Rect2> used)
+    private void DrawNames(IEnumerable<Entry> entries, int fontSize, List<Rect2> used)
     {
         var font = GetThemeDefaultFont();
         var visible = _camera!.VisibleArea;
@@ -89,13 +117,9 @@ public partial class MapLabels : Control
         }
     }
 
-    private static LabelAnchor Place(GameSession session, CountryDefinition country)
+    private static LabelAnchor Place(CountryDefinition country, List<ProvinceGeometry> owned)
     {
-        var owned = session.Geometries.Where(geometry => session.GetProvince(geometry.Province).Owner == country.Id).ToList();
-        var capital = session.FindProvince(new GeoPoint(
-            (int)(country.Capital.Longitude * GeoPoint.UnitsPerDegree),
-            (int)(country.Capital.Latitude * GeoPoint.UnitsPerDegree)));
-        var home = owned.Find(geometry => geometry.Province == capital) ?? owned[0];
+        var home = owned.Find(geometry => geometry.Province == country.CapitalProvince) ?? owned[0];
         return LabelPlacer.Place(LabelPlacer.FindMainland(
             home.Polygons[0], owned.SelectMany(geometry => geometry.Polygons)));
     }

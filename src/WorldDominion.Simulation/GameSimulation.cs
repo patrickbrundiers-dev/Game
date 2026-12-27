@@ -128,6 +128,11 @@ public sealed class GameSimulation
     /// <summary>Whether two countries are at war.</summary>
     public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
 
+    /// <summary>The countries whose provinces touch those of a country now, sorted by ID.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public IReadOnlyList<CountryId> GetNeighbours(CountryId id) =>
+        _state.FindNeighbours(World.GetCountry(id).Id, _ => true);
+
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public CountryInfo GetCountry(CountryId id)

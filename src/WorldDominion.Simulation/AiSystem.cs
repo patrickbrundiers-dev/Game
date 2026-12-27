@@ -56,7 +56,7 @@ internal sealed class AiSystem(
             return;
         }
 
-        var borders = FindBorders(country.Id, _ => true);
+        var borders = state.FindNeighbours(country.Id, _ => true);
         if (enemies.Length > 0 || country.Ai.Aggression > 0 || IsThreatened(country.Id, borders))
         {
             Produce(country.Id, budget, enemies.Length > 0);
@@ -106,7 +106,7 @@ internal sealed class AiSystem(
     {
         var mainland = state.Graph.GetDistances(
             [(state.World.IndexOf(country.CapitalProvince), 0)], province => state.World.GetController(province) == country.Id);
-        var borders = FindBorders(country.Id, province => mainland[province] < int.MaxValue);
+        var borders = state.FindNeighbours(country.Id, province => mainland[province] < int.MaxValue);
         var own = state.PowerOf(country.Id);
         var victim = borders
             .Where(other => !state.IsAtWar(country.Id, other) && own * 100 >= state.PowerOf(other) * (CautiousAdvantage - country.Ai.Aggression))
@@ -194,25 +194,5 @@ internal sealed class AiSystem(
         var id = state.NextArmyGroup;
         execute(new CreateArmyGroup(country, ids));
         execute(new SetArmyGroupOrder(country, id, ArmyGroupOrder.Hold, front));
-    }
-
-    /// <summary>Every country whose provinces touch the chosen provinces of this one, sorted by ID.</summary>
-    private CountryId[] FindBorders(CountryId country, Func<int, bool> filter)
-    {
-        var own = state.World.IndexOf(country);
-        var touched = new bool[state.World.Countries.Count];
-        for (var province = 0; province < state.World.Provinces.Count; province++)
-        {
-            if (state.World.GetControllerIndex(province) == own && filter(province))
-            {
-                foreach (var link in state.Graph.GetNeighbours(province))
-                {
-                    touched[state.World.GetControllerIndex(link.Province)] = true;
-                }
-            }
-        }
-
-        touched[own] = false;
-        return [.. state.World.Countries.Where((_, i) => touched[i]).Select(other => other.Id)];
     }
 }

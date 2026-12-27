@@ -87,9 +87,9 @@ public sealed class StartupTests : IDisposable
         var session = Start();
 
         // Germany and Poland must touch. With gaps or shifted points every edge would count as coast.
-        var borders = BorderBuilder.Build(
-            session.Geometries.Where(geometry => session.GetProvince(geometry.Province).Owner.Value is "country.germany" or "country.poland"),
-            id => session.GetProvince(id).Owner);
+        var map = new BorderMap(session.Geometries.Where(
+            geometry => session.GetProvince(geometry.Province).Owner.Value is "country.germany" or "country.poland"));
+        var borders = map.GetAll(id => session.GetProvince(id).Owner);
 
         Assert.True(borders.Count(border => border.Kind == BorderKind.Country) > 100);
         Assert.True(borders.Count(border => border.Kind == BorderKind.Province) > 500);
