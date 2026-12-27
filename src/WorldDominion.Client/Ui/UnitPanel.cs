@@ -65,18 +65,19 @@ public partial class UnitPanel : PanelContainer
         }
 
         var own = divisions[0].Owner == session.Player;
+        var hasShips = divisions.Any(division => division.Type.IsNaval);
         var lines = divisions.Take(MaxLines).Select(division => $"[b]{division.Name}[/b]\n{Describe(session, division)}");
         var title = divisions.Count == 1
             ? $"{divisions[0].Type.Name}, {divisions[0].Type.KilometresPerDay} km am Tag"
-            : $"{divisions.Count} Divisionen";
+            : divisions.All(division => division.Type.IsNaval) ? $"{divisions.Count} Geschwader" : $"{divisions.Count} Verbände";
         var rest = divisions.Count > MaxLines ? $"\n\nund {divisions.Count - MaxLines} weitere" : string.Empty;
-        var help = own ? "\n\n[color=#a8b0b8]Rechtsklick auf eine Provinz: marschieren oder angreifen[/color]" : string.Empty;
+        var help = own ? $"\n\n[color=#a8b0b8]{(hasShips ? "Rechtsklick auf ein Seegebiet: dorthin fahren" : "Rechtsklick auf eine Provinz: marschieren, übersetzen oder angreifen")}[/color]" : string.Empty;
         _text.Text = $"[font_size=20][b]{title}[/b][/font_size]\n\n{string.Join('\n', lines)}{rest}{help}";
-        _stop.Visible = own && divisions.Any(division => division.Path.Count > 0);
+        _stop.Visible = own && divisions.Any(division => division.Path.Count > 0 && (division.Type.IsNaval || !division.Location.IsSea));
 
         var group = divisions[0].ArmyGroup;
         var isGroup = own && group is not null && divisions.All(division => division.ArmyGroup == group);
-        _form.Visible = own && !isGroup;
+        _form.Visible = own && !isGroup && !hasShips;
         _groupBox.Visible = isGroup;
         if (isGroup)
         {
@@ -122,7 +123,7 @@ public partial class UnitPanel : PanelContainer
 
     private static string Describe(GameSession session, DivisionInfo division)
     {
-        string Name(ProvinceId id) => session.GetProvince(id).Definition.Name;
+        string Name(PlaceId place) => session.GetName(place);
         var condition = $"Stärke {Texts.Percent(division.Strength)}, Organisation {Texts.Percent(division.Organisation)}, "
             + $"Versorgung {division.SupplyPercent}";
         if (division.IsRetreating)
@@ -132,15 +133,19 @@ public partial class UnitPanel : PanelContainer
 
         if (division.Path.Count == 0)
         {
-            return $"{(division.IsFighting ? "Verteidigt" : "Steht in")} {Name(division.Location)}\n{condition}";
+            var state = division.Type.IsNaval
+                ? division.IsFighting ? "Seegefecht:" : "Seegebiet:"
+                : division.IsFighting ? "Verteidigt" : "Steht in";
+            return $"{state} {Name(division.Location)}\n{condition}";
         }
 
-        if (session.IsAtWar(division.Owner, session.GetProvince(division.Path[0]).Controller) && division.IsFighting)
+        if (division.IsFighting && division.Path[0].Province is { } target && session.IsAtWar(division.Owner, session.GetProvince(target).Controller))
         {
-            return $"Greift {Name(division.Path[0])} an\n{condition}";
+            return $"{(division.Location.IsSea ? "Landet in" : "Greift an:")} {Name(division.Path[0])}\n{condition}";
         }
 
         var arrival = session.CurrentTime.ToDateTime().AddHours(division.HoursToTarget);
-        return $"Nach {Name(division.Path[^1])}, Ankunft {arrival:dd.MM.yyyy HH} Uhr\n{condition}";
+        var ship = division.Location.IsSea && !division.Type.IsNaval ? "Auf See: " : string.Empty;
+        return $"{ship}Nach {Name(division.Path[^1])}, Ankunft {arrival:dd.MM.yyyy HH} Uhr\n{condition}";
     }
 }

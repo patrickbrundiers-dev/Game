@@ -28,7 +28,7 @@ public partial class Main : Node
     private GameSession? _session;
     private bool _isRunning;
     private readonly List<(string Text, double SecondsLeft)> _news = [];
-    private ProvinceId? _province;
+    private PlaceId? _place;
     private MapView _map = null!;
     private MapLabels _labels = null!;
     private UnitLayer _units = null!;
@@ -171,7 +171,7 @@ public partial class Main : Node
         _timeBar.CountryToggled += ToggleCountryPanel;
         _country.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
-        _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null);
+        _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null && !division.Type.IsNaval);
         _info.ActionChosen += Execute;
         _offer.Answered += (offer, accept) => Execute(new AnswerOffer(offer.To, offer.From, offer.Kind, accept));
         _unitPanel.GroupRequested += FormGroup;
@@ -200,7 +200,7 @@ public partial class Main : Node
         _labels.ShowSession(session, _map.Camera);
         _units.ShowSession(session, _map.Camera, _labels.Anchors);
         _news.Clear();
-        SelectProvince(null);
+        SelectPlace(null);
         RefreshGame();
     }
 
@@ -220,9 +220,14 @@ public partial class Main : Node
         _unitPanel.Refresh(_session!, selected);
         _country.Refresh(_session!);
         _offer.Refresh(_session!);
-        if (_province is { } province)
+        _map.RefreshSeas();
+        if (_place?.Province is { } province)
         {
             _info.ShowProvince(_session!, province);
+        }
+        else if (_place?.Zone is { } zone)
+        {
+            _info.ShowSeaZone(_session!, zone);
         }
     }
 
@@ -307,10 +312,10 @@ public partial class Main : Node
 
                     break;
                 case DivisionDestroyed loss when loss.Owner == session.Player:
-                    ShowMessage($"{loss.Name} wurde in {Province(loss.Province)} vernichtet.");
+                    ShowMessage($"{loss.Name} wurde vernichtet ({session.GetName(loss.Place)}).");
                     break;
                 case DivisionFormed formed when FindOwn(formed.Division) is { } division:
-                    ShowMessage($"{division.Name} steht in {Province(formed.Province)} bereit.");
+                    ShowMessage($"{division.Name} steht bereit ({session.GetName(formed.Place)}).");
                     break;
                 case FactoryBuilt built when built.Country == session.Player:
                     ShowMessage($"In {Province(built.Province)} arbeitet eine neue Fabrik.");
@@ -322,10 +327,10 @@ public partial class Main : Node
                     ShowMessage($"{division.Name} bricht den Angriff auf {Province(failed.Province)} ab.");
                     break;
                 case DivisionRetreated retreat when FindOwn(retreat.Division) is { } division:
-                    ShowMessage($"{division.Name} zieht sich aus {Province(retreat.From)} zurück.");
+                    ShowMessage($"{division.Name} zieht sich zurück ({session.GetName(retreat.From)}).");
                     break;
                 case DivisionArrived arrival when FindOwn(arrival.Division) is { ArmyGroup: null } division:
-                    ShowMessage($"{division.Name} ist in {Province(arrival.Province)} angekommen.");
+                    ShowMessage($"{division.Name} ist angekommen ({session.GetName(arrival.Place)}).");
                     break;
             }
         }
@@ -353,7 +358,7 @@ public partial class Main : Node
 
         if (click.IsOrder)
         {
-            if (click.Province is { } target)
+            if (click.Place is { } target)
             {
                 Order(division => new MoveDivision(_session!.Player, division, target));
             }
@@ -373,7 +378,7 @@ public partial class Main : Node
             _selected.UnionWith(divisions.Select(division => division.Id));
         }
 
-        SelectProvince(divisions.Count > 0 ? null : click.Province);
+        SelectPlace(divisions.Count > 0 ? null : click.Place);
         RefreshGame();
     }
 
@@ -422,7 +427,7 @@ public partial class Main : Node
         if (!_menu.Visible)
         {
             _country.Visible = !_country.Visible;
-            SelectProvince(null);
+            SelectPlace(null);
             RefreshGame();
         }
     }
@@ -515,13 +520,13 @@ public partial class Main : Node
         _message.ResetSize();
     }
 
-    /// <summary>The panels of a province and of the player's country share their place, so only one is open.</summary>
-    private void SelectProvince(ProvinceId? id)
+    /// <summary>The panels of a place and of the player's country share their place, so only one is open.</summary>
+    private void SelectPlace(PlaceId? place)
     {
-        _province = id;
-        _map.Select(id);
-        _info.Visible = id is not null;
-        _country.Visible &= id is null;
+        _place = place;
+        _map.Select(place);
+        _info.Visible = place is not null;
+        _country.Visible &= place is null;
     }
 
     /// <summary>Plays two days, saves and loads. This proves that the exported game can write and read its files.</summary>
@@ -541,6 +546,8 @@ public partial class Main : Node
         Execute(new ProduceDivision(_session.Player, _session.UnitTypes[0].Id));
         Execute(new SetEconomyMode(_session.Player, EconomyMode.War));
         Execute(new BuildFactory(_session.Player, _session.GetCountry(_session.Player).Definition.CapitalProvince));
+        var ship = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsNaval);
+        Execute(new MoveDivision(_session.Player, ship.Id, _session.GetSeaZone(ship.Location.Zone!.Value).Definition.Links[0]));
         _session.Clock.SetPaused(false);
         _session.Update(TimeSpan.FromSeconds(8));
         var time = _session.CurrentTime;

@@ -6,12 +6,14 @@ namespace WorldDominion.Client.Map;
 
 /// <summary>
 /// Shows all divisions as counters. Divisions that stand together or march together share one counter.
-/// Between two provinces the position is estimated from the hours left; the simulation knows only provinces.
+/// Between two places the position is estimated from the hours left; the simulation knows only provinces and sea zones.
 /// </summary>
 public partial class UnitLayer : Control
 {
     private const float SmallestZoom = 9f;
-    private const float FullZoom = 62f;
+
+    /// <summary>From this zoom on, counters show names.</summary>
+    internal const float FullZoom = 62f;
 
     private static readonly Color AttackColor = new(0.78f, 0.16f, 0.12f, 0.85f);
 
@@ -19,12 +21,12 @@ public partial class UnitLayer : Control
     private readonly List<BattleInfo> _battles = [];
     private GameSession? _session;
     private MapCamera? _camera;
-    private IReadOnlyDictionary<ProvinceId, Vector2> _anchors = new Dictionary<ProvinceId, Vector2>();
+    private IReadOnlyDictionary<PlaceId, Vector2> _anchors = new Dictionary<PlaceId, Vector2>();
     private Dictionary<CountryId, Color> _colors = [];
     private HashSet<DivisionId> _selected = [];
 
     /// <summary>Shows the divisions of a session.</summary>
-    public void ShowSession(GameSession session, MapCamera camera, IReadOnlyDictionary<ProvinceId, Vector2> anchors)
+    public void ShowSession(GameSession session, MapCamera camera, IReadOnlyDictionary<PlaceId, Vector2> anchors)
     {
         _session = session;
         _anchors = anchors;
@@ -48,11 +50,14 @@ public partial class UnitLayer : Control
             .GroupBy(division => (
                 division.Owner,
                 division.Location,
-                Next: division.Path.Count > 0 ? division.Path[0] : (ProvinceId?)null,
+                division.Type.IsNaval,
+                Next: division.Path.Count > 0 ? division.Path[0] : (PlaceId?)null,
                 division.StageHours,
                 division.StageHoursLeft,
                 division.IsRetreating))
-            .Select(group => new Stack([.. group.OrderByDescending(division => _selected.Contains(division.Id))]))
+            .Select(group => new Stack([.. group.OrderByDescending(division => _selected.Contains(division.Id))], 0))
+            .GroupBy(stack => stack.Divisions[0] is { Location: { IsSea: true } place, Path.Count: 0 } ? place : (PlaceId?)null)
+            .SelectMany(group => group.OrderByDescending(stack => stack.Divisions[0].Owner == _session.Player).Select((stack, i) => stack with { Row = group.Key is null ? 0 : i }))
             .OrderBy(stack => stack.Divisions.Any(division => _selected.Contains(division.Id))));
         _battles.Clear();
         _battles.AddRange(_session.Battles);
@@ -117,7 +122,7 @@ public partial class UnitLayer : Control
         foreach (var battle in _battles)
         {
             var offset = IsFull ? new Vector2(0, -UnitCounter.FullSize.Y - 34) : new Vector2(0, -24);
-            var position = ToScreen(_anchors[battle.Province]) + offset;
+            var position = ToScreen(_anchors[battle.Place]) + offset;
             if (screen.HasPoint(position))
             {
                 DrawBattle(position, battle);
@@ -131,8 +136,24 @@ public partial class UnitLayer : Control
 
     private void DrawPath(DivisionInfo division)
     {
-        Vector2[] points = [MapPosition(division), .. division.Path.Select(province => _anchors[province])];
-        Vector2[] line = [.. points.Select(ToScreen)];
+        var points = new List<Vector2> { MapPosition(division) };
+        points.AddRange(division.Path.Select(place => Unwrap(_anchors[place], points[^1])));
+
+        // A way across the date line leaves the map on one side and comes back on the other.
+        DrawPath([.. points.Select(ToScreen)]);
+        var shift = points[^1].X > 180 ? -360 : points[^1].X < -180 ? 360 : 0;
+        if (shift != 0)
+        {
+            DrawPath([.. points.Select(point => ToScreen(point + new Vector2(shift, 0)))]);
+        }
+    }
+
+    /// <summary>The same place, moved around the world if that is nearer.</summary>
+    private static Vector2 Unwrap(Vector2 place, Vector2 from) =>
+        place + new Vector2(place.X - from.X > 180 ? -360 : place.X - from.X < -180 ? 360 : 0, 0);
+
+    private void DrawPath(Vector2[] line)
+    {
         DrawPolyline(line, new Color(0, 0, 0, 0.5f), 6, true);
         DrawPolyline(line, new Color("ffd24a"), 3, true);
         var direction = (line[^1] - line[^2]).Normalized() * 12;
@@ -147,7 +168,7 @@ public partial class UnitLayer : Control
     private void DrawAttack(Stack stack)
     {
         var division = stack.Divisions[0];
-        if (division.Path.Count == 0 || _session!.GetProvince(division.Path[0]).Controller == division.Owner)
+        if (division.Path.Count == 0 || division.Path[0].Province is not { } target || _session!.GetProvince(target).Controller == division.Owner)
         {
             return;
         }
@@ -188,18 +209,24 @@ public partial class UnitLayer : Control
     {
         // Counters stand above the name of the province.
         var offset = IsFull ? new Vector2(0, -(UnitCounter.FullSize.Y / 2) - 12) : Vector2.Zero;
+        offset.Y += stack.Row * (IsFull ? UnitCounter.FullSize.Y + 22 : UnitCounter.SmallSize.Y + 14);
         return (ToScreen(MapPosition(stack.Divisions[0])) + offset).Round();
     }
 
     private Vector2 MapPosition(DivisionInfo division)
     {
         var from = _anchors[division.Location];
-        return division.Path.Count == 0
-            ? from
-            : from.Lerp(_anchors[division.Path[0]], 1 - (division.StageHoursLeft / (float)division.StageHours));
+        if (division.Path.Count == 0)
+        {
+            return from;
+        }
+
+        var position = from.Lerp(Unwrap(_anchors[division.Path[0]], from), 1 - (division.StageHoursLeft / (float)division.StageHours));
+        return position with { X = Mathf.Wrap(position.X, -180f, 180f) };
     }
 
     private Vector2 ToScreen(Vector2 mapPosition) => (mapPosition - _camera!.VisibleArea.Position) * _camera.Zoom;
 
-    private sealed record Stack(IReadOnlyList<DivisionInfo> Divisions);
+    /// <summary>Divisions with a common counter. Counters of several countries in a sea zone stand in rows.</summary>
+    private sealed record Stack(IReadOnlyList<DivisionInfo> Divisions, int Row);
 }

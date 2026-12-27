@@ -8,13 +8,15 @@ namespace WorldDominion.Client.Map;
 internal static class MapMeshes
 {
     /// <summary>Filled areas, each with its own colour. Smaller polygons lie on top, which fills holes with their contents.</summary>
-    public static ArrayMesh Fill(IEnumerable<(MapPolygon Polygon, Color Color)> areas)
+    /// <param name="areas">The areas.</param>
+    /// <param name="keepOrder">Whether later polygons lie on top instead.</param>
+    public static ArrayMesh Fill(IEnumerable<(MapPolygon Polygon, Color Color)> areas, bool keepOrder = false)
     {
         var vertices = new List<Vector2>();
         var colors = new List<Color>();
         var indices = new List<int>();
         var shapes = areas.Select(area => (Points: Project(area.Polygon.Shell), area.Color))
-            .OrderByDescending(shape => BoundingArea(shape.Points));
+            .OrderByDescending(shape => keepOrder ? 0 : BoundingArea(shape.Points));
         foreach (var (points, color) in shapes)
         {
             indices.AddRange(Triangulate(points).Select(index => index + vertices.Count));

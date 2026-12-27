@@ -18,6 +18,7 @@ internal static class UnitCounter
     private static readonly Color SelectedFrame = new("ffd24a");
     private static readonly Color Ink = new("e6e4da");
     private static readonly Color Shade = new("1a1f1e");
+    private static readonly Color SeaColor = new("2f6494");
 
     /// <summary>Draws one counter centred on a point.</summary>
     /// <param name="canvas">Where to draw.</param>
@@ -32,14 +33,25 @@ internal static class UnitCounter
         var size = full ? FullSize : SmallSize;
         var box = new Rect2(center - (size / 2), size);
         canvas.DrawColoredPolygon(Outline(new Rect2(box.Position + new Vector2(2, 3), box.Size)), new Color(0, 0, 0, 0.35f));
-        canvas.DrawColoredPolygon(Outline(box), country.Darkened(0.45f));
+        // Everything at sea is blue, and a stripe shows the country.
+        var isAtSea = divisions[0].Location.IsSea;
+        var top = isAtSea ? SeaColor : country.Darkened(0.3f);
+        canvas.DrawColoredPolygon(Outline(box), isAtSea ? SeaColor.Darkened(0.35f) : country.Darkened(0.45f));
         canvas.DrawColoredPolygon(
-            Outline(new Rect2(box.Position, new Vector2(box.Size.X, box.Size.Y * 0.45f))), country.Darkened(0.3f));
+            Outline(new Rect2(box.Position, new Vector2(box.Size.X, box.Size.Y * 0.45f))), top);
+        if (isAtSea)
+        {
+            canvas.DrawRect(new Rect2(box.Position.X + 1, box.Position.Y + Bevel, full ? 7 : 4, box.Size.Y - (2 * Bevel)), country);
+        }
 
         var symbol = full
             ? new Rect2(box.Position + new Vector2(17, 9), new Vector2(40, 22))
             : box.Grow(-5);
         DrawSymbol(canvas, symbol, divisions[0].Type.Symbol);
+        if (isAtSea && full && !divisions[0].Type.IsNaval)
+        {
+            DrawHull(canvas, new Vector2(center.X, box.Position.Y + 31));
+        }
 
         var frame = Outline(box);
         canvas.DrawPolyline([.. frame, frame[0]], Shade, selected ? 5f : 4f, true);
@@ -68,6 +80,10 @@ internal static class UnitCounter
                 font, badge + new Vector2(-9, 4), $"{divisions.Count}", HorizontalAlignment.Center, 18, 11, Shade);
         }
     }
+
+    /// <summary>Troops on transports stand on a hull.</summary>
+    private static void DrawHull(CanvasItem canvas, Vector2 center) => canvas.DrawColoredPolygon(
+        [center + new Vector2(-25, -3), center + new Vector2(27, -3), center + new Vector2(20, 3), center + new Vector2(-20, 3)], Ink);
 
     private static void DrawBar(CanvasItem canvas, Rect2 box, double value, Color color)
     {
@@ -128,6 +144,17 @@ internal static class UnitCounter
                     canvas.DrawCircle(At(x, 18), 2 * scale, Shade);
                 }
 
+                break;
+            case UnitSymbol.Ship:
+                // A warship from the side: hull, superstructure, funnel, mast and two guns.
+                Fill(new(1, 13), new(39, 12), new(35, 19), new(5, 19));
+                Fill(new(14, 13), new(15, 8), new(26, 8), new(27, 13));
+                Fill(new(20, 8), new(20.5f, 4), new(23.5f, 4), new(24, 8));
+                Line(17.5f, 8, 17.5f, 1.5f, 1.4f);
+                Line(8, 11.5f, 2.5f, 8.5f, 1.6f);
+                Fill(new(7, 13), new(8, 10), new(12, 10), new(13, 13));
+                Line(32, 11, 38, 8, 1.6f);
+                Fill(new(28, 13), new(29, 10), new(32, 10), new(33, 13));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(symbol), symbol, "Unknown symbol.");

@@ -103,7 +103,7 @@ public partial class CountryPanel : PanelContainer
     {
         _work = new Label();
         page.AddChild(_work);
-        AddTitle(page, "Neue Divisionen");
+        AddTitle(page, "Neue Divisionen und Schiffe");
         _types = new GridContainer { Columns = 2 };
         page.AddChild(_types);
         (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 130);
@@ -168,7 +168,7 @@ public partial class CountryPanel : PanelContainer
         _warning.Text = string.Join('\n', new[]
         {
             shortage is null ? null : $"Es fehlt {shortage}. Fabriken stehen still.",
-            economy.LacksFuel ? "Treibstoff fehlt. Panzer kämpfen nur mit halber Kraft." : null,
+            economy.LacksFuel ? "Treibstoff fehlt. Panzer und Schiffe kämpfen nur mit halber Kraft." : null,
         }.OfType<string>());
         _warning.Visible = _warning.Text.Length > 0;
     }
@@ -176,9 +176,11 @@ public partial class CountryPanel : PanelContainer
     private void RefreshProduction(GameSession session, EconomyInfo economy)
     {
         var free = Math.Max(0, economy.DailyOutput - economy.DailyUpkeep);
+        var country = session.GetCountry(session.Player);
         _work.Text = $"""
             Leistung für den Staat: {Texts.Work(economy.DailyOutput)} Fabriktage am Tag
             Davon Unterhalt der Truppen: {Texts.Work(economy.DailyUpkeep)}
+            Transporter für {country.Transports} Divisionen, davon frei: {country.FreeTransports}
             """;
         if (_types.GetChildCount() == 0)
         {
@@ -267,7 +269,8 @@ public partial class CountryPanel : PanelContainer
         }
 
         _emptyGroups.Visible = groups.Length == 0;
-        var free = session.Divisions.Count(division => division.Owner == session.Player && division.ArmyGroup is null);
+        var free = session.Divisions.Count(division =>
+            division.Owner == session.Player && division.ArmyGroup is null && !division.Type.IsNaval);
         _free.Text = $"Alle freien Divisionen auswählen ({free})";
         _free.Visible = free > 0;
     }
