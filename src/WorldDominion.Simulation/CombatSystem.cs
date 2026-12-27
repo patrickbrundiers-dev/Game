@@ -4,7 +4,8 @@ namespace WorldDominion.Simulation;
 
 /// <summary>
 /// Fights all battles, one hour per tick. A battle exists as long as a division wants to march into a province that enemies
-/// defend. It follows from the orders, so battles are not saved. There is no luck: the same situation always ends the same way.
+/// defend. Troops land from the sea in the same way, but with less force, and warships fight wherever they meet. All this
+/// follows from the orders, so battles are not saved. There is no luck: the same situation always ends the same way.
 /// </summary>
 internal sealed class CombatSystem(GameState state) : ISimulationSystem
 {
@@ -13,6 +14,12 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
     /// <summary>More room on the front for every further direction of the attack.</summary>
     private const int ExtraWidthPerDirection = 3;
+
+    /// <summary>There is more room at sea.</summary>
+    private const int FleetWidth = 20;
+
+    /// <summary>Landing troops fight with this share of their power.</summary>
+    private const int LandingPercent = 50;
 
     /// <summary>Loss of organisation per hour that one point of fighting power causes.</summary>
     private const int LossPerPower = 3;
@@ -33,7 +40,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
     private readonly SortedDictionary<int, List<Division>> _attackers = [];
 
-    /// <summary>Attackers by the province they attack, in the order of the provinces.</summary>
+    /// <summary>Attackers by the place they attack, in the order of the places.</summary>
     public IReadOnlyDictionary<int, List<Division>> Attackers => _attackers;
 
     public void Tick(GameTime time)
@@ -42,7 +49,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         foreach (var (province, attackers) in _attackers)
         {
             // The first battles of this hour can have ended this one.
-            attackers.RemoveAll(division => division.IsRetreating || division.Path.Count == 0);
+            attackers.RemoveAll(division => division.IsRetreating || (division.Path.Count == 0 && !division.Type.IsNaval));
             if (attackers.Count > 0)
             {
                 Fight(province, attackers);
@@ -79,6 +86,11 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             }
         }
 
+        for (var zone = 0; zone < state.Graph.SeaZones; zone++)
+        {
+            FindSeaBattle(zone);
+        }
+
         foreach (var (province, attackers) in _attackers)
         {
             foreach (var defender in DefendersOf(province, attackers))
@@ -88,9 +100,37 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         }
     }
 
+    /// <summary>The ship with the lowest number that meets an enemy leads the attackers, together with its allies.</summary>
+    private void FindSeaBattle(int zone)
+    {
+        var place = state.Graph.ToPlace(zone);
+        if (state.DivisionsIn(place).Count < 2)
+        {
+            return;
+        }
+
+        var ships = state.Seas.ShipsIn(zone).ToList();
+        if (ships.Find(ship => ships.Exists(other => state.IsAtWar(ship.Owner, other.Owner))) is not { } first)
+        {
+            return;
+        }
+
+        var attackers = ships.FindAll(ship => (ship.Owner == first.Owner || state.IsAllied(ship.Owner, first.Owner))
+            && ships.Exists(other => state.IsAtWar(ship.Owner, other.Owner)));
+        foreach (var ship in attackers)
+        {
+            ship.IsFighting = true;
+        }
+
+        _attackers.Add(place, attackers);
+    }
+
+    /// <summary>The divisions that stand against some attackers. Only ships fight at sea.</summary>
     public List<Division> DefendersOf(int province, List<Division> attackers) =>
         [.. state.DivisionsIn(province).Where(division =>
-            !division.IsRetreating && attackers.Exists(attacker => state.IsAtWar(attacker.Owner, division.Owner)))];
+            !division.IsRetreating
+            && division.Type.IsNaval == state.Graph.IsSea(province)
+            && attackers.Exists(attacker => state.IsAtWar(attacker.Owner, division.Owner)))];
 
     /// <summary>Fighting power that counts in a battle. Even troops without supplies fight, but poorly.</summary>
     public long EffectivePower(Division division, int power) =>
@@ -104,11 +144,15 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     /// Whether an attack is promising. Each side loses organisation in proportion to the other side's power on the front,
     /// so the one with the larger product of power and total organisation holds out longer. Reserves count for the latter.
     /// </summary>
-    public bool CanWin(List<Division> attackers, int province)
+    /// <param name="attackers">Who would attack.</param>
+    /// <param name="province">The province to attack.</param>
+    /// <param name="isLanding">Whether they come from the sea.</param>
+    public bool CanWin(List<Division> attackers, int province, bool isLanding = false)
     {
         var defenders = DefendersOf(province, attackers);
         var width = WidthFor(attackers);
-        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Type.Attack)) / DivisionCondition.Full;
+        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Type.Attack))
+            * (isLanding ? LandingPercent : 100) / 100 / DivisionCondition.Full;
         var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Type.Defense)) / DivisionCondition.Full;
         return attack * attackers.Sum(division => (long)division.Organisation) * 100
             >= defense * defenders.Sum(division => (long)division.Organisation) * SafeAdvantagePercent;
@@ -120,7 +164,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
     private void Fight(int province, List<Division> attackers)
     {
-        var width = WidthFor(attackers);
+        var width = state.Graph.IsSea(province) ? FleetWidth : WidthFor(attackers);
         var front = Front(attackers, width);
         var defenders = Front(DefendersOf(province, attackers), width);
         if (defenders.Count == 0)
@@ -128,7 +172,8 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             return;
         }
 
-        var attack = front.Sum(division => EffectivePower(division, division.Type.Attack));
+        var attack = front.Sum(division =>
+            EffectivePower(division, division.Type.Attack) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
         var defense = defenders.Sum(division => EffectivePower(division, division.Type.Defense));
         Hurt(defenders, attack);
         Hurt(front, defense);
@@ -153,10 +198,30 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             }
             else if (!division.IsRetreating)
             {
-                GameState.Stop(division);
-                state.Report(new AttackFailed(state.Now, division.Id, state.World.Provinces[province].Id));
+                Break(division, province);
             }
         }
+    }
+
+    /// <summary>Ends the attack of a tired division. Ships and landing troops cannot stay where they are.</summary>
+    private void Break(Division division, int place)
+    {
+        if (division.Type.IsNaval)
+        {
+            state.Retreat(division);
+            return;
+        }
+
+        if (state.IsAtSea(division))
+        {
+            state.SailHome(division);
+        }
+        else
+        {
+            GameState.Stop(division);
+        }
+
+        state.Report(new AttackFailed(state.Now, division.Id, state.World.Provinces[place].Id));
     }
 
     /// <summary>The freshest divisions fight, so that reserves relieve tired ones.</summary>

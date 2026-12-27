@@ -236,25 +236,18 @@ public class EconomyTests
     [Fact]
     public void Enemies_do_not_trade_and_the_stronger_fleet_blocks_the_sea()
     {
-        // Red needs ore, Green has it, and Blue lies in between. Capitals are 20 provinces apart, too far for coastal trade.
-        var map = "R" + new string('B', 19) + "G";
-        var ore = Array.IndexOf(map.ToCharArray(), 'G');
-        Assert.True(Imports(navyRed: 5, navyBlue: 9, isWar: false) > 0);
-        Assert.True(Imports(navyRed: 9, navyBlue: 5, isWar: true) > 0);
-        Assert.Equal(0, Imports(navyRed: 5, navyBlue: 9, isWar: true));
+        // Red needs ore, Green has it, and Blue lies in between. The way over sea leads through a zone without harbours.
+        const string Map = "RBG";
+        (char, int)[] weak = [('R', 1), ('B', 1), ('B', 1)];
+        (char, int)[] strong = [('R', 0), ('R', 0), ('R', 1), ('R', 1), ('R', 1), ('R', 2), ('R', 2), ('B', 1)];
+        Assert.True(Imports(weak, isWar: false) > 0);
+        Assert.True(Imports(strong, isWar: true) > 0);
+        Assert.Equal(0, Imports(weak, isWar: true));
 
-        long Imports(int navyRed, int navyBlue, bool isWar)
+        long Imports((char, int)[] ships, bool isWar)
         {
-            var world = WithGoods(World(map, [], i => map[i] == 'R' ? 10 : 0), (ore, Ore, 100));
-            var game = new GameSimulation(
-                world with
-                {
-                    Countries = [.. world.Countries.Select(country => country with
-                    {
-                        Navy = country.Id == Red ? navyRed : country.Id == Blue ? navyBlue : 0,
-                    })],
-                },
-                Red);
+            var world = WithGoods(World(Map, [], i => Map[i] == 'R' ? 10 : 0), (2, Ore, 100)).WithSeas([[0], [], [2]], ships);
+            var game = new GameSimulation(world, Red);
             if (isWar)
             {
                 game.Execute(new DeclareWar(Red, Blue));

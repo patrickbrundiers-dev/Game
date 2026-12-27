@@ -115,12 +115,12 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             transaction,
             """
-            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id)
-            VALUES (1, $0, $1, $2, $3, $4);
+            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets)
+            VALUES (1, $0, $1, $2, $3, $4, $5);
             """,
             [
                 snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value,
-                snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value,
+                snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value, snapshot.LacksFleets ? 1 : 0,
             ]);
         Execute(
             connection,
@@ -206,7 +206,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             """
             INSERT INTO division (
-                id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left,
+                id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
                 strength, organisation, is_retreating, army_group_id)
             VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
             """,
@@ -220,18 +220,18 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
-            "INSERT INTO division_path (division_id, step, province_id) VALUES ($0, $1, $2);",
+            "INSERT INTO division_path (division_id, step, place_id) VALUES ($0, $1, $2);",
             snapshot.Divisions.SelectMany(division => division.Path.Select(
-                (province, step) => new object[] { division.Id.Value, step, province.Value })));
+                (place, step) => new object[] { division.Id.Value, step, place.Value })));
     }
 
     private static GameSnapshot Read(SqliteConnection connection)
     {
         var paths = Query(
                 connection,
-                "SELECT division_id, province_id FROM division_path ORDER BY division_id, step;",
-                row => (Division: row.GetInt32(0), Province: new ProvinceId(row.GetString(1))))
-            .ToLookup(row => row.Division, row => row.Province);
+                "SELECT division_id, place_id FROM division_path ORDER BY division_id, step;",
+                row => (Division: row.GetInt32(0), Place: new PlaceId(row.GetString(1))))
+            .ToLookup(row => row.Division, row => row.Place);
         var owners = Query(
             connection,
             "SELECT province_id, country_id, controller_id FROM province_owner ORDER BY province_id;",
@@ -239,7 +239,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         var divisions = Query(
             connection,
             """
-            SELECT id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left,
+            SELECT id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
                 strength, organisation, is_retreating, army_group_id
             FROM division ORDER BY id;
             """,
@@ -326,7 +326,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             row => new ProvinceFactories(new(row.GetString(0)), row.GetInt32(1)));
         return Query(
                 connection,
-                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id FROM game;",
+                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets FROM game;",
                 row => new GameSnapshot(
                     row.GetString(0),
                     new GameTime(row.GetInt64(1)),
@@ -340,7 +340,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     economies,
                     [.. treaties.OrderBy(treaty => treaty.First).ThenBy(treaty => treaty.Second).ThenBy(treaty => treaty.Kind)],
                     [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)],
-                    factories))
+                    factories,
+                    row.GetBoolean(5)))
             .Single();
     }
 

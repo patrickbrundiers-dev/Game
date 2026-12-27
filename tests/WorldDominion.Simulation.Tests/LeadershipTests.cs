@@ -105,6 +105,26 @@ public class LeadershipTests
     }
 
     [Fact]
+    public void The_computer_attacks_the_weakest_enemy_and_holds_against_stronger_ones()
+    {
+        // Red, the ally of Green, is stronger than Blue.
+        var world = Create(
+            "GGBBBRR",
+            [(Foot, 1), (Foot, 2), (Foot, 3), (Foot, 3), (Foot, 4), (Foot, 5), (Foot, 5), (Foot, 6), (Foot, 6), (Foot, 6)],
+            treaties: new TreatyDefinition(TreatyKind.Alliance, Red, Green, GameTime.Start, null));
+        var game = new GameSimulation(world with { Goals = [new WarGoal(Blue, Green, GameTime.Start)] }, Red);
+
+        Run(game, 72);
+
+        Assert.True(game.IsAtWar(Blue, Red) && game.IsAtWar(Blue, Green));
+        Assert.Equal(ArmyGroupOrder.Attack, OrderAgainst(Green));
+        Assert.Equal(ArmyGroupOrder.Hold, OrderAgainst(Red));
+
+        ArmyGroupOrder OrderAgainst(CountryId target) =>
+            Assert.Single(game.ArmyGroups, group => group.Owner == Blue && group.Target == target).Order;
+    }
+
+    [Fact]
     public void The_computer_never_acts_for_the_player()
     {
         var game = new GameSimulation(

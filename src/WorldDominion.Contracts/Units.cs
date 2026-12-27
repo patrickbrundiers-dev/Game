@@ -14,9 +14,12 @@ public enum UnitSymbol
 
     /// <summary>Tanks.</summary>
     Armor,
+
+    /// <summary>Warships. They live in sea zones instead of provinces.</summary>
+    Ship,
 }
 
-/// <summary>Unchanging facts about a kind of division.</summary>
+/// <summary>Unchanging facts about a kind of division. A squadron of warships counts as a division as well.</summary>
 /// <param name="Id">Stable ID.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="Symbol">Symbol on the map.</param>
@@ -41,7 +44,11 @@ public sealed record UnitTypeDefinition(
     string DivisionShortName,
     int Soldiers,
     IReadOnlyList<GoodAmount> Equipment,
-    IReadOnlyList<GoodAmount> DailyNeeds);
+    IReadOnlyList<GoodAmount> DailyNeeds)
+{
+    /// <summary>Whether it is a squadron of warships.</summary>
+    public bool IsNaval => Symbol == UnitSymbol.Ship;
+}
 
 /// <summary>A division as the scenario places it.</summary>
 /// <param name="Id">Its number.</param>
@@ -49,14 +56,14 @@ public sealed record UnitTypeDefinition(
 /// <param name="ShortName">Name for the map.</param>
 /// <param name="Type">Its unit type.</param>
 /// <param name="Owner">The country it belongs to.</param>
-/// <param name="Location">Where it stands. The province must belong to the same country.</param>
+/// <param name="Location">Where it stands. A province of the same country, or for warships a sea zone at its coast.</param>
 public sealed record DivisionDefinition(
     DivisionId Id,
     string Name,
     string ShortName,
     UnitTypeId Type,
     CountryId Owner,
-    ProvinceId Location);
+    PlaceId Location);
 
 /// <summary>Current facts about a division, ready for display.</summary>
 /// <param name="Id">Its number.</param>
@@ -64,8 +71,8 @@ public sealed record DivisionDefinition(
 /// <param name="ShortName">Name for the map.</param>
 /// <param name="Type">Its unit type.</param>
 /// <param name="Owner">The country it belongs to.</param>
-/// <param name="Location">The province it is in. It changes when a stage of the march is complete.</param>
-/// <param name="Path">The provinces still to reach, the target last. Empty while it stands.</param>
+/// <param name="Location">The province or sea zone it is in. It changes when a stage of the march is complete.</param>
+/// <param name="Path">The provinces and sea zones still to reach, the target last. Empty while it stands.</param>
 /// <param name="StageHours">Hours the current stage takes in total, 0 while it stands.</param>
 /// <param name="StageHoursLeft">Hours left in the current stage.</param>
 /// <param name="HoursToTarget">Hours of marching left until it reaches the target. Fighting on the way takes longer.</param>
@@ -81,8 +88,8 @@ public sealed record DivisionInfo(
     string ShortName,
     UnitTypeDefinition Type,
     CountryId Owner,
-    ProvinceId Location,
-    IReadOnlyList<ProvinceId> Path,
+    PlaceId Location,
+    IReadOnlyList<PlaceId> Path,
     int StageHours,
     int StageHoursLeft,
     int HoursToTarget,
@@ -123,15 +130,15 @@ public enum ArmyGroupOrder
 public sealed record ArmyGroupInfo(
     ArmyGroupId Id, CountryId Owner, int Number, ArmyGroupOrder Order, CountryId? Target, int DivisionCount);
 
-/// <summary>A battle for a province.</summary>
-/// <param name="Province">Where the defenders stand.</param>
+/// <summary>A battle for a province or at sea.</summary>
+/// <param name="Place">Where the defenders stand.</param>
 /// <param name="Attacker">Country of the first attacker.</param>
 /// <param name="Defender">Country of the first defender.</param>
 /// <param name="AttackerCount">Number of attacking divisions.</param>
 /// <param name="DefenderCount">Number of defending divisions.</param>
 /// <param name="AttackerSharePercent">Share of the attackers in the fighting power still left, from 0 to 100.</param>
 public sealed record BattleInfo(
-    ProvinceId Province,
+    PlaceId Place,
     CountryId Attacker,
     CountryId Defender,
     int AttackerCount,

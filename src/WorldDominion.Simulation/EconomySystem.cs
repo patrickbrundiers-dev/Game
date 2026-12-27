@@ -203,11 +203,14 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         {
             var bill = state.Catalog.DivisionOf(division.Type.Id);
             var daily = state.Catalog.DailyNeedsOf(division.Type.Id);
+
+            // Ships in the harbour burn no oil.
+            var isIdle = division.Type.IsNaval && division.Path.Count == 0 && state.GetSupply(division) == 100;
             work += bill.Work;
             for (var good = 0; good < goods.Length; good++)
             {
                 goods[good] += bill.Goods[good];
-                needs[good] += daily[good];
+                needs[good] += isIdle ? 0 : daily[good];
             }
         }
 
@@ -221,7 +224,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         var (called, floor) = (0L, _workshop.Work - budget);
         foreach (var division in army)
         {
-            if (division.Strength == DivisionCondition.Full || division.IsRetreating || state.GetSupply(division) == 0)
+            if (division.Strength == DivisionCondition.Full || division.IsRetreating || !GetsReplacements(division))
             {
                 continue;
             }
@@ -242,6 +245,10 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         economy.Fallen += called;
         return called;
     }
+
+    /// <summary>Ships are repaired only in the harbour.</summary>
+    private bool GetsReplacements(Division division) =>
+        state.Graph.IsSea(division.Location) ? state.GetSupply(division) == 100 : state.GetSupply(division) > 0;
 
     /// <returns>Whether the money was enough. Without pay nobody joins new divisions.</returns>
     private static bool Pay(CountryEconomy economy, IReadOnlyList<Division> army)
@@ -267,7 +274,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             }
 
             var progress = item.Progress + _workshop.Make(bill, item.Progress, bill.Size - item.Progress, _workshop.Work - floor);
-            if (progress < bill.Size || FindDepot(country) is not { } depot)
+            if (progress < bill.Size || FindPlace(country, type) is not { } place)
             {
                 economy.Queue[0] = item with { Progress = progress };
                 return;
@@ -282,10 +289,10 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
                 $"{number}. {type.DivisionShortName}",
                 type,
                 country.Id,
-                depot);
+                place);
             state.NextDivision = new DivisionId(state.NextDivision.Value + 1);
             state.TryAdd(division);
-            state.Report(new DivisionFormed(state.Now, division.Id, state.World.Provinces[depot].Id));
+            state.Report(new DivisionFormed(state.Now, division.Id, state.GetPlaceId(place)));
         }
     }
 
@@ -343,6 +350,17 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
 
             economy.Stock[good] += _workshop.Make(bill, 0, missing, _workshop.Work);
         }
+    }
+
+    /// <summary>Where a new division appears.</summary>
+    private int? FindPlace(CountryDefinition country, UnitTypeDefinition type)
+    {
+        if (!type.IsNaval)
+        {
+            return FindDepot(country);
+        }
+
+        return state.FindShipyard(country.Id) is { } shipyard ? state.Graph.ToPlace(state.Graph.GetSeas(shipyard)[0]) : null;
     }
 
     /// <summary>New divisions appear in the capital or, if it is lost, where most of the remaining industry is.</summary>

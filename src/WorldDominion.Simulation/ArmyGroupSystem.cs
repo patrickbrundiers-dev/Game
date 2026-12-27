@@ -62,7 +62,8 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
 
     private void Lead(ArmyGroup group, CountryId target)
     {
-        var divisions = state.ArmyOf(group.Owner).Where(division => division.ArmyGroup == group.Id && !division.IsRetreating).ToList();
+        var divisions = state.TroopsOf(group.Owner)
+            .Where(division => division.ArmyGroup == group.Id && !division.IsRetreating && !state.UsesTransport(division)).ToList();
         var front = FrontOf(group.Owner, target).ToArray();
         if (divisions.Count == 0 || front.Length == 0)
         {

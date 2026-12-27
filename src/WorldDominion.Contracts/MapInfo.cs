@@ -4,7 +4,10 @@ namespace WorldDominion.Contracts;
 /// <param name="Definition">Unchanging facts.</param>
 /// <param name="ProvinceCount">Number of provinces it owns now.</param>
 /// <param name="AreaSquareKilometres">Total area of these provinces.</param>
-/// <param name="DivisionCount">Number of its divisions.</param>
+/// <param name="DivisionCount">Number of its divisions on land and on transports.</param>
+/// <param name="SquadronCount">Number of its squadrons of warships.</param>
+/// <param name="Transports">How many divisions it can have at sea at once.</param>
+/// <param name="FreeTransports">How many more it can send now.</param>
 /// <param name="Enemies">The countries it is at war with, sorted by ID.</param>
 /// <param name="SurrenderPercent">How close it is to giving up. At 100 it does.</param>
 /// <param name="Economy">Its industry, goods and money.</param>
@@ -14,6 +17,9 @@ public sealed record CountryInfo(
     int ProvinceCount,
     long AreaSquareKilometres,
     int DivisionCount,
+    int SquadronCount,
+    int Transports,
+    int FreeTransports,
     IReadOnlyList<CountryId> Enemies,
     int SurrenderPercent,
     EconomyInfo Economy,
@@ -26,6 +32,15 @@ public sealed record CountryInfo(
 /// <param name="Industry">Number of factories now.</param>
 /// <param name="MaxIndustry">Number of factories it has room for.</param>
 public sealed record ProvinceInfo(ProvinceDefinition Definition, CountryId Owner, CountryId Controller, int Industry, int MaxIndustry);
+
+/// <summary>Current facts about a sea zone as the player sees it, ready for display.</summary>
+/// <param name="Definition">Unchanging facts.</param>
+/// <param name="FriendlySquadrons">Warships of the player and allies.</param>
+/// <param name="HostileSquadrons">Warships of enemies.</param>
+/// <param name="IsClosed">Whether enemy warships are stronger there, so that trade and supplies cannot pass.</param>
+/// <param name="ClosedLinks">Neighbouring zones that a strait closes to the player.</param>
+public sealed record SeaZoneInfo(
+    SeaZoneDefinition Definition, int FriendlySquadrons, int HostileSquadrons, bool IsClosed, IReadOnlyList<SeaZoneId> ClosedLinks);
 
 /// <summary>What separates the two sides of a line on the map.</summary>
 public enum BorderKind

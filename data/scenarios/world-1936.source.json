@@ -1,5 +1,5 @@
 {
-  "formatVersion": 5,
+  "formatVersion": 6,
   "id": "scenario.world-1936",
   "name": "Welt 1936",
   "startDate": "1936-01-01",
@@ -29,7 +29,6 @@
       "color": "#5c6670",
       "playable": true,
       "population": 67300,
-      "navy": 20,
       "economy": "rearmament",
       "aggression": 80,
       "expansionFrom": "1938-03-12"
@@ -46,8 +45,7 @@
       },
       "color": "#b5566b",
       "playable": true,
-      "population": 47200,
-      "navy": 100
+      "population": 47200
     },
     {
       "id": "country.france",
@@ -61,8 +59,7 @@
       },
       "color": "#4a78b8",
       "playable": true,
-      "population": 41900,
-      "navy": 45
+      "population": 41900
     },
     {
       "id": "country.soviet-union",
@@ -77,7 +74,6 @@
       "color": "#a03a32",
       "playable": true,
       "population": 138000,
-      "navy": 15,
       "economy": "rearmament",
       "aggression": 50,
       "expansionFrom": "1939-11-30"
@@ -94,8 +90,7 @@
       },
       "color": "#c98a9a",
       "playable": true,
-      "population": 34200,
-      "navy": 3
+      "population": 34200
     },
     {
       "id": "country.italy",
@@ -110,7 +105,6 @@
       "color": "#5f9150",
       "playable": false,
       "population": 42900,
-      "navy": 40,
       "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1939-04-07"
@@ -127,8 +121,7 @@
       },
       "color": "#d3b04a",
       "playable": false,
-      "population": 25000,
-      "navy": 6
+      "population": 25000
     },
     {
       "id": "country.portugal",
@@ -142,8 +135,7 @@
       },
       "color": "#3f8a6b",
       "playable": false,
-      "population": 7300,
-      "navy": 2
+      "population": 7300
     },
     {
       "id": "country.belgium",
@@ -171,8 +163,7 @@
       },
       "color": "#dd8b3c",
       "playable": false,
-      "population": 8500,
-      "navy": 8
+      "population": 8500
     },
     {
       "id": "country.luxembourg",
@@ -256,8 +247,7 @@
       },
       "color": "#c4b65a",
       "playable": false,
-      "population": 19200,
-      "navy": 2
+      "population": 19200
     },
     {
       "id": "country.yugoslavia",
@@ -271,8 +261,7 @@
       },
       "color": "#4d6fa0",
       "playable": false,
-      "population": 15000,
-      "navy": 2
+      "population": 15000
     },
     {
       "id": "country.bulgaria",
@@ -300,8 +289,7 @@
       },
       "color": "#6fb0d6",
       "playable": false,
-      "population": 6800,
-      "navy": 4
+      "population": 6800
     },
     {
       "id": "country.albania",
@@ -329,8 +317,7 @@
       },
       "color": "#b9a678",
       "playable": false,
-      "population": 16200,
-      "navy": 4
+      "population": 16200
     },
     {
       "id": "country.denmark",
@@ -344,8 +331,7 @@
       },
       "color": "#c77d6a",
       "playable": false,
-      "population": 3700,
-      "navy": 2
+      "population": 3700
     },
     {
       "id": "country.norway",
@@ -359,8 +345,7 @@
       },
       "color": "#7b6a9c",
       "playable": false,
-      "population": 2900,
-      "navy": 3
+      "population": 2900
     },
     {
       "id": "country.sweden",
@@ -374,8 +359,7 @@
       },
       "color": "#5b9bc0",
       "playable": false,
-      "population": 6250,
-      "navy": 6
+      "population": 6250
     },
     {
       "id": "country.finland",
@@ -389,8 +373,7 @@
       },
       "color": "#b9c9d6",
       "playable": false,
-      "population": 3650,
-      "navy": 2
+      "population": 3650
     },
     {
       "id": "country.estonia",
@@ -530,8 +513,7 @@
       },
       "color": "#4f7f9f",
       "playable": false,
-      "population": 128000,
-      "navy": 95
+      "population": 128000
     },
     {
       "id": "country.canada",
@@ -545,8 +527,7 @@
       },
       "color": "#b06d55",
       "playable": false,
-      "population": 11000,
-      "navy": 3
+      "population": 11000
     },
     {
       "id": "country.mexico",
@@ -770,8 +751,7 @@
       },
       "color": "#4f9a6d",
       "playable": false,
-      "population": 38700,
-      "navy": 5
+      "population": 38700
     },
     {
       "id": "country.paraguay",
@@ -813,8 +793,7 @@
       },
       "color": "#79a8cf",
       "playable": false,
-      "population": 13300,
-      "navy": 6
+      "population": 13300
     },
     {
       "id": "country.chile",
@@ -828,8 +807,7 @@
       },
       "color": "#96607a",
       "playable": false,
-      "population": 4700,
-      "navy": 5
+      "population": 4700
     },
     {
       "id": "country.ethiopia",
@@ -1011,8 +989,7 @@
       },
       "color": "#7d8fc0",
       "playable": false,
-      "population": 14500,
-      "navy": 1
+      "population": 14500
     },
     {
       "id": "country.china",
@@ -1026,8 +1003,7 @@
       },
       "color": "#c9b36b",
       "playable": false,
-      "population": 458000,
-      "navy": 1
+      "population": 458000
     },
     {
       "id": "country.manchukuo",
@@ -1098,7 +1074,6 @@
       "color": "#c96a5a",
       "playable": false,
       "population": 70000,
-      "navy": 70,
       "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1937-07-07"
@@ -1115,8 +1090,7 @@
       },
       "color": "#6a9a80",
       "playable": false,
-      "population": 6800,
-      "navy": 5
+      "population": 6800
     },
     {
       "id": "country.new-zealand",
@@ -1142,11 +1116,99 @@
     {"id": "good.weapons", "name": "Waffen", "price": 0, "work": 1750, "inputs": {"good.steel": 1}},
     {"id": "good.vehicles", "name": "Fahrzeuge", "price": 0, "work": 3500, "inputs": {"good.steel": 2, "good.oil": 1}}
   ],
+  "seas": [
+    {"id": "sea.baltic", "name": "Ostsee", "centre": [19, 56.5], "links": ["sea.north-sea"],
+      "rings": [[[9.4, 53.4], [31, 53.4], [31, 66], [25, 69], [20, 69], [16, 64], [13, 58.5], [12, 57.75], [10.6, 57.75], [9.4, 57]]]},
+    {"id": "sea.black", "name": "Schwarzes Meer", "centre": [34, 43.3], "links": ["sea.mediterranean-east"],
+      "rings": [[[26.95, 40.2], [42.5, 40.2], [42.5, 47.8], [26.95, 47.8]]]},
+    {"id": "sea.caspian", "name": "Kaspisches Meer", "centre": [51, 41], "links": [],
+      "rings": [[[46, 36], [55.5, 36], [55.5, 47.8], [46, 47.8]]]},
+    {"id": "sea.channel", "name": "Ärmelkanal", "centre": [-2.5, 49.7], "links": ["sea.north-sea", "sea.western-approaches", "sea.biscay"],
+      "rings": [[[-5.75, 48.45], [-4, 48.3], [-1.5, 48.2], [2, 49.5], [2, 51], [1.3, 51.08], [0, 51.2], [-1.8, 51.4], [-4, 50.95], [-5.75, 50.12]]]},
+    {"id": "sea.north-sea", "name": "Nordsee", "centre": [3.5, 56], "links": ["sea.baltic", "sea.channel", "sea.norwegian-sea", "sea.western-approaches"],
+      "rings": [[[1.3, 51.08], [2, 51], [9, 51], [12, 53.4], [9.4, 53.4], [9.4, 57], [10.6, 57.75], [12, 57.75], [13, 58.5], [10, 62], [-5, 62], [-5, 58.6], [-4.3, 57], [-2.5, 55], [-1.8, 52.5], [0, 51.2]]]},
+    {"id": "sea.norwegian-sea", "name": "Europäisches Nordmeer", "centre": [0, 67], "links": ["sea.north-sea", "sea.barents-sea", "sea.western-approaches", "sea.north-atlantic", "sea.labrador-sea"],
+      "rings": [[[-32, 62], [10, 62], [13, 58.5], [16, 64], [20, 69], [25, 69], [25, 83], [-32, 83]]]},
+    {"id": "sea.barents-sea", "name": "Barentssee", "centre": [42, 71.5], "links": ["sea.norwegian-sea"],
+      "rings": [[[25, 69], [25, 66], [31, 63], [70, 63], [70, 83], [25, 83]]]},
+    {"id": "sea.arctic", "name": "Nordpolarmeer", "centre": [115, 76], "links": [],
+      "rings": [[[70, 65.7], [180, 65.7], [180, 83], [70, 83]], [[-180, 65.7], [-141, 65.7], [-141, 83], [-180, 83]]]},
+    {"id": "sea.western-approaches", "name": "Westliche Zufahrten", "centre": [-13, 54], "links": ["sea.channel", "sea.north-sea", "sea.norwegian-sea", "sea.biscay", "sea.north-atlantic"],
+      "rings": [[[-20, 48.45], [-5.75, 48.45], [-5.75, 50.12], [-4, 50.95], [-1.8, 51.4], [-1.8, 52.5], [-2.5, 55], [-4.3, 57], [-5, 58.6], [-5, 62], [-20, 62]]]},
+    {"id": "sea.biscay", "name": "Golf von Biskaya", "centre": [-5.5, 45.5], "links": ["sea.channel", "sea.western-approaches", "sea.iberian-coast", "sea.north-atlantic"],
+      "rings": [[[-20, 43.3], [-8.5, 43.2], [-1.5, 42.8], [0, 46], [-1.5, 48.2], [-4, 48.3], [-5.75, 48.45], [-20, 48.45]]]},
+    {"id": "sea.mediterranean-west", "name": "Westliches Mittelmeer", "centre": [5, 39.5], "links": ["sea.iberian-coast", "sea.mediterranean-central"],
+      "rings": [[[-5.6, 34], [10.2, 34], [10.6, 37.2], [12.4, 37.75], [15.55, 38.0], [15.8, 39.2], [12.5, 42.7], [10, 45], [0, 45], [-5.6, 37.2]]]},
+    {"id": "sea.mediterranean-central", "name": "Zentrales Mittelmeer", "centre": [17.5, 36], "links": ["sea.mediterranean-west", "sea.mediterranean-east"],
+      "rings": [[[10.2, 29], [22, 29], [22, 40.8], [19.5, 46.5], [10, 46.5], [10, 45], [12.5, 42.7], [15.8, 39.2], [15.55, 38.0], [12.4, 37.75], [10.6, 37.2], [10.2, 34]]]},
+    {"id": "sea.mediterranean-east", "name": "Östliches Mittelmeer", "centre": [28, 34.3], "links": ["sea.mediterranean-central", "sea.black", "sea.red-sea"],
+      "rings": [[[22, 30.6], [37, 30.6], [37, 37.8], [26.95, 41.3], [22, 41.3]]]},
+    {"id": "sea.red-sea", "name": "Rotes Meer", "centre": [38.5, 20], "links": ["sea.mediterranean-east", "sea.arabian-sea"],
+      "rings": [[[32, 31], [36, 30.2], [43.6, 13.5], [43.6, 12.4], [36, 12.4]]]},
+    {"id": "sea.persian-gulf", "name": "Persischer Golf", "centre": [51.5, 27], "links": ["sea.arabian-sea"],
+      "rings": [[[47, 30.8], [51, 30.8], [57, 27], [56.4, 26.0], [56.2, 25.2], [54, 22.5], [47, 24]]]},
+    {"id": "sea.iberian-coast", "name": "Iberische Küste", "centre": [-12, 38], "links": ["sea.biscay", "sea.mediterranean-west", "sea.north-atlantic", "sea.west-african-coast"],
+      "rings": [[[-20, 30], [-5.6, 30], [-5.6, 42.9], [-8.5, 43.2], [-20, 43.3]]]},
+    {"id": "sea.labrador-sea", "name": "Labradorsee", "centre": [-52, 59], "links": ["sea.north-atlantic", "sea.north-american-coast", "sea.norwegian-sea"],
+      "rings": [[[-120, 52], [-20, 52], [-32, 62], [-32, 84], [-141, 84], [-141, 66], [-120, 60]]]},
+    {"id": "sea.north-atlantic", "name": "Nordatlantik", "centre": [-34, 44], "links": ["sea.western-approaches", "sea.biscay", "sea.iberian-coast", "sea.norwegian-sea", "sea.labrador-sea", "sea.north-american-coast", "sea.central-atlantic"],
+      "rings": [[[-45, 30], [-20, 30], [-20, 62], [-45, 62]]]},
+    {"id": "sea.north-american-coast", "name": "Nordamerikanische Küste", "centre": [-64, 38], "links": ["sea.north-atlantic", "sea.labrador-sea", "sea.caribbean", "sea.central-atlantic"],
+      "rings": [[[-81.6, 30], [-45, 30], [-45, 52], [-85, 52]]]},
+    {"id": "sea.caribbean", "name": "Karibik", "centre": [-75, 17], "links": ["sea.north-american-coast", "sea.central-atlantic", "sea.north-east-pacific"],
+      "rings": [[[-99, 31], [-99, 20.5], [-95.3, 17.2], [-92, 15.6], [-87, 13.6], [-85.3, 11.3], [-83, 8.9], [-80, 9.12], [-77.3, 8.2], [-73, 6], [-59.5, 6], [-59.5, 20], [-73, 30], [-81.6, 31]]]},
+    {"id": "sea.central-atlantic", "name": "Mittlerer Atlantik", "centre": [-38, 14], "links": ["sea.north-atlantic", "sea.north-american-coast", "sea.caribbean", "sea.west-african-coast", "sea.south-west-atlantic"],
+      "rings": [[[-59.5, -5], [-20, -5], [-20, 30], [-73, 30], [-59.5, 20]]]},
+    {"id": "sea.west-african-coast", "name": "Westafrikanische Küste", "centre": [-17, 8], "links": ["sea.iberian-coast", "sea.central-atlantic", "sea.south-east-atlantic", "sea.south-west-atlantic"],
+      "rings": [[[-26, -5.5], [16, -5.5], [16, 30], [-26, 30]]]},
+    {"id": "sea.south-west-atlantic", "name": "Südwestlicher Atlantik", "centre": [-42, -32], "links": ["sea.central-atlantic", "sea.west-african-coast", "sea.south-east-atlantic", "sea.south-east-pacific"],
+      "rings": [[[-20, -60], [-68.6, -60], [-68.6, -54.9], [-72, -52], [-71, -35], [-66, -20], [-59.5, -5], [-20, -5]]]},
+    {"id": "sea.south-east-atlantic", "name": "Südöstlicher Atlantik", "centre": [2, -28], "links": ["sea.west-african-coast", "sea.south-west-atlantic", "sea.south-west-indian"],
+      "rings": [[[-20, -60], [20, -60], [20, -5.5], [-20, -5.5]]]},
+    {"id": "sea.south-west-indian", "name": "Südwestlicher Indik", "centre": [48, -24], "links": ["sea.south-east-atlantic", "sea.arabian-sea", "sea.south-indian"],
+      "rings": [[[20, -60], [65, -60], [65, -4.7], [20, -4.7]]]},
+    {"id": "sea.arabian-sea", "name": "Arabisches Meer", "centre": [62, 13], "links": ["sea.red-sea", "sea.persian-gulf", "sea.south-west-indian", "sea.south-indian", "sea.bay-of-bengal"],
+      "rings": [[[38, -4.7], [77.5, -4.7], [77.5, 30], [38, 30]]]},
+    {"id": "sea.south-china-sea", "name": "Südchinesisches Meer", "centre": [112, 12], "links": ["sea.bay-of-bengal", "sea.east-indies", "sea.philippine-sea", "sea.east-china-sea"],
+      "rings": [[[99.2, 14], [99.2, 9], [100.4, 6.5], [103.4, 1.35], [109, -2], [117, 4], [119, 9], [121, 14.5], [121, 18.5], [120.5, 22], [117.5, 24], [106, 24]]]},
+    {"id": "sea.bay-of-bengal", "name": "Golf von Bengalen", "centre": [88, 12], "links": ["sea.arabian-sea", "sea.south-indian", "sea.south-china-sea"],
+      "rings": [[[77.5, -4.7], [100, -4.7], [103.4, 1.35], [100.4, 6.5], [99.2, 9], [99.2, 24], [77.5, 24]]]},
+    {"id": "sea.east-china-sea", "name": "Ostchinesisches Meer", "centre": [124, 31], "links": ["sea.south-china-sea", "sea.philippine-sea", "sea.sea-of-japan"],
+      "rings": [[[117.5, 24], [122, 24.9], [129, 28], [131, 31.5], [130.9, 34], [129, 35.3], [126.5, 38], [125, 42], [116, 42]]]},
+    {"id": "sea.sea-of-japan", "name": "Japanisches Meer", "centre": [134.5, 40], "links": ["sea.east-china-sea", "sea.north-west-pacific"],
+      "rings": [[[129, 35.3], [130.9, 34], [133.5, 34.9], [137, 35.8], [139.5, 38.2], [140.6, 41], [140.6, 43.3], [142, 46], [142, 53], [127, 53], [127, 38.2], [126.5, 38]]]},
+    {"id": "sea.philippine-sea", "name": "Philippinensee", "centre": [133, 18], "links": ["sea.south-china-sea", "sea.east-china-sea", "sea.east-indies", "sea.central-pacific", "sea.north-west-pacific"],
+      "rings": [[[121, 14.5], [119, 9], [117, 4], [128, 2.5], [145, 2.5], [145, 30], [131, 31.5], [129, 28], [122, 24.9], [117.5, 24], [120.5, 22], [121, 18.5]]]},
+    {"id": "sea.east-indies", "name": "Niederländisch-Indische Gewässer", "centre": [120, -6.5], "links": ["sea.south-china-sea", "sea.philippine-sea", "sea.south-indian", "sea.coral-sea"],
+      "rings": [[[100, -4.7], [103.4, 1.35], [109, -2], [117, 4], [128, 2.5], [136, 2.5], [141.5, -4], [141.5, -10.6], [136, -17.8], [127, -15.5], [118, -11], [104, -9]]]},
+    {"id": "sea.south-indian", "name": "Südlicher Indik", "centre": [92, -30], "links": ["sea.south-west-indian", "sea.arabian-sea", "sea.bay-of-bengal", "sea.east-indies", "sea.tasman-sea"],
+      "rings": [[[65, -60], [125, -60], [125, -15.5], [118, -11], [104, -9], [100, -4.7], [65, -4.7]]]},
+    {"id": "sea.coral-sea", "name": "Korallenmeer", "centre": [156, -15], "links": ["sea.east-indies", "sea.tasman-sea", "sea.central-pacific", "sea.south-east-pacific"],
+      "rings": [[[125, -15.5], [127, -15.5], [136, -17.8], [141.5, -10.6], [136, -4], [134, 2.5], [180, 2.5], [180, -28], [146, -28]], [[-180, -28], [-165, -28], [-165, 2.5], [-180, 2.5]]]},
+    {"id": "sea.tasman-sea", "name": "Tasmansee", "centre": [160, -38], "links": ["sea.south-indian", "sea.coral-sea", "sea.south-east-pacific"],
+      "rings": [[[125, -60], [180, -60], [180, -28], [125, -28]], [[-180, -60], [-165, -60], [-165, -28], [-180, -28]]]},
+    {"id": "sea.north-west-pacific", "name": "Nordwestlicher Pazifik", "centre": [156, 41], "links": ["sea.sea-of-japan", "sea.philippine-sea", "sea.central-pacific", "sea.north-east-pacific"],
+      "rings": [[[131, 30], [180, 30], [180, 66.5], [131, 66.5]], [[-180, 30], [-168.5, 30], [-168.5, 66.5], [-180, 66.5]]]},
+    {"id": "sea.central-pacific", "name": "Zentralpazifik", "centre": [172, 17], "links": ["sea.philippine-sea", "sea.north-west-pacific", "sea.north-east-pacific", "sea.coral-sea", "sea.south-east-pacific"],
+      "rings": [[[145, 2.5], [180, 2.5], [180, 30], [145, 30]], [[-180, 2.5], [-150, 2.5], [-150, 30], [-180, 30]]]},
+    {"id": "sea.north-east-pacific", "name": "Nordöstlicher Pazifik", "centre": [-137, 33], "links": ["sea.north-west-pacific", "sea.central-pacific", "sea.caribbean", "sea.south-east-pacific"],
+      "rings": [[[-168.5, 2.5], [-77, 2.5], [-77, 66.5], [-168.5, 66.5]]]},
+    {"id": "sea.south-east-pacific", "name": "Südöstlicher Pazifik", "centre": [-105, -25], "links": ["sea.central-pacific", "sea.coral-sea", "sea.tasman-sea", "sea.north-east-pacific", "sea.south-west-atlantic"],
+      "rings": [[[-165, -60], [-66, -60], [-66, 2.5], [-165, 2.5]]]}
+  ],
+  "straits": [
+    {"first": "sea.baltic", "second": "sea.north-sea", "guards": ["province.de-sh", "province.dk-81", "province.dk-82", "province.dk-83", "province.dk-84", "province.dk-85"]},
+    {"first": "sea.black", "second": "sea.mediterranean-east", "guards": ["province.tr-17", "province.tr-34"]},
+    {"first": "sea.iberian-coast", "second": "sea.mediterranean-west", "guards": ["province.gib"]},
+    {"first": "sea.mediterranean-east", "second": "sea.red-sea", "guards": ["province.egy"]},
+    {"first": "sea.caribbean", "second": "sea.north-east-pacific", "guards": ["province.pan", "province.usa"]}
+  ],
   "unitTypes": [
     {"id": "unit.infantry", "name": "Infanterie", "symbol": "infantry", "kilometresPerDay": 30, "attack": 12, "defense": 20, "cost": 400, "divisionName": "Infanteriedivision", "divisionShortName": "Inf.Div.", "soldiers": 15000, "equipment": {"good.weapons": 250}, "dailyNeeds": {}},
     {"id": "unit.mountain", "name": "Gebirgsjäger", "symbol": "mountain", "kilometresPerDay": 25, "attack": 14, "defense": 22, "cost": 500, "divisionName": "Gebirgsdivision", "divisionShortName": "Geb.Div.", "soldiers": 14000, "equipment": {"good.weapons": 300}, "dailyNeeds": {}},
     {"id": "unit.cavalry", "name": "Kavallerie", "symbol": "cavalry", "kilometresPerDay": 50, "attack": 12, "defense": 14, "cost": 400, "divisionName": "Kavalleriedivision", "divisionShortName": "Kav.Div.", "soldiers": 8000, "equipment": {"good.weapons": 200}, "dailyNeeds": {}},
-    {"id": "unit.armor", "name": "Panzer", "symbol": "armor", "kilometresPerDay": 100, "attack": 32, "defense": 18, "cost": 600, "divisionName": "Panzerdivision", "divisionShortName": "Pz.Div.", "soldiers": 12000, "equipment": {"good.weapons": 100, "good.vehicles": 400}, "dailyNeeds": {"good.oil": 1}}
+    {"id": "unit.armor", "name": "Panzer", "symbol": "armor", "kilometresPerDay": 100, "attack": 32, "defense": 18, "cost": 600, "divisionName": "Panzerdivision", "divisionShortName": "Pz.Div.", "soldiers": 12000, "equipment": {"good.weapons": 100, "good.vehicles": 400}, "dailyNeeds": {"good.oil": 1}},
+    {"id": "unit.squadron", "name": "Kriegsschiffe", "symbol": "ship", "kilometresPerDay": 600, "attack": 20, "defense": 20, "cost": 700, "divisionName": "Geschwader", "divisionShortName": "Geschw.", "soldiers": 5000, "equipment": {"good.steel": 1500, "good.weapons": 150}, "dailyNeeds": {"good.oil": 1}}
   ],
   "divisions": [
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.ru-kgd"},
@@ -1484,7 +1546,65 @@
     {"name": "3. Infanteriedivision", "shortName": "3. Inf.Div.", "type": "unit.infantry", "country": "country.portugal", "province": "province.prt.alentejo"},
     {"name": "4. Infanteriedivision", "shortName": "4. Inf.Div.", "type": "unit.infantry", "country": "country.portugal", "province": "province.prt.centro"},
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.albania", "province": "province.al-11"},
-    {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.ireland", "province": "province.irl.dublin"}
+    {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.ireland", "province": "province.irl.dublin"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.north-sea"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.north-sea"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.baltic"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
+    {"name": "4. Geschwader", "shortName": "4. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
+    {"name": "5. Geschwader", "shortName": "5. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.channel"},
+    {"name": "6. Geschwader", "shortName": "6. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.channel"},
+    {"name": "7. Geschwader", "shortName": "7. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.channel"},
+    {"name": "8. Geschwader", "shortName": "8. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.western-approaches"},
+    {"name": "9. Geschwader", "shortName": "9. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.western-approaches"},
+    {"name": "10. Geschwader", "shortName": "10. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.mediterranean-east"},
+    {"name": "11. Geschwader", "shortName": "11. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.mediterranean-east"},
+    {"name": "12. Geschwader", "shortName": "12. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.south-china-sea"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.channel"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.biscay"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.biscay"},
+    {"name": "4. Geschwader", "shortName": "4. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.mediterranean-west"},
+    {"name": "5. Geschwader", "shortName": "5. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.mediterranean-west"},
+    {"name": "6. Geschwader", "shortName": "6. Geschw.", "type": "unit.squadron", "country": "country.france", "province": "sea.mediterranean-west"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.soviet-union", "province": "sea.baltic"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.soviet-union", "province": "sea.black"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.italy", "province": "sea.mediterranean-central"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.italy", "province": "sea.mediterranean-central"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.italy", "province": "sea.mediterranean-central"},
+    {"name": "4. Geschwader", "shortName": "4. Geschw.", "type": "unit.squadron", "country": "country.italy", "province": "sea.mediterranean-west"},
+    {"name": "5. Geschwader", "shortName": "5. Geschw.", "type": "unit.squadron", "country": "country.italy", "province": "sea.mediterranean-west"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.spain", "province": "sea.iberian-coast"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.netherlands", "province": "sea.north-sea"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.greece", "province": "sea.mediterranean-east"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.turkey", "province": "sea.mediterranean-east"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.sweden", "province": "sea.baltic"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "4. Geschwader", "shortName": "4. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "5. Geschwader", "shortName": "5. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "6. Geschwader", "shortName": "6. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-american-coast"},
+    {"name": "7. Geschwader", "shortName": "7. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "8. Geschwader", "shortName": "8. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "9. Geschwader", "shortName": "9. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "10. Geschwader", "shortName": "10. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "11. Geschwader", "shortName": "11. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "12. Geschwader", "shortName": "12. Geschw.", "type": "unit.squadron", "country": "country.united-states", "province": "sea.north-east-pacific"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.brazil", "province": "sea.south-west-atlantic"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.argentina", "province": "sea.south-west-atlantic"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.chile", "province": "sea.south-east-pacific"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.sea-of-japan"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.sea-of-japan"},
+    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.north-west-pacific"},
+    {"name": "4. Geschwader", "shortName": "4. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.north-west-pacific"},
+    {"name": "5. Geschwader", "shortName": "5. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.north-west-pacific"},
+    {"name": "6. Geschwader", "shortName": "6. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.north-west-pacific"},
+    {"name": "7. Geschwader", "shortName": "7. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
+    {"name": "8. Geschwader", "shortName": "8. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
+    {"name": "9. Geschwader", "shortName": "9. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.australia", "province": "sea.tasman-sea"}
   ],
   "treaties": [
     {"kind": "alliance", "first": "country.france", "second": "country.poland"},

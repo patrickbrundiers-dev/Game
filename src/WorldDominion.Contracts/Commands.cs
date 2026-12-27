@@ -7,10 +7,11 @@ namespace WorldDominion.Contracts;
 /// <param name="Issuer">The country that gives the order.</param>
 public abstract record GameCommand(CountryId Issuer);
 
-/// <summary>Sends a division to a province on the shortest way. If enemies stand there, it attacks. It leaves its army group.</summary>
-public sealed record MoveDivision(CountryId Issuer, DivisionId Division, ProvinceId Target) : GameCommand(Issuer);
+/// <summary>Sends a division to a province on the shortest way, by ship if there is no way over land, or warships to a sea zone.
+/// Enemies in the province are attacked. The division leaves its army group.</summary>
+public sealed record MoveDivision(CountryId Issuer, DivisionId Division, PlaceId Target) : GameCommand(Issuer);
 
-/// <summary>Stops a division in the province it is in.</summary>
+/// <summary>Stops a division where it is. Troops at sea cannot stop.</summary>
 public sealed record StopDivision(CountryId Issuer, DivisionId Division) : GameCommand(Issuer);
 
 /// <summary>Begins a war at once. Whoever has promised to defend the target joins it.</summary>
@@ -85,8 +86,17 @@ public enum CommandResult
     /// <summary>The country's troops may not enter the target.</summary>
     NoAccess,
 
-    /// <summary>No way over land leads to the target.</summary>
+    /// <summary>No way leads to the target.</summary>
     NoPath,
+
+    /// <summary>All transports of the country are at sea.</summary>
+    NoTransports,
+
+    /// <summary>Troops at sea cannot stop, and warships cannot join an army group.</summary>
+    AtSea,
+
+    /// <summary>Warships need a harbour in a province that the country owns and holds.</summary>
+    NoHarbour,
 
     /// <summary>The division is retreating and takes no orders.</summary>
     Retreating,
@@ -148,22 +158,22 @@ public enum CommandResult
 public abstract record GameEvent(GameTime Time);
 
 /// <summary>A division reached the target of its march.</summary>
-public sealed record DivisionArrived(GameTime Time, DivisionId Division, ProvinceId Province) : GameEvent(Time);
+public sealed record DivisionArrived(GameTime Time, DivisionId Division, PlaceId Place) : GameEvent(Time);
 
 /// <summary>A division had to end its march early because it may no longer enter the next province.</summary>
-public sealed record DivisionHalted(GameTime Time, DivisionId Division, ProvinceId Province) : GameEvent(Time);
+public sealed record DivisionHalted(GameTime Time, DivisionId Division, PlaceId Place) : GameEvent(Time);
 
 /// <summary>A division could not go on attacking.</summary>
 public sealed record AttackFailed(GameTime Time, DivisionId Division, ProvinceId Province) : GameEvent(Time);
 
 /// <summary>A division lost its battle and retreats.</summary>
-public sealed record DivisionRetreated(GameTime Time, DivisionId Division, ProvinceId From) : GameEvent(Time);
+public sealed record DivisionRetreated(GameTime Time, DivisionId Division, PlaceId From) : GameEvent(Time);
 
 /// <summary>A division no longer exists.</summary>
-public sealed record DivisionDestroyed(GameTime Time, string Name, CountryId Owner, ProvinceId Province) : GameEvent(Time);
+public sealed record DivisionDestroyed(GameTime Time, string Name, CountryId Owner, PlaceId Place) : GameEvent(Time);
 
 /// <summary>A new division is ready.</summary>
-public sealed record DivisionFormed(GameTime Time, DivisionId Division, ProvinceId Province) : GameEvent(Time);
+public sealed record DivisionFormed(GameTime Time, DivisionId Division, PlaceId Place) : GameEvent(Time);
 
 /// <summary>A new factory is ready.</summary>
 public sealed record FactoryBuilt(GameTime Time, ProvinceId Province, CountryId Country) : GameEvent(Time);

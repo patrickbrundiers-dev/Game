@@ -46,7 +46,7 @@ public class WarTests
 
         Run(game, 1);
         var battle = Assert.Single(game.Battles);
-        Assert.Equal((Province(2), Red, Blue, 3, 1), (battle.Province, battle.Attacker, battle.Defender, battle.AttackerCount, battle.DefenderCount));
+        Assert.Equal((Province(2), Red, Blue, 3, 1), (battle.Place, battle.Attacker, battle.Defender, battle.AttackerCount, battle.DefenderCount));
         Assert.All(game.Divisions, division => Assert.True(division.IsFighting));
 
         Run(game, 330);
@@ -103,7 +103,7 @@ public class WarTests
 
         Run(game, 100);
 
-        Assert.Contains(game.TakeEvents(), happened => happened is DivisionDestroyed { Province.Value: "province.p2" });
+        Assert.Contains(game.TakeEvents(), happened => happened is DivisionDestroyed { Place.Value: "province.p2" });
         Assert.DoesNotContain(game.Divisions, division => division.Id == new DivisionId(4));
     }
 
@@ -149,7 +149,7 @@ public class WarTests
         Assert.Equal(Red, world.GetOwner(Province(2)));
         Assert.Equal((Green, Green), (world.GetOwner(Province(3)), world.GetController(Province(3))));
         Assert.Contains(game.TakeEvents(), happened => happened is CountrySurrendered { Country.Value: "country.b" });
-        Assert.All(game.Divisions, division => Assert.Equal(Red, world.GetController(division.Location)));
+        Assert.All(game.Divisions, division => Assert.Equal(Red, world.GetController(division.Location.Province!.Value)));
         Assert.Empty(game.CreateSnapshot().Wars);
     }
 
@@ -188,9 +188,10 @@ public class WarTests
     [Fact]
     public void Supply_gets_worse_with_the_distance_from_industry()
     {
-        var game = Start("RRRRRRRRRRRRB", province => province == 0 ? 10 : 0, (Foot, 2), (Foot, 6), (Foot, 11));
+        // The harbours at both ends are connected, so the last province gets at least what a harbour delivers.
+        var world = Create("RRRRRRRRRRRRB", [(Foot, 2), (Foot, 6), (Foot, 11)], province => province == 0 ? 10 : 0);
+        var game = new GameSimulation(world.WithSeas([[0, 11]]), Red);
 
-        // Provinces with a coast get at least what a harbour delivers.
         Assert.Equal([100, 64, 60], game.Divisions.Select(division => division.SupplyPercent));
     }
 

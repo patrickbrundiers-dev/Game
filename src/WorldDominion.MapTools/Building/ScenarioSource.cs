@@ -17,6 +17,8 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceCountry> Countries,
     SourceFactory Factory,
     IReadOnlyList<SourceGood> Goods,
+    IReadOnlyList<SourceSea> Seas,
+    IReadOnlyList<SourceStrait> Straits,
     IReadOnlyList<SourceUnitType> UnitTypes,
     IReadOnlyList<SourceDivision> Divisions,
     IReadOnlyList<SourceTreaty> Treaties,
@@ -39,7 +41,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 5;
+    private const int SupportedFormat = 6;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -63,13 +65,19 @@ internal sealed record SourceCountry(
     string Color,
     bool Playable,
     int Population,
-    int Navy = 0,
     EconomyMode Economy = EconomyMode.Peace,
     int Aggression = 0,
     string? ExpansionFrom = null);
 
 /// <summary>A raw material without inputs, or something made of goods that come before it in the list.</summary>
 internal sealed record SourceGood(string Id, string Name, int Price, int Work, IReadOnlyDictionary<string, int> Inputs);
+
+/// <summary>A sea zone. Coasts belong to the first zone in the list that contains them, so rings may overlap and reach over land.</summary>
+internal sealed record SourceSea(
+    string Id, string Name, double[] Centre, IReadOnlyList<string> Links, IReadOnlyList<IReadOnlyList<double[]>> Rings);
+
+/// <summary>A link between two sea zones that these provinces control.</summary>
+internal sealed record SourceStrait(string First, string Second, IReadOnlyList<string> Guards);
 
 /// <summary>What a new factory costs.</summary>
 internal sealed record SourceFactory(int Cost, IReadOnlyDictionary<string, int> Materials);
@@ -89,7 +97,7 @@ internal sealed record SourceUnitType(
     IReadOnlyDictionary<string, int> Equipment,
     IReadOnlyDictionary<string, int> DailyNeeds);
 
-/// <summary>A division at the start. Its number follows from its place in the list, so new ones are added at the end.</summary>
+/// <summary>A division at the start. The province of warships is a sea zone. The number follows from its place in the list, so new ones are added at the end.</summary>
 internal sealed record SourceDivision(string Name, string ShortName, string Type, string Country, string Province);
 
 /// <summary>A treaty of the time. Without a beginning it exists at the start.</summary>

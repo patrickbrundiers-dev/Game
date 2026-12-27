@@ -58,6 +58,91 @@ public readonly record struct ProvinceId : IComparable<ProvinceId>
     public override string ToString() => Value;
 }
 
+/// <summary>Stable ID of a sea zone, for example <c>sea.baltic</c>.</summary>
+public readonly record struct SeaZoneId : IComparable<SeaZoneId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid sea zone ID.</exception>
+    public SeaZoneId(string value) => Value = EntityIdFormat.Validate(value, "sea.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(SeaZoneId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(SeaZoneId left, SeaZoneId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(SeaZoneId left, SeaZoneId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(SeaZoneId left, SeaZoneId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(SeaZoneId left, SeaZoneId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
+/// <summary>Where a division can be: in a province or in a sea zone.</summary>
+public readonly record struct PlaceId : IComparable<PlaceId>
+{
+    private const string SeaPrefix = "sea.";
+
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is neither a valid province ID nor a valid sea zone ID.</exception>
+    public PlaceId(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        Value = EntityIdFormat.Validate(value, value.StartsWith(SeaPrefix, StringComparison.Ordinal) ? SeaPrefix : "province.");
+    }
+
+    /// <summary>A province as a place.</summary>
+    public PlaceId(ProvinceId province) => Value = province.Value;
+
+    /// <summary>A sea zone as a place.</summary>
+    public PlaceId(SeaZoneId zone) => Value = zone.Value;
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <summary>Whether it is a sea zone.</summary>
+    public bool IsSea => Value.StartsWith(SeaPrefix, StringComparison.Ordinal);
+
+    /// <summary>The province, or null at sea.</summary>
+    public ProvinceId? Province => IsSea ? null : new ProvinceId(Value);
+
+    /// <summary>The sea zone, or null on land.</summary>
+    public SeaZoneId? Zone => IsSea ? new SeaZoneId(Value) : null;
+
+    /// <inheritdoc />
+    public int CompareTo(PlaceId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(PlaceId left, PlaceId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(PlaceId left, PlaceId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(PlaceId left, PlaceId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(PlaceId left, PlaceId right) => left.CompareTo(right) >= 0;
+
+    /// <summary>Every province is a place.</summary>
+    public static implicit operator PlaceId(ProvinceId province) => new(province);
+
+    /// <summary>Every sea zone is a place.</summary>
+    public static implicit operator PlaceId(SeaZoneId zone) => new(zone);
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
 /// <summary>Stable ID of a unit type, for example <c>unit.infantry</c>.</summary>
 public readonly record struct UnitTypeId : IComparable<UnitTypeId>
 {

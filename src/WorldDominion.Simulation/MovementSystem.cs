@@ -26,7 +26,7 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
             return;
         }
 
-        if (!CanGoTo(division, next))
+        if (!state.CanGoTo(division, next))
         {
             Halt(division);
             return;
@@ -37,9 +37,9 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
         if (division.Path.Count == 0)
         {
             division.IsRetreating = false;
-            state.Report(new DivisionArrived(state.Now, division.Id, state.World.Provinces[next].Id));
+            state.Report(new DivisionArrived(state.Now, division.Id, state.GetPlaceId(next)));
         }
-        else if (state.MayEnter(division.Owner, division.Path.Peek()))
+        else if (state.CanGoTo(division, division.Path.Peek()))
         {
             division.StageHoursLeft = state.StageHours(division);
         }
@@ -49,12 +49,15 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
         }
     }
 
-    private bool CanGoTo(Division division, int province) => division.IsRetreating
-        ? state.IsFriendly(division.Owner, province)
-        : state.MayEnter(division.Owner, province);
 
     private void Halt(Division division)
     {
+        if (state.IsAtSea(division))
+        {
+            state.SailHome(division);
+            return;
+        }
+
         // If the way out was cut off, look for another one.
         if (division.IsRetreating && !state.IsFriendly(division.Owner, division.Location))
         {
@@ -63,6 +66,6 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
         }
 
         GameState.Stop(division);
-        state.Report(new DivisionHalted(state.Now, division.Id, state.World.Provinces[division.Location].Id));
+        state.Report(new DivisionHalted(state.Now, division.Id, state.GetPlaceId(division.Location)));
     }
 }

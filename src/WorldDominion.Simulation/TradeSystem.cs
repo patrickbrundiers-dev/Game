@@ -4,7 +4,7 @@ namespace WorldDominion.Simulation;
 
 /// <summary>
 /// Trades raw materials once a day at fixed prices. Whoever runs low buys from everyone who has more than he needs.
-/// Wars close borders, and the stronger fleet closes the sea to its enemies.
+/// Wars close borders, and warships close sea zones to their enemies.
 /// </summary>
 internal sealed class TradeSystem(GameState state)
 {
@@ -13,11 +13,6 @@ internal sealed class TradeSystem(GameState state)
 
     /// <summary>Gaps and surpluses are evened out over this many days.</summary>
     private const int SmoothingDays = 10;
-
-    /// <summary>Between capitals this close, ships stay near the coast, where no foreign fleet stops them.</summary>
-    private const int CoastalKilometres = 1000;
-
-    private readonly bool[] _isSeaOpen = new bool[state.World.Countries.Count];
 
     /// <summary>Trades every good for one day.</summary>
     public void Trade()
@@ -28,7 +23,6 @@ internal sealed class TradeSystem(GameState state)
             var economy = state.Economies[country];
             Array.Clear(economy.Trade);
             economy.Budget = default;
-            _isSeaOpen[country] = IsSeaOpen(country);
         }
 
         // Nobody spends everything on the first good and has nothing left for the others.
@@ -111,9 +105,13 @@ internal sealed class TradeSystem(GameState state)
             return false;
         }
 
-        return state.Industry[a].Neighbours[b]
-            || (state.Industry[a].HasCoast && state.Industry[b].HasCoast
-                && ((_isSeaOpen[a] && _isSeaOpen[b]) || state.GetCapitalDistance(a, b) <= CoastalKilometres));
+        if (state.Industry[a].Neighbours[b])
+        {
+            return true;
+        }
+
+        // The way has to be open to both.
+        return (state.Seas.TradeReachOf(a, b, state.Industry[a].Ports) & state.Industry[b].Ports) != 0;
 
         // Nobody sells to the enemies of an ally.
         bool Supports(int friend, int enemy)
@@ -128,38 +126,5 @@ internal sealed class TradeSystem(GameState state)
 
             return false;
         }
-    }
-
-    /// <summary>Whether no enemy has a stronger fleet. Allies count on both sides if they take part in the war.</summary>
-    private bool IsSeaOpen(int country)
-    {
-        if (!state.Relations.HasWars)
-        {
-            return true;
-        }
-
-        for (var enemy = 0; enemy < state.World.Countries.Count; enemy++)
-        {
-            if (state.Relations.IsAtWar(country, enemy) && FleetAgainst(enemy, country) > FleetAgainst(country, enemy))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private int FleetAgainst(int country, int enemy)
-    {
-        var fleet = state.World.Countries[country].Navy;
-        for (var ally = 0; ally < state.World.Countries.Count; ally++)
-        {
-            if (state.Relations.IsAllied(country, ally) && state.Relations.IsAtWar(ally, enemy))
-            {
-                fleet += state.World.Countries[ally].Navy;
-            }
-        }
-
-        return fleet;
     }
 }
