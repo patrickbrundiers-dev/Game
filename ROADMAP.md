@@ -144,4 +144,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Besetzte Länder können wieder unabhängig werden, der Spieler kann es mit Truppen verhindern
 - [x] Verlauf bis 1941 ohne Eingriff wie in M9, geprüft in drei Durchläufen
 - [x] Ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
