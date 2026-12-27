@@ -10,8 +10,8 @@ Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0009](0009-map-geometry-and-ren
   Küsten kräftig, im Landesinneren schwach.
 - **Nähe zur Grenze:** `BorderGlow` (Application) malt die Provinzen einmal in ein Raster mit 4096 Spalten und berechnet daraus den
   Abstand zur nächsten Grenze. Wechselt eine Provinz den Besitzer, rechnet das Spiel im Hintergrund neu. Es wartet nie darauf.
-- **Truppenmarken** eines Landes, die sich verdecken würden, werden zu einer mit Anzahl zusammengefasst (`CounterClusters`). Marken in
-  Bewegung oder im Kampf bleiben einzeln.
+- **Truppenmarken** eines Landes, die sich verdecken würden, werden zu einer mit Anzahl zusammengefasst (`CounterClusters`). Marken auf See,
+  im Kampf und beim Heranzoomen auch eigene Divisionen auf dem Marsch bleiben einzeln.
 - **Rahmen, Flaggen, Symbole, Flächen und Logo** sind eigene Bilder, die Skripte aus Code zeichnen. Schriften: Oswald und Barlow Condensed.
 - **Übersichtskarte:** zeigt dieselbe Karte noch einmal klein, ohne Linien, und wird nur nach Änderungen neu gezeichnet.
 - **Flagge Deutschlands** ist vorerst Schwarz-Weiß-Rot. Verfassungsfeindliche Symbole kommen nicht ins Spiel.

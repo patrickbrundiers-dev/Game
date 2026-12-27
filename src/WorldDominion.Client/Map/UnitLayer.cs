@@ -7,8 +7,8 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Client.Map;
 
 /// <summary>
-/// Shows all divisions as counters. Divisions that stand together or march together share one counter, and so do resting
-/// divisions of a country whose counters would cover each other.
+/// Shows all divisions as counters. Divisions that stand together or march together share one counter, and so do
+/// divisions of a country on land whose counters would cover each other.
 /// Between two places the position is estimated from the hours left; the simulation knows only provinces and sea zones.
 /// </summary>
 public partial class UnitLayer : Control
@@ -154,7 +154,7 @@ public partial class UnitLayer : Control
         }
     }
 
-    /// <summary>Joins counters of resting divisions that are too close at the current zoom. Moving the map changes nothing.</summary>
+    /// <summary>Joins counters on land that are too close at the current zoom. Moving the map changes nothing.</summary>
     private void Arrange()
     {
         _arrangedZoom = _camera!.Zoom.X;
@@ -164,20 +164,22 @@ public partial class UnitLayer : Control
             return;
         }
 
-        var resting = _stacks.ToLookup(stack =>
-            stack.Divisions[0] is { Location.IsSea: false, IsFighting: false, Path.Count: 0 });
-        Stack[] candidates = [.. resting[true].OrderByDescending(stack => stack.Divisions.Count).ThenBy(stack => stack.Divisions[0].Id)];
+        // The player's own marching divisions stay apart when there is room to see where each one goes.
+        var joinable = _stacks.ToLookup(stack => stack.Divisions[0] is { Location.IsSea: false, IsFighting: false } first
+            && (first.Path.Count == 0 || !IsFull || first.Owner != _session!.Player));
+        Stack[] candidates = [.. joinable[true].OrderBy(stack => stack.Divisions[0].Path.Count > 0)
+            .ThenByDescending(stack => stack.Divisions.Count).ThenBy(stack => stack.Divisions[0].Id)];
         var size = IsFull ? UnitCounter.FullSize + new Vector2(6, 18) : UnitCounter.SmallSize * 1.7f;
         var groups = CounterClusters.Join(
             [.. candidates.Select(stack =>
             {
-                var position = _anchors[stack.Divisions[0].Location] * _arrangedZoom;
+                var position = MapPosition(stack.Divisions[0]) * _arrangedZoom;
                 return ((stack.Divisions[0].Owner, _selected.Contains(stack.Divisions[0].Id)), (double)position.X, (double)position.Y);
             })],
             size.X,
             size.Y);
         _counters.AddRange(groups.Select(group => new Stack([.. group.SelectMany(i => candidates[i].Divisions)], 0)));
-        _counters.AddRange(resting[false]);
+        _counters.AddRange(joinable[false]);
 
         // Selected counters lie on top.
         var ordered = _counters.OrderBy(stack => _selected.Contains(stack.Divisions[0].Id)).ToArray();
