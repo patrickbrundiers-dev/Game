@@ -44,7 +44,7 @@ public class SimulationBenchmarks
     public int Tick() => _game.Advance(HoursPerDay);
 
     [Benchmark]
-    public CommandResult OrderAcrossTheMap() => Order(new DivisionId(Divisions), _targets[++_next % 2]);
+    public object OrderAcrossTheMap() => Order(new DivisionId(Divisions), _targets[++_next % 2]);
 
     [Benchmark]
     public int DescribeAllDivisions() => _game.Divisions.Sum(division => division.HoursToTarget);

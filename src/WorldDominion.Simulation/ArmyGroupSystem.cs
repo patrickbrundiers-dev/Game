@@ -220,7 +220,7 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
         bool IsBefore(int a, int b) => (shares[a], shares[b]) switch
         {
             (0, > 0) => true,
-            (> 0, 0) => false,
+            ( > 0, 0) => false,
             _ => (long)weights[a] * ((2 * shares[b]) + 1) > (long)weights[b] * ((2 * shares[a]) + 1),
         };
     }
