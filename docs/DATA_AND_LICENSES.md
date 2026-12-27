@@ -9,6 +9,10 @@ darf nicht in eine Veröffentlichung.
 | --- | --- | --- | --- | --- | --- | --- |
 | [Admin 1, States and Provinces, 1:10m](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) | Natural Earth 5.1.2 | [Gemeinfrei](https://www.naturalearthdata.com/about/terms-of-use/), keine Namensnennung nötig | 27.12.2026 | Zusammengefasst, geteilt, bereinigt, vereinfacht | `world-1936.json` | Ja |
 | [Lakes, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/) | Natural Earth 5.1.2 | Gemeinfrei | 27.12.2026 | Kleine Seen entfernt, vereinfacht | `world-1936.json` | Ja |
+| [Natural Earth 2, Bodenbedeckung, 1:10m](https://www.naturalearthdata.com/downloads/10m-raster-data/) | Natural Earth | Gemeinfrei | 27.12.2026 | Umprojiziert, eingefärbt, mit Relief verrechnet | `Art/terrain/*.webp` | Ja |
+| [Rivers, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/) | Natural Earth 5.1.2 | Gemeinfrei | 27.12.2026 | Als Linien gemalt | `Art/terrain/*.webp` | Ja |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Höhen und Meerestiefen) | Mapzen/Tilezen, über AWS Open Data | Mehrere Quellen, meist gemeinfrei oder mit [Pflicht zur Nennung](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | 27.12.2026 | Als Relief gemalt, Höhenwerte sind nicht enthalten | `Art/terrain/*.webp` | Ja, mit Nennung in `Art/credits.txt` und im Spielmenü |
+| Symbole, Rahmen, vereinfachte Flaggen, Logo | Eigene Arbeit | Projekt | | | `Art/units`, `Art/flags`, `Art/ui` | Ja |
 | Zuordnung für 1936, Schnittlinien, Seegebiete und Meerengen, Namen, Farben, Aufstellung, Fabriken, Einwohner, Rohstoffe, Verträge, Kriegsziele, Spielwerte | Eigene Arbeit | Projekt | | | `world-1936.source.json` | Ja |
 
 ## Bestandteile des ausgelieferten Spiels
@@ -19,8 +23,9 @@ darf nicht in eine Veröffentlichung.
 | .NET 10 Laufzeit, Microsoft.Data.Sqlite, Microsoft.Extensions.Logging | MIT | Lizenztext mitliefern |
 | SQLitePCLRaw | Apache-2.0 | Lizenztext mitliefern |
 | SQLite | Gemeinfrei | keine |
+| Schriften [Oswald](https://github.com/googlefonts/OswaldFont) und [Barlow Condensed](https://github.com/jpt/barlow) | SIL OFL 1.1 | Lizenztext wird mitgeliefert (`Art/fonts`) |
 
-Die Lizenztexte werden noch nicht mitgeliefert. Das ist vor der ersten Veröffentlichung nachzuholen.
+Die Lizenztexte der übrigen Bestandteile werden noch nicht mitgeliefert. Das ist vor der ersten Veröffentlichung nachzuholen.
 
 ## Nur für die Entwicklung
 
@@ -29,6 +34,8 @@ Die Lizenztexte werden noch nicht mitgeliefert. Das ist vor der ersten Veröffen
 | NetTopologySuite 2.6.0 und GeoJSON4STJ 4.0.0 | BSD-3-Clause | MapTools |
 | xUnit v3 | Apache-2.0 | Tests |
 | BenchmarkDotNet 0.15.8 | MIT | Benchmarks |
+| three.js, Playwright | MIT, Apache-2.0 | Bilder zeichnen (`build/art`) |
+| NumPy, SciPy, Pillow | BSD-3-Clause, BSD-3-Clause, MIT-CMU | Gelände malen (`build/art`) |
 | Microsoft.CodeAnalysis.BannedApiAnalyzers | MIT | Codeprüfung |
 
 ## Geprüft und nicht verwendet

@@ -11,11 +11,18 @@ public class MapBenchmarks
 {
     private const int Lookups = 1000;
 
+    // The same grid as in the game.
+    private const int GlowWidth = 4096;
+    private const double GlowTop = -106;
+    private const double GlowBottom = 77;
+
     private ProvinceGeometry[] _geometries = [];
     private Dictionary<ProvinceId, CountryId> _owners = [];
     private ProvinceLocator _locator = null!;
     private BorderMap _borders = null!;
     private GeoPoint[] _points = [];
+    private BorderGlow _glow = null!;
+    private int[] _numbers = [];
 
     /// <summary>Which world to measure.</summary>
     [Params("1936", "Grid")]
@@ -40,6 +47,9 @@ public class MapBenchmarks
 
         _locator = new ProvinceLocator(_geometries);
         _borders = new BorderMap(_geometries);
+        _glow = new BorderGlow(_geometries, GlowWidth, GlowTop, GlowBottom);
+        var countries = _owners.Values.Distinct().ToList();
+        _numbers = [.. _geometries.Select(geometry => countries.IndexOf(_owners[geometry.Province]))];
         var random = new Random(1936);
         _points = [.. Enumerable.Range(0, Lookups).Select(_ => new GeoPoint(
             random.Next(-180, 180) * GeoPoint.UnitsPerDegree, random.Next(-60, 84) * GeoPoint.UnitsPerDegree))];
@@ -65,4 +75,10 @@ public class MapBenchmarks
 
     [Benchmark]
     public object UpdateCountryBorders() => _borders.GetCountryBorders(id => _owners[id]);
+
+    [Benchmark]
+    public object BuildGlow() => new BorderGlow(_geometries, GlowWidth, GlowTop, GlowBottom);
+
+    [Benchmark]
+    public object UpdateGlow() => _glow.Calculate(_numbers);
 }

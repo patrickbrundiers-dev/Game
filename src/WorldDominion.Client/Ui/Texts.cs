@@ -22,6 +22,13 @@ internal static class Texts
     /// <summary>Money and stores are counted in thousandths, but nobody needs to see fractions of them.</summary>
     public static string Thousandths(long thousandths) => Whole(Math.Floor(thousandths / 1000.0));
 
+    /// <summary>The first names of a list and how many there are besides.</summary>
+    public static string Names(IEnumerable<string> names, int most = 6)
+    {
+        var all = names.ToArray();
+        return string.Join(", ", all.Take(most)) + (all.Length > most ? $" und {all.Length - most} weitere" : string.Empty);
+    }
+
     /// <summary>Why a command was refused.</summary>
     public static string Refusal(CommandResult result) => result switch
     {

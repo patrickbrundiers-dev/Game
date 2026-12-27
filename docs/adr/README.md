@@ -23,3 +23,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0016](0016-diplomacy.md) | Bündnisse, Verträge, Frieden und Kriegsziele |
 | [0017](0017-economy.md) | Wirtschaft mit Gütern, Handel und Fabrikbau |
 | [0018](0018-naval.md) | Seegebiete, Flotten und Seetransport |
+| [0019](0019-terrain-and-art.md) | Geländekarte und Bilder der Oberfläche |

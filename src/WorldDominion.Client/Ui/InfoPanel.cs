@@ -10,9 +10,10 @@ public partial class InfoPanel : PanelContainer
     /// <summary>The end of a treaty is shown this long before.</summary>
     private const int NoticeHours = 90 * 24;
 
-    private const int MostHarbours = 6;
+    private const float Width = 330;
 
-    private RichTextLabel _text = null!;
+    private TitleBar _title = null!;
+    private Sheet _sheet = null!;
     private readonly List<GameCommand> _commands = [];
     private VBoxContainer _buttons = null!;
     private CountryId? _country;
@@ -23,11 +24,9 @@ public partial class InfoPanel : PanelContainer
 
     public override void _Ready()
     {
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 10);
-        AddChild(column);
-        _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(360, 0) };
-        column.AddChild(_text);
+        (_title, var column) = TitleBar.AddTo(this);
+        _sheet = new Sheet(Width);
+        column.AddChild(_sheet);
         _buttons = new VBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 4);
         column.AddChild(_buttons);
@@ -46,32 +45,50 @@ public partial class InfoPanel : PanelContainer
         }
 
         string Name(CountryId other) => session.GetCountry(other).Definition.Name;
-        var occupied = province.Controller == province.Owner ? string.Empty : $"\nBesetzt von: {Name(province.Controller)}";
-        var war = country.Enemies.Count == 0
-            ? string.Empty
-            : $"\n[color=#e0705f]Im Krieg mit: {string.Join(", ", country.Enemies.Select(Name))}[/color]"
-                + $"\nBis zur Kapitulation: {country.SurrenderPercent} %";
-        _text.Text = $"""
-            [font_size=22][b]{definition.Name}[/b][/font_size]
-            {definition.OfficialName}
+        _title.Show(definition.Name, definition);
+        List<SheetLine> lines =
+        [
+            new(LineKind.Text, definition.OfficialName, Color: Sheet.Muted),
+            new(LineKind.Section, "Staat"),
+            new(LineKind.Row, "Regierungsform", definition.Government),
+            new(LineKind.Row, "Hauptstadt", definition.Capital.Name),
+            new(LineKind.Row, "Einwohner", $"{Texts.Whole(country.Economy.Population / 1000.0)} Mio."),
+            new(LineKind.Row, "Fläche", $"{Texts.Whole(country.AreaSquareKilometres)} km²"),
+            new(LineKind.Row, "Provinzen", Texts.Whole(country.ProvinceCount)),
+            new(LineKind.Row, "Fabriken", Texts.Whole(country.Economy.Industry)),
+            new(LineKind.Row, "Divisionen", Texts.Whole(country.DivisionCount)),
+            new(LineKind.Row, "Geschwader", Texts.Whole(country.SquadronCount)),
+        ];
+        SheetLine[] relations = [.. DescribeTreaties(country, Name, session.CurrentTime)];
+        if (relations.Length > 0 || country.Enemies.Count > 0)
+        {
+            lines.Add(new(LineKind.Section, "Beziehungen"));
+            lines.AddRange(relations);
+        }
 
-            Regierungsform: {definition.Government}
-            Hauptstadt: {definition.Capital.Name}
-            Provinzen: {country.ProvinceCount.ToString("N0", Texts.Numbers)}
-            Fläche: {country.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km²
-            Einwohner: {Texts.Whole(country.Economy.Population / 1000.0)} Mio.
-            Fabriken: {country.Economy.Industry}
-            Divisionen: {country.DivisionCount}, Geschwader: {country.SquadronCount}{war}{DescribeTreaties(country, Name, session.CurrentTime)}
+        if (country.Enemies.Count > 0)
+        {
+            lines.Add(new(LineKind.Row, "Im Krieg mit", Texts.Names(country.Enemies.Select(Name)), Sheet.Bad));
+            lines.Add(new(LineKind.Meter, "Kapitulation", $"{country.SurrenderPercent} %", Sheet.Bad, country.SurrenderPercent));
+        }
 
-            [b]Ausgewählt: {province.Definition.Name}[/b]
-            Fläche: {province.Definition.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km², Einwohner: {Texts.Whole(province.Definition.Population)} Tsd.
-            Fabriken: {province.Industry} von höchstens {province.MaxIndustry}{DescribeDeposits(country, province.Definition)}{occupied}
-            """;
+        lines.Add(new(LineKind.Section, $"Provinz {province.Definition.Name}"));
+        if (province.Controller != province.Owner)
+        {
+            lines.Add(new(LineKind.Row, "Besetzt von", Name(province.Controller), Sheet.Bad));
+        }
+
+        lines.Add(new(LineKind.Row, "Einwohner", $"{Texts.Whole(province.Definition.Population)} Tsd."));
+        lines.Add(new(LineKind.Row, "Fläche", $"{Texts.Whole(province.Definition.AreaSquareKilometres)} km²"));
+        lines.Add(new(LineKind.Row, "Fabriken", $"{province.Industry} von höchstens {province.MaxIndustry}"));
+        if (province.Definition.Deposits.Count > 0)
+        {
+            lines.Add(new(LineKind.Row, "Förderung am Tag", DescribeDeposits(country, province.Definition)));
+        }
+
+        _sheet.Show(lines);
         ShowActions(session.CanBuildFactory(id) ? [new BuildFactory(session.Player, id)] : [.. session.GetDiplomaticOptions(province.Owner)]);
         Show();
-
-        // A panel grows with its content but never shrinks on its own.
-        ResetSize();
     }
 
     /// <summary>Fills and shows the panel with a sea zone.</summary>
@@ -81,49 +98,51 @@ public partial class InfoPanel : PanelContainer
         var player = session.GetCountry(session.Player);
         var harbours = zone.Definition.Coasts.Select(session.GetProvince).Where(province => province.Controller == session.Player)
             .Select(province => province.Definition.Name).ToArray();
-        var state = zone.IsClosed
-            ? "[color=#e0705f]Feindliche Schiffe sind hier stärker. Handel und Nachschub kommen nicht durch, Transporter werden angegriffen.[/color]"
-            : "Für deine Schiffe offen.";
-        var straits = zone.ClosedLinks.Count == 0
-            ? string.Empty
-            : $"\n[color=#e0b45f]Meerenge für dich gesperrt: {string.Join(", ", zone.ClosedLinks.Select(link => session.GetName(link)))}[/color]";
-        _text.Text = $"""
-            [font_size=22][b]{zone.Definition.Name}[/b][/font_size]
-            Seegebiet
+        _title.Show(zone.Definition.Name);
+        List<SheetLine> lines =
+        [
+            zone.IsClosed
+                ? new(LineKind.Text, "Feindliche Schiffe sind hier stärker. Handel und Nachschub kommen nicht durch, Transporter werden angegriffen.", Color: Sheet.Bad)
+                : new(LineKind.Text, "Für deine Schiffe offen.", Color: Sheet.Good),
+        ];
+        if (zone.ClosedLinks.Count > 0)
+        {
+            lines.Add(new(LineKind.Row, "Für dich gesperrt", string.Join(", ", zone.ClosedLinks.Select(link => session.GetName(link))), Sheet.Warning));
+        }
 
-            {state}{straits}
-
-            Eigene und verbündete Geschwader: {zone.FriendlySquadrons}
-            Feindliche Geschwader: {zone.HostileSquadrons}
-            Eigene Küsten: {(harbours.Length == 0 ? "keine" : string.Join(", ", harbours.Take(MostHarbours)))}{(harbours.Length > MostHarbours ? $" und {harbours.Length - MostHarbours} weitere" : string.Empty)}
-
-            Frei für Truppentransport: {player.FreeTransports} von {player.Transports} Divisionen
-            """;
+        lines.AddRange(
+        [
+            new(LineKind.Section, "Geschwader"),
+            new(LineKind.Row, "Eigene und verbündete", $"{zone.FriendlySquadrons}"),
+            new(LineKind.Row, "Feindliche", $"{zone.HostileSquadrons}", zone.HostileSquadrons > 0 ? Sheet.Bad : null),
+            new(LineKind.Section, "Küsten und Transport"),
+            new(LineKind.Row, "Eigene Küsten", harbours.Length == 0 ? "keine" : Texts.Names(harbours)),
+            new(LineKind.Row, "Freie Transporter", $"für {player.FreeTransports} von {player.Transports} Divisionen"),
+        ]);
+        _sheet.Show(lines);
         _country = null;
         ShowActions([]);
         Show();
-        ResetSize();
     }
 
-    private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) => province.Deposits.Count == 0
-        ? string.Empty
-        : "\nFörderung am Tag: " + string.Join(", ", province.Deposits.Select(deposit =>
+    private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) =>
+        string.Join(", ", province.Deposits.Select(deposit =>
             $"{deposit.Amount} {country.Economy.Goods.First(good => good.Definition.Id == deposit.Good).Definition.Name}"));
 
-    private static string DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
+    private static IEnumerable<SheetLine> DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
     {
         var id = country.Definition.Id;
-        return Line("Verbündet mit", treaty => treaty.Kind == TreatyKind.Alliance)
-            + Line("Garantiert", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.First == id)
-            + Line("Garantiert von", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.Second == id)
-            + Line("Nichtangriffspakt", treaty => treaty.Kind == TreatyKind.NonAggression);
-
-        string Line(string title, Func<Treaty, bool> filter)
+        return new (string Title, Func<Treaty, bool> Filter)[]
         {
-            var partners = country.Treaties.Where(filter).Select(treaty => name(treaty.First == id ? treaty.Second : treaty.First)
-                + (treaty.Until is { } until && until.HoursSinceStart - now.HoursSinceStart <= NoticeHours ? $" (bis {Texts.Date(until)})" : string.Empty)).ToArray();
-            return partners.Length == 0 ? string.Empty : $"\n{title}: {string.Join(", ", partners)}";
-        }
+            ("Verbündet mit", treaty => treaty.Kind == TreatyKind.Alliance),
+            ("Garantiert", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.First == id),
+            ("Garantiert von", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.Second == id),
+            ("Nichtangriffspakt", treaty => treaty.Kind == TreatyKind.NonAggression),
+        }.Select(entry => new SheetLine(LineKind.Row, entry.Title, Texts.Names(country.Treaties.Where(entry.Filter).Select(Describe))))
+            .Where(line => line.Value.Length > 0);
+
+        string Describe(Treaty treaty) => name(treaty.First == id ? treaty.Second : treaty.First)
+            + (treaty.Until is { } until && until.HoursSinceStart - now.HoursSinceStart <= NoticeHours ? $" (bis {Texts.Date(until)})" : string.Empty);
     }
 
     /// <summary>

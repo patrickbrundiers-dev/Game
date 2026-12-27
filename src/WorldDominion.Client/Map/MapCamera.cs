@@ -37,6 +37,13 @@ public partial class MapCamera : Camera2D
         ApplyLimits();
     }
 
+    /// <summary>Moves to a point in map coordinates and keeps the zoom.</summary>
+    public void MoveTo(Vector2 center)
+    {
+        Position = center;
+        ApplyLimits();
+    }
+
     /// <summary>Limits movement to this area.</summary>
     public void SetWorld(Rect2 world)
     {

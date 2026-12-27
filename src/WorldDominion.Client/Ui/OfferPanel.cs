@@ -7,6 +7,7 @@ namespace WorldDominion.Client.Ui;
 /// <summary>Shows proposals of other countries, one after the other, until the player has answered them.</summary>
 public partial class OfferPanel : PanelContainer
 {
+    private TitleBar _title = null!;
     private Label _text = null!;
     private DiplomaticOffer _offer;
 
@@ -15,9 +16,7 @@ public partial class OfferPanel : PanelContainer
 
     public override void _Ready()
     {
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 10);
-        AddChild(column);
+        (_title, var column) = TitleBar.AddTo(this, "Angebot");
         _text = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(332, 0) };
         column.AddChild(_text);
         var row = new HBoxContainer();
@@ -40,8 +39,8 @@ public partial class OfferPanel : PanelContainer
         _offer = offers[0];
         var more = offers.Length > 1 ? $"\nWeitere Angebote: {offers.Length - 1}" : string.Empty;
         var end = _offer.Until is { } until ? $" bis {Texts.Date(until)}" : string.Empty;
+        _title.Show("Angebot", session.GetCountry(_offer.From).Definition);
         _text.Text = $"{session.GetCountry(_offer.From).Definition.Name} bietet dir {Texts.Proposal(_offer.Kind)}{end}.\n"
             + $"Gültig bis {Texts.Date(_offer.Expires)}.{more}";
-        ResetSize();
     }
 }

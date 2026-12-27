@@ -1,11 +1,14 @@
 using Godot;
 using WorldDominion.Application;
+using WorldDominion.Application.Map;
+using WorldDominion.Client.Ui;
 using WorldDominion.Contracts;
 
 namespace WorldDominion.Client.Map;
 
 /// <summary>
-/// Shows all divisions as counters. Divisions that stand together or march together share one counter.
+/// Shows all divisions as counters. Divisions that stand together or march together share one counter, and so do
+/// divisions of a country on land whose counters would cover each other.
 /// Between two places the position is estimated from the hours left; the simulation knows only provinces and sea zones.
 /// </summary>
 public partial class UnitLayer : Control
@@ -13,25 +16,42 @@ public partial class UnitLayer : Control
     private const float SmallestZoom = 9f;
 
     /// <summary>From this zoom on, counters show names.</summary>
-    internal const float FullZoom = 62f;
+    internal const float FullZoom = 78f;
 
-    private static readonly Color AttackColor = new(0.78f, 0.16f, 0.12f, 0.85f);
+    private static readonly Color AttackColor = new("d23a22", 0.92f);
+    private static readonly Color AttackOutline = new("2a0a05", 0.85f);
+    private static readonly Color PathColor = new("ffe08a");
 
     private readonly List<Stack> _stacks = [];
+    private readonly List<Stack> _counters = [];
     private readonly List<BattleInfo> _battles = [];
     private GameSession? _session;
     private MapCamera? _camera;
     private IReadOnlyDictionary<PlaceId, Vector2> _anchors = new Dictionary<PlaceId, Vector2>();
-    private Dictionary<CountryId, Color> _colors = [];
+    private Dictionary<CountryId, Texture2D> _flags = [];
+    private HashSet<CountryId> _enemies = [];
+    private float _arrangedZoom;
+    private UnitCounter _art = null!;
+    private Font _font = null!;
+    private Texture2D[] _badges = [];
     private HashSet<DivisionId> _selected = [];
+
+    public override void _Ready()
+    {
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        _art = new UnitCounter();
+        _font = GD.Load<Font>("res://Ui/title_font.tres");
+        _badges = [Badge("good"), Badge("bad"), Badge("other")];
+
+        static Texture2D Badge(string name) => GD.Load<Texture2D>($"res://Art/units/battle_{name}.png");
+    }
 
     /// <summary>Shows the divisions of a session.</summary>
     public void ShowSession(GameSession session, MapCamera camera, IReadOnlyDictionary<PlaceId, Vector2> anchors)
     {
         _session = session;
         _anchors = anchors;
-        _colors = session.Countries.ToDictionary(
-            country => country.Id, country => new Color((uint)((country.ColorRgb << 8) | 0xFF)));
+        _flags = session.Countries.ToDictionary(country => country.Id, Flags.Load);
         if (_camera is null)
         {
             _camera = camera;
@@ -59,6 +79,8 @@ public partial class UnitLayer : Control
             .GroupBy(stack => stack.Divisions[0] is { Location: { IsSea: true } place, Path.Count: 0 } ? place : (PlaceId?)null)
             .SelectMany(group => group.OrderByDescending(stack => stack.Divisions[0].Owner == _session.Player).Select((stack, i) => stack with { Row = group.Key is null ? 0 : i }))
             .OrderBy(stack => stack.Divisions.Any(division => _selected.Contains(division.Id))));
+        _enemies = [.. _session.GetCountry(_session.Player).Enemies];
+        Arrange();
         _battles.Clear();
         _battles.AddRange(_session.Battles);
         QueueRedraw();
@@ -73,7 +95,7 @@ public partial class UnitLayer : Control
         }
 
         var size = IsFull ? UnitCounter.FullSize : UnitCounter.SmallSize;
-        var hit = _stacks.FindLast(stack => new Rect2(ScreenPosition(stack) - (size / 2), size).HasPoint(position));
+        var hit = _counters.FindLast(stack => new Rect2(ScreenPosition(stack) - (size / 2), size).HasPoint(position));
         return hit?.Divisions ?? [];
     }
 
@@ -92,6 +114,11 @@ public partial class UnitLayer : Control
             return;
         }
 
+        if (_arrangedZoom != _camera!.Zoom.X)
+        {
+            Arrange();
+        }
+
         foreach (var division in _stacks.SelectMany(stack => stack.Divisions)
             .Where(division => division.Path.Count > 0 && _selected.Contains(division.Id)))
         {
@@ -104,30 +131,60 @@ public partial class UnitLayer : Control
         }
 
         var screen = GetViewportRect().Grow(UnitCounter.FullSize.X);
-        foreach (var stack in _stacks)
+        foreach (var stack in _counters)
         {
             var position = ScreenPosition(stack);
             if (screen.HasPoint(position))
             {
-                UnitCounter.Draw(
-                    this,
-                    position,
-                    stack.Divisions,
-                    _colors[stack.Divisions[0].Owner],
-                    _selected.Contains(stack.Divisions[0].Id),
-                    IsFull);
+                var first = stack.Divisions[0];
+                var frame = _selected.Contains(first.Id) ? CounterFrame.Selected
+                    : _enemies.Contains(first.Owner) ? CounterFrame.Foe : CounterFrame.Own;
+                _art.Draw(this, position, stack.Divisions, _flags[first.Owner], frame, IsFull);
             }
         }
 
         foreach (var battle in _battles)
         {
-            var offset = IsFull ? new Vector2(0, -UnitCounter.FullSize.Y - 34) : new Vector2(0, -24);
+            var offset = CounterOffset - new Vector2(0, IsFull ? (UnitCounter.FullSize.Y / 2) + 28 : 32);
             var position = ToScreen(_anchors[battle.Place]) + offset;
             if (screen.HasPoint(position))
             {
                 DrawBattle(position, battle);
             }
         }
+    }
+
+    /// <summary>Joins counters on land that are too close at the current zoom. Moving the map changes nothing.</summary>
+    private void Arrange()
+    {
+        _arrangedZoom = _camera!.Zoom.X;
+        _counters.Clear();
+        if (!AreCountersVisible)
+        {
+            return;
+        }
+
+        // The player's own marching divisions stay apart when there is room to see where each one goes.
+        var joinable = _stacks.ToLookup(stack => stack.Divisions[0] is { Location.IsSea: false, IsFighting: false } first
+            && (first.Path.Count == 0 || !IsFull || first.Owner != _session!.Player));
+        Stack[] candidates = [.. joinable[true].OrderBy(stack => stack.Divisions[0].Path.Count > 0)
+            .ThenByDescending(stack => stack.Divisions.Count).ThenBy(stack => stack.Divisions[0].Id)];
+        var size = IsFull ? UnitCounter.FullSize + new Vector2(6, 18) : UnitCounter.SmallSize * 1.7f;
+        var groups = CounterClusters.Join(
+            [.. candidates.Select(stack =>
+            {
+                var position = MapPosition(stack.Divisions[0]) * _arrangedZoom;
+                return ((stack.Divisions[0].Owner, _selected.Contains(stack.Divisions[0].Id)), (double)position.X, (double)position.Y);
+            })],
+            size.X,
+            size.Y);
+        _counters.AddRange(groups.Select(group => new Stack([.. group.SelectMany(i => candidates[i].Divisions)], 0)));
+        _counters.AddRange(joinable[false]);
+
+        // Selected counters lie on top.
+        var ordered = _counters.OrderBy(stack => _selected.Contains(stack.Divisions[0].Id)).ToArray();
+        _counters.Clear();
+        _counters.AddRange(ordered);
     }
 
     private bool AreCountersVisible => _camera is not null && _camera.Zoom.X >= SmallestZoom;
@@ -154,13 +211,17 @@ public partial class UnitLayer : Control
 
     private void DrawPath(Vector2[] line)
     {
-        DrawPolyline(line, new Color(0, 0, 0, 0.5f), 6, true);
-        DrawPolyline(line, new Color("ffd24a"), 3, true);
+        DrawPolyline(line, new Color(0, 0, 0, 0.45f), 6, true);
+        for (var i = 0; i + 1 < line.Length; i++)
+        {
+            DrawDashedLine(line[i], line[i + 1], PathColor, 3, 11, true, true);
+        }
+
         var direction = (line[^1] - line[^2]).Normalized() * 12;
         var side = direction.Orthogonal() * 0.6f;
         if (direction != Vector2.Zero)
         {
-            DrawColoredPolygon([line[^1] + direction, line[^1] + side, line[^1] - side], new Color("ffd24a"));
+            DrawColoredPolygon([line[^1] + direction, line[^1] + side, line[^1] - side], PathColor);
         }
     }
 
@@ -181,37 +242,60 @@ public partial class UnitLayer : Control
             return;
         }
 
-        var tip = from + (along * 0.8f);
-        var direction = along.Normalized();
-        var side = direction.Orthogonal();
-        var neck = tip - (direction * 16);
-        DrawColoredPolygon([from + (side * 3), from - (side * 3), neck - (side * 5), neck + (side * 5)], AttackColor);
-        DrawColoredPolygon([neck + (side * 12), neck - (side * 12), tip], AttackColor);
+        // The arrow swings out to the side and gets broader towards its tip.
+        var tip = from + (along * 0.86f);
+        var bend = from.Lerp(tip, 0.5f) + (along.Orthogonal() * 0.16f);
+        var width = Mathf.Clamp(along.Length() * 0.11f, 5, 13);
+        var left = new List<Vector2>();
+        var right = new List<Vector2>();
+        const int Steps = 14;
+        for (var i = 0; i <= Steps; i++)
+        {
+            var share = i / (float)Steps * 0.8f;
+            var point = from.Lerp(bend, share).Lerp(bend.Lerp(tip, share), share);
+            var side = (bend.Lerp(tip, share) - from.Lerp(bend, share)).Normalized().Orthogonal();
+            var half = width * (0.45f + (0.55f * i / Steps));
+            left.Add(point + (side * half));
+            right.Add(point - (side * half));
+            if (i == Steps)
+            {
+                left.Add(point + (side * width * 2.1f));
+                right.Add(point - (side * width * 2.1f));
+            }
+        }
+
+        right.Reverse();
+        Vector2[] outline = [.. left, tip, .. right];
+        if (Geometry2D.TriangulatePolygon(outline).Length > 0)
+        {
+            DrawColoredPolygon(outline, AttackColor);
+        }
+
+        DrawPolyline([.. outline, outline[0]], AttackOutline, 2, true);
     }
 
     /// <summary>A round badge shows the chances of the attackers. It is green when the player's side is ahead, red when not.</summary>
     private void DrawBattle(Vector2 position, BattleInfo battle)
     {
-        const float Radius = 14;
+        const float Radius = 26;
         var player = _session!.Player;
         var chance = battle.Defender == player ? 100 - battle.AttackerSharePercent : battle.AttackerSharePercent;
-        var color = battle.Attacker != player && battle.Defender != player
-            ? new Color("8b8f8c")
-            : chance >= 50 ? new Color("4f8f45") : new Color("b03a30");
-        DrawCircle(position, Radius + 2, new Color("1a1f1e"));
-        DrawCircle(position, Radius, color);
-        DrawArc(position, Radius, 0, Mathf.Tau, 32, new Color("e6e4da"), 1.5f, true);
+        var badge = battle.Attacker != player && battle.Defender != player ? _badges[2] : chance >= 50 ? _badges[0] : _badges[1];
+        var scale = IsFull ? 1f : 0.72f;
+        DrawTextureRect(badge, new Rect2(position - (new Vector2(Radius, Radius) * scale), new Vector2(Radius, Radius) * 2 * scale), false);
         DrawString(
-            ThemeDB.FallbackFont, position + new Vector2(-Radius, 5), $"{chance}", HorizontalAlignment.Center, Radius * 2, 13, Colors.White);
+            _font, position + new Vector2(-Radius, 6), $"{chance}", HorizontalAlignment.Center, Radius * 2, IsFull ? 17 : 14, Colors.White);
     }
 
     private Vector2 ScreenPosition(Stack stack)
     {
-        // Counters stand above the name of the province.
-        var offset = IsFull ? new Vector2(0, -(UnitCounter.FullSize.Y / 2) - 12) : Vector2.Zero;
+        var offset = CounterOffset;
         offset.Y += stack.Row * (IsFull ? UnitCounter.FullSize.Y + 22 : UnitCounter.SmallSize.Y + 14);
         return (ToScreen(MapPosition(stack.Divisions[0])) + offset).Round();
     }
+
+    /// <summary>Counters stand above the name of the province, if it is shown.</summary>
+    private Vector2 CounterOffset => new(0, IsFull ? -(UnitCounter.FullSize.Y / 2) - 18 : _camera!.Zoom.X >= MapLabels.ProvinceZoom ? -26 : 0);
 
     private Vector2 MapPosition(DivisionInfo division)
     {

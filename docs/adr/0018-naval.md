@@ -1,6 +1,6 @@
 # 0018: Seegebiete, Flotten und Seetransport
 
-Status: Vorgeschlagen, 27.12.2026. Ersetzt aus [ADR 0017](0017-economy.md) die Flottenstärke je Land und die Regel zur Seeblockade.
+Status: Angenommen, 27.12.2026. Ersetzt aus [ADR 0017](0017-economy.md) die Flottenstärke je Land und die Regel zur Seeblockade.
 Ergänzt [ADR 0011](0011-commands-events-movement.md), [ADR 0013](0013-war-and-combat.md) und [ADR 0015](0015-army-groups-and-ai.md).
 
 ## Entscheidung

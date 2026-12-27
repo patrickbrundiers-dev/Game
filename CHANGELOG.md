@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Geländekarte mit Relief, Wäldern, Wüsten, Flüssen und Meerestiefe, Länderfarben kräftig an den Grenzen
+- Truppenmarken mit Metallrahmen, grauen Symbolen, 72 Flaggen und Balken, Zusammenfassen dicht stehender Marken
+- Hauptstädte, Ländernamen passend zur Größe des Gebiets
+- Oberfläche in dunklem Metall und Gold, Kopfleiste mit Vorräten, Übersichtskarte, Meldungen als Karten
+- Quellen und Lizenzen im Spielmenü
 - 39 Seegebiete, Meerengen und Kanäle, 58 Geschwader zu Beginn, Bau weiterer Geschwader
 - Truppentransport über See, Landungen, Seegefechte und Verluste durch feindliche Flotten
 - Handel und Versorgung über Seewege, die von echten Schiffen gesperrt werden

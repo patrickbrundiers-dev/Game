@@ -16,6 +16,8 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Bündnisse, Verträge, Frieden, Nähe zur Geschichte | [ADR 0016](adr/0016-diplomacy.md) |
 | Güter, Rohstoffe, Bevölkerung, Handel, Bau von Fabriken | [ADR 0017](adr/0017-economy.md) |
 | Seetransport, Meerengen, Flotten, Seeblockade | [ADR 0018](adr/0018-naval.md) |
+| Startdatum | 1. Februar 1933, kurz nach der Machtübernahme. Umsetzung in M8 |
+| Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
 ## Noch offen aus M2
@@ -30,7 +32,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
-- Flaggen von 1936: Verfassungsfeindliche Symbole kommen nicht ins Spiel, der Ersatz ist zu entscheiden.
+- Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen.
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
 
