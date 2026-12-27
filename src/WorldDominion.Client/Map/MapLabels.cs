@@ -141,7 +141,7 @@ public partial class MapLabels : Control
         }
 
         // Ships are shown at the centre of a sea, so its name stands above.
-        DrawNames(_seas, SeaFontSize, SeaNameColor, SeaOutline, _camera.Zoom.X >= UnitLayer.FullZoom ? -90 : -32, used);
+        DrawNames(_seas, SeaFontSize, SeaNameColor, SeaOutline, _camera.Zoom.X >= UnitLayer.FullZoom ? -98 : detailed ? -58 : -32, used);
     }
 
     private static LabelAnchor SeaAnchor(SeaZoneDefinition zone)
