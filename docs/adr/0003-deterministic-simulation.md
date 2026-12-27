@@ -1,6 +1,6 @@
 # 0003: Deterministische Simulation mit Stunden-Ticks
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M0)
 
 ## Kontext
 

@@ -1,26 +1,26 @@
 using Microsoft.Extensions.Logging;
 using WorldDominion.Contracts;
-using WorldDominion.Simulation;
 
 namespace WorldDominion.Application;
 
-/// <summary>What the presentation layer needs to know once the game has started.</summary>
-/// <param name="SchemaVersion">Version of the database schema in use.</param>
-/// <param name="CurrentTime">Current game time.</param>
-public sealed record StartupReport(int SchemaVersion, GameTime CurrentTime);
-
-/// <summary>Starts the game: prepares the database, then creates the simulation.</summary>
-public sealed partial class GameBootstrapper(IDatabaseInitializer database, ILogger<GameBootstrapper> logger)
+/// <summary>Starts the game: prepares the database, imports the scenario if needed, then creates the session.</summary>
+public sealed partial class GameBootstrapper(
+    IDatabaseInitializer database,
+    IWorldDataStore worldData,
+    ILogger<GameBootstrapper> logger)
 {
     /// <summary>Runs the startup sequence. Errors are logged and rethrown to the caller.</summary>
-    public StartupReport Start(CancellationToken cancellationToken = default)
+    /// <param name="scenario">The scenario file.</param>
+    /// <param name="cancellationToken">Stops the startup.</param>
+    public GameSession Start(Stream scenario, CancellationToken cancellationToken = default)
     {
         try
         {
             var schemaVersion = database.Initialize(cancellationToken);
-            var engine = new SimulationEngine(GameTime.Start, []);
-            LogStarted(schemaVersion, engine.CurrentTime);
-            return new StartupReport(schemaVersion, engine.CurrentTime);
+            var imported = worldData.ImportIfChanged(scenario, cancellationToken);
+            var session = new GameSession(schemaVersion, worldData.Load());
+            LogStarted(schemaVersion, session.ScenarioName, imported, session.CurrentTime);
+            return session;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
@@ -30,8 +30,8 @@ public sealed partial class GameBootstrapper(IDatabaseInitializer database, ILog
     }
 
     [LoggerMessage(EventId = 1000, Level = LogLevel.Information,
-        Message = "Game started. SchemaVersion={SchemaVersion} GameTime={GameTime}")]
-    private partial void LogStarted(int schemaVersion, GameTime gameTime);
+        Message = "Game started. SchemaVersion={SchemaVersion} Scenario={Scenario} Imported={Imported} GameTime={GameTime}")]
+    private partial void LogStarted(int schemaVersion, string scenario, bool imported, GameTime gameTime);
 
     [LoggerMessage(EventId = 1001, Level = LogLevel.Critical, Message = "Game start failed.")]
     private partial void LogStartFailed(Exception exception);

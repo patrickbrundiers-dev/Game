@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/WorldDominion.Benchmarks/WorldDominion.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/WorldDominion.Application/WorldDominion.Application.csproj" />
     <Project Path="src/WorldDominion.Client/WorldDominion.Client.csproj" />

@@ -1,0 +1,52 @@
+# Kartendaten
+
+Entscheidungen: [ADR 0008](adr/0008-map-data.md), [ADR 0009](adr/0009-map-geometry-and-rendering.md).
+Herkunft und Lizenz: [Daten und Lizenzen](DATA_AND_LICENSES.md).
+
+## Dateien
+
+| Datei | Rolle |
+| --- | --- |
+| `data/scenarios/world-1936.source.json` | Von Hand gepflegt: Länder und Zuordnung |
+| `src/WorldDominion.Client/scenarios/world-1936.json` | Erzeugt, wird mit dem Spiel ausgeliefert. Nicht von Hand ändern. |
+
+## Karte neu bauen
+
+1. Die beiden GeoJSON-Dateien von den Adressen in `source.url` und `lakes.url` laden. Der Bau prüft ihre SHA-256-Summen.
+2. Bauen, das dauert rund 80 Sekunden:
+
+```
+dotnet run -c Release --project src/WorldDominion.MapTools -- build-map data/scenarios/world-1936.source.json <gebiete.geojson> <seen.geojson> src/WorldDominion.Client/scenarios/world-1936.json
+dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/WorldDominion.Client/scenarios/world-1936.json
+```
+
+## Aufbau der Zuordnung
+
+| Abschnitt | Bedeutung |
+| --- | --- |
+| `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe |
+| `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1936 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
+| `overrides` | Fasst einzelne Gebiete (ISO 3166-2) oder Regionen zu einer Provinz zusammen und geht den Regeln vor |
+| `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
+| `names` | Deutsche Namen, die von der Quelle abweichen |
+| `exclude` | Nicht enthaltene Gebiete, etwa die Antarktis und einzelne Kleinstinseln |
+
+## Was der Bau prüft
+
+Unbekannte Länder, Gebiete ohne Regel, Einträge ohne Wirkung und falsche Prüfsummen brechen ab. Lücken unter 0,01 Quadratgrad
+werden geschlossen, Überlappungen aufgelöst. Danach muss die Karte eine gültige Flächendeckung sein: Nachbarn teilen exakt
+dieselben Punkte. Beim Lesen prüft das Spiel außerdem IDs, Verweise, Besitz und Koordinaten.
+
+## Bekannte Vereinfachungen
+
+Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenzwerk.
+
+- Provinzen folgen oft heutigen Verwaltungsgrenzen, zum Beispiel in Deutschland, Rumänien und der Tschechoslowakei.
+- Die selbst gezeichneten Schnittlinien sind wenige Punkte lang und daher auf einige Kilometer genau.
+- Nicht getrennt: Petseri und Abrene (heute Russland, damals Estland und Lettland), Spanisch-Marokko (bei Frankreich),
+  Zara (bei Jugoslawien) und Britisch-Kamerun.
+- Der Sandschak Alexandrette gehört 1936 noch zum französischen Mandat Syrien.
+- Kolonien, Mandate und Protektorate gehören der verwaltenden Macht. Eigene Statusformen gibt es noch nicht.
+- Vatikanstadt und Monaco fehlen, weil sie zu klein zum Anklicken sind.
+- Chinas Machtbereiche der Kriegsherren sind nicht dargestellt.
+- Zuordnung und Namen stammen aus Allgemeinwissen, eine Prüfung gegen historische Karten steht aus.

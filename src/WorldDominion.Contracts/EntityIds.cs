@@ -1,0 +1,73 @@
+namespace WorldDominion.Contracts;
+
+/// <summary>Stable ID of a country, for example <c>country.germany</c>. Independent of any display name.</summary>
+public readonly record struct CountryId : IComparable<CountryId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid country ID.</exception>
+    public CountryId(string value) => Value = EntityIdFormat.Validate(value, "country.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(CountryId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(CountryId left, CountryId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(CountryId left, CountryId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(CountryId left, CountryId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(CountryId left, CountryId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
+/// <summary>Stable ID of a province, for example <c>province.de-by</c>. Independent of owner and display name.</summary>
+public readonly record struct ProvinceId : IComparable<ProvinceId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid province ID.</exception>
+    public ProvinceId(string value) => Value = EntityIdFormat.Validate(value, "province.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(ProvinceId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(ProvinceId left, ProvinceId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(ProvinceId left, ProvinceId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(ProvinceId left, ProvinceId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(ProvinceId left, ProvinceId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
+internal static class EntityIdFormat
+{
+    public static string Validate(string value, string prefix)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var valid = value.Length > prefix.Length
+            && value.StartsWith(prefix, StringComparison.Ordinal)
+            && value.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c is '.' or '-');
+        return valid
+            ? value
+            : throw new ArgumentException($"'{value}' is not a valid ID of the form '{prefix}name'.", nameof(value));
+    }
+}

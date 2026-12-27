@@ -21,27 +21,17 @@ entstehen dort, wo sie zum ersten Mal gebraucht werden. So wird kein Modell auf 
 6. Godot-Startbild
 7. CI mit Windows-Export
 
-## M1: Europakarte 1936
+## M1: Weltkarte 1936, Europa im Detail
 
-1. Kartenquelle und Lizenz festlegen, siehe unten
+1. Kartenquelle und Lizenz festlegen: [ADR 0008](adr/0008-map-data.md)
 2. ID-Typen, Länder- und Provinzmodell, Weltzustand
-3. MapTools: Kartendaten prüfen, vereinfachen und in die Stammdatenbank importieren
-4. Räumlicher Index für die Auswahl per Mausklick
-5. Darstellung, Zoom, Verschieben, Auswahl, Länderinformationen
-6. Benchmarks mit realistischer Provinzzahl, Zielwert vorab festlegen
+3. MapTools: Gebiete zuordnen, teilen, bereinigen, vereinfachen und prüfen, siehe [Kartendaten](map-data.md)
+4. Import in SQLite
+5. Räumlicher Index für die Auswahl per Mausklick
+6. Darstellung, Zoom, Verschieben, Auswahl, Länderinformationen
+7. Benchmarks mit realistischer Provinzzahl
 
-Annahme: Die fünf genannten Länder werden spielbar, die übrigen Länder Europas erscheinen als neutrale Gebiete.
-
-### Kartendaten
-
-| Quelle | Lizenz | Einschätzung |
-| --- | --- | --- |
-| [Natural Earth](https://www.naturalearthdata.com/about/) | Gemeinfrei | Geeignet für Küsten, Flüsse und heutige Verwaltungsgrenzen. Enthält keine Grenzen von 1936. |
-| [historical-basemaps](https://github.com/aourednik/historical-basemaps) | GPL-3.0 | Nicht ohne rechtliche Prüfung verwenden. |
-| CShapes 2.0 | Noch nicht geprüft | Historische Staatsgrenzen ab 1886. Lizenz vor jeder Nutzung klären. |
-
-Empfehlung: Natural Earth als Grundlage und die Grenzen von 1936 selbst aus historischen Quellen nachzeichnen.
-Das ist der größte Einzelaufwand in M1.
+Die fünf Länder des Prototyps sind als spielbar markiert. Alle übrigen Länder sind vollständig im Datenmodell.
 
 ## M2: Zeit, Bewegung, Spielstand
 

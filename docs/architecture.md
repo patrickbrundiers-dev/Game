@@ -41,7 +41,9 @@ Der Client greift bewusst nicht direkt auf die Simulation zu.
 
 ```
 .github/workflows/   CI
+benchmarks/          Leistungsmessungen
 build/               Skripte für Build und CI
+data/scenarios/      Von Hand gepflegte Zuordnung der Karte
 docs/                Dokumentation, docs/adr/ enthält die Entscheidungen
 src/                 Die sechs Module
 tests/               Je Modul ein Testprojekt, dazu Architektur- und Integrationstests
@@ -51,23 +53,31 @@ WorldDominion.slnx   Solution für die tägliche Arbeit
 `src/WorldDominion.Client/WorldDominion.Client.sln` gibt es nur, weil Godot 4.8 beim Export eine klassische `.sln`
 neben dem Projekt verlangt.
 
-## Öffentliche Schnittstellen in M0
+## Öffentliche Schnittstellen
 
 | Schnittstelle | Modul | Zweck |
 | --- | --- | --- |
 | `GameTime` | Contracts | Spielzeit als ganze Stunden seit 01.01.1936 |
+| `CountryId`, `ProvinceId` | Contracts | Stabile IDs, je Art ein eigener Typ |
+| `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Besitz, Geometrie, Seen |
+| `CountryInfo`, `ProvinceInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
 | `ISimulationSystem` | Simulation | Eine Gruppe von Spielregeln, pro Tick einmal aufgerufen |
 | `SimulationEngine` | Simulation | Führt Ticks in fester Reihenfolge aus, abbrechbar und begrenzt |
-| `IDatabaseInitializer` | Application | Datenbank anlegen oder aktualisieren |
-| `GameBootstrapper` | Application | Startablauf, liefert `StartupReport` |
-| `SqliteDatabaseInitializer`, `Migration` | Infrastructure | Umsetzung mit SQLite |
-| `MapToolsCli` | MapTools | Befehl `init-db <pfad>` |
+| `WorldState` | Simulation | Zustand der Welt, fest sortiert |
+| `IDatabaseInitializer`, `IWorldDataStore` | Application | Datenbank vorbereiten, Szenario übernehmen und laden |
+| `GameBootstrapper`, `GameSession` | Application | Startablauf und laufendes Spiel; einziger Zugang des Clients zu Spieldaten |
+| `MapProjection`, `ProvinceLocator`, `BorderBuilder`, `LabelPlacer` | Application | Projektion, Provinz an einer Position, Grenzen, Platz für Namen |
+| `SqliteDatabaseInitializer`, `SqliteWorldDataStore` | Infrastructure | Umsetzung mit SQLite |
+| `WorldDataFile` | Infrastructure | Szenariodatei lesen, prüfen und schreiben |
+| `MapToolsCli` | MapTools | Befehle `init-db`, `build-map`, `validate-map` |
 
 ## Startablauf
 
 1. `Main` (Client) baut Logging, Datenbank und `GameBootstrapper` zusammen.
-2. `GameBootstrapper` lässt die Datenbank anlegen oder aktualisieren und erzeugt die Simulation.
-3. `Main` zeigt den `StartupReport` an. Fehler werden geloggt und dem Spieler angezeigt.
+2. `GameBootstrapper` aktualisiert die Datenbank, übernimmt ein geändertes Szenario, lädt es und erzeugt die `GameSession`.
+3. `MapView` und `MapLabels` zeichnen die Karte aus der `GameSession`.
+4. Ein Klick wird in eine Position umgerechnet, `GameSession` nennt die Provinz, `InfoPanel` zeigt die Daten.
+   Fehler beim Start werden geloggt und dem Spieler angezeigt.
 
 ## Logging
 

@@ -1,6 +1,6 @@
 # Architekturentscheidungen
 
-Alle ADRs aus M0 haben den Status „Vorgeschlagen“. Mit der Freigabe von M0 gelten sie als angenommen.
+Die ADRs 0001 bis 0007 gelten seit der Freigabe von M0. 0008 bis 0010 werden mit der Freigabe von M1 angenommen.
 Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 
 | Nr. | Entscheidung |
@@ -12,3 +12,6 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0005](0005-stable-ids.md) | Stabile, sprechende IDs |
 | [0006](0006-testing-and-ci.md) | xUnit v3 und Windows-Nachweis in der CI |
 | [0007](0007-branching.md) | Branch-Modell |
+| [0008](0008-map-data.md) | Kartendaten aus Natural Earth mit eigener Zuordnung für 1936 |
+| [0009](0009-map-geometry-and-rendering.md) | Koordinaten, Projektion und Darstellung der Karte |
+| [0010](0010-scenario-storage.md) | Szenario als JSON-Datei, zur Laufzeit in SQLite |

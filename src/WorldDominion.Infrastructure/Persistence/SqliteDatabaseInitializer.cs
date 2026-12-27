@@ -54,15 +54,7 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
         cancellationToken.ThrowIfCancellationRequested();
         Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
 
-        // Pooling is off so that the file is released as soon as the connection closes.
-        var connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = _databasePath,
-            ForeignKeys = true,
-            Pooling = false,
-        }.ToString();
-        using var connection = new SqliteConnection(connectionString);
-        connection.Open();
+        using var connection = SqliteConnections.Open(_databasePath);
 
         // One write transaction covers the checks and all migrations: either everything applies or nothing.
         using var transaction = connection.BeginTransaction();

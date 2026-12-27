@@ -4,6 +4,8 @@
     <Using Include="WorldDominion.Testing" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\WorldDominion.Contracts\WorldDominion.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Infrastructure\WorldDominion.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\WorldDominion.MapTools\WorldDominion.MapTools.csproj" />
   </ItemGroup>
 </Project>

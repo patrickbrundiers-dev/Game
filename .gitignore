@@ -16,3 +16,4 @@ artifacts/
 *.db-journal
 *.db-wal
 *.db-shm
+BenchmarkDotNet.Artifacts/
