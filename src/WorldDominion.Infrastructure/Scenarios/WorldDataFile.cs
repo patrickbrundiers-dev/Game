@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 6;
+    public const int FormatVersion = 7;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -39,7 +39,24 @@ public static class WorldDataFile
         IReadOnlyList<UnitTypeModel> UnitTypes,
         IReadOnlyList<DivisionModel> Divisions,
         IReadOnlyList<TreatyModel> Treaties,
-        IReadOnlyList<GoalModel> Goals);
+        IReadOnlyList<GoalModel> Goals,
+        IReadOnlyList<TechnologyModel> Technologies);
+
+    private sealed record TechnologyModel(
+        string Id,
+        string Name,
+        string Text,
+        ResearchBranch Branch,
+        int Year,
+        int Cost,
+        IReadOnlyList<string> Requires,
+        IReadOnlyList<EffectModel> Effects,
+        IReadOnlyList<OriginModel> Origins,
+        bool National);
+
+    private sealed record OriginModel(string Country, int Year);
+
+    private sealed record EffectModel(ResearchEffectKind Kind, UnitClass? Units, int Percent);
 
     private sealed record CountryModel(
         string Id,
@@ -52,6 +69,8 @@ public static class WorldDataFile
         string CapitalProvince,
         int Aggression,
         string ExpansionFrom,
+        int KnownUntil,
+        IReadOnlyList<ResearchBranch> Strengths,
         EconomyMode Economy);
 
     private sealed record ProvinceModel(
@@ -76,7 +95,10 @@ public static class WorldDataFile
         string DivisionShortName,
         int Soldiers,
         IReadOnlyDictionary<string, int> Equipment,
-        IReadOnlyDictionary<string, int> DailyNeeds);
+        IReadOnlyDictionary<string, int> DailyNeeds,
+        int Protection,
+        string? Requires,
+        string? Successor);
 
     private sealed record SeaModel(
         string Id,
@@ -174,7 +196,10 @@ public static class WorldDataFile
                 type.DivisionShortName,
                 type.Soldiers,
                 ToModel(type.Equipment),
-                ToModel(type.DailyNeeds))));
+                ToModel(type.DailyNeeds),
+                type.Protection,
+                type.Requires?.Value,
+                type.Successor?.Value)));
         writer.WriteLine(",");
         WriteList(writer, "divisions", world.Divisions.OrderBy(division => division.Id)
             .Select(division => new DivisionModel(
@@ -194,6 +219,18 @@ public static class WorldDataFile
         writer.WriteLine(",");
         WriteList(writer, "goals", world.Goals.Select(goal => new GoalModel(
             goal.Country.Value, goal.Target.Value, FormatDate(goal.From))));
+        writer.WriteLine(",");
+        WriteList(writer, "technologies", world.Technologies.Select(technology => new TechnologyModel(
+            technology.Id.Value,
+            technology.Name,
+            technology.Text,
+            technology.Branch,
+            technology.Year,
+            technology.Cost,
+            [.. technology.Requires.Select(required => required.Value)],
+            [.. technology.Effects.Select(effect => new EffectModel(effect.Kind, effect.Units, effect.Percent))],
+            [.. technology.Origins.Select(origin => new OriginModel(origin.Country.Value, origin.Year))],
+            technology.IsNational)));
         writer.WriteLine();
         writer.WriteLine("}");
     }
@@ -246,7 +283,10 @@ public static class WorldDataFile
                 type.DivisionShortName,
                 type.Soldiers,
                 ToAmounts(type.Equipment),
-                ToAmounts(type.DailyNeeds)))
+                ToAmounts(type.DailyNeeds),
+                type.Protection,
+                type.Requires is { } requires ? new TechnologyId(requires) : null,
+                type.Successor is { } successor ? new UnitTypeId(successor) : null))
             .OrderBy(type => type.Id)],
         [.. file.Divisions.Select(division => new DivisionDefinition(
                 new(division.Id),
@@ -262,7 +302,18 @@ public static class WorldDataFile
             new(treaty.Second),
             ParseDate(treaty.From),
             treaty.Until is null ? null : ParseDate(treaty.Until)))],
-        [.. file.Goals.Select(goal => new WarGoal(new(goal.Country), new(goal.Target), ParseDate(goal.From)))]);
+        [.. file.Goals.Select(goal => new WarGoal(new(goal.Country), new(goal.Target), ParseDate(goal.From)))],
+        [.. file.Technologies.Select(technology => new TechnologyDefinition(
+            new(technology.Id),
+            technology.Name,
+            technology.Text,
+            technology.Branch,
+            technology.Year,
+            technology.Cost,
+            [.. technology.Requires.Select(required => new TechnologyId(required))],
+            [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
+            [.. technology.Origins.Select(origin => new TechnologyOrigin(new(origin.Country), origin.Year))],
+            technology.National))]);
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
         new(country.Id),
@@ -276,6 +327,7 @@ public static class WorldDataFile
         country.Playable,
         new(country.CapitalProvince),
         new AiProfile(country.Aggression, ParseDate(country.ExpansionFrom)),
+        new ResearchProfile(country.KnownUntil, country.Strengths),
         country.Economy);
 
     private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
@@ -295,6 +347,8 @@ public static class WorldDataFile
         country.CapitalProvince.Value,
         country.Ai.Aggression,
         FormatDate(country.Ai.ExpansionFrom),
+        country.Research.KnownUntil,
+        country.Research.Strengths,
         country.Economy);
 
     private static ProvinceModel ToModel(

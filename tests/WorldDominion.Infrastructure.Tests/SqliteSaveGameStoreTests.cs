@@ -30,11 +30,11 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         new(5),
         [
             new(
-                TestWorld.Blue, 2, EconomyMode.War, new(700), 30, 5_000_000_000, 6_000_000_000, true,
+                TestWorld.Blue, 2, EconomyMode.War, new(700), 30, 5_000_000_000, 6_000_000_000, true, 25, 7_000_000_000,
                 [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)],
                 [new(TestWorld.A, 12), new(TestWorld.B, 0)],
                 [new(TestWorld.Coal, 7_000_000_000, 17, false, true), new(TestWorld.Iron, 0, 0, true, false)]),
-            new(TestWorld.Red, 1, EconomyMode.Peace, null, 50, 0, 0, false, [], [], []),
+            new(TestWorld.Red, 1, EconomyMode.Peace, null, 50, 0, 0, false, 0, 0, [], [], []),
         ],
         [
             new(TreatyKind.Alliance, new("country.a"), new("country.b"), null),
@@ -45,7 +45,11 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(OfferKind.NonAggression, new("country.a"), new("country.c"), new(1300), new(9999)),
             new(OfferKind.ConquestPeace, new("country.c"), new("country.a"), new(1300), null),
         ],
-        [new(TestWorld.A, 9), new(TestWorld.B, 0)]);
+        [new(TestWorld.A, 9), new(TestWorld.B, 0)],
+        [
+            new(TestWorld.Blue, false, [TestWorld.Steam], [new(TestWorld.Optics, 5_000_000_000)], [TestWorld.Optics, TestWorld.Laser]),
+            new(TestWorld.Red, true, [], [], []),
+        ]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -223,6 +227,33 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Equal(["1936-01-04 00:00", null], game.Treaties.Select(treaty => treaty.Until?.ToString()));
         Assert.Equal("1936-01-05 00:00 1936-01-06 00:00", $"{game.Offers[0].Expires} {game.Offers[0].Until}");
         Assert.Equal([null, "1936-01-02 00:00"], game.Economies.Select(economy => economy.ModeSince?.ToString()));
+    }
+
+    [Fact]
+    public void Games_from_before_research_have_none_and_modernise_as_usual()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [.. Migration.LoadEmbeddedForSaves().Take(6)],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, 'scenario.test', 48, 'country.red', 1);
+                INSERT INTO economy VALUES ('country.red', 7, 'War', 24, 50, 0, 0, 0);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.Empty(game.Research);
+        var economy = Assert.Single(game.Economies);
+        Assert.Equal((7, 15, 0), (economy.FormedDivisions, economy.ModernisationPercent, economy.ModernisationWork));
     }
 
     [Fact]

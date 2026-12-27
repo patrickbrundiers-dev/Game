@@ -64,6 +64,7 @@ public static class WorldDataValidator
         CheckGoods(world, problems);
         CheckDivisions(world, owners, problems);
         CheckTreaties(world, countries, problems);
+        CheckTechnologies(world, countries, problems);
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
@@ -199,6 +200,76 @@ public static class WorldDataValidator
                     || (isMutual && (other.Second, other.First) == (treaty.First, treaty.Second)))))
             {
                 problems.Add($"{treaty} exists twice at the same time.");
+            }
+        }
+    }
+
+    private static void CheckTechnologies(WorldData world, HashSet<CountryId> countries, List<string> problems)
+    {
+        Unique(world.Technologies.Select(technology => technology.Id), "technology", problems);
+        var (known, year) = (new HashSet<TechnologyId>(), int.MinValue);
+        var national = new Dictionary<TechnologyId, HashSet<CountryId>>();
+        foreach (var technology in world.Technologies)
+        {
+            if (technology.Year < year || technology.Year is < 1 or > 9999)
+            {
+                problems.Add($"{technology.Id} is not in the order of the years.");
+            }
+
+            if (technology.Cost <= 0)
+            {
+                problems.Add($"{technology.Id} needs a positive cost.");
+            }
+
+            problems.AddRange(technology.Requires.Where(required => !known.Contains(required))
+                .Select(required => $"{technology.Id} requires {required}, which does not come before it."));
+            problems.AddRange(technology.Effects
+                .Where(effect => effect.Percent <= 0 || (effect.Units is not null && effect.Kind > ResearchEffectKind.Speed))
+                .Select(effect => $"{technology.Id} cannot have the effect {effect}."));
+
+            // Whoever can research a technology must be able to research everything that leads to it.
+            var origins = Unique(technology.Origins.Select(origin => origin.Country), $"origin of {technology.Id}:", problems);
+            problems.AddRange(technology.Origins
+                .Where(origin => !countries.Contains(origin.Country) || origin.Year < 1 || origin.Year > technology.Year)
+                .Select(origin => $"{technology.Id} cannot come from {origin.Country} in {origin.Year}."));
+            problems.AddRange(technology.Requires
+                .Where(required => national.TryGetValue(required, out var owners) && !(technology.IsNational && origins.IsSubsetOf(owners)))
+                .Select(required => $"{technology.Id} requires {required}, which is closed to some countries."));
+            if (technology.IsNational)
+            {
+                national[technology.Id] = origins;
+                if (origins.Count == 0)
+                {
+                    problems.Add($"{technology.Id} is national but comes from no country.");
+                }
+            }
+
+            known.Add(technology.Id);
+            year = technology.Year;
+        }
+
+        var types = world.UnitTypes.DistinctBy(type => type.Id).ToDictionary(type => type.Id);
+        foreach (var type in world.UnitTypes)
+        {
+            if (type.Requires is { } required && !known.Contains(required))
+            {
+                problems.Add($"{type.Id} requires unknown technology {required}.");
+            }
+
+            if (type.Protection <= 0)
+            {
+                problems.Add($"{type.Id} needs a positive protection.");
+            }
+
+            // Following the successors has to come to an end.
+            var seen = new HashSet<UnitTypeId> { type.Id };
+            for (var next = type.Successor; next is { } id; next = types[id].Successor)
+            {
+                if (!types.TryGetValue(id, out var successor) || successor.IsNaval != type.IsNaval || !seen.Add(id))
+                {
+                    problems.Add($"{type.Id} cannot be replaced by {id}.");
+                    break;
+                }
             }
         }
     }

@@ -26,12 +26,13 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":6", "\"formatVersion\":5")]
+    [InlineData("\"formatVersion\":7", "\"formatVersion\":6")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
     [InlineData("#ff0000", "red")]
     [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
+    [InlineData("\"branch\":\"weapons\"", "\"branch\":\"magic\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
     [InlineData("\"from\":\"1933-02-01\"", "\"from\":\"1.2.1933\"")]
     [InlineData("\"polygons\":[[[", "\"polygons\":[[[1,")]
@@ -102,6 +103,57 @@ public class WorldDataFileTests
         Assert.Contains("province.a has no geometry", message, StringComparison.Ordinal);
         Assert.Contains("Geometry for unknown province province.y", message, StringComparison.Ordinal);
         Assert.Contains("province.y has an empty or degenerate shape", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Mistakes_in_the_technology_tree_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var steam = world.Technologies[0];
+        var broken = world with
+        {
+            Technologies =
+            [
+                steam with { Requires = [TestWorld.Laser] },
+                world.Technologies[1] with { Cost = 0, Effects = [new(ResearchEffectKind.Industry, UnitClass.Armor, 10)] },
+                steam,
+            ],
+            UnitTypes = [.. world.UnitTypes.Select(type => type.Id == TestWorld.Beam
+                ? type with { Protection = 0, Successor = TestWorld.Foot }
+                : type)],
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("tech.steam requires tech.laser, which does not come before it", message, StringComparison.Ordinal);
+        Assert.Contains("tech.optics needs a positive cost", message, StringComparison.Ordinal);
+        Assert.Contains("tech.optics cannot have the effect", message, StringComparison.Ordinal);
+        Assert.Contains("tech.steam is not in the order of the years", message, StringComparison.Ordinal);
+        Assert.Contains("unit.beam requires unknown technology tech.laser", message, StringComparison.Ordinal);
+        Assert.Contains("unit.beam needs a positive protection", message, StringComparison.Ordinal);
+        Assert.Contains("unit.foot cannot be replaced by unit.foot", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void National_technologies_need_countries_and_nobody_may_get_stuck()
+    {
+        var world = TestWorld.Create();
+        var broken = world with
+        {
+            Technologies =
+            [
+                world.Technologies[0] with { IsNational = true },
+                world.Technologies[1] with { Origins = [new(new("country.x"), 1930), new(TestWorld.Red, 1934)] },
+                world.Technologies[2] with { Requires = [] },
+            ],
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("tech.steam is national but comes from no country", message, StringComparison.Ordinal);
+        Assert.Contains("tech.optics cannot come from country.x in 1930", message, StringComparison.Ordinal);
+        Assert.Contains("tech.optics cannot come from country.red in 1934", message, StringComparison.Ordinal);
+        Assert.Contains("tech.optics requires tech.steam, which is closed to some countries", message, StringComparison.Ordinal);
     }
 
     private static byte[] Write(WorldData world)
