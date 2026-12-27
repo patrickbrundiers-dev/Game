@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -18,7 +18,7 @@ Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [
 | `province` | `id`, `name`, `area_km2`, `industry`, `population` | Provinzen |
 | `province_ownership` | `province_id`, `valid_from_hour`, `country_id` | Besitzer ab einer Spielstunde |
 | `province_geometry` | `province_id`, `polygons` | Form der Provinz als Binärblock |
-| `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name`, `soldiers`, `protection`, `technology_id`, `successor_id` | Arten von Divisionen |
+| `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name`, `soldiers`, `protection`, `technology_id`, `successor_id`, `range_km` | Arten von Divisionen |
 | `good` | `position`, `id`, `name`, `price`, `work` | Rohstoffe und hergestellte Güter |
 | `good_amount` | `purpose`, `owner_id`, `good_id`, `amount` | Alle Mengen: Vorprodukte, Förderung, Ausrüstung, Tagesbedarf und Material einer Fabrik |
 | `division_start` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `place_id` | Aufstellung zu Beginn, in einer Provinz oder auf See |
@@ -52,6 +52,7 @@ Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [
 | 8 | `0008_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden um 25.536 verschoben, die Daten bleiben gleich. |
 | 9 | `0009_research` | Technologien mit Voraussetzungen, Wirkungen und Ursprungsländern, starke Zweige, Schutz und Nachfolger der Truppentypen. Das Szenario wird neu importiert. |
 | 10 | `0010_world_order` | Beginn der eigenen Ziele und Zahl der Großmächte. Das Szenario wird neu importiert. |
+| 11 | `0011_air_forces` | Reichweite der Flugzeuge. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -60,9 +61,9 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 
 | Tabelle | Spalten | Zweck |
 | --- | --- | --- |
-| `game` | `scenario_id`, `hour`, `player_id`, `next_division_id`, `next_army_group_id`, `lacks_fleets` | Genau eine Zeile |
+| `game` | `scenario_id`, `hour`, `player_id`, `next_division_id`, `next_army_group_id`, `lacks_fleets`, `lacks_air_forces` | Genau eine Zeile |
 | `province_owner` | `province_id`, `country_id`, `controller_id` | Besitzer und Land, das die Provinz hält |
-| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `place_id`, `stage_hours_left`, `strength`, `organisation`, `is_retreating`, `army_group_id` | Alle Divisionen |
+| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `place_id`, `stage_hours_left`, `strength`, `organisation`, `is_retreating`, `army_group_id`, `mission` | Alle Divisionen |
 | `division_path` | `division_id`, `step`, `place_id` | Noch zu erreichende Provinzen und Seegebiete |
 | `war` | `first_country_id`, `second_country_id`, `since_hour` | Laufende Kriege mit Beginn |
 | `treaty` | `first_country_id`, `second_country_id`, `kind`, `until_hour` | Geltende Verträge |
@@ -77,6 +78,7 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `research_known` | `country_id`, `technology_id` | Bekannte Technologien |
 | `research_progress` | `country_id`, `technology_id`, `points` | Begonnene Technologien |
 | `memory` | `holder_id`, `about_id`, `kind`, `since_hour` | Woran sich Länder erinnern |
+| `province_damage` | `province_id`, `permille` | Durch Bomben ausgefallener Teil der Fabriken in Tausendsteln |
 | `unrest` | `country_id`, `points` | Unruhe in besetzten Ländern, 0 bis 1000 |
 | `research_queue` | `country_id`, `position`, `technology_id` | Liste der Forscher |
 
@@ -90,3 +92,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 6 | `0006_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden verschoben, die Daten bleiben gleich. |
 | 7 | `0007_research` | Forschung und Modernisierung. Ältere Spiele bekommen beim Laden das zu ihrem Datum übliche Wissen. |
 | 8 | `0008_relations` | Erinnerungen der Länder und Unruhe. In älteren Spielen beginnen beide leer. |
+| 9 | `0009_air_forces` | Aufgaben der Geschwader und Schäden an Fabriken. Ältere Spiele bekommen beim Laden Flugzeuge und das übliche Wissen darüber. |
