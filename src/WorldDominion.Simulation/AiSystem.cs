@@ -245,6 +245,7 @@ internal sealed class AiSystem(
     {
         var victim = Fronts.FindNeighboursOfMainland(state, country)
             .Where(other => !state.IsAtWar(country.Id, other) && !state.Relations.IsBound(country.Id, other))
+            .Where(other => !strategy.HasFoughtRecently(country.Id, other))
             .Where(other => SideAgainst(country.Id, other) * 100
                 >= SideOf(other, country.Id) * (CautiousAdvantage - country.Ai.Aggression))
             .Select(other => (Country: other, economy.GetBudget(other).Industry))

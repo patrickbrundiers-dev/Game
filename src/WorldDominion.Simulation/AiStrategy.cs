@@ -27,8 +27,13 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     private const int MostAllies = 4;
     private const int AllianceDays = 10 * 365;
 
-    /// <summary>After a war a country begins no other one for so many years.</summary>
+    /// <summary>After a war a country begins no other one for so many years. Some countries wait longer than others,
+    /// so that the same coalitions do not fight at regular intervals.</summary>
     private const int RestYears = 8;
+    private const int RestVariety = 6;
+
+    /// <summary>Nobody fights the same enemy again for so many years, unless it is about the homeland.</summary>
+    private const int SameEnemyYears = 20;
 
     /// <summary>Advantage in percent that a country wants which neither likes nor dislikes the other one.
     /// Every point of dislike lowers it by one, and every second point of aggression as well.</summary>
@@ -85,7 +90,16 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     public bool WantsAlliance(CountryId country, CountryId partner) => IsActive && WantsAlliance(Board, country, partner);
 
     /// <summary>Whether a country has had enough of war for the time being.</summary>
-    public bool IsTired(CountryId country) => IsActive && state.Memories.IsTiredOfWar(country, state.Now, RestYears);
+    public bool IsTired(CountryId country) => IsActive && state.Memories.IsTiredOfWar(country, state.Now, RestYearsOf(country));
+
+    /// <summary>Whether the last war between two countries is so recent that the first one does not attack the other one again.</summary>
+    public bool HasFoughtRecently(CountryId country, CountryId target) => IsActive && state.Memories.HaveFought(
+        state.World.IndexOf(country),
+        state.World.IndexOf(target),
+        state.Now,
+        Board.HoldsHomeland(target, country) ? RestYearsOf(country) : SameEnemyYears);
+
+    private int RestYearsOf(CountryId country) => RestYears + (state.World.IndexOf(country) % RestVariety);
 
     private bool WantsAlliance(RelationBoard board, CountryId country, CountryId partner) =>
         board.GetPoints(country, partner) >= 0
@@ -133,9 +147,12 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
                 && IsOpponent(board, country.Id, other))
             .OrderBy(other => board.GetPoints(country.Id, other)).ThenBy(other => other))
         {
-            // Whoever has just made peace with the target leaves it to its allies.
-            var isJoining = allies.Any(ally => state.IsAtWar(ally, target))
-                && !state.Memories.HaveFought(state.World.IndexOf(country.Id), state.World.IndexOf(target), state.Now, RestYears);
+            if (HasFoughtRecently(country.Id, target))
+            {
+                continue;
+            }
+
+            var isJoining = allies.Any(ally => state.IsAtWar(ally, target));
             if ((isTired && !isJoining) || !CanReach(country.Id, target, borders))
             {
                 continue;

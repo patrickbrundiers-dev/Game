@@ -124,6 +124,43 @@ public class WorldOrderTests
     }
 
     [Theory]
+    [InlineData(15, false)]
+    [InlineData(21, true)]
+    public void Rivals_do_not_fight_each_other_again_for_twenty_years(int yearsSince, bool attacks)
+    {
+        var data = Create("RBG", [.. Enumerable.Repeat((Foot, 1), 8)], By(5, 5, 0)) with { Order = new WorldOrder(GameTime.Start, 2) };
+        var game = new GameSimulation(data, new GameSimulation(data, Green).CreateSnapshot() with
+        {
+            Time = new GameTime(yearsSince * Year),
+            Memories = [new Memory(Blue, Red, MemoryKind.Fought, GameTime.Start)],
+        });
+
+        Run(game, 4 * Month);
+
+        Assert.Equal(attacks, game.TakeEvents().Any(happened => happened
+            is WarDeclared { Attacker.Value: "country.b", Defender.Value: "country.r", Reason: RelationReasonKind.Rival }));
+    }
+
+    [Theory]
+    [InlineData(15, false)]
+    [InlineData(21, true)]
+    public void Aggressive_countries_leave_an_old_victim_alone_for_twenty_years(int yearsSince, bool attacks)
+    {
+        // Nobody is hated here. Only the aggression of Blue leads to a war.
+        var data = Create("RBG", [(Foot, 1), (Foot, 1), (Foot, 2), (Foot, 2), (Foot, 2)]) with { Order = new WorldOrder(GameTime.Start, 0) };
+        data = data with { Countries = [.. data.Countries.Select(country => country with { Ai = new(country.Id == Blue ? 80 : 0, GameTime.Start) })] };
+        var game = new GameSimulation(data, new GameSimulation(data, Green).CreateSnapshot() with
+        {
+            Time = new GameTime(yearsSince * Year),
+            Memories = [new Memory(Blue, Red, MemoryKind.Fought, GameTime.Start)],
+        });
+
+        Run(game, 4 * Month);
+
+        Assert.Equal(attacks, game.TakeEvents().Any(happened => happened is WarDeclared { Attacker.Value: "country.b", Defender.Value: "country.r" }));
+    }
+
+    [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
     public void Even_tired_countries_join_the_war_of_an_ally_unless_they_have_just_left_it(bool hasFoughtTarget, bool joins)

@@ -76,6 +76,10 @@ internal sealed class RelationBoard
     /// <summary>Whether a country still has provinces.</summary>
     public bool IsAlive(CountryId country) => _isAlive[_state.World.IndexOf(country)];
 
+    /// <summary>Whether a country owns a part of the homeland of another one.</summary>
+    public bool HoldsHomeland(CountryId owner, CountryId of) =>
+        _held[(_state.World.IndexOf(of) * _countries) + _state.World.IndexOf(owner)] > 0;
+
     /// <summary>The strongest opponent of a great power. Other countries have none.</summary>
     public CountryId? RivalOf(CountryId country) => _rivals[_state.World.IndexOf(country)];
 

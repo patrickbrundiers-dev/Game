@@ -35,9 +35,8 @@ internal sealed class MemoryBook(WorldState world)
     public static int YearsOf(MemoryKind kind) => kind switch
     {
         MemoryKind.Conquered => 40,
-        MemoryKind.Attacked or MemoryKind.Helped => 25,
-        MemoryKind.BrokenTreaty => 15,
-        _ => 10,
+        MemoryKind.Attacked or MemoryKind.Helped or MemoryKind.Fought => 25,
+        _ => 15,
     };
 
     public void Add(Memory memory) => _entries[IndexOf(world.IndexOf(memory.Holder), world.IndexOf(memory.About), memory.Kind)] = memory.Since;
