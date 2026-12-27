@@ -7,16 +7,16 @@ namespace WorldDominion.Client.Ui;
 /// <summary>Shows facts about the selected province and its country, and lets the player deal with it.</summary>
 public partial class InfoPanel : PanelContainer
 {
-    private RichTextLabel _text = null!;
     /// <summary>The end of a treaty is shown this long before.</summary>
     private const int NoticeHours = 90 * 24;
 
+    private RichTextLabel _text = null!;
     private readonly List<GameCommand> _commands = [];
     private VBoxContainer _buttons = null!;
     private CountryId? _country;
     private bool _isConfirming;
 
-    /// <summary>Raised with the diplomatic step the player has chosen. Declarations of war are confirmed first.</summary>
+    /// <summary>Raised with the step the player has chosen. Declarations of war are confirmed first.</summary>
     public event Action<GameCommand>? ActionChosen;
 
     public override void _Ready()
@@ -57,18 +57,25 @@ public partial class InfoPanel : PanelContainer
             Hauptstadt: {definition.Capital.Name}
             Provinzen: {country.ProvinceCount.ToString("N0", Texts.Numbers)}
             Fläche: {country.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km²
+            Einwohner: {Texts.Whole(country.Economy.Population / 1000.0)} Mio.
             Fabriken: {country.Economy.Industry}
             Divisionen: {country.DivisionCount}{war}{DescribeTreaties(country, Name, session.CurrentTime)}
 
             [b]Ausgewählt: {province.Definition.Name}[/b]
-            Fläche: {province.Definition.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km², Fabriken: {province.Definition.Industry}{occupied}
+            Fläche: {province.Definition.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km², Einwohner: {Texts.Whole(province.Definition.Population)} Tsd.
+            Fabriken: {province.Industry} von höchstens {province.MaxIndustry}{DescribeDeposits(country, province.Definition)}{occupied}
             """;
-        ShowActions([.. session.GetDiplomaticOptions(province.Owner)]);
+        ShowActions(session.CanBuildFactory(id) ? [new BuildFactory(session.Player, id)] : [.. session.GetDiplomaticOptions(province.Owner)]);
         Show();
 
         // A panel grows with its content but never shrinks on its own.
         ResetSize();
     }
+
+    private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) => province.Deposits.Count == 0
+        ? string.Empty
+        : "\nFörderung am Tag: " + string.Join(", ", province.Deposits.Select(deposit =>
+            $"{deposit.Amount} {country.Economy.Goods.First(good => good.Definition.Id == deposit.Good).Definition.Name}"));
 
     private static string DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
     {
