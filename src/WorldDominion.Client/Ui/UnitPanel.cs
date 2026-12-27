@@ -8,8 +8,17 @@ namespace WorldDominion.Client.Ui;
 public partial class UnitPanel : PanelContainer
 {
     private const int MaxLines = 4;
+    private const int FullSupply = 100;
 
-    private RichTextLabel _text = null!;
+    private const float Width = 308;
+    private const float PictureHeight = 88;
+
+    private TitleBar _title = null!;
+    private Sheet _sheet = null!;
+    private TextureRect _picture = null!;
+    private TextureRect _field = null!;
+    private Texture2D[] _fields = [];
+    private Label _help = null!;
     private Button _stop = null!;
     private Button _form = null!;
     private VBoxContainer _groupBox = null!;
@@ -32,11 +41,34 @@ public partial class UnitPanel : PanelContainer
 
     public override void _Ready()
     {
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 10);
-        AddChild(column);
-        _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(380, 0) };
-        column.AddChild(_text);
+        (_title, var column) = TitleBar.AddTo(this);
+
+        // A single unit is shown large on the ground it stands on.
+        _fields = [CreateField("5b8052", "1b301d"), CreateField("4684ae", "102e4a")];
+        _field = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(Width, PictureHeight),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+        };
+        column.AddChild(_field);
+        _picture = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+        };
+        _picture.SetAnchorsPreset(LayoutPreset.FullRect);
+        _field.AddChild(_picture);
+        _sheet = new Sheet(Width);
+        column.AddChild(_sheet);
+        _help = new Label
+        {
+            ThemeTypeVariation = "NoteLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = new Vector2(Width, 0),
+        };
+        column.AddChild(_help);
         var row = new HBoxContainer();
         column.AddChild(row);
         _stop = Texts.AddButton(row, "Anhalten", () => StopPressed?.Invoke());
@@ -44,7 +76,7 @@ public partial class UnitPanel : PanelContainer
 
         _groupBox = new VBoxContainer();
         column.AddChild(_groupBox);
-        _groupText = new Label();
+        _groupText = new Label { ThemeTypeVariation = "SectionLabel" };
         _groupBox.AddChild(_groupText);
         _target = new OptionButton { FocusMode = FocusModeEnum.None };
         _groupBox.AddChild(_target);
@@ -66,13 +98,49 @@ public partial class UnitPanel : PanelContainer
 
         var own = divisions[0].Owner == session.Player;
         var hasShips = divisions.Any(division => division.Type.IsNaval);
-        var lines = divisions.Take(MaxLines).Select(division => $"[b]{division.Name}[/b]\n{Describe(session, division)}");
-        var title = divisions.Count == 1
-            ? $"{divisions[0].Type.Name}, {divisions[0].Type.KilometresPerDay} km am Tag"
-            : divisions.All(division => division.Type.IsNaval) ? $"{divisions.Count} Geschwader" : $"{divisions.Count} Verbände";
-        var rest = divisions.Count > MaxLines ? $"\n\nund {divisions.Count - MaxLines} weitere" : string.Empty;
-        var help = own ? $"\n\n[color=#a8b0b8]{(hasShips ? "Rechtsklick auf ein Seegebiet: dorthin fahren" : "Rechtsklick auf eine Provinz: marschieren, übersetzen oder angreifen")}[/color]" : string.Empty;
-        _text.Text = $"[font_size=20][b]{title}[/b][/font_size]\n\n{string.Join('\n', lines)}{rest}{help}";
+        var single = divisions.Count == 1 ? divisions[0] : null;
+        _title.Show(
+            single?.Name ?? (divisions.All(division => division.Type.IsNaval) ? $"{divisions.Count} Geschwader" : $"{divisions.Count} Verbände"),
+            session.GetCountry(divisions[0].Owner).Definition);
+        _field.Visible = single is not null;
+        if (single is not null)
+        {
+            _field.Texture = _fields[single.Location.IsSea ? 1 : 0];
+            _picture.Texture = GD.Load<Texture2D>($"res://Art/units/symbol_{single.Type.Symbol}.png");
+        }
+
+        var lines = new List<SheetLine>();
+        foreach (var division in divisions.Take(MaxLines))
+        {
+            var (state, isBad) = Describe(session, division);
+            if (single is null)
+            {
+                lines.Add(new(LineKind.Row, division.ShortName, state, isBad ? Sheet.Bad : null));
+            }
+            else
+            {
+                lines.Add(new(LineKind.Section, $"{division.Type.Name}, {division.Type.KilometresPerDay} km am Tag"));
+                lines.Add(new(LineKind.Text, state, Color: isBad ? Sheet.Bad : null));
+            }
+
+            AddMeter("Stärke", Texts.Percent(division.Strength), Sheet.Warning);
+            AddMeter("Organisation", Texts.Percent(division.Organisation), Sheet.Good);
+            if (single is not null || division.SupplyPercent < FullSupply)
+            {
+                AddMeter("Versorgung", division.SupplyPercent, new Color("8fb4c4"));
+            }
+        }
+
+        if (divisions.Count > MaxLines)
+        {
+            lines.Add(new(LineKind.Text, $"und {divisions.Count - MaxLines} weitere", Color: Sheet.Muted));
+        }
+
+        _sheet.Show(lines);
+        _help.Visible = own;
+        _help.Text = hasShips
+            ? "Rechtsklick auf ein Seegebiet: dorthin fahren"
+            : "Rechtsklick auf eine Provinz: marschieren, übersetzen oder angreifen";
         _stop.Visible = own && divisions.Any(division => division.Path.Count > 0 && (division.Type.IsNaval || !division.Location.IsSea));
 
         var group = divisions[0].ArmyGroup;
@@ -83,6 +151,8 @@ public partial class UnitPanel : PanelContainer
         {
             RefreshGroup(session, session.ArmyGroups.First(info => info.Id == group));
         }
+
+        void AddMeter(string name, int percent, Color color) => lines.Add(new(LineKind.Meter, name, $"{percent}", color, percent));
     }
 
     private void RefreshGroup(GameSession session, ArmyGroupInfo group)
@@ -121,14 +191,13 @@ public partial class UnitPanel : PanelContainer
         }
     }
 
-    private static string Describe(GameSession session, DivisionInfo division)
+    /// <summary>What a division is doing, and whether that is bad news for it.</summary>
+    private static (string Text, bool IsBad) Describe(GameSession session, DivisionInfo division)
     {
         string Name(PlaceId place) => session.GetName(place);
-        var condition = $"Stärke {Texts.Percent(division.Strength)}, Organisation {Texts.Percent(division.Organisation)}, "
-            + $"Versorgung {division.SupplyPercent}";
         if (division.IsRetreating)
         {
-            return $"Rückzug nach {Name(division.Path[0])}\n{condition}";
+            return ($"Rückzug nach {Name(division.Path[0])}", true);
         }
 
         if (division.Path.Count == 0)
@@ -136,16 +205,24 @@ public partial class UnitPanel : PanelContainer
             var state = division.Type.IsNaval
                 ? division.IsFighting ? "Seegefecht:" : "Seegebiet:"
                 : division.IsFighting ? "Verteidigt" : "Steht in";
-            return $"{state} {Name(division.Location)}\n{condition}";
+            return ($"{state} {Name(division.Location)}", division.IsFighting);
         }
 
         if (division.IsFighting && division.Path[0].Province is { } target && session.IsAtWar(division.Owner, session.GetProvince(target).Controller))
         {
-            return $"{(division.Location.IsSea ? "Landet in" : "Greift an:")} {Name(division.Path[0])}\n{condition}";
+            return ($"{(division.Location.IsSea ? "Landet in" : "Greift an:")} {Name(division.Path[0])}", true);
         }
 
         var arrival = session.CurrentTime.ToDateTime().AddHours(division.HoursToTarget);
         var ship = division.Location.IsSea && !division.Type.IsNaval ? "Auf See: " : string.Empty;
-        return $"{ship}Nach {Name(division.Path[^1])}, Ankunft {arrival:dd.MM.yyyy HH} Uhr\n{condition}";
+        return ($"{ship}Nach {Name(division.Path[^1])}, Ankunft {arrival:dd.MM.yyyy HH} Uhr", false);
     }
+
+    private static GradientTexture2D CreateField(string light, string dark) => new()
+    {
+        Gradient = new Gradient { Offsets = [0, 1], Colors = [new Color(light), new Color(dark)] },
+        Fill = GradientTexture2D.FillEnum.Radial,
+        FillFrom = new Vector2(0.5f, 0.2f),
+        FillTo = new Vector2(1, 1),
+    };
 }

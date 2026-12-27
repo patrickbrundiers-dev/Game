@@ -15,28 +15,41 @@ public readonly record struct MapClick(Vector2 Position, PlaceId? Place, bool Is
 /// <summary>Draws the world map and reports clicks on provinces and sea zones.</summary>
 public partial class MapView : Node2D
 {
+    /// <summary>Layers that are also part of the small map of the world.</summary>
+    public const uint MinimapLayer = 1;
+
+    /// <summary>Lines and selections. The small map does without them.</summary>
+    private const uint MainMapLayer = 2;
+
     private const float ClickTolerance = 6f;
 
     // Province borders are noise while the whole world is visible.
     private const float ProvinceBorderZoom = 10f;
 
+    /// <summary>Lines get thinner below this zoom, otherwise they would cover small countries.</summary>
+    private const float FullLineZoom = 30f;
+    private const float LeastLineShare = 0.5f;
+
     /// <summary>Occupied provinces show the colour of the occupier with this much of the owner's.</summary>
     private const float OwnerShareIfOccupied = 0.35f;
 
-    private static readonly Color SelectedCountryColor = new(1f, 1f, 1f, 0.16f);
-    private static readonly Color SelectedProvinceColor = new(1f, 0.85f, 0.25f, 0.55f);
-    private static readonly Color SelectedSeaColor = new("3f6f92");
-    private static readonly Color ClosedSeaColor = new("6b3a3f");
+    private static readonly Color SelectedCountryColor = new(1f, 0.95f, 0.8f, 0.10f);
+    private static readonly Color SelectedProvinceColor = new(1f, 0.82f, 0.3f, 0.38f);
+    private static readonly Color SelectedSeaColor = new("5f9ab8", 0.45f);
+    private static readonly Color ClosedSeaColor = new("8a2f2c", 0.42f);
 
-    /// <summary>Neighbouring sea zones get different shades, so no lines are needed.</summary>
-    private static readonly Color[] SeaColors = [new("20384f"), new("254059"), new("1c3247"), new("2a4862"), new("182b3e")];
-    private static readonly Color LakeColor = new("274863");
+    /// <summary>Neighbouring sea zones get slightly different shades, so no lines are needed.</summary>
+    private static readonly Color[] SeaColors =
+        [new("0a1c2a", 0f), new("6f9fb0", 0.035f), new("04121d", 0.09f), new("6f9fb0", 0.018f), new("04121d", 0.045f)];
+    private static readonly Color LakeColor = new("2f5668");
 
     private readonly List<(ShaderMaterial Material, float PixelWidth)> _lines = [];
+    private MapTerrain _terrain = null!;
     private GameSession? _session;
     private MapCamera _camera = null!;
     private MeshInstance2D _provinceBorders = null!;
     private MeshInstance2D _countryBorders = null!;
+    private MeshInstance2D _countryBorderShadows = null!;
     private MeshInstance2D _provinces = null!;
     private ProvinceFill _fill = null!;
     private PlaceId? _selected;
@@ -49,6 +62,9 @@ public partial class MapView : Node2D
 
     /// <summary>Raised when the map was clicked, not when it was dragged.</summary>
     public event Action<MapClick>? Clicked;
+
+    /// <summary>Raised when the colours of countries on the map have changed.</summary>
+    public event Action? Repainted;
 
     /// <summary>The camera of this map.</summary>
     public MapCamera Camera => _camera;
@@ -81,7 +97,8 @@ public partial class MapView : Node2D
                 ? colors[province.Owner]
                 : colors[province.Controller].Lerp(colors[province.Owner], OwnerShareIfOccupied).Darkened(0.12f);
         });
-        _countryBorders.Mesh = MapMeshes.Lines(_session.GetCountryBorders());
+        _countryBorders.Mesh = _countryBorderShadows.Mesh = MapMeshes.Lines(_session.GetCountryBorders());
+        _terrain.Refresh(_session);
         Select(_selected);
     }
 
@@ -149,24 +166,36 @@ public partial class MapView : Node2D
         }
     }
 
+    public override void _Process(double delta)
+    {
+        if (_session is not null && _terrain.Update())
+        {
+            Repainted?.Invoke();
+        }
+    }
+
     public override void _ExitTree() => _camera.ViewChanged -= UpdateLineWidths;
 
     private void BuildLayers(GameSession session)
     {
         _fill = new ProvinceFill(session.Geometries);
+        _terrain = new MapTerrain(session, WorldArea());
         _seas = AddLayer(new ArrayMesh());
+        _seas.Material = _terrain.Sea;
         _seaColors = ChooseSeaColors(session.Seas);
         DrawSeas();
         _provinces = AddLayer(new ArrayMesh());
-        _selectedCountry = AddLayer(new ArrayMesh());
-        _selectedProvince = AddLayer(new ArrayMesh());
+        _provinces.Material = _terrain.Land;
+        _selectedCountry = AddLayer(new ArrayMesh(), MainMapLayer);
+        _selectedProvince = AddLayer(new ArrayMesh(), MainMapLayer);
         AddLayer(MapMeshes.Fill(session.Lakes.Select(lake => (lake, LakeColor))));
 
         // Province borders also run below the country borders, so they never have to be drawn again.
         var borders = session.GetBorders().ToLookup(segment => segment.Kind == BorderKind.Coast);
-        _provinceBorders = AddLines(borders[false], new Color(0f, 0f, 0f, 0.35f), 1f);
-        AddLines(borders[true], new Color("0d1b28"), 1.2f);
-        _countryBorders = AddLines([], new Color("14100c"), 2.4f);
+        _provinceBorders = AddLines(borders[false], new Color(0.07f, 0.065f, 0.04f, 0.42f), 1f);
+        AddLines(borders[true], new Color("0b1418", 0.85f), 1.5f);
+        _countryBorderShadows = AddLines([], new Color("0a0a08", 0.9f), 4.6f);
+        _countryBorders = AddLines([], new Color("e8dcae"), 1.3f);
 
         _camera.ViewChanged += UpdateLineWidths;
         _camera.SetWorld(WorldArea());
@@ -179,7 +208,7 @@ public partial class MapView : Node2D
     private Color ColorOf(SeaZoneId zone)
     {
         var color = Array.IndexOf(_closedSeas, zone) >= 0 ? ClosedSeaColor : _seaColors[zone];
-        return _selected?.Zone == zone ? color.Lerp(SelectedSeaColor, 0.6f) : color;
+        return _selected?.Zone == zone ? SelectedSeaColor : color;
     }
 
     private static Dictionary<SeaZoneId, Color> ChooseSeaColors(IReadOnlyList<SeaZoneDefinition> seas)
@@ -197,7 +226,8 @@ public partial class MapView : Node2D
     private IEnumerable<(MapPolygon Polygon, Color Color)> Shapes(Func<ProvinceGeometry, bool> filter, Color color) =>
         _session!.Geometries.Where(filter).SelectMany(geometry => geometry.Polygons).Select(polygon => (polygon, color));
 
-    private static Rect2 WorldArea()
+    /// <summary>The part of the world on the map. The terrain textures cover the same area.</summary>
+    public static Rect2 WorldArea()
     {
         // Antarctica is not part of the map, so the view ends south of Cape Horn.
         var (left, top) = MapProjection.Project(-180, 84);
@@ -205,9 +235,9 @@ public partial class MapView : Node2D
         return new Rect2((float)left, (float)top, (float)(right - left), (float)(bottom - top));
     }
 
-    private MeshInstance2D AddLayer(ArrayMesh mesh)
+    private MeshInstance2D AddLayer(ArrayMesh mesh, uint visibleIn = MinimapLayer)
     {
-        var layer = new MeshInstance2D { Mesh = mesh };
+        var layer = new MeshInstance2D { Mesh = mesh, VisibilityLayer = visibleIn };
         AddChild(layer);
         return layer;
     }
@@ -217,7 +247,7 @@ public partial class MapView : Node2D
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Map/map_line.gdshader") };
         material.SetShaderParameter("line_color", color);
         _lines.Add((material, pixelWidth));
-        var layer = AddLayer(MapMeshes.Lines(segments));
+        var layer = AddLayer(MapMeshes.Lines(segments), MainMapLayer);
         layer.Material = material;
         return layer;
     }
@@ -225,10 +255,11 @@ public partial class MapView : Node2D
     private void UpdateLineWidths()
     {
         var zoom = _camera.Zoom.X;
+        var share = Mathf.Clamp(zoom / FullLineZoom, LeastLineShare, 1f);
         _provinceBorders.Visible = zoom >= ProvinceBorderZoom;
         foreach (var (material, pixelWidth) in _lines)
         {
-            material.SetShaderParameter("half_width", pixelWidth / 2 / zoom);
+            material.SetShaderParameter("half_width", pixelWidth * share / 2 / zoom);
         }
     }
 }

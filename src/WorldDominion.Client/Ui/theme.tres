@@ -1,78 +1,221 @@
-[gd_resource type="Theme" load_steps=5 format=3]
+[gd_resource type="Theme" load_steps=30 format=3]
 
-[sub_resource type="StyleBoxFlat" id="normal"]
+[ext_resource type="FontFile" path="res://Art/fonts/BarlowCondensed-Medium.ttf" id="font"]
+[ext_resource type="FontFile" path="res://Art/fonts/BarlowCondensed-SemiBold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://Ui/title_font.tres" id="title_font"]
+[ext_resource type="Texture2D" path="res://Art/ui/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Art/ui/title.png" id="title"]
+[ext_resource type="Texture2D" path="res://Art/ui/bar.png" id="bar"]
+[ext_resource type="Texture2D" path="res://Art/ui/button.png" id="button"]
+[ext_resource type="Texture2D" path="res://Art/ui/button_hover.png" id="button_hover"]
+[ext_resource type="Texture2D" path="res://Art/ui/button_pressed.png" id="button_pressed"]
+[ext_resource type="Texture2D" path="res://Art/ui/button_disabled.png" id="button_disabled"]
+[ext_resource type="Texture2D" path="res://Art/ui/field.png" id="field"]
+[ext_resource type="Texture2D" path="res://Art/ui/news.png" id="news"]
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("panel")
+texture_margin_left = 12.0
+texture_margin_top = 24.0
+texture_margin_right = 12.0
+texture_margin_bottom = 34.0
+
+[sub_resource type="StyleBoxTexture" id="title"]
 content_margin_left = 12.0
 content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("title")
+texture_margin_left = 0.0
+texture_margin_top = 0.0
+texture_margin_right = 0.0
+texture_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="bar"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("bar")
+texture_margin_left = 12.0
+texture_margin_top = 8.0
+texture_margin_right = 12.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="button"]
+content_margin_left = 12.0
+content_margin_top = 4.0
 content_margin_right = 12.0
 content_margin_bottom = 5.0
-bg_color = Color(0.17, 0.2, 0.23, 1)
+texture = ExtResource("button")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="button_hover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("button_hover")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("button_pressed")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="button_disabled"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("button_disabled")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="field"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+texture = ExtResource("field")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="chip"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("field")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="news"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("news")
+texture_margin_left = 4.0
+texture_margin_top = 16.0
+texture_margin_right = 4.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="tip"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.07, 0.085, 0.095, 0.97)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.42, 0.45, 0.47, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
+border_color = Color(0.49, 0.45, 0.33, 1)
 
-[sub_resource type="StyleBoxFlat" id="hover"]
-content_margin_left = 12.0
-content_margin_top = 5.0
-content_margin_right = 12.0
-content_margin_bottom = 5.0
-bg_color = Color(0.24, 0.28, 0.32, 1)
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.035, 0.047, 0.05, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.73, 0.74, 0.72, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
+border_color = Color(0.3, 0.32, 0.31, 1)
 
-[sub_resource type="StyleBoxFlat" id="pressed"]
-content_margin_left = 12.0
-content_margin_top = 5.0
-content_margin_right = 12.0
-content_margin_bottom = 5.0
-bg_color = Color(0.36, 0.3, 0.14, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.82, 0.29, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
+[sub_resource type="StyleBoxEmpty" id="none"]
 
-[sub_resource type="StyleBoxFlat" id="field"]
-content_margin_left = 12.0
-content_margin_top = 5.0
-content_margin_right = 12.0
-content_margin_bottom = 5.0
-bg_color = Color(0.06, 0.08, 0.1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.45, 0.47, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
+[sub_resource type="StyleBoxEmpty" id="page"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 
 [resource]
-Button/colors/font_color = Color(0.9, 0.89, 0.85, 1)
-Button/colors/font_pressed_color = Color(1, 0.9, 0.6, 1)
-Button/styles/normal = SubResource("normal")
-Button/styles/hover = SubResource("hover")
-Button/styles/pressed = SubResource("pressed")
-Button/styles/hover_pressed = SubResource("pressed")
+default_font = ExtResource("font")
+default_font_size = 18
+Label/colors/font_color = Color(0.87, 0.85, 0.79, 1)
+RichTextLabel/colors/default_color = Color(0.87, 0.85, 0.79, 1)
+RichTextLabel/fonts/bold_font = ExtResource("bold")
+Button/fonts/font = ExtResource("title_font")
+Button/font_sizes/font_size = 15
+Button/colors/font_color = Color(0.91, 0.89, 0.83, 1)
+Button/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
+Button/colors/font_pressed_color = Color(0.1, 0.07, 0.015, 1)
+Button/colors/font_hover_pressed_color = Color(0.1, 0.07, 0.015, 1)
+Button/colors/font_disabled_color = Color(0.5, 0.5, 0.47, 1)
+Button/styles/normal = SubResource("button")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/pressed = SubResource("button_pressed")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/disabled = SubResource("button_disabled")
+OptionButton/styles/normal = SubResource("button")
+OptionButton/styles/hover = SubResource("button_hover")
+OptionButton/styles/pressed = SubResource("button_hover")
+OptionButton/styles/disabled = SubResource("button_disabled")
+OptionButton/colors/font_pressed_color = Color(1, 0.98, 0.9, 1)
+CheckBox/styles/normal = SubResource("none")
+CheckBox/styles/hover = SubResource("none")
+CheckBox/styles/pressed = SubResource("none")
+CheckBox/styles/hover_pressed = SubResource("none")
 LineEdit/styles/normal = SubResource("field")
+LineEdit/styles/focus = SubResource("field")
+PopupMenu/styles/panel = SubResource("tip")
+TooltipPanel/styles/panel = SubResource("tip")
+TooltipLabel/font_sizes/font_size = 17
+ProgressBar/styles/background = SubResource("track")
+TabContainer/fonts/font = ExtResource("title_font")
+TabContainer/font_sizes/font_size = 16
+TabContainer/styles/panel = SubResource("page")
+TabContainer/styles/tab_selected = SubResource("button_pressed")
+TabContainer/styles/tab_unselected = SubResource("button")
+TabContainer/styles/tab_hovered = SubResource("button_hover")
+TabContainer/styles/tabbar_background = SubResource("none")
+TabContainer/colors/font_selected_color = Color(0.1, 0.07, 0.015, 1)
+TabContainer/colors/font_unselected_color = Color(0.87, 0.85, 0.79, 1)
+PanelContainer/styles/panel = SubResource("panel")
+TitlePanel/base_type = &"PanelContainer"
+TitlePanel/styles/panel = SubResource("title")
+BarPanel/base_type = &"PanelContainer"
+BarPanel/styles/panel = SubResource("bar")
+ChipPanel/base_type = &"PanelContainer"
+ChipPanel/styles/panel = SubResource("chip")
+NewsPanel/base_type = &"PanelContainer"
+NewsPanel/styles/panel = SubResource("news")
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("title_font")
+TitleLabel/font_sizes/font_size = 20
+TitleLabel/colors/font_color = Color(0.953, 0.906, 0.769, 1)
+SectionLabel/base_type = &"Label"
+SectionLabel/fonts/font = ExtResource("title_font")
+SectionLabel/font_sizes/font_size = 15
+SectionLabel/colors/font_color = Color(0.835, 0.733, 0.47, 1)
+NumberLabel/base_type = &"Label"
+NumberLabel/fonts/font = ExtResource("title_font")
+NumberLabel/font_sizes/font_size = 16
+ValueLabel/base_type = &"Label"
+ValueLabel/fonts/font = ExtResource("bold")
+ValueLabel/colors/font_color = Color(1, 0.973, 0.894, 1)
+NoteLabel/base_type = &"Label"
+NoteLabel/font_sizes/font_size = 16
+NoteLabel/colors/font_color = Color(0.725, 0.694, 0.588, 1)

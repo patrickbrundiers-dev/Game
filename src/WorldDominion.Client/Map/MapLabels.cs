@@ -11,28 +11,52 @@ namespace WorldDominion.Client.Map;
 /// </summary>
 public partial class MapLabels : Control
 {
-    private const int CountryFontSize = 18;
-    private const int ProvinceFontSize = 13;
-    private const int SeaFontSize = 14;
+    private const int ProvinceFontSize = 15;
+    private const int CapitalFontSize = 16;
+    private const int SeaFontSize = 18;
+
+    /// <summary>Names of countries fill this part of their territory if one of the sizes allows it.</summary>
+    private const float CountryFill = 0.72f;
+
+    private const float CapitalZoom = 17f;
+    private const float CapitalRadius = 4f;
+
+    /// <summary>A few fixed sizes, because every size needs its own pictures of the letters.</summary>
+    private static readonly int[] CountryFontSizes = [44, 36, 29, 24, 20, 16, 13];
 
     /// <summary>Room for the name of a sea in degrees.</summary>
     private const float SeaNameWidth = 11f;
 
-    private static readonly Color SeaNameColor = new("a9c6dc");
+    private static readonly Color SeaNameColor = new("a9c6cf");
+    private static readonly Color CountryNameColor = new("f3ecd6");
+    private static readonly Color ProvinceNameColor = new("e6dfc8");
+    private static readonly Color CapitalColor = new("f4cf62");
+    private static readonly Color Outline = new("0c0d0a", 0.8f);
+    private static readonly Color SeaOutline = new("0a1c26", 0.5f);
 
-    private const float ProvinceZoom = 34f;
+    /// <summary>From this zoom on, provinces are named instead of countries.</summary>
+    internal const float ProvinceZoom = 34f;
 
     // Names may be a little wider than their area. Otherwise most small countries would stay unnamed.
     private const float AllowedOverhang = 1.25f;
 
     private readonly Dictionary<CountryId, Entry> _countries = [];
+    private readonly Dictionary<CountryId, Entry> _capitals = [];
     private List<Entry> _provinces = [];
     private List<Entry> _seas = [];
     private Dictionary<ProvinceId, CountryId> _owners = [];
     private MapCamera? _camera;
+    private Font _countryFont = null!;
+    private Font _font = null!;
 
     /// <summary>Where each province has room and where ships gather in each sea zone, in map coordinates.</summary>
     public IReadOnlyDictionary<PlaceId, Vector2> Anchors { get; private set; } = new Dictionary<PlaceId, Vector2>();
+
+    public override void _Ready()
+    {
+        _countryFont = GD.Load<Font>("res://Map/country_font.tres");
+        _font = GD.Load<Font>("res://Art/fonts/BarlowCondensed-SemiBold.ttf");
+    }
 
     /// <summary>Prepares the names of a session.</summary>
     public void ShowSession(GameSession session, MapCamera camera)
@@ -71,10 +95,13 @@ public partial class MapLabels : Control
         foreach (var country in session.Countries.Where(country => changed.Contains(country.Id)))
         {
             _countries.Remove(country.Id);
+            _capitals.Remove(country.Id);
             var owned = session.Geometries.Where(geometry => owners[geometry.Province] == country.Id).ToList();
             if (owned.Count > 0)
             {
-                _countries.Add(country.Id, new Entry(country.Name, Place(country, owned)));
+                _countries.Add(country.Id, new Entry(country.Name.Replace("ß", "ss", StringComparison.Ordinal).ToUpperInvariant(), Place(country, owned)));
+                var (x, y) = MapProjection.Project(country.Capital.Longitude, country.Capital.Latitude);
+                _capitals.Add(country.Id, new Entry(country.Capital.Name, new LabelAnchor(x, y, 0)));
             }
         }
 
@@ -98,10 +125,23 @@ public partial class MapLabels : Control
 
         var used = new List<Rect2>();
         var detailed = _camera.Zoom.X >= ProvinceZoom;
-        DrawNames(detailed ? _provinces : _countries.Values, detailed ? ProvinceFontSize : CountryFontSize, Colors.White, 0, used);
+        if (!detailed)
+        {
+            DrawCountries(used);
+        }
+
+        if (_camera.Zoom.X >= CapitalZoom)
+        {
+            DrawCapitals(used);
+        }
+
+        if (detailed)
+        {
+            DrawNames(_provinces, ProvinceFontSize, ProvinceNameColor, Outline, 0, used);
+        }
 
         // Ships are shown at the centre of a sea, so its name stands above.
-        DrawNames(_seas, SeaFontSize, SeaNameColor, _camera.Zoom.X >= UnitLayer.FullZoom ? -84 : -30, used);
+        DrawNames(_seas, SeaFontSize, SeaNameColor, SeaOutline, _camera.Zoom.X >= UnitLayer.FullZoom ? -90 : -32, used);
     }
 
     private static LabelAnchor SeaAnchor(SeaZoneDefinition zone)
@@ -110,30 +150,72 @@ public partial class MapLabels : Control
         return new LabelAnchor(center.X, center.Y, SeaNameWidth);
     }
 
-    private void DrawNames(IEnumerable<Entry> entries, int fontSize, Color color, float offset, List<Rect2> used)
+    private void DrawCountries(List<Rect2> used)
     {
-        var font = GetThemeDefaultFont();
-        var visible = _camera!.VisibleArea;
+        foreach (var (name, anchor) in _countries.Values.OrderByDescending(entry => entry.Anchor.Width))
+        {
+            var room = anchor.Width * _camera!.Zoom.X;
+            foreach (var size in CountryFontSizes)
+            {
+                // The smallest size may be a little wider than the territory.
+                var width = _countryFont.GetStringSize(name, HorizontalAlignment.Left, -1, size).X;
+                if (width <= room * (size == CountryFontSizes[^1] ? AllowedOverhang : CountryFill))
+                {
+                    TryDraw(_countryFont, name, ToScreen(anchor), width, size, CountryNameColor, Outline, used);
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>A capital is a golden dot. Its name stands beside it if there is room.</summary>
+    private void DrawCapitals(List<Rect2> used)
+    {
         var screen = GetViewportRect();
+        foreach (var (name, anchor) in _capitals.Values)
+        {
+            var position = ToScreen(anchor);
+            var dot = new Rect2(position, Vector2.Zero).Grow(CapitalRadius + 1);
+            if (!screen.HasPoint(position) || used.Any(other => other.Intersects(dot)))
+            {
+                continue;
+            }
+
+            used.Add(dot);
+            DrawCircle(position, CapitalRadius + 1.5f, new Color("0c0d0a"), antialiased: true);
+            DrawCircle(position, CapitalRadius, CapitalColor, antialiased: true);
+            var width = _font.GetStringSize(name, HorizontalAlignment.Left, -1, CapitalFontSize).X;
+            TryDraw(_font, name, position + new Vector2((width / 2) + 9, -8), width, CapitalFontSize, CountryNameColor, Outline, used);
+        }
+    }
+
+    private Vector2 ToScreen(LabelAnchor anchor) =>
+        ((new Vector2((float)anchor.X, (float)anchor.Y) - _camera!.VisibleArea.Position) * _camera.Zoom).Round();
+
+    /// <summary>Writes a name if it is on the screen and covers no other.</summary>
+    private void TryDraw(Font font, string name, Vector2 center, float width, int size, Color color, Color outline, List<Rect2> used)
+    {
+        var box = new Rect2(center.X - (width / 2), center.Y - (size / 2f), width, size).Grow(3);
+        if (!GetViewportRect().Intersects(box) || used.Any(other => other.Intersects(box)))
+        {
+            return;
+        }
+
+        used.Add(box);
+        var baseline = new Vector2(box.Position.X + 3, center.Y + (size * 0.36f));
+        DrawStringOutline(font, baseline, name, HorizontalAlignment.Left, -1, size, 5, outline);
+        DrawString(font, baseline, name, HorizontalAlignment.Left, -1, size, color);
+    }
+
+    private void DrawNames(IEnumerable<Entry> entries, int fontSize, Color color, Color outline, float offset, List<Rect2> used)
+    {
         foreach (var (name, anchor) in entries.OrderByDescending(entry => entry.Anchor.Width))
         {
-            var width = font.GetStringSize(name, HorizontalAlignment.Left, -1, fontSize).X;
-            if (width > anchor.Width * _camera.Zoom.X * AllowedOverhang)
+            var width = _font.GetStringSize(name, HorizontalAlignment.Left, -1, fontSize).X;
+            if (width <= anchor.Width * _camera!.Zoom.X * AllowedOverhang)
             {
-                continue;
+                TryDraw(_font, name, ToScreen(anchor) + new Vector2(0, offset), width, fontSize, color, outline, used);
             }
-
-            var center = ((new Vector2((float)anchor.X, (float)anchor.Y) - visible.Position) * _camera.Zoom).Round() + new Vector2(0, offset);
-            var box = new Rect2(center.X - (width / 2), center.Y - (fontSize / 2f), width, fontSize).Grow(3);
-            if (!screen.Intersects(box) || used.Any(other => other.Intersects(box)))
-            {
-                continue;
-            }
-
-            used.Add(box);
-            var baseline = new Vector2(box.Position.X + 3, center.Y + (fontSize * 0.36f));
-            DrawStringOutline(font, baseline, name, HorizontalAlignment.Left, -1, fontSize, 5, new Color(0, 0, 0, 0.7f));
-            DrawString(font, baseline, name, HorizontalAlignment.Left, -1, fontSize, color);
         }
     }
 

@@ -14,16 +14,19 @@ public partial class CountryPanel : PanelContainer
         (EconomyMode.War, "Kriegswirtschaft", "80 % der Fabriken arbeiten für den Staat. Nur im Krieg möglich"),
     ];
 
+    private const float PageWidth = 500;
+
     private readonly List<(Label Text, HBoxContainer Row)> _queue = [];
     private readonly List<(Label Text, HBoxContainer Row)> _construction = [];
     private readonly List<Button> _groups = [];
     private readonly List<Button> _modes = [];
     private readonly List<GoodRow> _goods = [];
     private ArmyGroupId[] _groupIds = [];
-    private Label _economy = null!;
+    private TitleBar _title = null!;
+    private Sheet _economy = null!;
     private Label _warning = null!;
     private GridContainer _goodTable = null!;
-    private Label _work = null!;
+    private Sheet _work = null!;
     private Label _share = null!;
     private VBoxContainer _queueList = null!;
     private VBoxContainer _constructionList = null!;
@@ -46,9 +49,10 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(540, 560) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(540, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
-        AddChild(pages);
+        (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
+        column.AddChild(pages);
         CreateEconomyPage(AddPage(pages, "Wirtschaft"));
         CreateProductionPage(AddPage(pages, "Produktion"));
         CreateArmyPage(AddPage(pages, "Heeresgruppen"));
@@ -63,6 +67,7 @@ public partial class CountryPanel : PanelContainer
         }
 
         var economy = session.GetCountry(session.Player).Economy;
+        _title.Show("Wirtschaft und Heer", session.GetCountry(session.Player).Definition);
         RefreshEconomy(session, economy);
         RefreshProduction(session, economy);
         RefreshGroups(session);
@@ -70,7 +75,7 @@ public partial class CountryPanel : PanelContainer
 
     private void CreateEconomyPage(VBoxContainer page)
     {
-        _economy = new Label();
+        _economy = new Sheet(PageWidth);
         page.AddChild(_economy);
         AddTitle(page, "Ausrichtung");
         var row = new HBoxContainer();
@@ -88,27 +93,27 @@ public partial class CountryPanel : PanelContainer
         page.AddChild(_goodTable);
         foreach (var title in new[] { string.Empty, "Lager", "Förderung", "Bedarf", "Handel", "Einkauf", "Verkauf" })
         {
-            _goodTable.AddChild(new Label { Text = title, Modulate = new Color(1, 1, 1, 0.65f) });
+            _goodTable.AddChild(new Label { Text = title, ThemeTypeVariation = "NoteLabel", HorizontalAlignment = HorizontalAlignment.Right });
         }
 
         _warning = new Label
         {
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            Modulate = new Color(0.95f, 0.55f, 0.45f),
+            Modulate = Sheet.Bad,
         };
         page.AddChild(_warning);
     }
 
     private void CreateProductionPage(VBoxContainer page)
     {
-        _work = new Label();
+        _work = new Sheet(PageWidth);
         page.AddChild(_work);
         AddTitle(page, "Neue Divisionen und Schiffe");
         _types = new GridContainer { Columns = 2 };
         page.AddChild(_types);
-        (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 130);
+        (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 78);
         AddTitle(page, "Neue Fabriken");
-        (_emptyConstruction, _constructionList) = AddList(page, "Keine im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“.", 100);
+        (_emptyConstruction, _constructionList) = AddList(page, "Keine im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“.", 52);
         var row = new HBoxContainer();
         page.AddChild(row);
         Texts.AddButton(row, "−", () => ChangeShare(-10), "Mehr Arbeit für Divisionen");
@@ -136,13 +141,14 @@ public partial class CountryPanel : PanelContainer
     private void RefreshEconomy(GameSession session, EconomyInfo economy)
     {
         var budget = economy.Budget;
-        _economy.Text = $"""
-            Einwohner: {Texts.Whole(economy.Population / 1000.0)} Mio., Rekruten: {Texts.Whole(economy.Recruits)}
-            Fabriken: {economy.Industry}, davon {Texts.Work(economy.DailyOutput)} für den Staat
-            Kasse: {Texts.Thousandths(economy.Money)}
-            Einnahmen am Tag: {Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf
-            Ausgaben am Tag: {Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf
-            """;
+        _economy.Show(
+        [
+            new(LineKind.Row, "Einwohner und Rekruten", $"{Texts.Whole(economy.Population / 1000.0)} Mio., davon {Texts.Whole(economy.Recruits)} Rekruten"),
+            new(LineKind.Row, "Fabriken", $"{economy.Industry}, davon {Texts.Work(economy.DailyOutput)} für den Staat"),
+            new(LineKind.Row, "Kasse", Texts.Thousandths(economy.Money)),
+            new(LineKind.Row, "Einnahmen am Tag", $"{Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf", Sheet.Good),
+            new(LineKind.Row, "Ausgaben am Tag", $"{Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf", Sheet.Bad),
+        ]);
         for (var i = 0; i < Modes.Length; i++)
         {
             var mode = Modes[i].Mode;
@@ -177,11 +183,12 @@ public partial class CountryPanel : PanelContainer
     {
         var free = Math.Max(0, economy.DailyOutput - economy.DailyUpkeep);
         var country = session.GetCountry(session.Player);
-        _work.Text = $"""
-            Leistung für den Staat: {Texts.Work(economy.DailyOutput)} Fabriktage am Tag
-            Davon Unterhalt der Truppen: {Texts.Work(economy.DailyUpkeep)}
-            Transporter für {country.Transports} Divisionen, davon frei: {country.FreeTransports}
-            """;
+        _work.Show(
+        [
+            new(LineKind.Row, "Leistung für den Staat", $"{Texts.Work(economy.DailyOutput)} Fabriktage am Tag"),
+            new(LineKind.Row, "Davon Unterhalt der Truppen", Texts.Work(economy.DailyUpkeep)),
+            new(LineKind.Row, "Transporter", $"für {country.Transports} Divisionen, davon frei: {country.FreeTransports}"),
+        ]);
         if (_types.GetChildCount() == 0)
         {
             foreach (var type in session.UnitTypes)
@@ -313,12 +320,8 @@ public partial class CountryPanel : PanelContainer
         return (label, list);
     }
 
-    private static void AddTitle(VBoxContainer column, string text)
-    {
-        var title = new Label { Text = text };
-        title.AddThemeFontSizeOverride("font_size", 20);
-        column.AddChild(title);
-    }
+    private static void AddTitle(VBoxContainer column, string text) =>
+        Sheet.AddSection(column, text);
 
     /// <summary>One line of the table of goods.</summary>
     private sealed class GoodRow
@@ -332,7 +335,7 @@ public partial class CountryPanel : PanelContainer
             table.AddChild(new Label { Text = good.Name });
             for (var i = 0; i < _cells.Length; i++)
             {
-                _cells[i] = new Label { HorizontalAlignment = HorizontalAlignment.Right };
+                _cells[i] = new Label { ThemeTypeVariation = "ValueLabel", HorizontalAlignment = HorizontalAlignment.Right };
                 table.AddChild(_cells[i]);
             }
 
@@ -349,8 +352,6 @@ public partial class CountryPanel : PanelContainer
             CheckBox AddBox(string help)
             {
                 var box = new CheckBox { FocusMode = FocusModeEnum.None, TooltipText = help };
-                box.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
-                box.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
                 box.Pressed += () => choose(player => new SetTrade(player, good.Id, _import!.ButtonPressed, _export!.ButtonPressed));
                 table.AddChild(box);
                 return box;

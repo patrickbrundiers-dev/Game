@@ -8,6 +8,8 @@ namespace WorldDominion.Client.Ui;
 /// <summary>Menu for starting, saving and loading games. It only reports what the player wants.</summary>
 public partial class GameMenu : PanelContainer
 {
+    private const string CreditsPath = "res://Art/credits.txt";
+
     private VBoxContainer _countries = null!;
     private VBoxContainer _saves = null!;
     private HBoxContainer _saveRow = null!;
@@ -29,12 +31,24 @@ public partial class GameMenu : PanelContainer
 
     public override void _Ready()
     {
+        var margin = new MarginContainer();
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" })
+        {
+            margin.AddThemeConstantOverride(side, 18);
+        }
+
+        AddChild(margin);
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(720, 0) };
         column.AddThemeConstantOverride("separation", 12);
-        AddChild(column);
-        var title = new Label { Text = "World Dominion", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 32);
-        column.AddChild(title);
+        margin.AddChild(column);
+        column.AddChild(new TextureRect
+        {
+            Texture = GD.Load<Texture2D>("res://Art/ui/logo.png"),
+            CustomMinimumSize = new Vector2(0, 100),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+        });
 
         var halves = new HBoxContainer();
         halves.AddThemeConstantOverride("separation", 24);
@@ -62,6 +76,20 @@ public partial class GameMenu : PanelContainer
         var bottom = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         column.AddChild(bottom);
         _resume = AddButton(bottom, "Weiterspielen", Hide);
+        var credits = new ScrollContainer { CustomMinimumSize = new Vector2(0, 330), Visible = false };
+        column.AddChild(credits);
+        column.MoveChild(credits, halves.GetIndex());
+        credits.AddChild(new Label
+        {
+            Text = Godot.FileAccess.GetFileAsString(CreditsPath),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        });
+        AddButton(bottom, "Quellen und Lizenzen", () =>
+        {
+            credits.Visible = !credits.Visible;
+            halves.Visible = !credits.Visible;
+        });
         AddButton(bottom, "Spiel beenden", () => QuitRequested?.Invoke());
     }
 
@@ -98,7 +126,7 @@ public partial class GameMenu : PanelContainer
         var half = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         half.AddThemeConstantOverride("separation", 8);
         parent.AddChild(half);
-        half.AddChild(new Label { Text = title });
+        Sheet.AddSection(half, title);
         var content = new VBoxContainer();
         content.AddThemeConstantOverride("separation", 6);
         half.AddChild(content);
