@@ -37,9 +37,38 @@ public static class WorldDataValidator
             }
         }
 
+        CheckDivisions(world, problems);
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    private static void CheckDivisions(WorldData world, List<string> problems)
+    {
+        var types = Unique(world.UnitTypes.Select(type => type.Id), "unit type", problems);
+        problems.AddRange(world.UnitTypes.Where(type => type.KilometresPerDay <= 0)
+            .Select(type => $"{type.Id} has no speed."));
+        Unique(world.Divisions.Select(division => division.Id), "division", problems);
+        var owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
+            .GroupBy(entry => entry.Province)
+            .ToDictionary(group => group.Key, group => group.MaxBy(entry => entry.ValidFrom)!.Country);
+        foreach (var division in world.Divisions)
+        {
+            if (division.Id.Value <= 0)
+            {
+                problems.Add($"Division number {division.Id} is not positive.");
+            }
+
+            if (!types.Contains(division.Type))
+            {
+                problems.Add($"Division {division.Id} has unknown type {division.Type}.");
+            }
+
+            if (!owners.TryGetValue(division.Location, out var owner) || owner != division.Owner)
+            {
+                problems.Add($"Division {division.Id} stands in {division.Location}, which does not belong to {division.Owner}.");
+            }
         }
     }
 

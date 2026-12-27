@@ -26,8 +26,9 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":1", "\"formatVersion\":2")]
+    [InlineData("\"formatVersion\":2", "\"formatVersion\":1")]
     [InlineData("#ff0000", "red")]
+    [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
     [InlineData("\"from\":\"1936-01-01\"", "\"from\":\"1.1.1936\"")]
     [InlineData("\"polygons\":[[[", "\"polygons\":[[[1,")]

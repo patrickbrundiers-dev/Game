@@ -1,0 +1,116 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using WorldDominion.Application;
+using WorldDominion.Contracts;
+using WorldDominion.Infrastructure.Persistence;
+
+namespace WorldDominion.Infrastructure.Tests;
+
+public sealed class SqliteSaveGameStoreTests : IDisposable
+{
+    private static readonly GameSnapshot Snapshot = new(
+        "scenario.test",
+        new GameTime(1234),
+        TestWorld.Red,
+        [new(TestWorld.A, TestWorld.Red), new(TestWorld.B, TestWorld.Blue)],
+        [
+            new(new(1), "1. Division", "1. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.A, [TestWorld.B, TestWorld.A], 17),
+            new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0),
+        ],
+        new(9));
+
+    private readonly TempDirectory _directory = new();
+    private readonly SqliteSaveGameStore _store;
+
+    public SqliteSaveGameStoreTests() =>
+        _store = new SqliteSaveGameStore(_directory.File("saves"), NullLogger<SqliteSaveGameStore>.Instance);
+
+    public void Dispose() => _directory.Dispose();
+
+    [Fact]
+    public void Saved_games_load_unchanged()
+    {
+        Save("Mein Spiel", Snapshot);
+
+        Assert.Equivalent(Snapshot, Load("Mein Spiel"), strict: true);
+    }
+
+    [Fact]
+    public void Saving_under_the_same_name_replaces_the_game()
+    {
+        Save("Spiel", Snapshot);
+        Save("Spiel", Snapshot with { Time = new GameTime(2000) });
+
+        Assert.Equal(new GameTime(2000), Load("Spiel").Time);
+        Assert.Single(_store.List());
+    }
+
+    [Fact]
+    public void Games_are_listed_with_the_newest_first()
+    {
+        Assert.Empty(_store.List());
+        Save("CON", Snapshot);
+        Save("Überfall", Snapshot);
+        File.SetLastWriteTime(PathOf("CON"), new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Local));
+
+        Assert.Equal(["Überfall", "CON"], _store.List().Select(save => save.Name));
+    }
+
+    [Fact]
+    public void A_cancelled_save_keeps_the_older_game()
+    {
+        Save("Spiel", Snapshot);
+
+        Assert.Throws<OperationCanceledException>(
+            () => _store.Save("Spiel", Snapshot with { Time = new GameTime(2000) }, new CancellationToken(true)));
+
+        Assert.Equal(Snapshot.Time, Load("Spiel").Time);
+        Assert.Single(Directory.GetFiles(_directory.File("saves")));
+    }
+
+    [Fact]
+    public void Loading_never_changes_the_file()
+    {
+        Save("Spiel", Snapshot);
+        var before = File.ReadAllBytes(PathOf("Spiel"));
+
+        Load("Spiel");
+
+        Assert.Equal(before, File.ReadAllBytes(PathOf("Spiel")));
+    }
+
+    [Fact]
+    public void Missing_and_damaged_games_are_reported()
+    {
+        Assert.Throws<SaveGameException>(() => Load("Nichts"));
+
+        Save("Kaputt", Snapshot);
+        File.WriteAllText(PathOf("Kaputt"), "This is not an SQLite file, but it is long enough to look like something else.");
+        Assert.Throws<SaveGameException>(() => Load("Kaputt"));
+
+        // The game database is an SQLite file of ours, but not a saved game.
+        File.Delete(PathOf("Kaputt"));
+        new SqliteDatabaseInitializer(PathOf("Kaputt"), NullLogger<SqliteDatabaseInitializer>.Instance)
+            .Initialize(TestContext.Current.CancellationToken);
+        Assert.Throws<SaveGameException>(() => Load("Kaputt"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" Spiel")]
+    [InlineData("../Spiel")]
+    [InlineData("a/b")]
+    [InlineData("a.b")]
+    [InlineData("12345678901234567890123456789012345678901")]
+    public void Unsafe_names_are_rejected(string name)
+    {
+        Assert.False(SaveGameName.IsValid(name));
+        Assert.Throws<ArgumentException>(() => Save(name, Snapshot));
+        Assert.Throws<ArgumentException>(() => Load(name));
+    }
+
+    private void Save(string name, GameSnapshot snapshot) => _store.Save(name, snapshot, TestContext.Current.CancellationToken);
+
+    private GameSnapshot Load(string name) => _store.Load(name, TestContext.Current.CancellationToken);
+
+    private string PathOf(string name) => Path.Combine(_directory.File("saves"), $"save-{name}.wdsave");
+}

@@ -10,24 +10,27 @@ namespace WorldDominion.Infrastructure.Persistence;
 /// <param name="Sql">The statements to run.</param>
 public sealed record Migration(int Version, string Name, string Sql)
 {
-    private const string ResourcePrefix = "Migrations/";
-
     /// <summary>SHA-256 of the SQL with normalized line endings, used to detect edited migrations.</summary>
     public string Checksum => Convert.ToHexStringLower(
         SHA256.HashData(Encoding.UTF8.GetBytes(Sql.ReplaceLineEndings("\n"))));
 
-    /// <summary>Loads the migrations embedded in this assembly, ordered by version.</summary>
-    public static IReadOnlyList<Migration> LoadEmbedded()
+    /// <summary>Migrations of the game database, ordered by version.</summary>
+    public static IReadOnlyList<Migration> LoadEmbedded() => LoadEmbedded("Migrations/");
+
+    /// <summary>Migrations of saved games, ordered by version.</summary>
+    public static IReadOnlyList<Migration> LoadEmbeddedForSaves() => LoadEmbedded("SaveMigrations/");
+
+    private static IReadOnlyList<Migration> LoadEmbedded(string prefix)
     {
         var assembly = typeof(Migration).Assembly;
         return [.. assembly.GetManifestResourceNames()
-            .Where(resource => resource.StartsWith(ResourcePrefix, StringComparison.Ordinal))
+            .Where(resource => resource.StartsWith(prefix, StringComparison.Ordinal))
             .Select(resource =>
             {
                 using var stream = assembly.GetManifestResourceStream(resource)
                     ?? throw new InvalidOperationException($"Embedded migration '{resource}' is missing.");
                 using var reader = new StreamReader(stream);
-                var name = Path.GetFileNameWithoutExtension(resource[ResourcePrefix.Length..]);
+                var name = Path.GetFileNameWithoutExtension(resource[prefix.Length..]);
                 var version = int.Parse(name.Split('_')[0], CultureInfo.InvariantCulture);
                 return new Migration(version, name, reader.ReadToEnd());
             })

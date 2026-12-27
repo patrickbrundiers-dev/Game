@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using WorldDominion.Application;
 using WorldDominion.Contracts;
 using WorldDominion.Infrastructure.Scenarios;
+using static WorldDominion.Infrastructure.Persistence.SqliteConnections;
 
 namespace WorldDominion.Infrastructure.Persistence;
 
@@ -25,7 +26,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         scenario.CopyTo(buffer);
         var checksum = Convert.ToHexStringLower(SHA256.HashData(buffer.GetBuffer().AsSpan(0, (int)buffer.Length)));
 
-        using var connection = SqliteConnections.Open(databasePath);
+        using var connection = Open(databasePath);
         if (ReadMetadata(connection, ChecksumKey) == checksum)
         {
             return false;
@@ -36,9 +37,9 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
         {
-            Execute(connection, transaction, $"DELETE FROM {table};", []);
+            Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
 
         InsertAll(connection, transaction, world, cancellationToken);
@@ -54,7 +55,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
     /// <inheritdoc />
     public WorldData Load()
     {
-        using var connection = SqliteConnections.Open(databasePath);
+        using var connection = Open(databasePath);
         var id = ReadMetadata(connection, IdKey)
             ?? throw new InvalidOperationException("No scenario has been imported yet.");
         return new WorldData(
@@ -88,58 +89,82 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 "SELECT province_id, polygons FROM province_geometry ORDER BY province_id;",
                 row => new ProvinceGeometry(new(row.GetString(0)), PolygonBlob.Read(row.GetFieldValue<byte[]>(1)))),
             [.. Query(connection, "SELECT polygons FROM lake ORDER BY id;", row => PolygonBlob.Read(row.GetFieldValue<byte[]>(0)))
-                .SelectMany(polygons => polygons)]);
+                .SelectMany(polygons => polygons)],
+            Query(
+                connection,
+                "SELECT id, name, symbol, km_per_day FROM unit_type ORDER BY id;",
+                row => new UnitTypeDefinition(
+                    new(row.GetString(0)), row.GetString(1), Enum.Parse<UnitSymbol>(row.GetString(2)), row.GetInt32(3))),
+            Query(
+                connection,
+                "SELECT id, name, short_name, unit_type_id, country_id, province_id FROM division_start ORDER BY id;",
+                row => new DivisionDefinition(
+                    new(row.GetInt32(0)),
+                    row.GetString(1),
+                    row.GetString(2),
+                    new(row.GetString(3)),
+                    new(row.GetString(4)),
+                    new(row.GetString(5)))));
     }
 
     private static void InsertAll(
         SqliteConnection connection, SqliteTransaction transaction, WorldData world, CancellationToken cancellationToken)
     {
-        foreach (var country in world.Countries)
-        {
-            Execute(
-                connection,
-                transaction,
-                "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);",
-                [
-                    country.Id.Value, country.Name, country.OfficialName, country.Government,
-                    country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
-                    country.ColorRgb, country.Playable ? 1 : 0,
-                ]);
-        }
-
-        foreach (var province in world.Provinces)
-        {
-            Execute(
-                connection,
-                transaction,
-                "INSERT INTO province VALUES ($0, $1, $2);",
-                [province.Id.Value, province.Name, province.AreaSquareKilometres]);
-        }
-
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);",
+            world.Countries.Select(country => new object[]
+            {
+                country.Id.Value, country.Name, country.OfficialName, country.Government,
+                country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
+                country.ColorRgb, country.Playable ? 1 : 0,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province VALUES ($0, $1, $2);",
+            world.Provinces.Select(province => new object[] { province.Id.Value, province.Name, province.AreaSquareKilometres }));
         cancellationToken.ThrowIfCancellationRequested();
-        foreach (var entry in world.Ownerships)
-        {
-            Execute(
-                connection,
-                transaction,
-                "INSERT INTO province_ownership (province_id, valid_from_hour, country_id) VALUES ($0, $1, $2);",
-                [entry.Province.Value, entry.ValidFrom.HoursSinceStart, entry.Country.Value]);
-        }
-
-        foreach (var geometry in world.Geometries)
-        {
-            Execute(
-                connection,
-                transaction,
-                "INSERT INTO province_geometry VALUES ($0, $1);",
-                [geometry.Province.Value, PolygonBlob.Write(geometry.Polygons)]);
-        }
-
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_ownership (province_id, valid_from_hour, country_id) VALUES ($0, $1, $2);",
+            world.Ownerships.Select(entry => new object[]
+            {
+                entry.Province.Value, entry.ValidFrom.HoursSinceStart, entry.Country.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_geometry VALUES ($0, $1);",
+            world.Geometries.Select(geometry => new object[] { geometry.Province.Value, PolygonBlob.Write(geometry.Polygons) }));
         cancellationToken.ThrowIfCancellationRequested();
-        for (var i = 0; i < world.Lakes.Count; i++)
-        {
-            Execute(connection, transaction, "INSERT INTO lake VALUES ($0, $1);", [i, PolygonBlob.Write([world.Lakes[i]])]);
-        }
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO lake VALUES ($0, $1);",
+            world.Lakes.Select((lake, i) => new object[] { i, PolygonBlob.Write([lake]) }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO unit_type (id, name, symbol, km_per_day) VALUES ($0, $1, $2, $3);",
+            world.UnitTypes.Select(type => new object[]
+            {
+                type.Id.Value, type.Name, type.Symbol.ToString(), type.KilometresPerDay,
+            }));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO division_start (id, name, short_name, unit_type_id, country_id, province_id)
+            VALUES ($0, $1, $2, $3, $4, $5);
+            """,
+            world.Divisions.Select(division => new object[]
+            {
+                division.Id.Value, division.Name, division.ShortName,
+                division.Type.Value, division.Owner.Value, division.Location.Value,
+            }));
     }
 
     private static string? ReadMetadata(SqliteConnection connection, string key)
@@ -151,35 +176,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
     }
 
     private static void WriteMetadata(SqliteConnection connection, SqliteTransaction transaction, string key, string value) =>
-        Execute(connection, transaction, "INSERT OR REPLACE INTO metadata (key, value) VALUES ($0, $1);", [key, value]);
-
-    /// <summary>Runs a statement whose SQL text is fixed in this class. All values are passed as parameters $0, $1 and so on.</summary>
-    private static void Execute(SqliteConnection connection, SqliteTransaction transaction, string sql, object[] values)
-    {
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = sql;
-        for (var i = 0; i < values.Length; i++)
-        {
-            command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"${i}"), values[i]);
-        }
-
-        command.ExecuteNonQuery();
-    }
-
-    private static List<T> Query<T>(SqliteConnection connection, string sql, Func<SqliteDataReader, T> read)
-    {
-        using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        using var reader = command.ExecuteReader();
-        var rows = new List<T>();
-        while (reader.Read())
-        {
-            rows.Add(read(reader));
-        }
-
-        return rows;
-    }
+        Execute(connection, transaction, "INSERT OR REPLACE INTO metadata (key, value) VALUES ($0, $1);", new object[] { key, value });
 
     [LoggerMessage(EventId = 2002, Level = LogLevel.Information,
         Message = "Scenario imported. Id={Id} Countries={Countries} Provinces={Provinces}")]

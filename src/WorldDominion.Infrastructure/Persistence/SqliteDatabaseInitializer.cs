@@ -11,6 +11,10 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
     /// <summary>Marks a SQLite file as ours ("WDOM" in ASCII), stored in <c>PRAGMA application_id</c>.</summary>
     public const int ApplicationId = 0x57444F4D;
 
+    /// <summary>Marks a saved game ("WDSV" in ASCII).</summary>
+    public const int SaveGameApplicationId = 0x57445356;
+
+    private readonly int _applicationId;
     private readonly string _databasePath;
     private readonly IReadOnlyList<Migration> _migrations;
     private readonly ILogger<SqliteDatabaseInitializer> _logger;
@@ -25,7 +29,8 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
     public SqliteDatabaseInitializer(
         string databasePath,
         IReadOnlyList<Migration> migrations,
-        ILogger<SqliteDatabaseInitializer> logger)
+        ILogger<SqliteDatabaseInitializer> logger,
+        int applicationId = ApplicationId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
         ArgumentNullException.ThrowIfNull(migrations);
@@ -41,6 +46,7 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
 
         _databasePath = Path.GetFullPath(databasePath);
         _migrations = migrations;
+        _applicationId = applicationId;
         _logger = logger;
     }
 
@@ -74,7 +80,7 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
     private void ClaimFile(SqliteConnection connection, SqliteTransaction transaction)
     {
         var applicationId = QueryInt(connection, transaction, "PRAGMA application_id;");
-        if (applicationId == ApplicationId)
+        if (applicationId == _applicationId)
         {
             return;
         }
@@ -82,11 +88,11 @@ public sealed partial class SqliteDatabaseInitializer : IDatabaseInitializer
         var objects = QueryInt(connection, transaction, "SELECT COUNT(*) FROM sqlite_schema;");
         if (applicationId != 0 || objects != 0)
         {
-            throw new DatabaseSchemaException($"'{_databasePath}' is not a World Dominion database.");
+            throw new DatabaseSchemaException($"'{_databasePath}' is not the expected kind of World Dominion file.");
         }
 
         Execute(connection, transaction, $"""
-            PRAGMA application_id = {ApplicationId.ToString(CultureInfo.InvariantCulture)};
+            PRAGMA application_id = {_applicationId.ToString(CultureInfo.InvariantCulture)};
             CREATE TABLE schema_migrations (
                 version        INTEGER NOT NULL PRIMARY KEY,
                 name           TEXT    NOT NULL,
