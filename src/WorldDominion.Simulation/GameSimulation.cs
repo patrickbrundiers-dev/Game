@@ -195,17 +195,24 @@ public sealed class GameSimulation
     /// <summary>Whether a decision about a conquered country would be accepted now.</summary>
     public CommandResult CheckPeace(SettlePeace command) => PeaceRules.Check(_state, command);
 
-    /// <summary>Everyone to whom a conqueror can give a province, sorted by ID.</summary>
-    /// <exception cref="ArgumentException">There is no such province.</exception>
-    public IReadOnlyList<CountryId> GetRecipients(PeaceConference conference, ProvinceId province)
+    /// <summary>Everyone to whom a conqueror can give provinces, sorted by ID.</summary>
+    public IReadOnlyList<CountryId> GetRecipients(PeaceConference conference)
     {
         ArgumentNullException.ThrowIfNull(conference);
-        return [.. PeaceRules.RecipientsOf(_state, conference, World.IndexOf(province))];
+        return [.. PeaceRules.RecipientsOf(_state, conference)];
     }
 
-    /// <summary>The country to which a province belonged from the start.</summary>
-    /// <exception cref="ArgumentException">There is no such province.</exception>
-    public CountryId GetHomeCountry(ProvinceId province) => World.Countries[World.GetHomeIndex(World.IndexOf(province))].Id;
+    /// <summary>The provinces of a conference that can go back to the countries to which they belonged from the start.</summary>
+    public IReadOnlyList<ProvinceAward> GetHomelands(PeaceConference conference)
+    {
+        ArgumentNullException.ThrowIfNull(conference);
+        return [.. PeaceRules.FindHomelands(_state, conference)];
+    }
+
+    /// <summary>The most divisions that a country may have, or null if no peace limits it.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public int? GetArmyLimit(CountryId id) =>
+        PeaceRules.IsDisarmed(_state, World.GetCountry(id).Id) ? PeaceRules.GetMostDivisions(_state, id) : null;
 
     /// <summary>All countries that still exist side by side, sorted by ID.</summary>
     public IReadOnlyList<CountryComparison> CompareCountries()

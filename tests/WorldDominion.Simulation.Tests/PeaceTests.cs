@@ -56,7 +56,7 @@ public class PeaceTests
         var conference = Assert.Single(game.ConferencesOfPlayer);
 
         Assert.Equal([Green], conference.Partners);
-        Assert.Equal([Blue, Green], game.GetRecipients(conference, Province(4)));
+        Assert.Equal([Blue, Green], game.GetRecipients(conference));
         Assert.Equal(CommandResult.InvalidCountry, game.Execute(Peace([new(Province(4), Country('Y'))], 0, false)));
         Assert.Equal(CommandResult.InvalidCountry, game.Execute(Peace([new(Province(4), Red)], 0, false)));
         Assert.Equal(CommandResult.NotYourProvince, game.Execute(Peace([new(Province(1), Green)], 0, false)));
@@ -118,6 +118,12 @@ public class PeaceTests
         Assert.Equal(CommandResult.Accepted, game.Execute(new ProduceDivision(Blue, Foot)));
         Assert.Equal(CommandResult.Disarmed, game.Execute(new ProduceDivision(Blue, Foot)));
         Assert.Equal(CommandResult.Accepted, game.Execute(new ProduceDivision(Red, Fighter)));
+        Assert.Equal(2, game.GetArmyLimit(Blue));
+        Assert.Null(game.GetArmyLimit(Red));
+
+        // It cannot begin a war either, but others can attack it.
+        Assert.Equal(CommandResult.Disarmed, game.Execute(new DeclareWar(Blue, Green)));
+        Assert.Equal(CommandResult.Accepted, game.Execute(new DeclareWar(Green, Blue)));
     }
 
     [Fact]

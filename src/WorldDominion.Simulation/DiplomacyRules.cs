@@ -196,7 +196,7 @@ internal static class DiplomacyRules
 
     private static CommandResult Check(GameState state, GameCommand command) => command switch
     {
-        DeclareWar declare => CheckNewRelation(
+        DeclareWar declare => PeaceRules.IsDisarmed(state, declare.Issuer) ? CommandResult.Disarmed : CheckNewRelation(
             state, declare.Issuer, declare.Target, () => state.Relations.IsBound(declare.Issuer, declare.Target)),
         GiveGuarantee guarantee => CheckNewRelation(state, guarantee.Issuer, guarantee.Target, () =>
             state.IsAllied(guarantee.Issuer, guarantee.Target)

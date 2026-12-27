@@ -206,7 +206,7 @@ public enum CommandResult
     /// <summary>A conquered country lives on only if it gets its capital back.</summary>
     CapitalNeeded,
 
-    /// <summary>The peace allows the country no more troops, or not of this type.</summary>
+    /// <summary>The peace allows the country no more troops, not of this type, or no war of its own.</summary>
     Disarmed,
 }
 

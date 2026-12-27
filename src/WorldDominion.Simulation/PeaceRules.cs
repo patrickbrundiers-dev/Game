@@ -62,16 +62,36 @@ internal static class PeaceRules
         }
     }
 
-    /// <summary>Everyone who can get a province of a conference: the loser, whoever fought against it as well, allies of the
-    /// conqueror, and the country whose homeland it is. Sorted by ID.</summary>
-    public static IEnumerable<CountryId> RecipientsOf(GameState state, PeaceConference conference, int province)
+    /// <summary>Everyone who can get provinces of a conference: the loser, whoever fought against it as well, allies of the
+    /// conqueror, and the countries whose homeland is among them. Sorted by ID.</summary>
+    public static IEnumerable<CountryId> RecipientsOf(GameState state, PeaceConference conference)
     {
-        var home = state.World.Countries[state.World.GetHomeIndex(province)].Id;
+        var homes = conference.Provinces.Select(id => state.World.GetHomeIndex(state.World.IndexOf(id))).ToHashSet();
         return state.World.Countries.Select(country => country.Id).Where(country =>
             country != conference.Victor
             && !state.IsAtWar(country, conference.Victor)
-            && (country == conference.Loser || country == home
+            && (country == conference.Loser || homes.Contains(state.World.IndexOf(country))
                 || ((conference.Partners.Contains(country) || state.IsAllied(country, conference.Victor)) && state.IsAlive(country))));
+    }
+
+    /// <summary>The provinces that can go back to the countries to which they belonged from the start.</summary>
+    public static IEnumerable<ProvinceAward> FindHomelands(GameState state, PeaceConference conference)
+    {
+        foreach (var id in conference.Provinces)
+        {
+            var province = state.World.IndexOf(id);
+            var home = state.World.Countries[state.World.GetHomeIndex(province)];
+            if (home.Id != conference.Victor
+                && IsHeld(state, conference, province)
+                && !state.IsAtWar(home.Id, conference.Victor)
+                && (state.IsAlive(home.Id) || IsHeldHere(home.CapitalProvince)))
+            {
+                yield return new ProvinceAward(id, home.Id);
+            }
+        }
+
+        bool IsHeldHere(ProvinceId capital) =>
+            conference.Provinces.Contains(capital) && IsHeld(state, conference, state.World.IndexOf(capital));
     }
 
     public static CommandResult Check(GameState state, SettlePeace command)
@@ -86,6 +106,7 @@ internal static class PeaceRules
             return CommandResult.InvalidValue;
         }
 
+        var recipients = RecipientsOf(state, conference).ToHashSet();
         var given = new HashSet<ProvinceId>();
         foreach (var (id, country) in command.Awards)
         {
@@ -104,7 +125,7 @@ internal static class PeaceRules
                 return CommandResult.InvalidValue;
             }
 
-            if (!RecipientsOf(state, conference, province).Contains(country))
+            if (!recipients.Contains(country))
             {
                 return CommandResult.InvalidCountry;
             }

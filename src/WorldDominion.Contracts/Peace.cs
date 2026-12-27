@@ -18,7 +18,7 @@ public readonly record struct ProvinceAward(ProvinceId Province, CountryId Count
 /// <param name="Country">Who lost.</param>
 /// <param name="To">Who won.</param>
 /// <param name="Percent">Share of the taxes that it pays to the victor.</param>
-/// <param name="IsDisarmed">Whether it may have only a small army, without anything that needs fuel, sails or flies.</param>
+/// <param name="IsDisarmed">Whether it may have only a small army, without anything that needs fuel, sails or flies, and may not begin a war.</param>
 /// <param name="Until">When it ends.</param>
 public readonly record struct PeaceDuty(CountryId Country, CountryId To, int Percent, bool IsDisarmed, GameTime Until);
 

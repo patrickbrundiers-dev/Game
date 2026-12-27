@@ -40,10 +40,7 @@ public partial class ResearchPanel : PanelContainer
             Text = "Forscher wählen selbst, wenn die Liste leer ist",
             FocusMode = FocusModeEnum.None,
         };
-        foreach (var state in new[] { "font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color" })
-        {
-            _automatic.AddThemeColorOverride(state, Sheet.Muted);
-        }
+        Texts.Lighten(_automatic);
 
         _automatic.Pressed += () => CommandChosen?.Invoke(player => new SetAutomaticResearch(player, _automatic.ButtonPressed));
         head.AddChild(_automatic);

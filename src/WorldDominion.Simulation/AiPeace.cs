@@ -32,22 +32,8 @@ internal sealed class AiPeace(GameState state, IReadOnlyList<WarGoal> goals, Cou
         var (loser, victor) = (conference.Loser, conference.Victor);
         var wantsLand = state.World.GetCountry(victor).Ai.Aggression > 0
             || goals.Any(goal => goal.Country == victor && goal.Target == loser);
-        var awards = new List<ProvinceAward>();
-        foreach (var id in conference.Provinces)
-        {
-            var province = state.World.IndexOf(id);
-            var home = state.World.Countries[state.World.GetHomeIndex(province)];
-            if (home.Id != victor
-                && !state.IsAtWar(home.Id, victor)
-                && (wantsLand
-                    ? state.IsAllied(home.Id, victor) && state.IsAlive(home.Id)
-                    : state.IsAlive(home.Id) || conference.Provinces.Contains(home.CapitalProvince))
-                && state.World.GetOwner(province) == victor && state.World.GetController(province) == victor)
-            {
-                awards.Add(new ProvinceAward(id, home.Id));
-            }
-        }
-
+        ProvinceAward[] awards = [.. PeaceRules.FindHomelands(state, conference)
+            .Where(award => !wantsLand || (state.IsAllied(award.Country, victor) && state.IsAlive(award.Country)))];
         execute(new SettlePeace(victor, loser, awards, wantsLand ? 0 : ReparationPercent, !wantsLand));
     }
 }
