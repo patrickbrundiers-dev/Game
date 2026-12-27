@@ -72,6 +72,9 @@ public sealed class GameSession
     /// <summary>All battles that are being fought, sorted by province.</summary>
     public IEnumerable<BattleInfo> Battles => _simulation.Battles;
 
+    /// <inheritdoc cref="GameSimulation.AirRaids"/>
+    public IReadOnlyList<AirRaidInfo> AirRaids => _simulation.AirRaids;
+
     /// <summary>Every diplomatic step of the player towards a country that is possible now.</summary>
     public IEnumerable<GameCommand> GetDiplomaticOptions(CountryId target) => _simulation.GetDiplomaticOptions(target);
 
@@ -192,12 +195,7 @@ public sealed class GameSession
 
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
-    public ProvinceInfo GetProvince(ProvinceId id) => new(
-        _simulation.World.GetProvince(id),
-        _simulation.World.GetOwner(id),
-        _simulation.World.GetController(id),
-        _simulation.World.GetIndustry(id),
-        _simulation.World.GetMaxIndustry(id));
+    public ProvinceInfo GetProvince(ProvinceId id) => _simulation.GetProvince(id);
 
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>

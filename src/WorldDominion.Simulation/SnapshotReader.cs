@@ -69,6 +69,12 @@ internal static class SnapshotReader
             state.SetIndustry(state.World.IndexOf(saved.Province), saved.Count);
         }
 
+        foreach (var (id, permille) in snapshot.Damage)
+        {
+            Check(permille is > 0 and < Catalog.Unit && state.World.TryGetIndex(id, out _), $"Damage in {id}");
+            state.World.SetDamage(state.World.IndexOf(id), permille);
+        }
+
         RestoreResearch(state, snapshot, start);
         var economies = snapshot.Economies.ToLookup(saved => saved.Country);
         Check(economies.All(group => state.World.Exists(group.Key) && group.Count() == 1), "The list of economies");
@@ -125,6 +131,11 @@ internal static class SnapshotReader
                     && Array.TrueForAll(tree.Requires[technology], required => research.Knows(required) || research.Queue.Contains(required)),
                     $"The research queue of {saved.Country}");
                 research.Queue.Add(technology);
+            }
+
+            if (snapshot.LacksAirForces)
+            {
+                ResearchSystem.Begin(state, country, start, snapshot.Time, ResearchBranch.Air);
             }
         }
 
@@ -187,6 +198,7 @@ internal static class SnapshotReader
             Organisation = saved.Organisation,
             IsRetreating = saved.IsRetreating,
             ArmyGroup = saved.ArmyGroup,
+            Mission = saved.Mission,
         };
 
         if (!hasResearch)
@@ -199,13 +211,14 @@ internal static class SnapshotReader
             && saved.Strength is > 0 and <= DivisionCondition.Full
             && saved.Organisation is >= 0 and <= DivisionCondition.Full
             && (!saved.IsRetreating || saved.Path.Count > 0)
+            && Enum.IsDefined(saved.Mission) && (type.IsAir || saved.Mission == AirMission.Rest)
             && (!type.IsNaval || (state.Graph.IsSea(division.Location) && division.Path.All(state.Graph.IsSea)))
-            && (type.IsNaval || !state.Graph.IsSea(division.Location) || division.Path.Count > 0)
+            && (type.IsNaval || !state.Graph.IsSea(division.Location) || (type.IsLand && division.Path.Count > 0))
             && (saved.ArmyGroup is not { } id || (state.ArmyGroups.TryGetValue(id, out var group) && group.Owner == saved.Owner));
         var from = division.Location;
         foreach (var to in division.Path)
         {
-            valid &= state.Graph.AreLinked(from, to);
+            valid &= type.IsAir ? division.Path.Count == 1 && !state.Graph.IsSea(to) : state.Graph.AreLinked(from, to);
             from = to;
         }
 

@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":8", "\"formatVersion\":7")]
+    [InlineData("\"formatVersion\":9", "\"formatVersion\":8")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -103,6 +103,33 @@ public class WorldDataFileTests
         Assert.Contains("province.a has no geometry", message, StringComparison.Ordinal);
         Assert.Contains("Geometry for unknown province province.y", message, StringComparison.Ordinal);
         Assert.Contains("province.y has an empty or degenerate shape", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Aircraft_need_a_range_an_airfield_and_successors_that_fly()
+    {
+        var world = TestWorld.Create();
+        var wing = new UnitTypeDefinition(
+            new("unit.wing"), "Jäger", UnitSymbol.Fighter, 2400, 4, 40, 200, "Jagdgeschwader", "JG", 0, [], [], Range: 500);
+        var good = world with
+        {
+            UnitTypes = [.. world.UnitTypes, wing],
+            Divisions = [.. world.Divisions, new(new(world.Divisions.Count + 1), "1. JG", "1. JG", wing.Id, TestWorld.Red, TestWorld.A)],
+        };
+        Assert.Equivalent(good, WorldDataFile.Read(new MemoryStream(Write(good))), strict: true);
+
+        var message = Report(good with
+        {
+            UnitTypes = [.. world.UnitTypes.Select(type => type.Id == TestWorld.Foot ? type with { Range = 5 } : type), wing with { Range = 0, Successor = TestWorld.Tank }],
+        });
+        Assert.Contains("unit.foot needs a range if it flies, and none otherwise", message, StringComparison.Ordinal);
+        Assert.Contains("unit.wing needs a range if it flies, and none otherwise", message, StringComparison.Ordinal);
+        Assert.Contains("unit.wing cannot be replaced by unit.tank", message, StringComparison.Ordinal);
+
+        message = Report(good with { Divisions = [.. world.Divisions, good.Divisions[^1] with { Location = TestWorld.West }] });
+        Assert.Contains($"Division {good.Divisions.Count} of type unit.wing cannot be in sea.west", message, StringComparison.Ordinal);
+
+        static string Report(WorldData broken) => Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
     }
 
     [Fact]

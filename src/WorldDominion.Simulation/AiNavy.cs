@@ -251,7 +251,7 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
         }
 
         // A part of the whole army always stays, a larger one if there is somebody at the border.
-        var army = state.ArmyOf(country).Count(division => !division.Type.IsNaval);
+        var army = state.ArmyOf(country).Count(division => division.Type.IsLand);
         var home = Math.Max(
             LeastAtHome,
             army * (idle.Neighbours.Any(other => state.TroopsOf(other).Any()) ? GuardedHomePercent : QuietHomePercent) / 100);
@@ -306,7 +306,7 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
             foreach (var division in state.Divisions)
             {
                 var place = division.Path.Count > 0 ? division.Path.Last() : division.Location;
-                if (!division.Type.IsNaval && !state.Graph.IsSea(place) && distances[place] < int.MaxValue)
+                if (division.Type.IsLand && !state.Graph.IsSea(place) && distances[place] < int.MaxValue)
                 {
                     own += division.Owner == country || state.IsAllied(country, division.Owner) ? 1 : 0;
                     enemies += state.IsAtWar(country, division.Owner) ? 1 : 0;
@@ -323,7 +323,7 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
             {
                 var enemy = state.World.GetController(target);
                 var distances = state.Graph.GetDistances([(target, 0)], province => state.IsFriendly(enemy, province));
-                count = state.Divisions.Count(division => !division.Type.IsNaval && !state.Graph.IsSea(division.Location)
+                count = state.Divisions.Count(division => division.Type.IsLand && !state.Graph.IsSea(division.Location)
                     && distances[division.Location] < int.MaxValue && state.IsAtWar(country, division.Owner));
                 for (var province = 0; province < distances.Length; province++)
                 {

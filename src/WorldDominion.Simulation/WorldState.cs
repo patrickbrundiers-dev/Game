@@ -16,6 +16,7 @@ public sealed class WorldState
     private readonly int[] _controllerIndex;
     private readonly int[] _homeIndex;
     private readonly int[] _industry;
+    private readonly int[] _damage;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
     /// <exception cref="ArgumentException">A province has no owner at the start, or its owner is unknown.</exception>
@@ -38,6 +39,7 @@ public sealed class WorldState
         _provinceIndex = Provinces.Select((province, index) => (province.Id, index)).ToDictionary(x => x.Id, x => x.index);
 
         _industry = [.. Provinces.Select(province => province.Industry)];
+        _damage = new int[Provinces.Count];
         _ownerIndex = new int[Provinces.Count];
         _controllerIndex = new int[Provinces.Count];
         Array.Fill(_ownerIndex, -1);
@@ -110,6 +112,10 @@ public sealed class WorldState
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public int GetIndustry(ProvinceId id) => GetIndustry(IndexOf(id));
 
+    /// <summary>How much of the factories in a province stands still after attacks from the air, in thousandths.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public int GetDamage(ProvinceId id) => GetDamage(IndexOf(id));
+
     /// <summary>The number of factories a province has room for.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public int GetMaxIndustry(ProvinceId id) => GetMaxIndustry(IndexOf(id));
@@ -139,6 +145,10 @@ public sealed class WorldState
     internal int GetHomeIndex(int province) => _homeIndex[province];
 
     internal int GetIndustry(int province) => _industry[province];
+
+    internal int GetDamage(int province) => _damage[province];
+
+    internal void SetDamage(int province, int permille) => _damage[province] = permille;
 
     /// <summary>Industry grows best where there is some already.</summary>
     internal int GetMaxIndustry(int province) => (Provinces[province].Industry * 2) + EmptyProvinceRoom;

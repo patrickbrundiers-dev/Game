@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private const int HoursPerDay = 24;
 
@@ -134,6 +134,7 @@ internal sealed class AiSystem(
 
         SetOrders(country.Id);
         navy.Act(country.Id, time, index, theaters);
+        airForce.Act(country.Id, time, index);
     }
 
     private static bool IsNear(GameTime plan, GameTime now) => plan.HoursSinceStart - now.HoursSinceStart < ArmingDays * HoursPerDay;
@@ -187,7 +188,7 @@ internal sealed class AiSystem(
             .Where(type => state.CanRaise(country, type)
                 && !(type.Successor is { } next && state.CanRaise(country, state.Catalog.UnitTypes[next])))
             .OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
-        var troops = types.Where(type => !type.IsNaval).ToArray();
+        var troops = types.Where(type => type.IsLand).ToArray();
         var number = own.FormedDivisions + own.Queue.Count + 1;
         var elite = budget.Industry >= EliteIndustry && number % EliteEvery == 0 && !own.LacksFuel;
 
@@ -201,6 +202,10 @@ internal sealed class AiSystem(
             && types.FirstOrDefault(type => type.IsNaval) is { } ship)
         {
             type = ship;
+        }
+        else if (airForce.ChooseWing(country, budget.Industry, types) is { } wing)
+        {
+            type = wing;
         }
 
         if (type is not null)

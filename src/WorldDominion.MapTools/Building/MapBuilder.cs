@@ -137,7 +137,8 @@ public static class MapBuilder
                     ToAmounts(type.DailyNeeds),
                     type.Protection,
                     type.Requires is { } requires ? new TechnologyId(requires) : null,
-                    type.Successor is { } successor ? new UnitTypeId(successor) : null))
+                    type.Successor is { } successor ? new UnitTypeId(successor) : null,
+                    type.Range))
                 .OrderBy(type => type.Id)],
             [.. source.Divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))],

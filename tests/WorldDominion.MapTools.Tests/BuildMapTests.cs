@@ -198,7 +198,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]") => $$"""
-        {"formatVersion":9,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":10,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[

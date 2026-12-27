@@ -38,14 +38,19 @@ internal sealed class ResearchSystem(GameState state) : ISimulationSystem
     private readonly TechnologyTree _tree = state.Catalog.Technologies;
 
     /// <summary>Gives a country what is usual at this time: what it knew at the start and everything since then.</summary>
-    public static void Begin(GameState state, int country, GameTime start, GameTime now)
+    /// <param name="state">The state.</param>
+    /// <param name="country">The number of the country.</param>
+    /// <param name="start">When the scenario begins.</param>
+    /// <param name="now">The time of the game.</param>
+    /// <param name="branch">The part of the tree, or null for all of it.</param>
+    public static void Begin(GameState state, int country, GameTime start, GameTime now, ResearchBranch? branch = null)
     {
         var tree = state.Catalog.Technologies;
         var research = state.Research[country];
         var year = state.World.Countries[country].Research.KnownUntil + now.ToDateTime().Year - start.ToDateTime().Year;
         for (var technology = 0; technology < tree.All.Count; technology++)
         {
-            if (research.Year[technology] <= year && research.IsOpen(technology))
+            if ((branch is null || tree.All[technology].Branch == branch) && !research.Knows(technology) && research.Year[technology] <= year && research.IsOpen(technology))
             {
                 research.Learn(technology);
             }

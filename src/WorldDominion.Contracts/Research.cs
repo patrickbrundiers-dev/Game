@@ -23,6 +23,9 @@ public enum ResearchBranch
 
     /// <summary>Warships.</summary>
     Navy,
+
+    /// <summary>Aircraft.</summary>
+    Air,
 }
 
 /// <summary>What a technology improves.</summary>

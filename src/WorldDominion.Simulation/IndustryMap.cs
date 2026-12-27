@@ -27,7 +27,7 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
 
     public CountryIndustry this[int country] => (_countries ??= Calculate())[country];
 
-    /// <summary>Must be called when a province changes hands or gets a factory, and when a country learns a technology.</summary>
+    /// <summary>Must be called when a province changes hands or gets a factory or damage, and when a country learns a technology.</summary>
     public void Forget() => _countries = null;
 
     private CountryIndustry[] Calculate()
@@ -45,7 +45,7 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
             var factories = world.GetIndustry(province);
             provinces[holder]++;
             industry[holder] += factories;
-            output[holder] += (long)factories * Catalog.Unit * percent / 100;
+            output[holder] += (long)factories * (Catalog.Unit - world.GetDamage(province)) * percent / 100;
             population[holder] += isOwn ? world.Provinces[province].Population : 0;
             foreach (var zone in graph.GetSeas(province))
             {

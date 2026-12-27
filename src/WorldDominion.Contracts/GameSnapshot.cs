@@ -17,7 +17,9 @@ namespace WorldDominion.Contracts;
 /// <param name="Research">The research of every country, sorted by country. Those left out know what is usual at this time.</param>
 /// <param name="Memories">What the countries remember about each other, sorted.</param>
 /// <param name="Unrest">How restive conquered countries are, sorted by country. Those left out are calm.</param>
+/// <param name="Damage">Provinces whose factories are damaged, sorted by province.</param>
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
+/// <param name="LacksAirForces">The same for aircraft and everything about them in the technology tree.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -35,10 +37,17 @@ public sealed record GameSnapshot(
     IReadOnlyList<ResearchSnapshot> Research,
     IReadOnlyList<Memory> Memories,
     IReadOnlyList<Unrest> Unrest,
-    bool LacksFleets = false);
+    IReadOnlyList<ProvinceDamage> Damage,
+    bool LacksFleets = false,
+    bool LacksAirForces = false);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
+
+/// <summary>How much of the factories in a province stands still after attacks from the air.</summary>
+/// <param name="Province">The province.</param>
+/// <param name="Permille">The part that stands still, in thousandths.</param>
+public readonly record struct ProvinceDamage(ProvinceId Province, int Permille);
 
 /// <summary>Who owns a province now, and whose troops hold it.</summary>
 /// <param name="Province">The province.</param>
@@ -123,6 +132,7 @@ public readonly record struct ProductionItem(UnitTypeId Type, long Progress);
 /// <param name="Organisation">See <see cref="DivisionInfo"/>.</param>
 /// <param name="IsRetreating">Whether it is retreating.</param>
 /// <param name="ArmyGroup">The army group that leads it, if any.</param>
+/// <param name="Mission">What it does if it is a wing of aircraft.</param>
 public sealed record DivisionSnapshot(
     DivisionId Id,
     string Name,
@@ -135,4 +145,5 @@ public sealed record DivisionSnapshot(
     int Strength = DivisionCondition.Full,
     int Organisation = DivisionCondition.Full,
     bool IsRetreating = false,
-    ArmyGroupId? ArmyGroup = null);
+    ArmyGroupId? ArmyGroup = null,
+    AirMission Mission = AirMission.Rest);

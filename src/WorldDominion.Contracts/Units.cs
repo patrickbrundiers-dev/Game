@@ -35,6 +35,15 @@ public enum UnitSymbol
 
     /// <summary>Machines on legs.</summary>
     Walker,
+
+    /// <summary>Aircraft that fight other aircraft.</summary>
+    Fighter,
+
+    /// <summary>Aircraft that attack troops and ships.</summary>
+    AttackAircraft,
+
+    /// <summary>Heavy aircraft that attack factories far away.</summary>
+    Bomber,
 }
 
 /// <summary>Unit types that profit from the same technologies.</summary>
@@ -51,15 +60,37 @@ public enum UnitClass
 
     /// <summary>Warships.</summary>
     Navy,
+
+    /// <summary>Aircraft.</summary>
+    Air,
 }
 
-/// <summary>Unchanging facts about a kind of division. A squadron of warships counts as a division as well.</summary>
+/// <summary>What a wing of aircraft does on its own within its range.</summary>
+public enum AirMission
+{
+    /// <summary>Nothing. It stays on the ground and burns no fuel.</summary>
+    Rest,
+
+    /// <summary>Protects the attacks of its side and fights those of the enemy.</summary>
+    Superiority,
+
+    /// <summary>Attacks enemy troops that take part in a battle.</summary>
+    GroundSupport,
+
+    /// <summary>Attacks factories of the enemy.</summary>
+    Bombing,
+
+    /// <summary>Attacks warships and transports of the enemy.</summary>
+    NavalStrike,
+}
+
+/// <summary>Unchanging facts about a kind of division. A squadron of warships or a wing of aircraft counts as a division as well.</summary>
 /// <param name="Id">Stable ID.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="Symbol">Symbol on the map.</param>
 /// <param name="KilometresPerDay">Marching distance per day.</param>
-/// <param name="Attack">Fighting power when attacking.</param>
-/// <param name="Defense">Fighting power when defending.</param>
+/// <param name="Attack">Fighting power when attacking. For aircraft it is the power of their bombs.</param>
+/// <param name="Defense">Fighting power when defending. For aircraft it is the power against other aircraft.</param>
 /// <param name="Cost">Days of work for one factory to raise a division, without the work in its equipment.</param>
 /// <param name="DivisionName">What a new division is called after its number, for example "Infanteriedivision".</param>
 /// <param name="DivisionShortName">The same for the map, for example "Inf.Div.".</param>
@@ -69,6 +100,7 @@ public enum UnitClass
 /// <param name="Protection">How well it withstands enemy power, in percent of a division of 1933.</param>
 /// <param name="Requires">The technology that a country needs to raise it, or null if everyone can.</param>
 /// <param name="Successor">The type that replaces it as soon as a country can raise that one.</param>
+/// <param name="Range">How far aircraft can attack from their airfield, in kilometres. 0 for everything else.</param>
 public sealed record UnitTypeDefinition(
     UnitTypeId Id,
     string Name,
@@ -84,10 +116,26 @@ public sealed record UnitTypeDefinition(
     IReadOnlyList<GoodAmount> DailyNeeds,
     int Protection = 100,
     TechnologyId? Requires = null,
-    UnitTypeId? Successor = null)
+    UnitTypeId? Successor = null,
+    int Range = 0)
 {
     /// <summary>Whether it is a squadron of warships.</summary>
     public bool IsNaval => Class == UnitClass.Navy;
+
+    /// <summary>Whether it is a wing of aircraft.</summary>
+    public bool IsAir => Class == UnitClass.Air;
+
+    /// <summary>Whether it fights on land.</summary>
+    public bool IsLand => !IsNaval && !IsAir;
+
+    /// <summary>What a new wing does until it gets another order.</summary>
+    public AirMission UsualMission => Symbol switch
+    {
+        UnitSymbol.Fighter => AirMission.Superiority,
+        UnitSymbol.AttackAircraft => AirMission.GroundSupport,
+        UnitSymbol.Bomber => AirMission.Bombing,
+        _ => AirMission.Rest,
+    };
 
     /// <summary>Which technologies improve it.</summary>
     public UnitClass Class => Symbol switch
@@ -95,6 +143,7 @@ public sealed record UnitTypeDefinition(
         UnitSymbol.Armor or UnitSymbol.Walker => UnitClass.Armor,
         UnitSymbol.Missile or UnitSymbol.Drone or UnitSymbol.Laser => UnitClass.Artillery,
         UnitSymbol.Ship or UnitSymbol.Carrier => UnitClass.Navy,
+        UnitSymbol.Fighter or UnitSymbol.AttackAircraft or UnitSymbol.Bomber => UnitClass.Air,
         _ => UnitClass.Infantry,
     };
 }
@@ -134,6 +183,7 @@ public sealed record DivisionDefinition(
 /// <param name="Attack">Fighting power when attacking, with the technologies of its country.</param>
 /// <param name="Defense">Fighting power when defending, with the technologies of its country.</param>
 /// <param name="KilometresPerDay">Marching distance per day, with the technologies of its country.</param>
+/// <param name="Mission">What it does if it is a wing of aircraft.</param>
 public sealed record DivisionInfo(
     DivisionId Id,
     string Name,
@@ -153,7 +203,8 @@ public sealed record DivisionInfo(
     ArmyGroupId? ArmyGroup,
     int Attack,
     int Defense,
-    int KilometresPerDay);
+    int KilometresPerDay,
+    AirMission Mission);
 
 /// <summary>Scale for strength and organisation. Whole numbers keep the simulation exact.</summary>
 public static class DivisionCondition
@@ -199,3 +250,12 @@ public sealed record BattleInfo(
     int AttackerCount,
     int DefenderCount,
     int AttackerSharePercent);
+
+/// <summary>An attack from the air on the last day, ready for display.</summary>
+/// <param name="Owner">Who attacked.</param>
+/// <param name="From">The airfield of the attackers.</param>
+/// <param name="Target">What they attacked.</param>
+/// <param name="Mission">What kind of attack it was.</param>
+/// <param name="Wings">Number of attacking wings.</param>
+/// <param name="SuccessPercent">How much of their power came through the enemy fighters.</param>
+public sealed record AirRaidInfo(CountryId Owner, PlaceId From, PlaceId Target, AirMission Mission, int Wings, int SuccessPercent);

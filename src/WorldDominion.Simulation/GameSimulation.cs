@@ -12,6 +12,7 @@ public sealed class GameSimulation
     private readonly GameState _state;
     private readonly SimulationEngine _engine;
     private readonly CombatSystem _combat;
+    private readonly AirSystem _air;
     private readonly EconomySystem _economy;
     private readonly SurrenderSystem _surrender;
     private readonly ResearchSystem _research;
@@ -50,10 +51,17 @@ public sealed class GameSimulation
             new Diplomacy(World),
             catalog,
             [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))]);
-        SnapshotReader.Restore(_state, snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot, scenario.StartTime);
+        snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
+        SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
+        if (snapshot.LacksAirForces)
+        {
+            AddAirForces(scenario);
+        }
+
         _state.UpdateSeas();
 
         _combat = new CombatSystem(_state);
+        _air = new AirSystem(_state, _combat);
         _economy = new EconomySystem(_state);
         _surrender = new SurrenderSystem(_state);
         _research = new ResearchSystem(_state);
@@ -68,6 +76,7 @@ public sealed class GameSimulation
                 new TransferSystem(_state, scenario),
                 new SeaSystem(_state),
                 _combat,
+                _air,
                 new ConditionSystem(_state),
                 new MovementSystem(_state),
                 _surrender,
@@ -81,6 +90,7 @@ public sealed class GameSimulation
                     new AiDiplomacy(_state, _surrender, strategy, scenario.Treaties, Player, Execute),
                     strategy,
                     new AiNavy(_state, _combat, Execute),
+                    new AiAirForce(_state, _air, Execute),
                     scenario.Goals,
                     Player,
                     Execute),
@@ -139,6 +149,9 @@ public sealed class GameSimulation
                 _combat.EffectivePower(division, power) * division.Organisation / DivisionCondition.Full;
         }
     }
+
+    /// <summary>The attacks from the air on the last day. They are not saved.</summary>
+    public IReadOnlyList<AirRaidInfo> AirRaids => _air.Raids;
 
     /// <summary>Runs up to <paramref name="ticks"/> hours. See <see cref="SimulationEngine.Advance"/>.</summary>
     /// <returns>The number of hours that passed.</returns>
@@ -231,7 +244,8 @@ public sealed class GameSimulation
             World.GetCountry(id),
             provinces.Length,
             provinces.Sum(province => (long)province.AreaSquareKilometres),
-            army.Count(division => !division.Type.IsNaval),
+            army.Count(division => division.Type.IsLand),
+            army.Count(division => division.Type.IsAir),
             army.Count(division => division.Type.IsNaval),
             _state.TransportsOf(id),
             _state.FreeTransportsOf(id),
@@ -239,6 +253,22 @@ public sealed class GameSimulation
             _surrender.GetPercent(id),
             _economy.Describe(id),
             [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)]);
+    }
+
+    /// <summary>Current facts about a province.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public ProvinceInfo GetProvince(ProvinceId id)
+    {
+        var province = World.IndexOf(id);
+        return new ProvinceInfo(
+            World.Provinces[province],
+            World.GetOwner(province),
+            World.GetController(province),
+            World.GetIndustry(province),
+            World.GetMaxIndustry(province),
+            World.GetDamage(province) / 10,
+            _state.CountWings(province),
+            _state.WingsFor(province));
     }
 
     /// <summary>Current facts about a sea zone, as the player sees it.</summary>
@@ -276,7 +306,8 @@ public sealed class GameSimulation
             division.Strength,
             division.Organisation,
             division.IsRetreating,
-            division.ArmyGroup))],
+            division.ArmyGroup,
+            division.Mission))],
         _state.NextDivision,
         [.. _state.Relations.Wars],
         [.. _state.ArmyGroups.Values.Select(group =>
@@ -290,7 +321,8 @@ public sealed class GameSimulation
             .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))],
         [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Research[index]))],
         [.. _state.Memories.All],
-        [.. World.Countries.Select((country, index) => new Unrest(country.Id, _state.Unrest[index])).Where(entry => entry.Points > 0)]);
+        [.. World.Countries.Select((country, index) => new Unrest(country.Id, _state.Unrest[index])).Where(entry => entry.Points > 0)],
+        [.. World.Provinces.Select((province, index) => new ProvinceDamage(province.Id, World.GetDamage(index))).Where(entry => entry.Permille > 0)]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -311,6 +343,33 @@ public sealed class GameSimulation
             ],
             NextDivision = new(next),
         };
+    }
+
+    /// <summary>
+    /// Games from before there were aircraft get those of the scenario, with the equipment that is usual by now. Countries that
+    /// do not hold the airfields any more get nothing.
+    /// </summary>
+    private void AddAirForces(WorldData scenario)
+    {
+        foreach (var definition in scenario.Divisions)
+        {
+            var type = _state.Catalog.UnitTypes[definition.Type];
+            var place = _state.IndexOf(definition.Location);
+            if (!type.IsAir || World.GetController(place) != definition.Owner)
+            {
+                continue;
+            }
+
+            var wing = new Division(
+                _state.NextDivision, definition.Name, definition.ShortName, type, definition.Owner, place, _state.Research[World.IndexOf(definition.Owner)]);
+            while (wing.Type.Successor is { } id && _state.Catalog.UnitTypes[id] is var next && _state.CanRaise(wing.Owner, next))
+            {
+                wing.Equip(next);
+            }
+
+            _state.TryAdd(wing);
+            _state.NextDivision = new DivisionId(_state.NextDivision.Value + 1);
+        }
     }
 
     private ResearchSnapshot ToSnapshot(CountryId country, CountryResearch research)
@@ -344,13 +403,14 @@ public sealed class GameSimulation
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
     {
         ArgumentNullException.ThrowIfNull(scenario);
+        var missions = scenario.UnitTypes.ToDictionary(type => type.Id, type => type.UsualMission);
         return new GameSnapshot(
             scenario.ScenarioId,
             scenario.StartTime,
             player,
             WorldState.GetOwnersAtStart(scenario),
             [.. scenario.Divisions.Select(division => new DivisionSnapshot(
-                division.Id, division.Name, division.ShortName, division.Type, division.Owner, division.Location, [], 0))],
+                division.Id, division.Name, division.ShortName, division.Type, division.Owner, division.Location, [], 0, Mission: missions[division.Type]))],
             new DivisionId(scenario.Divisions.Select(division => division.Id.Value).DefaultIfEmpty().Max() + 1),
             [],
             [],
@@ -359,6 +419,7 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
             [],
             [],
             [],
@@ -394,7 +455,8 @@ public sealed class GameSimulation
             division.ArmyGroup,
             division.Attack / 100,
             division.Defense / 100,
-            division.KilometresPerDay);
+            division.KilometresPerDay,
+            division.Mission);
     }
 
     /// <summary>Runs last, so that a loaded game sees the same sea as the running one.</summary>

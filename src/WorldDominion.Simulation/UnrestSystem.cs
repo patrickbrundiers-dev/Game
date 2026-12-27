@@ -179,7 +179,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
     {
         var definition = state.World.Countries[country];
         var type = state.Catalog.UnitTypes.Values
-            .Where(type => !type.IsNaval && state.CanRaise(definition.Id, type))
+            .Where(type => type.IsLand && state.CanRaise(definition.Id, type))
             .OrderByDescending(type => (long)type.Defense * type.Protection * 1_000_000 / state.Catalog.FullWorkOf(state.Catalog.DivisionOf(type.Id)))
             .ThenBy(type => type.Id).FirstOrDefault();
         for (var i = 0; type is not null && i < Math.Clamp(provinces.Count / ProvincesPerNewDivision, 1, MostNewDivisions); i++)

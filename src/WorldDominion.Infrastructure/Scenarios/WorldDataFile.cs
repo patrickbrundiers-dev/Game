@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 8;
+    public const int FormatVersion = 9;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -101,7 +101,8 @@ public static class WorldDataFile
         IReadOnlyDictionary<string, int> DailyNeeds,
         int Protection,
         string? Requires,
-        string? Successor);
+        string? Successor,
+        int Range);
 
     private sealed record SeaModel(
         string Id,
@@ -202,7 +203,8 @@ public static class WorldDataFile
                 ToModel(type.DailyNeeds),
                 type.Protection,
                 type.Requires?.Value,
-                type.Successor?.Value)));
+                type.Successor?.Value,
+                type.Range)));
         writer.WriteLine(",");
         WriteList(writer, "divisions", world.Divisions.OrderBy(division => division.Id)
             .Select(division => new DivisionModel(
@@ -290,7 +292,8 @@ public static class WorldDataFile
                 ToAmounts(type.DailyNeeds),
                 type.Protection,
                 type.Requires is { } requires ? new TechnologyId(requires) : null,
-                type.Successor is { } successor ? new UnitTypeId(successor) : null))
+                type.Successor is { } successor ? new UnitTypeId(successor) : null,
+                type.Range))
             .OrderBy(type => type.Id)],
         [.. file.Divisions.Select(division => new DivisionDefinition(
                 new(division.Id),

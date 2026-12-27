@@ -9,6 +9,7 @@ internal static class CommandHandler
     {
         MoveDivision move => Move(state, move),
         StopDivision stop => Stop(state, stop),
+        SetAirMission mission => SetMission(state, mission),
         DeclareWar declare => DiplomacyRules.Declare(state, declare, worldOrder),
         MakeOffer offer => DiplomacyRules.Offer(state, offer),
         AnswerOffer answer => DiplomacyRules.Answer(state, answer),
@@ -73,6 +74,23 @@ internal static class CommandHandler
         }
 
         return check;
+    }
+
+    private static CommandResult SetMission(GameState state, SetAirMission command)
+    {
+        var check = CheckOwn(state, command.Issuer, command.Division, out var wing);
+        if (check != CommandResult.Accepted)
+        {
+            return check;
+        }
+
+        if (!wing.Type.IsAir || !Enum.IsDefined(command.Mission))
+        {
+            return CommandResult.InvalidValue;
+        }
+
+        wing.Mission = command.Mission;
+        return CommandResult.Accepted;
     }
 
     private static CommandResult Produce(GameState state, ProduceDivision command)
@@ -280,7 +298,7 @@ internal static class CommandHandler
             return CommandResult.NotYourDivision;
         }
 
-        if (HasShips(state, command.Divisions))
+        if (!AreOnLand(state, command.Divisions))
         {
             return CommandResult.AtSea;
         }
@@ -311,7 +329,7 @@ internal static class CommandHandler
             return CommandResult.NotYourDivision;
         }
 
-        if (command.Group is not null && HasShips(state, command.Divisions))
+        if (command.Group is not null && !AreOnLand(state, command.Divisions))
         {
             return CommandResult.AtSea;
         }
@@ -354,8 +372,8 @@ internal static class CommandHandler
     private static bool OwnsAll(GameState state, CountryId issuer, IReadOnlyList<DivisionId> divisions) =>
         divisions.All(id => state.FindDivision(id)?.Owner == issuer);
 
-    private static bool HasShips(GameState state, IReadOnlyList<DivisionId> divisions) =>
-        divisions.Any(id => state.FindDivision(id)!.Type.IsNaval);
+    private static bool AreOnLand(GameState state, IReadOnlyList<DivisionId> divisions) =>
+        divisions.All(id => state.FindDivision(id)!.Type.IsLand);
 
     private static void Join(GameState state, IReadOnlyList<DivisionId> divisions, ArmyGroupId? group)
     {

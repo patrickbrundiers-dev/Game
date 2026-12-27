@@ -21,7 +21,7 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
     private void March(Division division)
     {
         var next = division.Path.Peek();
-        if ((!division.IsRetreating && state.IsDefended(next, division.Owner)) || --division.StageHoursLeft > 0)
+        if ((!division.IsRetreating && !division.Type.IsAir && state.IsDefended(next, division.Owner)) || --division.StageHoursLeft > 0)
         {
             return;
         }
