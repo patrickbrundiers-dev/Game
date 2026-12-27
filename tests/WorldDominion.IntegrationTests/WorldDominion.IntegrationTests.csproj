@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="..\TempDirectory.cs" Link="TempDirectory.cs" />
+    <Using Include="WorldDominion.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WorldDominion.Application\WorldDominion.Application.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Contracts\WorldDominion.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Infrastructure\WorldDominion.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
