@@ -39,6 +39,27 @@ internal static class SnapshotReader
                 $"{offer}");
         }
 
+        foreach (var duty in snapshot.Duties)
+        {
+            Check(
+                state.World.Exists(duty.Country) && state.World.Exists(duty.To) && duty.Country != duty.To
+                && duty.Percent is >= 0 and <= PeaceTerms.MostPercent
+                && !state.IsAtWar(duty.Country, duty.To)
+                && !state.Relations.Duties.Any(other => (other.Country, other.To) == (duty.Country, duty.To)),
+                $"{duty}");
+            state.Relations.Add(duty);
+        }
+
+        foreach (var conference in snapshot.Conferences)
+        {
+            Check(
+                state.World.Exists(conference.Loser) && state.World.Exists(conference.Victor) && conference.Loser != conference.Victor
+                && conference.Partners.All(state.World.Exists)
+                && conference.Provinces.All(province => state.World.TryGetIndex(province, out _))
+                && state.Conferences.TryAdd((conference.Loser, conference.Victor), conference),
+                $"The conference of {conference.Victor} about {conference.Loser}");
+        }
+
         foreach (var memory in snapshot.Memories)
         {
             Check(

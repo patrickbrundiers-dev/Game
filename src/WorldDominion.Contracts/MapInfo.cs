@@ -13,6 +13,7 @@ namespace WorldDominion.Contracts;
 /// <param name="SurrenderPercent">How close it is to giving up. At 100 it does.</param>
 /// <param name="Economy">Its industry, goods and money.</param>
 /// <param name="Treaties">Its treaties, sorted.</param>
+/// <param name="Duties">What it owes after a lost war and what others owe it.</param>
 public sealed record CountryInfo(
     CountryDefinition Definition,
     int ProvinceCount,
@@ -25,7 +26,8 @@ public sealed record CountryInfo(
     IReadOnlyList<CountryId> Enemies,
     int SurrenderPercent,
     EconomyInfo Economy,
-    IReadOnlyList<Treaty> Treaties);
+    IReadOnlyList<Treaty> Treaties,
+    IReadOnlyList<PeaceDuty> Duties);
 
 /// <summary>Current facts about a province, ready for display.</summary>
 /// <param name="Definition">Unchanging facts.</param>

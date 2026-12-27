@@ -275,6 +275,31 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            "INSERT INTO peace_conference (loser_id, victor_id, ends_hour) VALUES ($0, $1, $2);",
+            snapshot.Conferences.Select(entry => new object[] { entry.Loser.Value, entry.Victor.Value, entry.Ends.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO peace_conference_partner (loser_id, victor_id, country_id) VALUES ($0, $1, $2);",
+            snapshot.Conferences.SelectMany(entry => entry.Partners.Select(
+                partner => new object[] { entry.Loser.Value, entry.Victor.Value, partner.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO peace_conference_province (loser_id, victor_id, province_id) VALUES ($0, $1, $2);",
+            snapshot.Conferences.SelectMany(entry => entry.Provinces.Select(
+                province => new object[] { entry.Loser.Value, entry.Victor.Value, province.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO peace_duty (country_id, to_id, percent, is_disarmed, until_hour) VALUES ($0, $1, $2, $3, $4);",
+            snapshot.Duties.Select(duty => new object[]
+            {
+                duty.Country.Value, duty.To.Value, duty.Percent, duty.IsDisarmed ? 1 : 0, duty.Until.HoursSinceStart,
+            }));
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO division_path (division_id, step, place_id) VALUES ($0, $1, $2);",
             snapshot.Divisions.SelectMany(division => division.Path.Select(
                 (place, step) => new object[] { division.Id.Value, step, place.Value })));
@@ -430,6 +455,30 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT province_id, level FROM province_fortification ORDER BY province_id;",
             row => new ProvinceFortification(new(row.GetString(0)), row.GetInt32(1)));
+        var partners = Query(
+                connection,
+                "SELECT loser_id, victor_id, country_id FROM peace_conference_partner;",
+                row => (Key: (row.GetString(0), row.GetString(1)), Country: new CountryId(row.GetString(2))))
+            .ToLookup(row => row.Key, row => row.Country);
+        var taken = Query(
+                connection,
+                "SELECT loser_id, victor_id, province_id FROM peace_conference_province;",
+                row => (Key: (row.GetString(0), row.GetString(1)), Province: new ProvinceId(row.GetString(2))))
+            .ToLookup(row => row.Key, row => row.Province);
+        var conferences = Query(
+            connection,
+            "SELECT loser_id, victor_id, ends_hour FROM peace_conference;",
+            row => new PeaceConference(
+                new(row.GetString(0)),
+                new(row.GetString(1)),
+                new GameTime(row.GetInt64(2)),
+                [.. partners[(row.GetString(0), row.GetString(1))].Order()],
+                [.. taken[(row.GetString(0), row.GetString(1))].Order()]));
+        var duties = Query(
+            connection,
+            "SELECT country_id, to_id, percent, is_disarmed, until_hour FROM peace_duty;",
+            row => new PeaceDuty(
+                new(row.GetString(0)), new(row.GetString(1)), row.GetInt32(2), row.GetBoolean(3), new GameTime(row.GetInt64(4))));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces FROM game;",
@@ -453,6 +502,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     damage,
                     populations,
                     fortifications,
+                    [.. conferences.OrderBy(entry => entry.Loser).ThenBy(entry => entry.Victor)],
+                    [.. duties.OrderBy(duty => duty.Country).ThenBy(duty => duty.To)],
                     row.GetBoolean(5),
                     row.GetBoolean(6)))
             .Single();

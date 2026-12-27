@@ -172,7 +172,7 @@ public sealed class GameSimulation
     public CommandResult Execute(GameCommand command)
     {
         var result = CommandHandler.Execute(_state, command, _order);
-        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty)
+        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace)
         {
             _state.UpdateSeas();
         }
@@ -188,6 +188,52 @@ public sealed class GameSimulation
 
     /// <summary>All proposals that wait for an answer of the player.</summary>
     public IEnumerable<DiplomaticOffer> OffersToPlayer => _state.Relations.Offers.Where(offer => offer.To == Player);
+
+    /// <summary>All conquered countries about whose provinces the player has to decide, sorted by loser.</summary>
+    public IEnumerable<PeaceConference> ConferencesOfPlayer => _state.Conferences.Values.Where(conference => conference.Victor == Player);
+
+    /// <summary>Whether a decision about a conquered country would be accepted now.</summary>
+    public CommandResult CheckPeace(SettlePeace command) => PeaceRules.Check(_state, command);
+
+    /// <summary>Everyone to whom a conqueror can give a province, sorted by ID.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public IReadOnlyList<CountryId> GetRecipients(PeaceConference conference, ProvinceId province)
+    {
+        ArgumentNullException.ThrowIfNull(conference);
+        return [.. PeaceRules.RecipientsOf(_state, conference, World.IndexOf(province))];
+    }
+
+    /// <summary>The country to which a province belonged from the start.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public CountryId GetHomeCountry(ProvinceId province) => World.Countries[World.GetHomeIndex(World.IndexOf(province))].Id;
+
+    /// <summary>All countries that still exist side by side, sorted by ID.</summary>
+    public IReadOnlyList<CountryComparison> CompareCountries()
+    {
+        var provinces = new int[World.Countries.Count];
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            provinces[World.GetOwnerIndex(province)]++;
+        }
+
+        return [.. World.Countries.Select((country, index) => (country.Id, Index: index)).Where(entry => provinces[entry.Index] > 0)
+            .Select(entry =>
+            {
+                var army = _state.ArmyOf(entry.Id);
+                var industry = _state.Industry[entry.Index];
+                return new CountryComparison(
+                    entry.Id,
+                    provinces[entry.Index],
+                    industry.Population,
+                    industry.Industry,
+                    army.Count(division => division.Type.IsLand),
+                    army.Count(division => division.Type.IsNaval),
+                    army.Count(division => division.Type.IsAir),
+                    _state.PowerOf(entry.Id),
+                    Enumerable.Range(0, _state.Catalog.Technologies.All.Count).Count(_state.Research[entry.Index].Knows),
+                    _state.EnemiesOf(entry.Id).Count());
+            })];
+    }
 
     /// <summary>All work in a division and its equipment, in thousandths of a factory day.</summary>
     /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
@@ -207,7 +253,8 @@ public sealed class GameSimulation
 
     /// <summary>Whether the player can raise a unit type now.</summary>
     /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
-    public bool CanRaise(UnitTypeId type) => _state.CanRaise(Player, _state.Catalog.UnitTypes[type]);
+    public bool CanRaise(UnitTypeId type) =>
+        _state.CanRaise(Player, _state.Catalog.UnitTypes[type]) && PeaceRules.Allows(_state, Player, _state.Catalog.UnitTypes[type]);
 
     /// <summary>Whether the player can order another factory in a province now.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
@@ -272,7 +319,8 @@ public sealed class GameSimulation
             [.. _state.EnemiesOf(id)],
             _surrender.GetPercent(id),
             _economy.Describe(id),
-            [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)]);
+            [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)],
+            [.. _state.Relations.Duties.Where(duty => duty.Country == id || duty.To == id)]);
     }
 
     /// <summary>Current facts about a province.</summary>
@@ -355,7 +403,9 @@ public sealed class GameSimulation
         [.. World.Provinces.Select((province, index) => new ProvincePopulation(province.Id, World.GetPopulation(index)))],
         [.. World.Provinces.Select((province, index) => (Province: province, Level: World.GetFortification(index)))
             .Where(entry => entry.Level != entry.Province.Fortification)
-            .Select(entry => new ProvinceFortification(entry.Province.Id, entry.Level))]);
+            .Select(entry => new ProvinceFortification(entry.Province.Id, entry.Level))],
+        [.. _state.Conferences.Values],
+        [.. _state.Relations.Duties]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -454,6 +504,8 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
+            [],
             [],
             [],
             [],

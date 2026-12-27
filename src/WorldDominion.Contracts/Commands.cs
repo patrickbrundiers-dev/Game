@@ -41,6 +41,15 @@ public sealed record GiveGuarantee(CountryId Issuer, CountryId Target) : GameCom
 /// </summary>
 public sealed record CancelTreaty(CountryId Issuer, CountryId Partner, TreatyKind Kind) : GameCommand(Issuer);
 
+/// <summary>Decides about the provinces of a conquered country and what it owes if it lives on.</summary>
+/// <param name="Issuer">The conqueror.</param>
+/// <param name="Loser">The conquered country.</param>
+/// <param name="Awards">Provinces that the conqueror gives away. It keeps all others.</param>
+/// <param name="ReparationPercent">Share of its taxes that the loser pays. See <see cref="PeaceTerms"/>.</param>
+/// <param name="Disarm">Whether the loser may have only a small army.</param>
+public sealed record SettlePeace(
+    CountryId Issuer, CountryId Loser, IReadOnlyList<ProvinceAward> Awards, int ReparationPercent, bool Disarm) : GameCommand(Issuer);
+
 /// <summary>Adds a division to the end of the production queue.</summary>
 public sealed record ProduceDivision(CountryId Issuer, UnitTypeId Type) : GameCommand(Issuer);
 
@@ -190,6 +199,15 @@ public enum CommandResult
 
     /// <summary>The airfields of the province are full.</summary>
     NoAirfield,
+
+    /// <summary>The country has nothing to decide about that loser.</summary>
+    NoSuchConference,
+
+    /// <summary>A conquered country lives on only if it gets its capital back.</summary>
+    CapitalNeeded,
+
+    /// <summary>The peace allows the country no more troops, or not of this type.</summary>
+    Disarmed,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -255,6 +273,26 @@ public sealed record WarDeclared(
 
 /// <summary>A country gave up. Its provinces went to those who occupied them, the rest to the victor.</summary>
 public sealed record CountrySurrendered(GameTime Time, CountryId Country, CountryId Victor) : GameEvent(Time);
+
+/// <summary>A conqueror has to decide about the provinces of a country that gave up.</summary>
+public sealed record ConferenceOpened(GameTime Time, CountryId Loser, CountryId Victor) : GameEvent(Time);
+
+/// <summary>A conqueror has decided about the provinces of a country that gave up.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Loser">The country that gave up.</param>
+/// <param name="Victor">The conqueror.</param>
+/// <param name="IsLoserAlive">Whether the loser lives on.</param>
+/// <param name="GivenAway">Number of provinces that the conqueror did not keep.</param>
+/// <param name="ReparationPercent">Share of its taxes that it pays.</param>
+/// <param name="IsDisarmed">Whether it may have only a small army.</param>
+public sealed record PeaceSettled(
+    GameTime Time, CountryId Loser, CountryId Victor, bool IsLoserAlive, int GivenAway, int ReparationPercent, bool IsDisarmed) : GameEvent(Time);
+
+/// <summary>A country that the loser of a war had conquered is independent again.</summary>
+public sealed record CountryLiberated(GameTime Time, CountryId Country, CountryId By) : GameEvent(Time);
+
+/// <summary>What a defeated country owed is over.</summary>
+public sealed record PeaceDutyEnded(GameTime Time, PeaceDuty Duty) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

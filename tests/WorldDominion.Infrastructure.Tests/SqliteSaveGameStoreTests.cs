@@ -60,7 +60,12 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         [new(new("country.a"), 700)],
         [new(TestWorld.A, 250)],
         [new(TestWorld.A, 9_000_000_000_000), new(TestWorld.B, 0)],
-        [new(TestWorld.A, 3), new(TestWorld.C, 0)]);
+        [new(TestWorld.A, 3), new(TestWorld.C, 0)],
+        [
+            new(new("country.c"), TestWorld.Red, new(1500), [TestWorld.Blue, new("country.d")], [TestWorld.A, TestWorld.B]),
+            new(new("country.d"), TestWorld.Blue, new(1400), [], []),
+        ],
+        [new(TestWorld.Blue, TestWorld.Red, 25, true, new(90_000)), new(TestWorld.Red, new("country.c"), 0, false, new(80_000))]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;

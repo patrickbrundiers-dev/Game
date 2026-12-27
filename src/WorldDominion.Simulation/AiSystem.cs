@@ -11,6 +11,8 @@ internal sealed class AiSystem(
 {
     private const int HoursPerDay = 24;
 
+    private readonly AiPeace _peace = new(state, goals, player, execute);
+
     /// <summary>A country thinks about a war once in this many days.</summary>
     private const int WarPlanDays = 90;
 
@@ -93,6 +95,7 @@ internal sealed class AiSystem(
     public void Tick(GameTime time)
     {
         strategy.Begin();
+        _peace.Act();
         for (var i = (int)(time.HoursSinceStart % HoursPerDay); i < state.World.Countries.Count; i += HoursPerDay)
         {
             var country = state.World.Countries[i];
@@ -263,9 +266,14 @@ internal sealed class AiSystem(
             return;
         }
 
+        if (!PeaceRules.AllowsMore(state, country))
+        {
+            return;
+        }
+
         // Whatever has a successor that the country can raise is out of date.
         var types = state.Catalog.UnitTypes.Values
-            .Where(type => state.CanRaise(country, type)
+            .Where(type => state.CanRaise(country, type) && PeaceRules.Allows(state, country, type)
                 && !(own.LacksFuel && type.DailyNeeds.Count > 0)
                 && !(type.Successor is { } next && state.CanRaise(country, state.Catalog.UnitTypes[next])))
             .OrderBy(CostOf).ThenBy(type => type.Id).ToArray();

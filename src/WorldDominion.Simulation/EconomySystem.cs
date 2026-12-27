@@ -84,6 +84,8 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         {
             RunDay(state.World.Countries[country], country);
         }
+
+        PeaceRules.PayReparations(state);
     }
 
     /// <summary>Fills stores and treasury as they are at the start of the scenario.</summary>
