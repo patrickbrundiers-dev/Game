@@ -60,13 +60,17 @@ public class MapTests
     {
         var owners = World.Ownerships.ToDictionary(entry => entry.Province, entry => entry.Country);
 
-        var borders = BorderBuilder.Build(World.Geometries, id => owners[id]);
+        var map = new BorderMap(World.Geometries);
+        var borders = map.GetAll(id => owners[id]);
 
         // a and b share one edge and both belong to Red. c shares its four edges with a but belongs to Blue.
         // d has four edges, one of them on the 180th meridian, which is no border.
         Assert.Single(borders, border => border.Kind == BorderKind.Province);
         Assert.Equal(4, borders.Count(border => border.Kind == BorderKind.Country));
         Assert.Equal(3 + 3 + 3, borders.Count(border => border.Kind == BorderKind.Coast));
+
+        Assert.Equal(borders.Where(border => border.Kind == BorderKind.Country), map.GetCountryBorders(id => owners[id]));
+        Assert.Empty(map.GetCountryBorders(_ => TestWorld.Red));
     }
 
     [Theory]

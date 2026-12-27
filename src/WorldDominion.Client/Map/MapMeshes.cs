@@ -17,13 +17,7 @@ internal static class MapMeshes
             .OrderByDescending(shape => BoundingArea(shape.Points));
         foreach (var (points, color) in shapes)
         {
-            var triangles = Geometry2D.TriangulatePolygon(points);
-            if (triangles.Length == 0)
-            {
-                GD.PushWarning($"A polygon with {points.Length} points could not be triangulated.");
-            }
-
-            indices.AddRange(triangles.Select(index => index + vertices.Count));
+            indices.AddRange(Triangulate(points).Select(index => index + vertices.Count));
             vertices.AddRange(points);
             colors.AddRange(Enumerable.Repeat(color, points.Length));
         }
@@ -54,7 +48,7 @@ internal static class MapMeshes
         return Create(vertices, null, sides, indices);
     }
 
-    private static ArrayMesh Create(List<Vector2> vertices, List<Color>? colors, List<Vector2>? uv, List<int> indices)
+    public static ArrayMesh Create(IReadOnlyCollection<Vector2> vertices, IReadOnlyCollection<Color>? colors, IReadOnlyCollection<Vector2>? uv, IReadOnlyCollection<int> indices)
     {
         var mesh = new ArrayMesh();
         if (indices.Count == 0)
@@ -86,9 +80,20 @@ internal static class MapMeshes
         return new Vector2((float)x, (float)y);
     }
 
-    private static Vector2[] Project(IReadOnlyList<GeoPoint> ring) => [.. ring.Select(Project)];
+    public static Vector2[] Project(IReadOnlyList<GeoPoint> ring) => [.. ring.Select(Project)];
 
-    private static float BoundingArea(Vector2[] points) =>
+    public static int[] Triangulate(Vector2[] points)
+    {
+        var triangles = Geometry2D.TriangulatePolygon(points);
+        if (triangles.Length == 0)
+        {
+            GD.PushWarning($"A polygon with {points.Length} points could not be triangulated.");
+        }
+
+        return triangles;
+    }
+
+    public static float BoundingArea(Vector2[] points) =>
         (points.Max(point => point.X) - points.Min(point => point.X))
         * (points.Max(point => point.Y) - points.Min(point => point.Y));
 }

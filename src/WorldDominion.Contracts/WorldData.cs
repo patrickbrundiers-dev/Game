@@ -14,6 +14,8 @@ public sealed record CapitalDefinition(string Name, double Longitude, double Lat
 /// <param name="Capital">Capital at the start.</param>
 /// <param name="ColorRgb">Map colour as 0xRRGGBB.</param>
 /// <param name="Playable">Whether the player can choose it.</param>
+/// <param name="CapitalProvince">The province of the capital. New divisions appear there.</param>
+/// <param name="Ai">How the computer leads it.</param>
 public sealed record CountryDefinition(
     CountryId Id,
     string Name,
@@ -21,13 +23,21 @@ public sealed record CountryDefinition(
     string Government,
     CapitalDefinition Capital,
     int ColorRgb,
-    bool Playable);
+    bool Playable,
+    ProvinceId CapitalProvince,
+    AiProfile Ai);
+
+/// <summary>How the computer leads a country.</summary>
+/// <param name="Aggression">0 never begins a war. The higher up to 100, the smaller the advantage it waits for.</param>
+/// <param name="ExpansionFrom">It begins no war before this time.</param>
+public sealed record AiProfile(int Aggression, GameTime ExpansionFrom);
 
 /// <summary>Unchanging facts about a province. The owner is not part of it, because it changes over time.</summary>
 /// <param name="Id">Stable ID.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="AreaSquareKilometres">Land area, rounded.</param>
-public sealed record ProvinceDefinition(ProvinceId Id, string Name, int AreaSquareKilometres);
+/// <param name="Industry">Number of factories.</param>
+public sealed record ProvinceDefinition(ProvinceId Id, string Name, int AreaSquareKilometres, int Industry);
 
 /// <summary>From <paramref name="ValidFrom"/> on, the province belongs to the country, until a later entry replaces it.</summary>
 /// <param name="Province">The province.</param>

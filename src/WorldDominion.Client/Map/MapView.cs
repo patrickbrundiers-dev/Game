@@ -20,6 +20,9 @@ public partial class MapView : Node2D
     // Province borders are noise while the whole world is visible.
     private const float ProvinceBorderZoom = 10f;
 
+    /// <summary>Occupied provinces show the colour of the occupier with this much of the owner's.</summary>
+    private const float OwnerShareIfOccupied = 0.35f;
+
     private static readonly Color SelectedCountryColor = new(1f, 1f, 1f, 0.16f);
     private static readonly Color SelectedProvinceColor = new(1f, 0.85f, 0.25f, 0.55f);
     private static readonly Color LakeColor = new("274863");
@@ -28,6 +31,10 @@ public partial class MapView : Node2D
     private GameSession? _session;
     private MapCamera _camera = null!;
     private MeshInstance2D _provinceBorders = null!;
+    private MeshInstance2D _countryBorders = null!;
+    private MeshInstance2D _provinces = null!;
+    private ProvinceFill _fill = null!;
+    private ProvinceId? _selected;
     private MeshInstance2D _selectedCountry = null!;
     private MeshInstance2D _selectedProvince = null!;
     private Vector2? _pressedAt;
@@ -40,48 +47,34 @@ public partial class MapView : Node2D
 
     public override void _Ready() => _camera = GetNode<MapCamera>("Camera");
 
-    /// <summary>Shows a session. The layers are only rebuilt when provinces belong to someone else than before.</summary>
+    /// <summary>Shows a session. The layers are only built once, because all sessions have the same provinces.</summary>
     public void ShowSession(GameSession session)
     {
-        var previous = _session;
+        var isFirst = _session is null;
         _session = session;
-        if (previous is not null)
+        if (isFirst)
         {
-            Select(null);
-            if (session.Geometries.All(geometry =>
-                session.GetProvince(geometry.Province).Owner == previous.GetProvince(geometry.Province).Owner))
-            {
-                return;
-            }
-
-            _camera.ViewChanged -= UpdateLineWidths;
-            _lines.Clear();
-            foreach (var layer in GetChildren().OfType<MeshInstance2D>())
-            {
-                layer.Free();
-            }
+            BuildLayers(session);
         }
 
-        var colors = session.Countries.ToDictionary(country => country.Id, country => Color.Color8(
+        Select(null);
+        Refresh();
+    }
+
+    /// <summary>Must be called when provinces have changed hands.</summary>
+    public void Refresh()
+    {
+        var colors = _session!.Countries.ToDictionary(country => country.Id, country => Color.Color8(
             (byte)(country.ColorRgb >> 16), (byte)(country.ColorRgb >> 8), (byte)country.ColorRgb));
-
-        AddLayer(MapMeshes.Fill(session.Geometries.SelectMany(geometry =>
+        _provinces.Mesh = _fill.CreateMesh(id =>
         {
-            var color = colors[session.GetProvince(geometry.Province).Owner];
-            return geometry.Polygons.Select(polygon => (polygon, color));
-        })));
-        _selectedCountry = AddLayer(new ArrayMesh());
-        _selectedProvince = AddLayer(new ArrayMesh());
-        AddLayer(MapMeshes.Fill(session.Lakes.Select(lake => (lake, LakeColor))));
-
-        var borders = session.GetBorders().ToLookup(segment => segment.Kind);
-        _provinceBorders = AddLines(borders[BorderKind.Province], new Color(0f, 0f, 0f, 0.35f), 1f);
-        AddLines(borders[BorderKind.Coast], new Color("0d1b28"), 1.2f);
-        AddLines(borders[BorderKind.Country], new Color("14100c"), 2.4f);
-
-        _camera.ViewChanged += UpdateLineWidths;
-        _camera.SetWorld(WorldArea());
-        UpdateLineWidths();
+            var province = _session.GetProvince(id);
+            return province.Owner == province.Controller
+                ? colors[province.Owner]
+                : colors[province.Controller].Lerp(colors[province.Owner], OwnerShareIfOccupied).Darkened(0.12f);
+        });
+        _countryBorders.Mesh = MapMeshes.Lines(_session.GetCountryBorders());
+        Select(_selected);
     }
 
     /// <summary>Highlights a province and its country, or nothing.</summary>
@@ -92,6 +85,7 @@ public partial class MapView : Node2D
             return;
         }
 
+        _selected = province;
         if (province is not { } id)
         {
             _selectedCountry.Mesh = new ArrayMesh();
@@ -131,6 +125,25 @@ public partial class MapView : Node2D
     }
 
     public override void _ExitTree() => _camera.ViewChanged -= UpdateLineWidths;
+
+    private void BuildLayers(GameSession session)
+    {
+        _fill = new ProvinceFill(session.Geometries);
+        _provinces = AddLayer(new ArrayMesh());
+        _selectedCountry = AddLayer(new ArrayMesh());
+        _selectedProvince = AddLayer(new ArrayMesh());
+        AddLayer(MapMeshes.Fill(session.Lakes.Select(lake => (lake, LakeColor))));
+
+        // Province borders also run below the country borders, so they never have to be drawn again.
+        var borders = session.GetBorders().ToLookup(segment => segment.Kind == BorderKind.Coast);
+        _provinceBorders = AddLines(borders[false], new Color(0f, 0f, 0f, 0.35f), 1f);
+        AddLines(borders[true], new Color("0d1b28"), 1.2f);
+        _countryBorders = AddLines([], new Color("14100c"), 2.4f);
+
+        _camera.ViewChanged += UpdateLineWidths;
+        _camera.SetWorld(WorldArea());
+        UpdateLineWidths();
+    }
 
     private IEnumerable<(MapPolygon Polygon, Color Color)> Shapes(Func<ProvinceGeometry, bool> filter, Color color) =>
         _session!.Geometries.Where(filter).SelectMany(geometry => geometry.Polygons).Select(polygon => (polygon, color));

@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using WorldDominion.Application;
 using WorldDominion.Contracts;
@@ -11,12 +12,19 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         "scenario.test",
         new GameTime(1234),
         TestWorld.Red,
-        [new(TestWorld.A, TestWorld.Red), new(TestWorld.B, TestWorld.Blue)],
+        [new(TestWorld.A, TestWorld.Red), new(TestWorld.B, TestWorld.Blue, TestWorld.Red)],
         [
             new(new(1), "1. Division", "1. Div.", TestWorld.Foot, TestWorld.Red, TestWorld.A, [TestWorld.B, TestWorld.A], 17),
-            new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0),
+            new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0, 1234, 567, true, new(3)),
         ],
-        new(9));
+        new(9),
+        [new(TestWorld.Blue, TestWorld.Red)],
+        [
+            new(new(3), TestWorld.Blue, 1, ArmyGroupOrder.Attack, TestWorld.Red),
+            new(new(4), TestWorld.Red, 1, ArmyGroupOrder.None, null),
+        ],
+        new(5),
+        [new(TestWorld.Blue, 2, [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)]), new(TestWorld.Red, 1, [])]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -76,6 +84,36 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Load("Spiel");
 
         Assert.Equal(before, File.ReadAllBytes(PathOf("Spiel")));
+    }
+
+    [Fact]
+    public void Games_from_before_the_war_rules_continue_in_peace()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [Migration.LoadEmbeddedForSaves()[0]],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game VALUES (1, 'scenario.test', 100, 'country.red', 2);
+                INSERT INTO province_owner VALUES ('province.a', 'country.red');
+                INSERT INTO division VALUES (1, 'Alte Division', 'Alt', 'unit.foot', 'country.red', 'province.a', 0);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.Equal([new ProvinceOwner(TestWorld.A, TestWorld.Red, TestWorld.Red)], game.Owners);
+        var division = Assert.Single(game.Divisions);
+        Assert.Equal((DivisionCondition.Full, DivisionCondition.Full), (division.Strength, division.Organisation));
+        Assert.Empty(game.Wars);
+        Assert.Equal(new ArmyGroupId(1), game.NextArmyGroup);
     }
 
     [Fact]

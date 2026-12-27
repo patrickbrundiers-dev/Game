@@ -1,6 +1,6 @@
 # Architekturentscheidungen
 
-Die ADRs 0001 bis 0010 sind angenommen. 0011 und 0012 gelten mit der Freigabe von M2.
+Die ADRs 0001 bis 0012 sind angenommen. 0013 bis 0015 gelten mit der Freigabe von M3.
 Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 
 | Nr. | Entscheidung |
@@ -17,3 +17,6 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0010](0010-scenario-storage.md) | Szenario als JSON-Datei, zur Laufzeit in SQLite |
 | [0011](0011-commands-events-movement.md) | Befehle, Ereignisse und Bewegung |
 | [0012](0012-save-games.md) | Spielstände als eigene SQLite-Dateien |
+| [0013](0013-war-and-combat.md) | Krieg, Kämpfe und Kapitulation |
+| [0014](0014-production-and-supply.md) | Produktion und Versorgung |
+| [0015](0015-army-groups-and-ai.md) | Armeegruppen und Computergegner |

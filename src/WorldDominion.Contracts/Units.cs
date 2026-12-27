@@ -21,7 +21,21 @@ public enum UnitSymbol
 /// <param name="Name">Display name.</param>
 /// <param name="Symbol">Symbol on the map.</param>
 /// <param name="KilometresPerDay">Marching distance per day.</param>
-public sealed record UnitTypeDefinition(UnitTypeId Id, string Name, UnitSymbol Symbol, int KilometresPerDay);
+/// <param name="Attack">Fighting power when attacking.</param>
+/// <param name="Defense">Fighting power when defending.</param>
+/// <param name="Cost">Days of work for one factory to raise a division.</param>
+/// <param name="DivisionName">What a new division is called after its number, for example "Infanteriedivision".</param>
+/// <param name="DivisionShortName">The same for the map, for example "Inf.Div.".</param>
+public sealed record UnitTypeDefinition(
+    UnitTypeId Id,
+    string Name,
+    UnitSymbol Symbol,
+    int KilometresPerDay,
+    int Attack,
+    int Defense,
+    int Cost,
+    string DivisionName,
+    string DivisionShortName);
 
 /// <summary>A division as the scenario places it.</summary>
 /// <param name="Id">Its number.</param>
@@ -48,7 +62,13 @@ public sealed record DivisionDefinition(
 /// <param name="Path">The provinces still to reach, the target last. Empty while it stands.</param>
 /// <param name="StageHours">Hours the current stage takes in total, 0 while it stands.</param>
 /// <param name="StageHoursLeft">Hours left in the current stage.</param>
-/// <param name="HoursToTarget">Hours left until it reaches the target.</param>
+/// <param name="HoursToTarget">Hours of marching left until it reaches the target. Fighting on the way takes longer.</param>
+/// <param name="Strength">Soldiers and equipment. <see cref="DivisionCondition.Full"/> is complete, 0 is destroyed.</param>
+/// <param name="Organisation">Readiness to fight. <see cref="DivisionCondition.Full"/> is fresh, at 0 it has to retreat.</param>
+/// <param name="SupplyPercent">How well it is supplied, from 0 (cut off) to 100.</param>
+/// <param name="IsFighting">Whether it attacks or defends right now.</param>
+/// <param name="IsRetreating">Whether it is retreating. It takes no orders then.</param>
+/// <param name="ArmyGroup">The army group that leads it, if any.</param>
 public sealed record DivisionInfo(
     DivisionId Id,
     string Name,
@@ -59,4 +79,55 @@ public sealed record DivisionInfo(
     IReadOnlyList<ProvinceId> Path,
     int StageHours,
     int StageHoursLeft,
-    int HoursToTarget);
+    int HoursToTarget,
+    int Strength,
+    int Organisation,
+    int SupplyPercent,
+    bool IsFighting,
+    bool IsRetreating,
+    ArmyGroupId? ArmyGroup);
+
+/// <summary>Scale for strength and organisation. Whole numbers keep the simulation exact.</summary>
+public static class DivisionCondition
+{
+    /// <summary>The value of a complete, fresh division.</summary>
+    public const int Full = 10_000;
+}
+
+/// <summary>What an army group does on its own.</summary>
+public enum ArmyGroupOrder
+{
+    /// <summary>Nothing. Its divisions wait for orders.</summary>
+    None,
+
+    /// <summary>Spreads its divisions along the border with a country.</summary>
+    Hold,
+
+    /// <summary>Does the same and attacks wherever it is stronger.</summary>
+    Attack,
+}
+
+/// <summary>Current facts about an army group, ready for display.</summary>
+/// <param name="Id">Its number.</param>
+/// <param name="Owner">The country it belongs to.</param>
+/// <param name="Number">Number within its country, for example 1 for the first army group.</param>
+/// <param name="Order">What it does.</param>
+/// <param name="Target">The country its order is directed against.</param>
+/// <param name="DivisionCount">Number of divisions it leads.</param>
+public sealed record ArmyGroupInfo(
+    ArmyGroupId Id, CountryId Owner, int Number, ArmyGroupOrder Order, CountryId? Target, int DivisionCount);
+
+/// <summary>A battle for a province.</summary>
+/// <param name="Province">Where the defenders stand.</param>
+/// <param name="Attacker">Country of the first attacker.</param>
+/// <param name="Defender">Country of the first defender.</param>
+/// <param name="AttackerCount">Number of attacking divisions.</param>
+/// <param name="DefenderCount">Number of defending divisions.</param>
+/// <param name="AttackerSharePercent">Share of the attackers in the fighting power still left, from 0 to 100.</param>
+public sealed record BattleInfo(
+    ProvinceId Province,
+    CountryId Attacker,
+    CountryId Defender,
+    int AttackerCount,
+    int DefenderCount,
+    int AttackerSharePercent);

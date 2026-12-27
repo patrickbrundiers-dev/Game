@@ -7,8 +7,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | --- | --- | --- |
 | M0 | Technisches Fundament | Freigegeben, [Bericht](docs/reports/M0.md) |
 | M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Freigegeben, [Bericht](docs/reports/M1.md) |
-| M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Wartet auf Freigabe, [Bericht](docs/reports/M2.md) |
-| M3 | Erster Prototyp: Armeegruppen, einfache KI, erste Produktion und Versorgung | Geplant |
+| M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Freigegeben, [Bericht](docs/reports/M2.md) |
+| M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Wartet auf Freigabe, [Bericht](docs/reports/M3.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -17,9 +17,10 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - Historischer Start 1936
 - Echtzeit mit Pause (M2)
 - Divisionen bewegen (M2)
-- Erste Armeegruppen erstellen
-- Einfache KI für Länder
-- Erste Produktions- und Versorgungsberechnung
+- Einfacher Krieg mit Kämpfen, Eroberung und Kapitulation (M3)
+- Erste Armeegruppen erstellen (M3)
+- Einfache KI für Länder (M3)
+- Erste Produktions- und Versorgungsberechnung (M3)
 - Spielstand speichern und laden (M2)
 
 ## Abnahmekriterien M0
@@ -53,6 +54,18 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Gleicher Start und gleiche Befehle ergeben denselben Verlauf, auch nach Speichern und Laden
 - [x] Beschädigte Spielstände werden gemeldet, ältere bleiben bei Fehlern erhalten
 - [x] Exportierte Windows-Version speichert und lädt in der CI
+
+## Abnahmekriterien M3
+
+- [x] Krieg erklären, kämpfen, Provinzen erobern, Länder zur Kapitulation bringen
+- [x] Armeegruppen halten eine Front oder greifen ein Land an
+- [x] Fabriken bilden neue Divisionen und füllen Verluste auf
+- [x] Versorgung hängt von der Entfernung über eigenes Gebiet ab
+- [x] Alle übrigen Länder werden von der KI geführt, mit denselben Befehlen wie der Spieler
+- [x] Gleiche Befehle ergeben denselben Verlauf, auch mitten im Krieg nach Speichern und Laden
+- [x] Spielstände aus M2 lassen sich weiter laden
+- [x] Exportierte Windows-Version erklärt in der CI Krieg, speichert und lädt
+- [ ] Auf einem echten Windows-PC gespielt
 
 ## Danach
 

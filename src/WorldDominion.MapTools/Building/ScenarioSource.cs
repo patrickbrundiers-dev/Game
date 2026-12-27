@@ -21,6 +21,7 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceOverride> Overrides,
     IReadOnlyList<SourceCut> Cuts,
     IReadOnlyDictionary<string, string> Names,
+    IReadOnlyDictionary<string, int> Industry,
     IReadOnlyList<string> Exclude)
 {
     private static readonly JsonSerializerOptions Options = new()
@@ -32,7 +33,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 2;
+    private const int SupportedFormat = 3;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -53,10 +54,21 @@ internal sealed record SourceCountry(
     string Government,
     CapitalDefinition Capital,
     string Color,
-    bool Playable);
+    bool Playable,
+    int Aggression = 0,
+    string? ExpansionFrom = null);
 
 /// <summary>A kind of division.</summary>
-internal sealed record SourceUnitType(string Id, string Name, UnitSymbol Symbol, int KilometresPerDay);
+internal sealed record SourceUnitType(
+    string Id,
+    string Name,
+    UnitSymbol Symbol,
+    int KilometresPerDay,
+    int Attack,
+    int Defense,
+    int Cost,
+    string DivisionName,
+    string DivisionShortName);
 
 /// <summary>A division at the start. Its number follows from its place in the list, so new ones are added at the end.</summary>
 internal sealed record SourceDivision(string Name, string ShortName, string Type, string Country, string Province);

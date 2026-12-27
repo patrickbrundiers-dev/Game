@@ -23,6 +23,21 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
     /// <summary>Hours left until the next province of the path is reached.</summary>
     public int StageHoursLeft { get; set; }
 
+    public int Strength { get; set; } = DivisionCondition.Full;
+
+    public int Organisation { get; set; } = DivisionCondition.Full;
+
+    /// <summary>A retreating division marches to the only province of its path and takes no orders.</summary>
+    public bool IsRetreating { get; set; }
+
+    /// <summary>Found anew by <see cref="CombatSystem"/> in every tick, so it is not saved.</summary>
+    public bool IsFighting { get; set; }
+
+    public ArmyGroupId? ArmyGroup { get; set; }
+
+    /// <summary>Fighting power of the whole army is compared with this value. Condition counts, supply does not.</summary>
+    public long Power => (long)(Type.Attack + Type.Defense) * Strength / DivisionCondition.Full;
+
     /// <summary>Hours this division needs for a distance.</summary>
     public int HoursFor(int kilometres) =>
         Math.Max(1, ((kilometres * 24) + Type.KilometresPerDay - 1) / Type.KilometresPerDay);

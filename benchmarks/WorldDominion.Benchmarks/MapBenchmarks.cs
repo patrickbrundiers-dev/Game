@@ -14,6 +14,7 @@ public class MapBenchmarks
     private ProvinceGeometry[] _geometries = [];
     private Dictionary<ProvinceId, CountryId> _owners = [];
     private ProvinceLocator _locator = null!;
+    private BorderMap _borders = null!;
     private GeoPoint[] _points = [];
 
     /// <summary>Which world to measure.</summary>
@@ -38,6 +39,7 @@ public class MapBenchmarks
         }
 
         _locator = new ProvinceLocator(_geometries);
+        _borders = new BorderMap(_geometries);
         var random = new Random(1936);
         _points = [.. Enumerable.Range(0, Lookups).Select(_ => new GeoPoint(
             random.Next(-180, 180) * GeoPoint.UnitsPerDegree, random.Next(-60, 84) * GeoPoint.UnitsPerDegree))];
@@ -59,5 +61,8 @@ public class MapBenchmarks
     public object BuildIndex() => new ProvinceLocator(_geometries);
 
     [Benchmark]
-    public object BuildBorders() => BorderBuilder.Build(_geometries, id => _owners[id]);
+    public object BuildBorders() => new BorderMap(_geometries);
+
+    [Benchmark]
+    public object UpdateCountryBorders() => _borders.GetCountryBorders(id => _owners[id]);
 }

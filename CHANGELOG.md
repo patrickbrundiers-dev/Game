@@ -6,6 +6,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Krieg erklären, Kämpfe, Rückzug, Besatzung, Eroberung und Kapitulation
+- Fabriken, Produktion neuer Divisionen, Auffrischung und Versorgung
+- Armeegruppen, die eine Front halten oder ein Land angreifen
+- Computergegner für alle Länder außer dem des Spielers
+- 206 weitere Divisionen in 23 Ländern
+- Anzeige von Schlachten, besetzten Gebieten, Organisation und Stärke, Meldungen
 - Echtzeit mit Pause und fünf Geschwindigkeiten
 - 130 Verbände für Deutschland, Frankreich, Großbritannien, Polen und die Sowjetunion, Aufstellung Anfang 1936
 - Divisionen auswählen, marschieren lassen und anhalten
@@ -27,6 +33,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Szenariodateien haben Format 3, die Datenbank Schemaversion 4 und Spielstände Schemaversion 2. Ältere Spielstände werden übernommen.
+- `BorderMap` ersetzt `BorderBuilder`, damit sich Grenzen im Spiel ändern können.
+- Truppen dürfen im Krieg Gebiet betreten, das der Gegner hält.
 - Szenariodateien haben Format 2 mit Einheitentypen und Divisionen, die Datenbank hat Schemaversion 3.
 - `GameBootstrapper.Start` liefert eine `GameSession`. Der `StartupReport` aus M0 entfällt.
 - Das Startbild aus M0 ist durch die Karte ersetzt.

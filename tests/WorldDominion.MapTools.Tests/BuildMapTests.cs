@@ -77,6 +77,22 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Industry_capitals_and_plans_reach_the_scenario()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Equal([7, 0, 0], world.Provinces.Select(province => province.Industry));
+
+        // The capital of B lies half a degree off the coast.
+        Assert.Equal(["province.aa-m", "province.bb-e"], world.Countries.Select(country => country.CapitalProvince.Value));
+        Assert.Equal(new AiProfile(40, GameTime.FromDateTime(new DateTime(1937, 2, 3))), world.Countries[0].Ai);
+        Assert.Equal(new AiProfile(0, world.StartTime), world.Countries[1].Ai);
+
+        Assert.Equal(MapToolsCli.Failure, Build(Source(industry: "province.x"), "bad.json"));
+        Assert.Contains("unknown provinces: province.x", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Only_large_lakes_are_kept() => Assert.Single(BuildAndRead(Source()).Lakes);
 
     [Fact]
@@ -96,7 +112,7 @@ public sealed class BuildMapTests : IDisposable
     {
         var world = BuildAndRead(Source(overrides: """
             [{"country":"country.b","id":"province.joined","name":"Zusammen","units":["AA-M","BB-E"]}]
-            """));
+            """, industry: "province.joined"));
 
         Assert.Equal(["province.aa-w", "province.joined"], world.Provinces.Select(p => p.Id.Value));
         Assert.Equal(new CountryId("country.b"), world.Ownerships[1].Country);
@@ -148,17 +164,17 @@ public sealed class BuildMapTests : IDisposable
         Assert.Contains("country.c", _error.ToString(), StringComparison.Ordinal);
     }
 
-    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w") => $$"""
-        {"formatVersion":2,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m") => $$"""
+        {"formatVersion":3,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
-        {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":5,"latitude":1},"color":"#0000FF","playable":false},
-        {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true}],
-        "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30}],
+        {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":6.5,"latitude":1},"color":"#0000FF","playable":false},
+        {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true,"aggression":40,"expansionFrom":"1937-02-03"}],
+        "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30,"attack":12,"defense":20,"cost":900,"divisionName":"Division","divisionShortName":"Div."}],
         "divisions":[{"name":"1. Division","shortName":"1. Div.","type":"unit.foot","country":"country.a","province":"{{province}}"}],
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
-        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"exclude":[]}
+        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"industry":{"{{industry}}":7},"exclude":[]}
         """;
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

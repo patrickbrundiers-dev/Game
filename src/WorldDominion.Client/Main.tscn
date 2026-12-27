@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://Main.cs" id="1"]
 [ext_resource type="Script" path="res://Map/MapView.cs" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Ui/TimeBar.cs" id="9"]
 [ext_resource type="Script" path="res://Ui/UnitPanel.cs" id="10"]
 [ext_resource type="Script" path="res://Ui/GameMenu.cs" id="11"]
+[ext_resource type="Script" path="res://Ui/CountryPanel.cs" id="12"]
 
 [sub_resource type="StyleBoxFlat" id="6"]
 content_margin_left = 12.0
@@ -26,6 +27,17 @@ content_margin_bottom = 14.0
 bg_color = Color(0.09, 0.12, 0.16, 1)
 border_width_left = 3
 border_color = Color(0.85, 0.7, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="13"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.05, 0.07, 0.09, 0.72)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -80,11 +92,14 @@ grow_vertical = 0
 theme_override_styles/panel = SubResource("7")
 script = ExtResource("5")
 
-[node name="Text" type="RichTextLabel" parent="Hud/Info"]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-bbcode_enabled = true
-fit_content = true
+[node name="Country" type="PanelContainer" parent="Hud"]
+visible = false
+offset_left = 16.0
+offset_top = 62.0
+offset_right = 416.0
+offset_bottom = 62.0
+theme_override_styles/panel = SubResource("7")
+script = ExtResource("12")
 
 [node name="Selection" type="PanelContainer" parent="Hud"]
 visible = false
@@ -108,9 +123,9 @@ anchor_left = 0.5
 anchor_right = 0.5
 offset_top = 56.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+theme_override_styles/normal = SubResource("13")
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="Menu" type="PanelContainer" parent="Hud"]

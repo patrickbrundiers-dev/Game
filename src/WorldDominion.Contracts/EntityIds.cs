@@ -110,6 +110,29 @@ public readonly record struct DivisionId(int Value) : IComparable<DivisionId>
     public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
+/// <summary>Number of an army group. Numbers are given out in ascending order and never reused.</summary>
+/// <param name="Value">The stored number, starting at 1.</param>
+public readonly record struct ArmyGroupId(int Value) : IComparable<ArmyGroupId>
+{
+    /// <inheritdoc />
+    public int CompareTo(ArmyGroupId other) => Value.CompareTo(other.Value);
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator <(ArmyGroupId left, ArmyGroupId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator >(ArmyGroupId left, ArmyGroupId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator <=(ArmyGroupId left, ArmyGroupId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator >=(ArmyGroupId left, ArmyGroupId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
 internal static class EntityIdFormat
 {
     public static string Validate(string value, string prefix)

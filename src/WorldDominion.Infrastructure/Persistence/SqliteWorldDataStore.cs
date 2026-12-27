@@ -65,7 +65,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             Query(
                 connection,
                 """
-                SELECT id, name, official_name, government, capital_name, capital_longitude, capital_latitude, color_rgb, playable
+                SELECT id, name, official_name, government, capital_name, capital_longitude, capital_latitude, color_rgb, playable,
+                    capital_province_id, ai_aggression, ai_expansion_from_hour
                 FROM country ORDER BY id;
                 """,
                 row => new CountryDefinition(
@@ -75,11 +76,13 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetString(3),
                     new CapitalDefinition(row.GetString(4), row.GetDouble(5), row.GetDouble(6)),
                     row.GetInt32(7),
-                    row.GetBoolean(8))),
+                    row.GetBoolean(8),
+                    new(row.GetString(9)),
+                    new AiProfile(row.GetInt32(10), new GameTime(row.GetInt64(11))))),
             Query(
                 connection,
-                "SELECT id, name, area_km2 FROM province ORDER BY id;",
-                row => new ProvinceDefinition(new(row.GetString(0)), row.GetString(1), row.GetInt32(2))),
+                "SELECT id, name, area_km2, industry FROM province ORDER BY id;",
+                row => new ProvinceDefinition(new(row.GetString(0)), row.GetString(1), row.GetInt32(2), row.GetInt32(3))),
             Query(
                 connection,
                 "SELECT province_id, country_id, valid_from_hour FROM province_ownership ORDER BY province_id, valid_from_hour;",
@@ -92,9 +95,20 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 .SelectMany(polygons => polygons)],
             Query(
                 connection,
-                "SELECT id, name, symbol, km_per_day FROM unit_type ORDER BY id;",
+                """
+                SELECT id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name
+                FROM unit_type ORDER BY id;
+                """,
                 row => new UnitTypeDefinition(
-                    new(row.GetString(0)), row.GetString(1), Enum.Parse<UnitSymbol>(row.GetString(2)), row.GetInt32(3))),
+                    new(row.GetString(0)),
+                    row.GetString(1),
+                    Enum.Parse<UnitSymbol>(row.GetString(2)),
+                    row.GetInt32(3),
+                    row.GetInt32(4),
+                    row.GetInt32(5),
+                    row.GetInt32(6),
+                    row.GetString(7),
+                    row.GetString(8))),
             Query(
                 connection,
                 "SELECT id, name, short_name, unit_type_id, country_id, province_id FROM division_start ORDER BY id;",
@@ -113,18 +127,22 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);",
+            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);",
             world.Countries.Select(country => new object[]
             {
                 country.Id.Value, country.Name, country.OfficialName, country.Government,
                 country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
                 country.ColorRgb, country.Playable ? 1 : 0,
+                country.CapitalProvince.Value, country.Ai.Aggression, country.Ai.ExpansionFrom.HoursSinceStart,
             }));
         Execute(
             connection,
             transaction,
-            "INSERT INTO province VALUES ($0, $1, $2);",
-            world.Provinces.Select(province => new object[] { province.Id.Value, province.Name, province.AreaSquareKilometres }));
+            "INSERT INTO province VALUES ($0, $1, $2, $3);",
+            world.Provinces.Select(province => new object[]
+            {
+                province.Id.Value, province.Name, province.AreaSquareKilometres, province.Industry,
+            }));
         cancellationToken.ThrowIfCancellationRequested();
         Execute(
             connection,
@@ -148,10 +166,14 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO unit_type (id, name, symbol, km_per_day) VALUES ($0, $1, $2, $3);",
+            """
+            INSERT INTO unit_type (id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            """,
             world.UnitTypes.Select(type => new object[]
             {
                 type.Id.Value, type.Name, type.Symbol.ToString(), type.KilometresPerDay,
+                type.Attack, type.Defense, type.Cost, type.DivisionName, type.DivisionShortName,
             }));
         Execute(
             connection,

@@ -12,6 +12,7 @@ public sealed class GameSession
     private readonly WorldData _scenario;
     private readonly GameSimulation _simulation;
     private readonly ProvinceLocator _locator;
+    private readonly BorderMap _borders;
 
     /// <summary>Begins a game with the first playable country. The player can then choose another one.</summary>
     /// <param name="schemaVersion">Version of the database schema in use.</param>
@@ -21,15 +22,17 @@ public sealed class GameSession
             schemaVersion,
             scenario,
             new ProvinceLocator(scenario.Geometries),
+            new BorderMap(scenario.Geometries),
             new GameSimulation(scenario, (scenario.Countries.FirstOrDefault(country => country.Playable) ?? scenario.Countries[0]).Id))
     {
     }
 
-    private GameSession(int schemaVersion, WorldData scenario, ProvinceLocator locator, GameSimulation simulation)
+    private GameSession(int schemaVersion, WorldData scenario, ProvinceLocator locator, BorderMap borders, GameSimulation simulation)
     {
         SchemaVersion = schemaVersion;
         _scenario = scenario;
         _locator = locator;
+        _borders = borders;
         _simulation = simulation;
     }
 
@@ -60,10 +63,19 @@ public sealed class GameSession
     /// <summary>All divisions, sorted by number.</summary>
     public IEnumerable<DivisionInfo> Divisions => _simulation.Divisions;
 
+    /// <summary>All army groups, sorted by number.</summary>
+    public IEnumerable<ArmyGroupInfo> ArmyGroups => _simulation.ArmyGroups;
+
+    /// <summary>All battles that are being fought, sorted by province.</summary>
+    public IEnumerable<BattleInfo> Battles => _simulation.Battles;
+
+    /// <summary>All unit types, sorted by ID.</summary>
+    public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
+
     /// <summary>Begins a new game in the same scenario.</summary>
     /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
     public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable
-        ? new GameSession(SchemaVersion, _scenario, _locator, new GameSimulation(_scenario, player))
+        ? new GameSession(SchemaVersion, _scenario, _locator, _borders, new GameSimulation(_scenario, player))
         : throw new ArgumentException($"{player} is not playable.", nameof(player));
 
     /// <summary>Continues a saved game.</summary>
@@ -72,7 +84,7 @@ public sealed class GameSession
     {
         try
         {
-            return new GameSession(SchemaVersion, _scenario, _locator, new GameSimulation(_scenario, snapshot));
+            return new GameSession(SchemaVersion, _scenario, _locator, _borders, new GameSimulation(_scenario, snapshot));
         }
         catch (ArgumentException exception)
         {
@@ -109,17 +121,23 @@ public sealed class GameSession
 
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
-    public ProvinceInfo GetProvince(ProvinceId id) => new(_simulation.World.GetProvince(id), _simulation.World.GetOwner(id));
+    public ProvinceInfo GetProvince(ProvinceId id) => new(
+        _simulation.World.GetProvince(id), _simulation.World.GetOwner(id), _simulation.World.GetController(id));
 
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
-    public CountryInfo GetCountry(CountryId id)
-    {
-        var definition = _simulation.World.GetCountry(id);
-        var provinces = _simulation.World.GetProvincesOf(id).ToArray();
-        return new CountryInfo(definition, provinces.Length, provinces.Sum(province => (long)province.AreaSquareKilometres));
-    }
+    public CountryInfo GetCountry(CountryId id) => _simulation.GetCountry(id);
 
-    /// <summary>All borders as they run now.</summary>
-    public IReadOnlyList<BorderSegment> GetBorders() => BorderBuilder.Build(Geometries, _simulation.World.GetOwner);
+    /// <summary>Whether two countries are at war.</summary>
+    public bool IsAtWar(CountryId a, CountryId b) => _simulation.IsAtWar(a, b);
+
+    /// <summary>The countries whose provinces touch those of a country now, sorted by ID.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public IReadOnlyList<CountryId> GetNeighbours(CountryId id) => _simulation.GetNeighbours(id);
+
+    /// <summary>All borders as they run now. Occupied provinces count for the country that holds them.</summary>
+    public IReadOnlyList<BorderSegment> GetBorders() => _borders.GetAll(_simulation.World.GetController);
+
+    /// <summary>Only the borders between countries. Fast enough to be called whenever a province changes hands.</summary>
+    public IReadOnlyList<BorderSegment> GetCountryBorders() => _borders.GetCountryBorders(_simulation.World.GetController);
 }

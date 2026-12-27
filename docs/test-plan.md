@@ -5,9 +5,9 @@
 | Unit | je Modul `WorldDominion.<Modul>.Tests` | Verhalten eines Moduls |
 | Integration | `WorldDominion.IntegrationTests` | Zusammenspiel mehrerer Module, mit echter SQLite-Datei |
 | Architektur | `WorldDominion.Architecture.Tests` | Erlaubte Abhängigkeiten |
-| Smoke | `build/smoke-test.ps1` in der CI | Godot-Projekt und exportierte EXE starten wirklich, spielen einige Tage, speichern und laden |
+| Smoke | `build/smoke-test.ps1` in der CI | Godot-Projekt und exportierte EXE starten wirklich, spielen einige Tage, erklären Krieg, produzieren, speichern und laden |
 | Determinismus | `WorldDominion.Simulation.Tests` | Gleiche Ticks, gleiches Ergebnis |
-| Benchmarks | `benchmarks/WorldDominion.Benchmarks` | Kartenauswahl, Grenzen, Import und Laden, Marsch, Speichern, mit der echten Karte und bis zu 12.960 künstlichen Provinzen und 2.000 Divisionen |
+| Benchmarks | `benchmarks/WorldDominion.Benchmarks` | Kartenauswahl, Grenzen, Import und Laden, Marsch, Speichern, mit der echten Karte und bis zu 12.960 künstlichen Provinzen und 2.000 Divisionen, dazu ein Monat Krieg mit KI |
 
 Der Client hat kein xUnit-Projekt, weil seine Klassen eine laufende Godot-Umgebung brauchen. Er enthält keine Spielregeln
 und wird über den Smoke-Test geprüft.
@@ -22,7 +22,10 @@ und wird über den Smoke-Test geprüft.
 | Kartenimport | M1 | Bau aus Testgebieten, Lücken, Schnitte, falsche Eingaben, gleiche Ausgabe, Import und Laden |
 | Provinz- und Länderzuordnung | M1 | Besitz ausgewählter Städte, Hauptstädte, gemeinsame Grenzen in der ausgelieferten Karte |
 | Einheitenbewegung | M2 | Marschdauer, Wegsuche, Hindernisse, Datumsgrenze, abgelehnte Befehle, gesperrte Provinzen |
-| Savegame | M2 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, unsichere Namen |
+| Krieg und Kämpfe | M3 | Kriegserklärung, Frontbreite, Rückzug, Vernichtung, Besatzung, Befreiung, Kapitulation |
+| Wirtschaft | M3 | Unterhalt, Auffrischung, Warteschlange, besetzte Fabriken, Versorgung nach Entfernung, Einkesselung |
+| Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
+| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Version 1, unsichere Namen |
 
 ## Regeln
 

@@ -58,11 +58,11 @@ neben dem Projekt verlangt.
 | Schnittstelle | Modul | Zweck |
 | --- | --- | --- |
 | `GameTime` | Contracts | Spielzeit als ganze Stunden seit 01.01.1936 |
-| `CountryId`, `ProvinceId` | Contracts | Stabile IDs, je Art ein eigener Typ |
+| `CountryId`, `ProvinceId`, `DivisionId`, `ArmyGroupId` | Contracts | Stabile IDs, je Art ein eigener Typ |
 | `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Besitz, Geometrie, Seen |
 | `CountryInfo`, `ProvinceInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |
 | `GameCommand`, `CommandResult`, `GameEvent` | Contracts | Befehle an die Simulation, ihr Ergebnis und Ereignisse |
-| `DivisionInfo`, `GameSnapshot` | Contracts | Division zur Anzeige, vollständiger Zustand zum Speichern |
+| `DivisionInfo`, `ArmyGroupInfo`, `BattleInfo`, `GameSnapshot` | Contracts | Divisionen, Armeegruppen und Schlachten zur Anzeige, vollständiger Zustand zum Speichern |
 | `ISimulationSystem` | Simulation | Eine Gruppe von Spielregeln, pro Tick einmal aufgerufen |
 | `SimulationEngine` | Simulation | Führt Ticks in fester Reihenfolge aus, abbrechbar und begrenzt |
 | `GameSimulation` | Simulation | Ganze Welt: Zeit, Länder, Provinzen, Divisionen, Befehle |
@@ -71,7 +71,7 @@ neben dem Projekt verlangt.
 | `GameBootstrapper`, `GameSession` | Application | Startablauf und laufendes Spiel; einziger Zugang des Clients zu Spieldaten |
 | `GameClock` | Application | Pause, Geschwindigkeit, Umrechnung von Echtzeit in Spielstunden |
 | `ISaveGameStore` | Application | Spielstände schreiben, lesen und auflisten |
-| `MapProjection`, `ProvinceLocator`, `BorderBuilder`, `LabelPlacer` | Application | Projektion, Provinz an einer Position, Grenzen, Platz für Namen |
+| `MapProjection`, `ProvinceLocator`, `BorderMap`, `LabelPlacer` | Application | Projektion, Provinz an einer Position, Grenzen, Platz für Namen |
 | `SqliteDatabaseInitializer`, `SqliteWorldDataStore`, `SqliteSaveGameStore` | Infrastructure | Umsetzung mit SQLite |
 | `WorldDataFile` | Infrastructure | Szenariodatei lesen, prüfen und schreiben |
 | `MapToolsCli` | MapTools | Befehle `init-db`, `build-map`, `validate-map` |
@@ -89,6 +89,13 @@ neben dem Projekt verlangt.
 1. `Main` gibt in jedem Bild die vergangene Zeit an `GameSession.Update`. `GameClock` macht daraus Spielstunden.
 2. `GameSimulation` rechnet diese Stunden einzeln. Danach holt `Main` die Ereignisse ab und zeichnet neu.
 3. Klicks werden zu `GameCommand`. Die Simulation prüft sie und antwortet mit `CommandResult`.
+
+## Reihenfolge der Regeln je Spielstunde
+
+Zeit, Kampf, Organisation und Versorgung, Bewegung, Kapitulation, Wirtschaft, Armeegruppen, KI. Die Reihenfolge steht in
+`GameSimulation` und ist Teil des Ergebnisses. Alle Systeme teilen sich `GameState`, das nur innerhalb der Simulation sichtbar
+ist. Regeln: [Krieg](adr/0013-war-and-combat.md), [Produktion und Versorgung](adr/0014-production-and-supply.md),
+[Armeegruppen und KI](adr/0015-army-groups-and-ai.md).
 
 ## Logging
 

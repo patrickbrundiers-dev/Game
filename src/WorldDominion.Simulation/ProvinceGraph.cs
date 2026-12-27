@@ -11,6 +11,7 @@ public sealed class ProvinceGraph
     private const double KilometresPerDegree = 111.195;
 
     private readonly Link[][] _links;
+    private readonly bool[] _coastal;
 
     /// <summary>Builds the graph. Neighbours share at least one edge, which the map build guarantees.</summary>
     /// <param name="geometries">One shape per province, sorted by ID.</param>
@@ -19,6 +20,7 @@ public sealed class ProvinceGraph
         ArgumentNullException.ThrowIfNull(geometries);
         var neighbours = new SortedSet<int>[geometries.Count];
         var firstOwner = new Dictionary<(GeoPoint, GeoPoint), int>();
+        var shared = new HashSet<(GeoPoint, GeoPoint)>();
         for (var i = 0; i < geometries.Count; i++)
         {
             neighbours[i] = [];
@@ -32,6 +34,13 @@ public sealed class ProvinceGraph
             }
         }
 
+        // An edge that only one province has lies at the sea.
+        _coastal = new bool[geometries.Count];
+        foreach (var (edge, province) in firstOwner)
+        {
+            _coastal[province] |= !shared.Contains(edge);
+        }
+
         var centres = geometries.Select(geometry => Centre(geometry.Polygons[0].Shell)).ToArray();
         _links = [.. neighbours.Select((set, i) => set.Select(j => new Link(j, Distance(centres[i], centres[j]))).ToArray())];
 
@@ -43,6 +52,7 @@ public sealed class ProvinceGraph
                 var key = (from.Longitude, from.Latitude).CompareTo((to.Longitude, to.Latitude)) < 0 ? (from, to) : (to, from);
                 if (!firstOwner.TryAdd(key, province) && firstOwner[key] != province)
                 {
+                    shared.Add(key);
                     neighbours[province].Add(firstOwner[key]);
                     neighbours[firstOwner[key]].Add(province);
                 }
@@ -59,6 +69,52 @@ public sealed class ProvinceGraph
 
     /// <summary>The neighbours of a province, sorted by number.</summary>
     public IReadOnlyList<Link> GetNeighbours(int province) => _links[province];
+
+    /// <summary>Whether a province lies at the sea.</summary>
+    public bool IsCoastal(int province) => _coastal[province];
+
+    /// <summary>
+    /// Distances from several starting points through provinces that may be entered.
+    /// <see cref="int.MaxValue"/> marks provinces that cannot be reached.
+    /// </summary>
+    /// <param name="starts">Provinces with their distance at the start.</param>
+    /// <param name="canEnter">Which provinces may be passed. It is not asked about the starting points.</param>
+    public int[] GetDistances(IEnumerable<(int Province, int Distance)> starts, Func<int, bool> canEnter)
+    {
+        ArgumentNullException.ThrowIfNull(starts);
+        ArgumentNullException.ThrowIfNull(canEnter);
+        var distances = new int[_links.Length];
+        Array.Fill(distances, int.MaxValue);
+        var open = new PriorityQueue<int, (int Distance, int Province)>();
+        foreach (var (province, distance) in starts)
+        {
+            if (distance < distances[province])
+            {
+                distances[province] = distance;
+                open.Enqueue(province, (distance, province));
+            }
+        }
+
+        while (open.TryDequeue(out var current, out var priority))
+        {
+            if (priority.Distance > distances[current])
+            {
+                continue;
+            }
+
+            foreach (var link in _links[current])
+            {
+                var distance = priority.Distance + link.Kilometres;
+                if (distance < distances[link.Province] && canEnter(link.Province))
+                {
+                    distances[link.Province] = distance;
+                    open.Enqueue(link.Province, (distance, link.Province));
+                }
+            }
+        }
+
+        return distances;
+    }
 
     /// <summary>Distance between the centres of two neighbours.</summary>
     /// <exception cref="ArgumentException">The provinces do not touch.</exception>

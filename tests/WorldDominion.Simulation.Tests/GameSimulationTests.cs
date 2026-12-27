@@ -118,6 +118,14 @@ public class GameSimulationTests
             good with { Divisions = [tank with { StageHoursLeft = 0 }] },
             good with { Divisions = [tank with { StageHoursLeft = 24 }] },
             good with { Divisions = [tank with { Path = [] }] },
+            good with { Divisions = [tank with { Strength = 0 }] },
+            good with { Divisions = [tank with { Organisation = 10_001 }] },
+            good with { Divisions = [tank with { ArmyGroup = new(1) }] },
+            good with { Wars = [new(TestWorld.Red, TestWorld.Blue)] },
+            good with { Wars = [new(TestWorld.Blue, new("country.x"))] },
+            good with { ArmyGroups = [new(new(1), TestWorld.Red, 1, ArmyGroupOrder.None, null)] },
+            good with { NextArmyGroup = new(2), ArmyGroups = [new(new(1), TestWorld.Red, 1, ArmyGroupOrder.Hold, null)] },
+            good with { Production = [new(TestWorld.Red, 0, [new(new("unit.x"), 0)])] },
         ];
 
         Assert.All(broken, snapshot =>
@@ -132,7 +140,7 @@ public class GameSimulationTests
         var saved = _game.CreateSnapshot();
         var game = new GameSimulation(TestWorld.Create(), saved with
         {
-            Owners = [.. saved.Owners.Select(owner => owner.Province == TestWorld.B ? owner with { Country = TestWorld.Blue } : owner)],
+            Owners = [.. saved.Owners.Select(owner => owner.Province == TestWorld.B ? new(owner.Province, TestWorld.Blue) : owner)],
         });
 
         game.Advance(50, TestContext.Current.CancellationToken);
