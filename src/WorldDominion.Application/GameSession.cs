@@ -69,6 +69,12 @@ public sealed class GameSession
     /// <summary>All battles that are being fought, sorted by province.</summary>
     public IEnumerable<BattleInfo> Battles => _simulation.Battles;
 
+    /// <summary>Every diplomatic step of the player towards a country that is possible now.</summary>
+    public IEnumerable<GameCommand> GetDiplomaticOptions(CountryId target) => _simulation.GetDiplomaticOptions(target);
+
+    /// <summary>All proposals that wait for an answer of the player.</summary>
+    public IEnumerable<DiplomaticOffer> OffersToPlayer => _simulation.OffersToPlayer;
+
     /// <summary>All unit types, sorted by ID.</summary>
     public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
 

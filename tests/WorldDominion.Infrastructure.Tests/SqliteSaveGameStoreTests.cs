@@ -18,13 +18,22 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(new(4), "4. Division", "4. Div.", TestWorld.Tank, TestWorld.Blue, TestWorld.B, [], 0, 1234, 567, true, new(3)),
         ],
         new(9),
-        [new(TestWorld.Blue, TestWorld.Red)],
+        [new(TestWorld.Blue, TestWorld.Red, new(1000))],
         [
             new(new(3), TestWorld.Blue, 1, ArmyGroupOrder.Attack, TestWorld.Red),
             new(new(4), TestWorld.Red, 1, ArmyGroupOrder.None, null),
         ],
         new(5),
-        [new(TestWorld.Blue, 2, [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)]), new(TestWorld.Red, 1, [])]);
+        [new(TestWorld.Blue, 2, [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)]), new(TestWorld.Red, 1, [])],
+        [
+            new(TreatyKind.Alliance, new("country.a"), new("country.b"), null),
+            new(TreatyKind.NonAggression, new("country.a"), new("country.b"), new(5000)),
+            new(TreatyKind.Guarantee, new("country.b"), new("country.a"), null),
+        ],
+        [
+            new(OfferKind.NonAggression, new("country.a"), new("country.c"), new(1300), new(9999)),
+            new(OfferKind.ConquestPeace, new("country.c"), new("country.a"), new(1300), null),
+        ]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -114,6 +123,33 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Equal((DivisionCondition.Full, DivisionCondition.Full), (division.Strength, division.Organisation));
         Assert.Empty(game.Wars);
         Assert.Equal(new ArmyGroupId(1), game.NextArmyGroup);
+    }
+
+    [Fact]
+    public void Games_from_before_the_treaties_continue_without_any()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [.. Migration.LoadEmbeddedForSaves().Take(2)],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, 'scenario.test', 100, 'country.red', 1);
+                INSERT INTO war VALUES ('country.blue', 'country.red');
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.Equal([new War(TestWorld.Blue, TestWorld.Red, new(100))], game.Wars);
+        Assert.Empty(game.Treaties);
+        Assert.Empty(game.Offers);
     }
 
     [Fact]

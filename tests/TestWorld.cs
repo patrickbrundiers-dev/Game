@@ -39,7 +39,12 @@ internal static class TestWorld
             new(new(1), "1. Division", "1. Div.", Foot, Red, A),
             new(new(2), "2. Panzerdivision", "2. Pz.Div.", Tank, Red, A),
             new(new(3), "Blaue Division", "Bl. Div.", Foot, Blue, C),
-        ]);
+        ],
+        [
+            new(TreatyKind.Guarantee, Red, Blue, GameTime.Start, null),
+            new(TreatyKind.NonAggression, Blue, Red, new(8760), new(17520)),
+        ],
+        [new(Red, Blue, new(8760))]);
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

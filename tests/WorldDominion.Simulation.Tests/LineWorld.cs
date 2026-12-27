@@ -23,8 +23,9 @@ internal static class LineWorld
     /// <param name="divisions">Unit type and province of each division. It belongs to the owner of the province.</param>
     /// <param name="industry">Factories per province.</param>
     /// <param name="ai">How the computer leads every country.</param>
+    /// <param name="treaties">Treaties of the scenario.</param>
     public static WorldData Create(
-        string map, (UnitTypeId Type, int Province)[] divisions, Func<int, int>? industry = null, AiProfile? ai = null)
+        string map, (UnitTypeId Type, int Province)[] divisions, Func<int, int>? industry = null, AiProfile? ai = null, params TreatyDefinition[] treaties)
     {
         var provinces = Enumerable.Range(0, map.Length).ToArray();
         return new WorldData(
@@ -44,6 +45,8 @@ internal static class LineWorld
                 new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 300, "Panzerdivision", "Pz.Div."),
             ],
             [.. divisions.Select((division, i) => new DivisionDefinition(
-                new(i + 1), $"{i + 1}. Division", $"{i + 1}. Div.", division.Type, Country(map[division.Province]), Province(division.Province)))]);
+                new(i + 1), $"{i + 1}. Division", $"{i + 1}. Div.", division.Type, Country(map[division.Province]), Province(division.Province)))],
+            treaties,
+            []);
     }
 }

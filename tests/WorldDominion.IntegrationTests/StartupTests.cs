@@ -111,6 +111,29 @@ public sealed class StartupTests : IDisposable
     }
 
     [Fact]
+    public void Attacking_Poland_in_1939_brings_its_guarantors_into_the_war()
+    {
+        var poland = new CountryId("country.poland");
+        var germany = new CountryId("country.germany");
+        var game = Start().StartNew(poland);
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1939, 9, 3, 0, 0, 0, DateTimeKind.Utc)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        var events = game.TakeEvents();
+        var attack = events.OfType<WarDeclared>().Single(war => war.Defender == poland);
+        Assert.Equal((germany, 1939, 9), (attack.Attacker, attack.Time.ToDateTime().Year, attack.Time.ToDateTime().Month));
+        Assert.Equal(
+            ["country.france", "country.united-kingdom"],
+            events.OfType<WarJoined>().Where(joined => joined.Supported == poland).Select(joined => joined.Country.Value));
+        Assert.Contains(game.GetCountry(poland).Treaties, treaty =>
+            treaty.Kind == TreatyKind.Alliance && treaty.Second.Value == "country.united-kingdom");
+    }
+
+    [Fact]
     public void A_saved_game_continues_exactly_like_the_original()
     {
         var germany = new CountryId("country.germany");

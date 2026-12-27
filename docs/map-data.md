@@ -25,6 +25,8 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | Abschnitt | Bedeutung |
 | --- | --- |
 | `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, dazu `aggression` und `expansionFrom` für die KI |
+| `treaties` | Verträge: `alliance`, `guarantee` (der erste garantiert den zweiten) oder `nonAggression`, mit `from` und `until`. Ohne `from` gelten sie von Beginn an. |
+| `goals` | Wen die KI eines Landes ab wann erobern will |
 | `industry` | Fabriken je Provinz |
 | `unitTypes` | Arten von Divisionen mit Symbol, Tagesleistung, Angriff, Verteidigung und Kosten in Fabriktagen |
 | `divisions` | Aufstellung zu Beginn. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
@@ -61,4 +63,6 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
   keine Kolonialtruppen und keine Reserven.
   Bei Frankreich, Polen und der Sowjetunion fehlen vor allem Kavallerieverbände.
 - Verbände anderer Größe, etwa die 1. Kavalleriebrigade oder sowjetische Mechanisierte Korps, zählen als eine Division.
+- Vertragsdaten und Kriegsziele stammen aus Allgemeinwissen. Verträge mit Bedingungen fehlen, etwa die Kleine Entente, das
+  polnisch-rumänische Bündnis und die Beistandspakte der Sowjetunion mit Frankreich und der Tschechoslowakei.
 - Tagesleistung, Kampfwerte, Kosten, Fabriken und KI-Werte sind Spielwerte und keine historischen Angaben.

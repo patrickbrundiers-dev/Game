@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Bündnisse, Garantien und Nichtangriffspakte, Kriegseintritt von Verbündeten und Garanten
+- Friedensschluss mit Rückgabe oder Übernahme besetzter Gebiete
+- Durchmarsch und Versorgung im Gebiet von Verbündeten
+- 38 Verträge und 21 Kriegsziele ab 1936 im Szenario
+- Verhandlungen in der Infotafel, Angebote anderer Länder
 - Krieg erklären, Kämpfe, Rückzug, Besatzung, Eroberung und Kapitulation
 - Fabriken, Produktion neuer Divisionen, Auffrischung und Versorgung
 - Armeegruppen, die eine Front halten oder ein Land angreifen
@@ -33,6 +38,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Szenariodateien haben Format 4, die Datenbank Schemaversion 5 und Spielstände Schemaversion 3. Ältere Spielstände laufen ohne Verträge weiter.
+- Die KI führt Truppen nur noch an Grenzen, die sie über Land erreichen, und umgeht beim Verlegen feindliches Gebiet.
 - Szenariodateien haben Format 3, die Datenbank Schemaversion 4 und Spielstände Schemaversion 2. Ältere Spielstände werden übernommen.
 - `BorderMap` ersetzt `BorderBuilder`, damit sich Grenzen im Spiel ändern können.
 - Truppen dürfen im Krieg Gebiet betreten, das der Gegner hält.

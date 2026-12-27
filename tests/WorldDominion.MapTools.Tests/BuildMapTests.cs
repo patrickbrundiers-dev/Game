@@ -165,7 +165,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m") => $$"""
-        {"formatVersion":3,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":4,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -173,6 +173,8 @@ public sealed class BuildMapTests : IDisposable
         {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true,"aggression":40,"expansionFrom":"1937-02-03"}],
         "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30,"attack":12,"defense":20,"cost":900,"divisionName":"Division","divisionShortName":"Div."}],
         "divisions":[{"name":"1. Division","shortName":"1. Div.","type":"unit.foot","country":"country.a","province":"{{province}}"}],
+        "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
+        "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
         "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"industry":{"{{industry}}":7},"exclude":[]}
         """;

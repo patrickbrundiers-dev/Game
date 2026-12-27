@@ -37,7 +37,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -118,7 +118,20 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetString(2),
                     new(row.GetString(3)),
                     new(row.GetString(4)),
-                    new(row.GetString(5)))));
+                    new(row.GetString(5)))),
+            Query(
+                connection,
+                "SELECT kind, first_id, second_id, from_hour, until_hour FROM treaty_plan ORDER BY position;",
+                row => new TreatyDefinition(
+                    Enum.Parse<TreatyKind>(row.GetString(0)),
+                    new(row.GetString(1)),
+                    new(row.GetString(2)),
+                    new GameTime(row.GetInt64(3)),
+                    row.IsDBNull(4) ? null : new GameTime(row.GetInt64(4)))),
+            Query(
+                connection,
+                "SELECT country_id, target_id, from_hour FROM war_goal ORDER BY position;",
+                row => new WarGoal(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)))));
     }
 
     private static void InsertAll(
@@ -187,6 +200,23 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 division.Id.Value, division.Name, division.ShortName,
                 division.Type.Value, division.Owner.Value, division.Location.Value,
             }));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO treaty_plan (position, kind, first_id, second_id, from_hour, until_hour)
+            VALUES ($0, $1, $2, $3, $4, $5);
+            """,
+            world.Treaties.Select((treaty, i) => new object[]
+            {
+                i, treaty.Kind.ToString(), treaty.First.Value, treaty.Second.Value, treaty.From.HoursSinceStart,
+                treaty.Until is { } until ? until.HoursSinceStart : DBNull.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO war_goal (position, country_id, target_id, from_hour) VALUES ($0, $1, $2, $3);",
+            world.Goals.Select((goal, i) => new object[] { i, goal.Country.Value, goal.Target.Value, goal.From.HoursSinceStart }));
     }
 
     private static string? ReadMetadata(SqliteConnection connection, string key)

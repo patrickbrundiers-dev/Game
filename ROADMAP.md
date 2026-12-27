@@ -8,7 +8,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M0 | Technisches Fundament | Freigegeben, [Bericht](docs/reports/M0.md) |
 | M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Freigegeben, [Bericht](docs/reports/M1.md) |
 | M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Freigegeben, [Bericht](docs/reports/M2.md) |
-| M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Wartet auf Freigabe, [Bericht](docs/reports/M3.md) |
+| M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Freigegeben, [Bericht](docs/reports/M3.md) |
+| M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Wartet auf Freigabe, [Bericht](docs/reports/M4.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -67,9 +68,18 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Exportierte Windows-Version erklärt in der CI Krieg, speichert und lädt
 - [ ] Auf einem echten Windows-PC gespielt
 
+## Abnahmekriterien M4
+
+- [x] Verbündete und Garanten treten in den Krieg ein, wenn ein Land angegriffen wird
+- [x] Truppen und Nachschub nutzen das Gebiet von Verbündeten
+- [x] Spieler und KI schließen und kündigen Verträge und machen Frieden, mit denselben Befehlen
+- [x] Verträge und Kriegsziele stehen im Szenario
+- [x] Angriff auf Polen im September 1939 führt zum Kriegseintritt Frankreichs und Großbritanniens
+- [x] Spielstände aus M2 und M3 lassen sich weiter laden
+
 ## Danach
 
 Erste Veröffentlichung ist der Zeitraum 1936 bis 1945, die Zeit bis 2026 folgt später. Nach dem Prototyp werden die Systeme
-in dieser Reihenfolge ausgebaut: Wirtschaft, Militär und Logistik, KI, Politik mit Diplomatie, Forschung und Ereignissen.
+in dieser Reihenfolge ausgebaut: Wirtschaft, Militär und Logistik, KI, Politik, Forschung und Ereignissen. Die Bündnisse aus M4 wurden vorgezogen.
 Darauf folgt eine kleine, vollständige Kampagne, die externe Tester spielen. Erst wenn sie überzeugt, kommen weitere Inhalte
 dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.

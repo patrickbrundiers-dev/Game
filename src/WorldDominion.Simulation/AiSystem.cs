@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private const int HoursPerDay = 24;
 
@@ -16,6 +16,9 @@ internal sealed class AiSystem(
 
     /// <summary>Advantage in percent that a country with aggression 0 would want. Each point of aggression lowers it by one.</summary>
     private const int CautiousAdvantage = 250;
+
+    /// <summary>Advantage in percent over a target of the scenario that is enough for an attack.</summary>
+    private const int GoalAdvantage = 80;
 
     /// <summary>Upkeep may use up this share of the output in peace and in war.</summary>
     private const int PeaceUpkeepPercent = 50;
@@ -34,6 +37,9 @@ internal sealed class AiSystem(
     /// <summary>A front against an enemy weighs more than a quiet border.</summary>
     private const int WarWeight = 15;
 
+    /// <summary>Helpers of a victim count this much of their power if they have no border with the attacker.</summary>
+    private const int DistantHelperPercent = 25;
+
     public void Tick(GameTime time)
     {
         for (var i = (int)(time.HoursSinceStart % HoursPerDay); i < state.World.Countries.Count; i += HoursPerDay)
@@ -48,6 +54,7 @@ internal sealed class AiSystem(
 
     private void Lead(CountryDefinition country, GameTime time, int index)
     {
+        diplomacy.Act(country.Id, time, index);
         var army = state.ArmyOf(country.Id);
         var enemies = state.EnemiesOf(country.Id).ToArray();
         var budget = economy.GetBudget(country.Id, army);
@@ -56,7 +63,8 @@ internal sealed class AiSystem(
             return;
         }
 
-        var borders = state.FindNeighbours(country.Id, _ => true);
+        var theaters = Fronts.FindTheaters(state, country.Id);
+        CountryId[] borders = [.. theaters.SelectMany(theater => theater.Neighbours).Distinct().Order()];
         if (enemies.Length > 0 || country.Ai.Aggression > 0 || IsThreatened(country.Id, borders))
         {
             Produce(country.Id, budget, enemies.Length > 0);
@@ -67,9 +75,13 @@ internal sealed class AiSystem(
             return;
         }
 
+        // Whoever has aims does not look for other victims until they are reached.
+        var ownGoals = goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
+        PursueGoals(country.Id, ownGoals, borders, time);
 
         // An enemy that cannot be reached over land does not stop further plans.
-        if (!enemies.Intersect(borders).Any()
+        if (ownGoals.Length == 0
+            && !enemies.Intersect(borders).Any()
             && country.Ai.Aggression > 0
             && time >= country.Ai.ExpansionFrom
             && ((time.HoursSinceStart / HoursPerDay) + index) % WarPlanDays == 0)
@@ -77,7 +89,13 @@ internal sealed class AiSystem(
             ConsiderWar(country);
         }
 
-        Deploy(country.Id, army, borders);
+        ReleaseIdleGroups(country.Id, army, borders);
+        foreach (var theater in theaters)
+        {
+            Deploy(country.Id, theater.Troops, theater.Neighbours);
+        }
+
+        SetOrders(country.Id);
     }
 
     private void Produce(CountryId country, (int Industry, long Output, long Upkeep) budget, bool atWar)
@@ -101,15 +119,29 @@ internal sealed class AiSystem(
     private bool IsThreatened(CountryId country, CountryId[] borders) =>
         borders.Length > 0 && state.PowerOf(country) * 100 < borders.Max(state.PowerOf) * DefensivePowerPercent;
 
+    /// <summary>Attacks the targets of the scenario when their time has come. Who might help them does not deter it.</summary>
+    private void PursueGoals(CountryId country, WarGoal[] ownGoals, CountryId[] borders, GameTime time)
+    {
+        foreach (var goal in ownGoals)
+        {
+            if (time >= goal.From
+                && !state.IsAtWar(country, goal.Target)
+                && !state.Relations.IsBound(country, goal.Target)
+                && state.PowerOf(country) * 100 >= state.PowerOf(goal.Target) * GoalAdvantage
+                && borders.Contains(goal.Target))
+            {
+                execute(new DeclareWar(country, goal.Target));
+            }
+        }
+    }
+
     /// <summary>Attacks the richest neighbour that is weak enough. Neighbours of overseas provinces do not count.</summary>
     private void ConsiderWar(CountryDefinition country)
     {
-        var mainland = state.Graph.GetDistances(
-            [(state.World.IndexOf(country.CapitalProvince), 0)], province => state.World.GetController(province) == country.Id);
-        var borders = state.FindNeighbours(country.Id, province => mainland[province] < int.MaxValue);
-        var own = state.PowerOf(country.Id);
-        var victim = borders
-            .Where(other => !state.IsAtWar(country.Id, other) && own * 100 >= state.PowerOf(other) * (CautiousAdvantage - country.Ai.Aggression))
+        var victim = Fronts.FindNeighboursOfMainland(state, country)
+            .Where(other => !state.IsAtWar(country.Id, other) && !state.Relations.IsBound(country.Id, other))
+            .Where(other => SideAgainst(country.Id, other) * 100
+                >= SideOf(other, country.Id) * (CautiousAdvantage - country.Ai.Aggression))
             .Select(other => (Country: other, economy.GetBudget(other, []).Industry))
             .OrderByDescending(other => other.Industry).ThenBy(other => other.Country)
             .Select(other => (CountryId?)other.Country)
@@ -120,18 +152,38 @@ internal sealed class AiSystem(
         }
     }
 
-    /// <summary>Keeps one army group on every border that needs troops.</summary>
+    /// <summary>The power of a country and of its allies that fight the target already.</summary>
+    private long SideAgainst(CountryId country, CountryId target) => state.PowerOf(country)
+        + state.AlliesOf(country).Where(ally => state.IsAtWar(ally, target)).Sum(state.PowerOf);
+
+    /// <summary>The power of a victim and of everyone who would help it.</summary>
+    private long SideOf(CountryId victim, CountryId attacker)
+    {
+        var borders = state.FindNeighbours(attacker, _ => true);
+        return state.PowerOf(victim) + DiplomacyRules.HelpersOf(state, victim, attacker)
+            .Sum(helper => state.PowerOf(helper) * (borders.Contains(helper) ? 100 : DistantHelperPercent) / 100);
+    }
+
+    private bool NeedsTroops(CountryId country, CountryId neighbour) =>
+        state.ArmyOf(neighbour).Count > 0 || state.IsAtWar(country, neighbour);
+
+    private void ReleaseIdleGroups(CountryId country, IReadOnlyList<Division> army, CountryId[] borders)
+    {
+        foreach (var group in state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray())
+        {
+            if (group.Target is not { } target || !borders.Contains(target) || !NeedsTroops(country, target))
+            {
+                execute(new AssignToArmyGroup(
+                    country, null, [.. army.Where(division => division.ArmyGroup == group.Id).Select(division => division.Id)]));
+            }
+        }
+    }
+
+    /// <summary>Keeps one army group on every border of a theater that needs troops.</summary>
     private void Deploy(CountryId country, IReadOnlyList<Division> army, CountryId[] borders)
     {
-        var fronts = borders.Where(other => state.ArmyOf(other).Count > 0 || state.IsAtWar(country, other)).ToArray();
+        var fronts = borders.Where(other => NeedsTroops(country, other)).ToArray();
         var groups = state.ArmyGroups.Values.Where(group => group.Owner == country).ToList();
-        foreach (var group in groups.Where(group => group.Target is not { } target || !fronts.Contains(target)).ToArray())
-        {
-            groups.Remove(group);
-            execute(new AssignToArmyGroup(
-                country, null, [.. army.Where(division => division.ArmyGroup == group.Id).Select(division => division.Id)]));
-        }
-
         if (fronts.Length == 0)
         {
             return;
@@ -167,7 +219,10 @@ internal sealed class AiSystem(
                 Send(country, chosen, front);
             }
         }
+    }
 
+    private void SetOrders(CountryId country)
+    {
         foreach (var group in state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray())
         {
             if (group.Target is { } target)

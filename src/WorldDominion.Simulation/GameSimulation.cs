@@ -43,6 +43,7 @@ public sealed class GameSimulation
         _state = new GameState(
             World,
             new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)]),
+            new Diplomacy(World),
             scenario.UnitTypes.ToDictionary(type => type.Id));
         SnapshotReader.Restore(_state, snapshot);
 
@@ -53,13 +54,14 @@ public sealed class GameSimulation
             snapshot.Time,
             [
                 new ClockSystem(_state),
+                new DiplomacySystem(_state),
                 _combat,
                 new ConditionSystem(_state),
                 new MovementSystem(_state),
                 _surrender,
                 _economy,
                 new ArmyGroupSystem(_state, _combat),
-                new AiSystem(_state, _economy, Player, Execute),
+                new AiSystem(_state, _economy, new AiDiplomacy(_state, _surrender, scenario.Treaties, Player, Execute), scenario.Goals, Player, Execute),
             ]);
         _state.Now = snapshot.Time;
         _combat.FindBattles();
@@ -125,6 +127,12 @@ public sealed class GameSimulation
     /// <summary>Returns the events since the last call, oldest first.</summary>
     public IReadOnlyList<GameEvent> TakeEvents() => _state.TakeEvents();
 
+    /// <summary>Every diplomatic step of the player towards a country that would be accepted now.</summary>
+    public IEnumerable<GameCommand> GetDiplomaticOptions(CountryId target) => DiplomacyRules.OptionsOf(_state, Player, target);
+
+    /// <summary>All proposals that wait for an answer of the player.</summary>
+    public IEnumerable<DiplomaticOffer> OffersToPlayer => _state.Relations.Offers.Where(offer => offer.To == Player);
+
     /// <summary>Whether two countries are at war.</summary>
     public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
 
@@ -147,7 +155,8 @@ public sealed class GameSimulation
             army.Count,
             [.. _state.EnemiesOf(id)],
             _surrender.GetPercent(id),
-            new EconomyInfo(industry, output, upkeep, [.. _state.Production.GetValueOrDefault(id)?.Queue ?? []]));
+            new EconomyInfo(industry, output, upkeep, [.. _state.Production.GetValueOrDefault(id)?.Queue ?? []]),
+            [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)]);
     }
 
     /// <summary>Copies everything that is needed to continue this game later.</summary>
@@ -171,12 +180,14 @@ public sealed class GameSimulation
             division.IsRetreating,
             division.ArmyGroup))],
         _state.NextDivision,
-        [.. _state.Wars.Select(war => new War(war.First, war.Second))],
+        [.. _state.Relations.Wars],
         [.. _state.ArmyGroups.Values.Select(group =>
             new ArmyGroupSnapshot(group.Id, group.Owner, group.Number, group.Order, group.Target))],
         _state.NextArmyGroup,
         [.. _state.Production.Select(entry =>
-            new ProductionSnapshot(entry.Key, entry.Value.FormedDivisions, [.. entry.Value.Queue]))]);
+            new ProductionSnapshot(entry.Key, entry.Value.FormedDivisions, [.. entry.Value.Queue]))],
+        [.. _state.Relations.Treaties],
+        [.. _state.Relations.Offers]);
 
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
     {
@@ -192,6 +203,10 @@ public sealed class GameSimulation
             [],
             [],
             new ArmyGroupId(1),
+            [],
+            [.. scenario.Treaties
+                .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
+                .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
             []);
     }
 

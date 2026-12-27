@@ -20,7 +20,10 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         while (state.HasNewConquests)
         {
             state.HasNewConquests = false;
-            foreach (var country in state.Wars.SelectMany(war => new[] { war.First, war.Second }).Distinct().Order().ToArray())
+
+            // Troops can stand in an ally's province that falls to somebody they are not at war with.
+            Settlement.SendTroopsHome(state);
+            foreach (var country in state.Relations.Wars.SelectMany(war => new[] { war.First, war.Second }).Distinct().Order().ToArray())
             {
                 if (GetPercent(country) >= 100)
                 {
@@ -75,7 +78,8 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
             }
         }
 
-        state.EndWars(loser);
+        state.Relations.Forget(loser);
+        state.ForgetAllSupply();
         state.Production.Remove(loser);
         foreach (var division in state.ArmyOf(loser).ToArray())
         {
@@ -94,8 +98,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
             }
         }
 
-        ReturnLiberatedProvinces();
-        SendTroopsHome();
+        Settlement.Settle(state);
         state.HasNewConquests = true;
     }
 
@@ -114,64 +117,5 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         }
 
         return enemies[Array.IndexOf(shares, shares.Max())];
-    }
-
-    /// <summary>Whoever drove the loser out of a third country's province gives it back.</summary>
-    private void ReturnLiberatedProvinces()
-    {
-        for (var province = 0; province < state.World.Provinces.Count; province++)
-        {
-            var (owner, controller) = (state.World.GetOwner(province), state.World.GetController(province));
-            if (owner != controller && !state.IsAtWar(owner, controller))
-            {
-                state.SetController(province, owner);
-            }
-        }
-    }
-
-    /// <summary>Troops in provinces that are closed to them now return to the nearest province of their country.</summary>
-    private void SendTroopsHome()
-    {
-        var homes = new Dictionary<(CountryId, int), int?>();
-        foreach (var division in state.Divisions.ToArray())
-        {
-            if (state.World.GetController(division.Location) == division.Owner)
-            {
-                continue;
-            }
-
-            // Divisions often stand together, so each search is done once.
-            if (!homes.TryGetValue((division.Owner, division.Location), out var home))
-            {
-                home = FindHome(division);
-                homes.Add((division.Owner, division.Location), home);
-            }
-
-            GameState.Stop(division);
-            if (home is { } target)
-            {
-                state.Relocate(division, target);
-            }
-            else
-            {
-                state.Destroy(division);
-            }
-        }
-    }
-
-    private int? FindHome(Division division)
-    {
-        var distances = state.Graph.GetDistances([(division.Location, 0)], _ => true);
-        int? home = null;
-        for (var province = 0; province < distances.Length; province++)
-        {
-            if (state.World.GetController(province) == division.Owner
-                && (home is null || distances[province] < distances[home.Value]))
-            {
-                home = province;
-            }
-        }
-
-        return home;
     }
 }

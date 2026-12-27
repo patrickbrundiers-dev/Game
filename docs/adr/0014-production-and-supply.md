@@ -1,6 +1,6 @@
 # 0014: Produktion und Versorgung
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026
 
 ## Entscheidung
 

@@ -9,7 +9,11 @@ internal static class CommandHandler
     {
         MoveDivision move => Move(state, move),
         StopDivision stop => Stop(state, stop),
-        DeclareWar declare => Declare(state, declare),
+        DeclareWar declare => DiplomacyRules.Declare(state, declare),
+        MakeOffer offer => DiplomacyRules.Offer(state, offer),
+        AnswerOffer answer => DiplomacyRules.Answer(state, answer),
+        GiveGuarantee guarantee => DiplomacyRules.Guarantee(state, guarantee),
+        CancelTreaty cancel => DiplomacyRules.Cancel(state, cancel),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),
         CreateArmyGroup create => Create(state, create),
@@ -55,27 +59,6 @@ internal static class CommandHandler
         }
 
         return check;
-    }
-
-    private static CommandResult Declare(GameState state, DeclareWar command)
-    {
-        if (command.Issuer == command.Target
-            || !state.World.Exists(command.Target)
-            || !state.World.GetProvincesOf(command.Target).Any()
-            || !state.World.GetProvincesOf(command.Issuer).Any())
-        {
-            return CommandResult.InvalidCountry;
-        }
-
-        if (state.IsAtWar(command.Issuer, command.Target))
-        {
-            return CommandResult.AlreadyAtWar;
-        }
-
-        state.AddWar(command.Issuer, command.Target);
-        state.Report(new WarDeclared(
-            state.Now, command.Issuer, command.Target, state.PowerOf(command.Issuer), state.PowerOf(command.Target)));
-        return CommandResult.Accepted;
     }
 
     private static CommandResult Produce(GameState state, ProduceDivision command)

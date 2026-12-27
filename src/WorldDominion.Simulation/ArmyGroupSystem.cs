@@ -35,11 +35,22 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
     /// <summary>Provinces of a country that touch provinces held by another one, sorted by number.</summary>
     private List<int> FrontOf(CountryId country, CountryId target)
     {
-        var (own, other) = (state.World.IndexOf(country), state.World.IndexOf(target));
+        var own = state.World.IndexOf(country);
+        var front = FrontOf(target, province => state.World.GetControllerIndex(province) == own);
+
+        // Without a border of its own, it fights from the provinces of its allies.
+        return front.Count > 0 || !state.IsAtWar(country, target)
+            ? front
+            : FrontOf(target, province => state.IsFriendly(country, province));
+    }
+
+    private List<int> FrontOf(CountryId target, Func<int, bool> isOurs)
+    {
+        var other = state.World.IndexOf(target);
         var front = new List<int>();
         for (var province = 0; province < state.World.Provinces.Count; province++)
         {
-            if (state.World.GetControllerIndex(province) == own
+            if (isOurs(province)
                 && state.Graph.GetNeighbours(province).Any(link => state.World.GetControllerIndex(link.Province) == other))
             {
                 front.Add(province);
@@ -151,7 +162,7 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
         {
             // Whoever attacks still belongs to the province where the attack began.
             var target = division.Path.Count > 0 ? division.Path.Last() : division.Location;
-            var post = state.World.GetController(target) == owner ? target : division.Location;
+            var post = state.IsFriendly(owner, target) ? target : division.Location;
             if (posted.TryGetValue(post, out var there))
             {
                 there.Add(division);
@@ -181,19 +192,19 @@ internal sealed class ArmyGroupSystem(GameState state, CombatSystem combat) : IS
                 continue;
             }
 
-            var distances = state.Graph.GetDistances([(front[i], 0)], province => state.World.GetController(province) == owner);
+            var distances = state.Graph.GetDistances([(front[i], 0)], province => state.IsFriendly(owner, province));
             foreach (var division in free.Where(division => distances[division.Location] < int.MaxValue)
                 .OrderBy(division => distances[division.Location]).ThenBy(division => division.Id)
                 .Take(missing).ToArray())
             {
                 free.Remove(division);
-                state.TryOrder(division, front[i]);
+                state.TryOrder(division, front[i], avoidsEnemies: true);
             }
         }
     }
 
     private bool IsFree(Division division) =>
-        !division.IsFighting && (division.Path.Count == 0 || state.World.GetController(division.Path.Last()) == division.Owner);
+        !division.IsFighting && (division.Path.Count == 0 || state.IsFriendly(division.Owner, division.Path.Last()));
 
     /// <summary>
     /// Divides a number in proportion to weights. Everyone gets one first if there is enough, the heaviest otherwise.

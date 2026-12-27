@@ -4,16 +4,20 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Client.Ui;
 
-/// <summary>Shows facts about the selected province and its country, and lets the player declare war.</summary>
+/// <summary>Shows facts about the selected province and its country, and lets the player deal with it.</summary>
 public partial class InfoPanel : PanelContainer
 {
     private RichTextLabel _text = null!;
-    private Button _war = null!;
+    /// <summary>The end of a treaty is shown this long before.</summary>
+    private const int NoticeHours = 90 * 24;
+
+    private readonly List<GameCommand> _commands = [];
+    private VBoxContainer _buttons = null!;
     private CountryId? _country;
     private bool _isConfirming;
 
-    /// <summary>Raised when the player has confirmed a declaration of war.</summary>
-    public event Action<CountryId>? WarDeclared;
+    /// <summary>Raised with the diplomatic step the player has chosen. Declarations of war are confirmed first.</summary>
+    public event Action<GameCommand>? ActionChosen;
 
     public override void _Ready()
     {
@@ -22,7 +26,9 @@ public partial class InfoPanel : PanelContainer
         AddChild(column);
         _text = new RichTextLabel { BbcodeEnabled = true, FitContent = true, CustomMinimumSize = new Vector2(360, 0) };
         column.AddChild(_text);
-        _war = Texts.AddButton(column, string.Empty, OnWarPressed);
+        _buttons = new VBoxContainer();
+        _buttons.AddThemeConstantOverride("separation", 4);
+        column.AddChild(_buttons);
     }
 
     /// <summary>Fills and shows the panel.</summary>
@@ -52,28 +58,74 @@ public partial class InfoPanel : PanelContainer
             Provinzen: {country.ProvinceCount.ToString("N0", Texts.Numbers)}
             Fläche: {country.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km²
             Fabriken: {country.Economy.Industry}
-            Divisionen: {country.DivisionCount}{war}
+            Divisionen: {country.DivisionCount}{war}{DescribeTreaties(country, Name, session.CurrentTime)}
 
             [b]Ausgewählt: {province.Definition.Name}[/b]
             Fläche: {province.Definition.AreaSquareKilometres.ToString("N0", Texts.Numbers)} km², Fabriken: {province.Definition.Industry}{occupied}
             """;
-        _war.Visible = province.Owner != session.Player && !session.IsAtWar(session.Player, province.Owner)
-            && session.GetCountry(session.Player).ProvinceCount > 0;
-        _war.Text = _isConfirming ? $"Wirklich Krieg gegen {definition.Name}?" : "Krieg erklären";
+        ShowActions([.. session.GetDiplomaticOptions(province.Owner)]);
         Show();
+
+        // A panel grows with its content but never shrinks on its own.
+        ResetSize();
     }
 
-    private void OnWarPressed()
+    private static string DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
+    {
+        var id = country.Definition.Id;
+        return Line("Verbündet mit", treaty => treaty.Kind == TreatyKind.Alliance)
+            + Line("Garantiert", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.First == id)
+            + Line("Garantiert von", treaty => treaty.Kind == TreatyKind.Guarantee && treaty.Second == id)
+            + Line("Nichtangriffspakt", treaty => treaty.Kind == TreatyKind.NonAggression);
+
+        string Line(string title, Func<Treaty, bool> filter)
+        {
+            var partners = country.Treaties.Where(filter).Select(treaty => name(treaty.First == id ? treaty.Second : treaty.First)
+                + (treaty.Until is { } until && until.HoursSinceStart - now.HoursSinceStart <= NoticeHours ? $" (bis {Texts.Date(until)})" : string.Empty)).ToArray();
+            return partners.Length == 0 ? string.Empty : $"\n{title}: {string.Join(", ", partners)}";
+        }
+    }
+
+    /// <summary>
+    /// Keeps the buttons as long as the choice stays the same. A button that is replaced between pressing and releasing
+    /// the mouse would swallow the click.
+    /// </summary>
+    private void ShowActions(GameCommand[] commands)
+    {
+        if (!_commands.SequenceEqual(commands))
+        {
+            _commands.Clear();
+            _commands.AddRange(commands);
+            _isConfirming = false;
+            foreach (var button in _buttons.GetChildren())
+            {
+                _buttons.RemoveChild(button);
+                button.QueueFree();
+            }
+
+            foreach (var command in commands)
+            {
+                Texts.AddButton(_buttons, Texts.Action(command), () => Choose(command));
+            }
+        }
+
+        if (commands.Length > 0 && commands[^1] is DeclareWar)
+        {
+            _buttons.GetChild<Button>(commands.Length - 1).Text = _isConfirming ? "Wirklich Krieg erklären?" : Texts.Action(commands[^1]);
+        }
+    }
+
+    private void Choose(GameCommand command)
     {
         // A war cannot be taken back, so one click is not enough.
-        if (!_isConfirming)
+        if (command is DeclareWar && !_isConfirming)
         {
             _isConfirming = true;
-            _war.Text = "Wirklich Krieg erklären?";
+            ShowActions([.. _commands]);
             return;
         }
 
         _isConfirming = false;
-        WarDeclared?.Invoke(_country!.Value);
+        ActionChosen?.Invoke(command);
     }
 }
