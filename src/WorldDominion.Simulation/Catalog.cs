@@ -38,6 +38,7 @@ internal sealed class Catalog
         _needs = scenario.UnitTypes.ToDictionary(type => type.Id, type => ToAmounts(type.DailyNeeds));
         Technologies = new TechnologyTree(scenario.Technologies);
         Factory = ToBill(scenario.Factory.Cost, scenario.Factory.Materials, null);
+        Fortification = scenario.Land?.Fortification is { } fortification ? ToBill(fortification.Cost, fortification.Materials, null) : null;
     }
 
     public IReadOnlyList<GoodDefinition> Goods { get; }
@@ -51,6 +52,9 @@ internal sealed class Catalog
 
     /// <summary>A new factory, in thousandths of a factory day.</summary>
     public Bill Factory { get; }
+
+    /// <summary>Another level of fortifications in the same steps, or null if there are none.</summary>
+    public Bill? Fortification { get; }
 
     /// <summary>A new division, in thousandths of a factory day.</summary>
     public Bill DivisionOf(UnitTypeId type) => _divisions[type];

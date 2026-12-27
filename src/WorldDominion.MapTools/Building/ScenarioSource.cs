@@ -33,6 +33,7 @@ internal sealed record ScenarioSource(
     IReadOnlyDictionary<string, int> Industry,
     IReadOnlyDictionary<string, int> Populations,
     IReadOnlyList<SourcePopulationRegion> PopulationRegions,
+    SourceLand? Land,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
     IReadOnlyList<string> Exclude)
 {
@@ -45,7 +46,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 11;
+    private const int SupportedFormat = 12;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -88,6 +89,22 @@ internal sealed record SourceSea(
 
 /// <summary>A link between two sea zones that these provinces control.</summary>
 internal sealed record SourceStrait(string First, string Second, IReadOnlyList<string> Guards);
+
+/// <summary>What the land does to troops, and what it is like in every province. Without it all land is open.</summary>
+/// <param name="Provinces">For every province its terrain and its climate from January to December: D for dry, M for mud, S for snow.</param>
+/// <param name="Fortifications">The levels at the start of the provinces that have fortifications.</param>
+internal sealed record SourceLand(
+    IReadOnlyList<SourceTerrain> Terrains,
+    IReadOnlyList<WeatherDefinition> Weathers,
+    int RiverPenalty,
+    SourceFortification Fortification,
+    IReadOnlyDictionary<string, int> Fortifications,
+    IReadOnlyList<string[]> Rivers,
+    IReadOnlyDictionary<string, string[]> Provinces);
+
+internal sealed record SourceTerrain(string Id, string Name, int AttackPenalty, int VehiclePenalty, int MarchPercent);
+
+internal sealed record SourceFortification(int MostLevels, int PenaltyPerLevel, int Cost, IReadOnlyDictionary<string, int> Materials);
 
 /// <summary>How the population grows in the given areas of the map data. Growth is a list of years, each with its rate for 100,000 people.</summary>
 internal sealed record SourcePopulationRegion(string Id, string Name, IReadOnlyList<string> Areas, IReadOnlyList<int[]> Growth);

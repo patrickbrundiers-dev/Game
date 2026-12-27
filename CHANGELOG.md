@@ -6,6 +6,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Gelände, 179 Flussgrenzen sowie Schlamm und Schnee je Monat, die Angriff, Marsch und Erholung verändern
+- Festungen bis Stufe 10 für Spieler und Computer, neun davon stehen zu Beginn
 - Einwohner jeder Provinz wachsen oder schrumpfen bis 2200, ab 1950 nach Zahlen der Vereinten Nationen für 51 Länder und 21 Weltregionen
 - Ausgaben für Soziales und Wissenschaft, die Wachstum und Forschung fördern
 - Mehr Platz für Fabriken in wachsenden Provinzen
@@ -68,6 +70,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Die KI sammelt ihr Heer gegen den schwächsten erreichbaren Gegner und spart im Krieg bei Sozialem und Wissenschaft
+- Eroberte Provinzen leisten auch nach der Kapitulation nur 60 %
+- Zu Beginn mehr Fabriken in der Sowjetunion (58 statt 47), weniger in Frankreich
+- Einfuhren und Ausgaben für das Land lassen Geld für den Sold übrig. Vorher konnten arme Länder keine Divisionen mehr aufstellen.
+- Ohne Treibstoff blockieren Panzer und Flugzeuge nicht mehr die Warteschlange der KI
+- Die Infotafel lässt sich rollen, wenn sie zu hoch wird
 - Das Spiel hat kein festes Enddatum mehr.
 - Länder rüsten erst auf, wenn ihre Eroberungspläne weniger als vier Jahre entfernt sind.
 - Spielstände mit Start 1936 lassen sich nicht fortsetzen, das Spiel sagt das beim Laden.

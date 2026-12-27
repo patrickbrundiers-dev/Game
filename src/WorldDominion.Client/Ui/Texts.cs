@@ -45,7 +45,7 @@ internal static class Texts
         CommandResult.AlreadyResearched => "Daran arbeitet dein Land schon oder es kennt sie bereits.",
         CommandResult.ChangedRecently => "Die Wirtschaft lässt sich nur alle 90 Tage umstellen.",
         CommandResult.NotYourProvince => "Bauen kannst du nur in eigenen, nicht besetzten Provinzen.",
-        CommandResult.NoRoom => "In dieser Provinz ist kein Platz für weitere Fabriken.",
+        CommandResult.NoRoom => "In dieser Provinz ist kein Platz für weitere Bauten.",
         CommandResult.AlreadyAtWar => "Ihr seid schon im Krieg.",
         CommandResult.TreatyInForce => "Ein Vertrag zwischen euch steht dem entgegen.",
         CommandResult.PartnerAtWar => "Ein Bündnis lässt sich im Krieg nicht kündigen.",
@@ -58,6 +58,7 @@ internal static class Texts
     public static string Action(GameCommand command) => command switch
     {
         BuildFactory => "Fabrik bauen",
+        BuildFortification => "Festung ausbauen",
         DeclareWar => "Krieg erklären",
         GiveGuarantee => "Unabhängigkeit garantieren",
         MakeOffer { Kind: OfferKind.Alliance } => "Bündnis anbieten",
@@ -68,6 +69,14 @@ internal static class Texts
         CancelTreaty { Kind: TreatyKind.Guarantee } => "Garantie zurückziehen",
         CancelTreaty { Kind: TreatyKind.NonAggression } => "Nichtangriffspakt kündigen",
         _ => throw new ArgumentException($"{command} has no button.", nameof(command)),
+    };
+
+    /// <summary>What the ground is like.</summary>
+    public static string Ground(GroundCondition ground) => ground switch
+    {
+        GroundCondition.Mud => "Schlamm",
+        GroundCondition.Snow => "Schnee und Frost",
+        _ => "trocken",
     };
 
     /// <summary>What a country proposes, after "bietet dir".</summary>

@@ -131,9 +131,9 @@ public partial class CountryPanel : PanelContainer
         _modernisation = AddShare(
             page, "Weniger Arbeit für neue Ausrüstung", "Alte Divisionen bekommen schneller neue Ausrüstung", ChangeModernisation);
         (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 78);
-        AddTitle(page, "Neue Fabriken");
-        (_emptyConstruction, _constructionList) = AddList(page, "Keine im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“.", 52);
-        _share = AddShare(page, "Mehr Arbeit für Divisionen", "Mehr Arbeit für Fabriken", ChangeShare);
+        AddTitle(page, "Fabriken und Festungen im Bau");
+        (_emptyConstruction, _constructionList) = AddList(page, "Nichts im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“ oder „Festung ausbauen“.", 52);
+        _share = AddShare(page, "Mehr Arbeit für Divisionen", "Mehr Arbeit für Bauten", ChangeShare);
     }
 
     private static Label AddShare(VBoxContainer page, string lessHelp, string moreHelp, Action<int> change)
@@ -259,18 +259,21 @@ public partial class CountryPanel : PanelContainer
         _modernisation.Text = $"Anteil für neue Ausrüstung: {_modernisationPercent} %"
             + (economy.Outdated == 0 ? ", alles auf dem Stand" : $", veraltet: {economy.Outdated}");
         _percent = economy.ConstructionPercent;
-        _share.Text = $"Anteil für Fabriken, wenn beides ansteht: {_percent} %";
-        var forFactories = economy.Construction.Count == 0 ? 0 : economy.Queue.Count == 0 ? free : free * _percent / 100;
+        _share.Text = $"Anteil für Bauten, wenn beides ansteht: {_percent} %";
+        var forBuildings = economy.Construction.Count == 0 ? 0 : economy.Queue.Count == 0 ? free : free * _percent / 100;
         RefreshList(_queue, _queueList, economy.Queue.Count, index => new CancelProduction(session.Player, index), i =>
         {
             var type = session.UnitTypes.First(type => type.Id == economy.Queue[i].Type);
-            return $"{type.DivisionName}: {Describe(economy.Queue[i].Progress, type.Cost, session.GetWork(type.Id), i == 0 ? free - forFactories : 0)}";
+            return $"{type.DivisionName}: {Describe(economy.Queue[i].Progress, type.Cost, session.GetWork(type.Id), i == 0 ? free - forBuildings : 0)}";
         });
         RefreshList(_construction, _constructionList, economy.Construction.Count, index => new CancelConstruction(session.Player, index), i =>
         {
             var item = economy.Construction[i];
             var name = session.GetProvince(item.Province).Definition.Name;
-            return $"{name}: {Describe(item.Progress, session.FactoryCost, session.FactoryWork, i == 0 ? forFactories : 0)}";
+            var daily = i == 0 ? forBuildings : 0;
+            return item.IsFortification
+                ? $"Festung {name}: {Describe(item.Progress, session.FortificationCost, session.FortificationWork, daily)}"
+                : $"Fabrik {name}: {Describe(item.Progress, session.FactoryCost, session.FactoryWork, daily)}";
         });
         _emptyQueue.Visible = economy.Queue.Count == 0;
         _emptyConstruction.Visible = economy.Construction.Count == 0;

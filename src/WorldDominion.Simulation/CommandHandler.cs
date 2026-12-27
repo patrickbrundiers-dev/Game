@@ -19,6 +19,7 @@ internal static class CommandHandler
         CancelProduction cancel => Cancel(state, cancel),
         SetEconomyMode mode => SetMode(state, mode),
         BuildFactory build => Build(state, build),
+        BuildFortification build => Build(state, build),
         CancelConstruction cancel => Cancel(state, cancel),
         SetConstructionShare share => SetShare(state, share),
         SetModernisationShare share => SetShare(state, share),
@@ -194,7 +195,43 @@ internal static class CommandHandler
         }
 
         var id = state.World.Provinces[province].Id;
-        return state.World.GetIndustry(province) + queue.Count(item => item.Province == id) < state.World.GetMaxIndustry(province)
+        return state.World.GetIndustry(province) + queue.Count(item => item.Province == id && !item.IsFortification) < state.World.GetMaxIndustry(province)
+            ? CommandResult.Accepted
+            : CommandResult.NoRoom;
+    }
+
+    private static CommandResult Build(GameState state, BuildFortification command)
+    {
+        if (!state.World.TryGetIndex(command.Province, out var province))
+        {
+            return CommandResult.UnknownProvince;
+        }
+
+        var check = CheckFortification(state, command.Issuer, province);
+        if (check == CommandResult.Accepted)
+        {
+            EconomyOf(state, command).Construction.Add(new ConstructionItem(command.Province, 0, IsFortification: true));
+        }
+
+        return check;
+    }
+
+    /// <summary>Whether a country can order another level of fortifications in a province. Those in the queue count as well.</summary>
+    public static CommandResult CheckFortification(GameState state, CountryId country, int province)
+    {
+        if (state.World.GetOwner(province) != country || state.World.GetController(province) != country)
+        {
+            return CommandResult.NotYourProvince;
+        }
+
+        var queue = state.Economies[state.World.IndexOf(country)].Construction;
+        if (queue.Count >= EconomySystem.QueueLimit)
+        {
+            return CommandResult.QueueFull;
+        }
+
+        var id = state.World.Provinces[province].Id;
+        return state.World.GetFortification(province) + queue.Count(item => item.Province == id && item.IsFortification) < state.Land.MostLevels
             ? CommandResult.Accepted
             : CommandResult.NoRoom;
     }

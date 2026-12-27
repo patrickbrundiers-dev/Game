@@ -275,6 +275,61 @@ public class EconomyTests
     }
 
     [Fact]
+    public void Conquered_provinces_produce_less_than_those_at_home_even_after_the_surrender()
+    {
+        var data = World("RRB", []);
+        var start = new GameSimulation(data, Red).CreateSnapshot();
+        var game = new GameSimulation(data, start with { Owners = [.. start.Owners.Select(owner => owner with { Country = Red, Controller = Red })] });
+
+        var economy = game.GetCountry(Red).Economy;
+        Assert.Equal((30, 13_000L), (economy.Industry, economy.DailyOutput));
+    }
+
+    [Fact]
+    public void The_computer_raises_nothing_that_needs_fuel_without_any()
+    {
+        var world = WithGoods(World("RB", [.. Enumerable.Repeat((Tank, 1), 40)]), (1, Ore, 30));
+        var game = new GameSimulation(world, Red);
+        Run(game, 7 * 24);
+        Assert.True(game.GetCountry(Blue).Economy.LacksFuel);
+        var snapshot = game.CreateSnapshot();
+        var blue = snapshot.Economies.Single(economy => economy.Country == Blue);
+        var stuck = blue with { Queue = [new(Tank, 5), new(Foot, 0)] };
+        var loaded = new GameSimulation(
+            world, snapshot with { Economies = [.. snapshot.Economies.Select(economy => economy.Country == Blue ? stuck : economy)] });
+
+        loaded.Execute(new DeclareWar(Red, Blue));
+        Run(loaded, 3 * 24);
+
+        Assert.True(loaded.GetCountry(Blue).Economy.LacksFuel);
+        Assert.DoesNotContain(loaded.GetCountry(Blue).Economy.Queue, item => item.Type == Tank);
+        Assert.Equal(40, loaded.Divisions.Count(division => division.Type.Id == Tank));
+    }
+
+    [Fact]
+    public void Soldiers_are_paid_before_goods_are_bought_and_money_is_spent()
+    {
+        // Red has no ore and hardly any money. Its soldiers cost more than half of what it earns.
+        var world = WithGoods(World("RB", [(Foot, 0)]), (1, Ore, 100));
+        world = world with { UnitTypes = [.. world.UnitTypes.Select(type => type with { Soldiers = 2000 })] };
+        var game = new GameSimulation(world, Red);
+        game.Execute(new ProduceDivision(Red, Foot));
+        game.Execute(new SetSpending(Red, 100, 100));
+        Run(game, 24);
+        var snapshot = game.CreateSnapshot();
+        var due = game.GetCountry(Red).Economy.Budget.Pay;
+        Assert.True(due > 0);
+        var poor = new GameSimulation(
+            world, snapshot with { Economies = [.. snapshot.Economies.Select(economy => economy.Country == Red ? economy with { Money = due } : economy)] });
+
+        for (var day = 0; day < 60; day++)
+        {
+            Run(poor, 24);
+            Assert.Equal(due, poor.GetCountry(Red).Economy.Budget.Pay);
+        }
+    }
+
+    [Fact]
     public void Nobody_joins_when_the_population_is_exhausted()
     {
         // 200,000 inhabitants give 6,000 soldiers.

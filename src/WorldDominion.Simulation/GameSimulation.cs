@@ -46,9 +46,11 @@ public sealed class GameSimulation
         World.GetCountry(snapshot.Player);
         Player = snapshot.Player;
         var catalog = new Catalog(scenario);
+        var land = new LandMap(scenario, World);
         _state = new GameState(
             World,
-            new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)], scenario.Seas),
+            new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)], scenario.Seas, land.GetEffort),
+            land,
             new Diplomacy(World),
             catalog,
             [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))]);
@@ -212,6 +214,15 @@ public sealed class GameSimulation
     public bool CanBuildFactory(ProvinceId id) =>
         CommandHandler.CheckSite(_state, Player, World.IndexOf(id)) == CommandResult.Accepted;
 
+    /// <summary>All work in a level of fortifications and its materials, in thousandths of a factory day.</summary>
+    public long FortificationWork =>
+        _state.FortificationBillOf(_state.Research[World.IndexOf(Player)]) is { } bill ? _state.Catalog.FullWorkOf(bill) : 0;
+
+    /// <summary>Whether the player can order better fortifications in a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public bool CanFortify(ProvinceId id) =>
+        CommandHandler.CheckFortification(_state, Player, World.IndexOf(id)) == CommandResult.Accepted;
+
     /// <summary>Whether two countries are at war.</summary>
     public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
 
@@ -279,7 +290,14 @@ public sealed class GameSimulation
             World.GetMaxIndustry(province),
             World.GetDamage(province) / 10,
             _state.CountWings(province),
-            _state.WingsFor(province));
+            _state.WingsFor(province),
+            _state.Land.GetTerrain(province),
+            _state.Land.GetGround(province, CurrentTime),
+            _state.Land.GetWeather(province, CurrentTime),
+            World.GetFortification(province),
+            _state.Land.MostLevels,
+            100 - _state.Land.GetAttackPercent(province, province, hasVehicles: false, CurrentTime),
+            [.. _state.Land.GetRivers(province).Select(other => World.Provinces[other].Id)]);
     }
 
     /// <summary>Current facts about a sea zone, as the player sees it.</summary>
@@ -334,7 +352,10 @@ public sealed class GameSimulation
         [.. _state.Memories.All],
         [.. World.Countries.Select((country, index) => new Unrest(country.Id, _state.Unrest[index])).Where(entry => entry.Points > 0)],
         [.. World.Provinces.Select((province, index) => new ProvinceDamage(province.Id, World.GetDamage(index))).Where(entry => entry.Permille > 0)],
-        [.. World.Provinces.Select((province, index) => new ProvincePopulation(province.Id, World.GetPopulation(index)))]);
+        [.. World.Provinces.Select((province, index) => new ProvincePopulation(province.Id, World.GetPopulation(index)))],
+        [.. World.Provinces.Select((province, index) => (Province: province, Level: World.GetFortification(index)))
+            .Where(entry => entry.Level != entry.Province.Fortification)
+            .Select(entry => new ProvinceFortification(entry.Province.Id, entry.Level))]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -433,6 +454,7 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
             [],
             [],
             [],

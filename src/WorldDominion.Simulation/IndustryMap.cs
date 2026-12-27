@@ -20,6 +20,9 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
     /// <summary>Factories and mines in an occupied province yield less.</summary>
     private const int OccupiedPercent = 40;
 
+    /// <summary>After the surrender they yield more, but never as much as at home.</summary>
+    private const int ConqueredPercent = 60;
+
     private readonly long[]?[] _deposits = [.. world.Provinces.Select(
         province => province.Deposits.Count == 0 ? null : catalog.ToAmounts(province.Deposits))];
 
@@ -41,7 +44,7 @@ internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog
         {
             var holder = world.GetControllerIndex(province);
             var isOwn = world.GetOwnerIndex(province) == holder;
-            var percent = isOwn ? 100 : OccupiedPercent;
+            var percent = !isOwn ? OccupiedPercent : world.GetHomeIndex(province) == holder ? 100 : ConqueredPercent;
             var factories = world.GetIndustry(province);
             provinces[holder]++;
             industry[holder] += factories;

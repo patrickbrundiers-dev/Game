@@ -29,6 +29,16 @@ public sealed class BuildMapTests : IDisposable
 
     private const string NoOverrides = "[]";
 
+    private const string Land = """
+        {"terrains":[{"id":"terrain.plains","name":"Ebene","attackPenalty":0,"vehiclePenalty":0,"marchPercent":100},
+        {"id":"terrain.hills","name":"Hügel","attackPenalty":15,"vehiclePenalty":5,"marchPercent":125}],
+        "weathers":[{"ground":"snow","name":"Schnee","attackPenalty":20,"marchPercent":130,"recoveryPercent":50}],
+        "riverPenalty":20,"fortification":{"mostLevels":10,"penaltyPerLevel":7,"cost":200,"materials":{"good.steel":1}},
+        "fortifications":{"province.aa-w":3},"rivers":[["province.bb-e","province.aa-m"]],
+        "provinces":{"province.aa-m":["terrain.hills","SDDDDDDDDDDS"],"province.aa-w":["terrain.plains","DDDDDDDDDDDD"],
+        "province.bb-e":["terrain.plains","DDDDDDDDDDDD"]}}
+        """;
+
     private const string Cut = """
         [{"country":"country.b","id":"province.corner","name":"Ecke","units":["AA-W"],"ring":[[-1,1],[1,1],[1,3],[-1,3]]}]
         """;
@@ -113,12 +123,36 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Every_province_gets_its_terrain_and_climate()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Equal(["terrain.hills", "terrain.plains", "terrain.plains"], world.Provinces.Select(province => province.Terrain?.Value));
+        Assert.Equal(["SDDDDDDDDDDS", "DDDDDDDDDDDD", "DDDDDDDDDDDD"], world.Provinces.Select(province => province.Climate));
+        Assert.Equal([0, 3, 0], world.Provinces.Select(province => province.Fortification));
+        Assert.Equal(new RiverDefinition(new("province.aa-m"), new("province.bb-e")), Assert.Single(world.Land!.Rivers));
+        Assert.Equal((10, 200), (world.Land.Fortification.MostLevels, world.Land.Fortification.Cost));
+
+        // Open land everywhere is possible, but no single province may be forgotten.
+        Assert.Null(BuildAndRead(Source(land: "null")).Land);
+        Fails("\"province.aa-m\":[", "\"province.x\":[", "No terrain and climate for 'province.aa-m'");
+        Fails("[\"province.bb-e\",", "[\"province.x\",", "The river between 'province.x' and 'province.aa-m'");
+        Fails("\"province.aa-w\":3", "\"province.x\":3", "unknown province 'province.x'");
+
+        void Fails(string original, string replacement, string message)
+        {
+            Assert.Equal(MapToolsCli.Failure, Build(Source(land: Land.Replace(original, replacement, StringComparison.Ordinal)), "bad.json"));
+            Assert.Contains(message, _error.ToString(), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void Only_large_lakes_are_kept() => Assert.Single(BuildAndRead(Source()).Lakes);
 
     [Fact]
     public void Cut_moves_part_of_an_area_to_another_country()
     {
-        var world = BuildAndRead(Source(cuts: Cut));
+        var world = BuildAndRead(Source(cuts: Cut, land: "null"));
 
         var corner = world.Provinces.Single(p => p.Id == new ProvinceId("province.corner"));
         var rest = world.Provinces.Single(p => p.Id == new ProvinceId("province.aa-w"));
@@ -132,7 +166,7 @@ public sealed class BuildMapTests : IDisposable
     {
         var world = BuildAndRead(Source(overrides: """
             [{"country":"country.b","id":"province.joined","name":"Zusammen","units":["AA-M","BB-E"]}]
-            """, industry: "province.joined"));
+            """, industry: "province.joined", land: "null"));
 
         Assert.Equal(["province.aa-w", "province.joined"], world.Provinces.Select(p => p.Id.Value));
         Assert.Equal(new CountryId("country.b"), world.Ownerships[1].Country);
@@ -141,8 +175,8 @@ public sealed class BuildMapTests : IDisposable
     [Fact]
     public void Same_input_gives_the_same_file()
     {
-        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut), "one.json"));
-        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut), "two.json"));
+        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut, land: "null"), "one.json"));
+        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut, land: "null"), "two.json"));
 
         Assert.Equal(File.ReadAllBytes(_directory.File("one.json")), File.ReadAllBytes(_directory.File("two.json")));
     }
@@ -197,8 +231,8 @@ public sealed class BuildMapTests : IDisposable
         Assert.Contains("country.c", _error.ToString(), StringComparison.Ordinal);
     }
 
-    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]") => $$"""
-        {"formatVersion":11,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
+        {"formatVersion":12,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -219,7 +253,7 @@ public sealed class BuildMapTests : IDisposable
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],"order":{"from":"1946-01-01","greatPowers":3},
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
-        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"populationRegions":[{"id":"population.b","name":"B","areas":["BBB"],"growth":[[1936,100]]},{"id":"population.a","name":"A","areas":["AAA"],"growth":[[1936,500],[2000,-100]]}],"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
+        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"populationRegions":[{"id":"population.b","name":"B","areas":["BBB"],"growth":[[1936,100]]},{"id":"population.a","name":"A","areas":["AAA"],"growth":[[1936,500],[2000,-100]]}],"land":{{land}},"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
         """;
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

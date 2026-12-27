@@ -318,3 +318,32 @@ internal static class EntityIdFormat
             : throw new ArgumentException($"'{value}' is not a valid ID of the form '{prefix}name'.", nameof(value));
     }
 }
+
+/// <summary>Stable ID of a terrain, for example <c>terrain.mountains</c>.</summary>
+public readonly record struct TerrainId : IComparable<TerrainId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid terrain ID.</exception>
+    public TerrainId(string value) => Value = EntityIdFormat.Validate(value, "terrain.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(TerrainId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(TerrainId left, TerrainId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(TerrainId left, TerrainId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(TerrainId left, TerrainId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(TerrainId left, TerrainId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}

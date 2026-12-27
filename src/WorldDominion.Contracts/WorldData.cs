@@ -55,9 +55,12 @@ public sealed record FactoryDefinition(int Cost, IReadOnlyList<GoodAmount> Mater
 /// <param name="Population">Inhabitants at the start, in thousands.</param>
 /// <param name="Deposits">Raw materials and what they give per day.</param>
 /// <param name="Region">Tells how its population grows. Without one it stays as it is.</param>
+/// <param name="Terrain">What kind of land it is. Without one it is open.</param>
+/// <param name="Climate">The ground from January to December: D for dry, M for mud, S for snow. Always dry if empty.</param>
+/// <param name="Fortification">The level of its fortifications at the start.</param>
 public sealed record ProvinceDefinition(
     ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits,
-    PopulationRegionId? Region = null);
+    PopulationRegionId? Region = null, TerrainId? Terrain = null, string Climate = "", int Fortification = 0);
 
 /// <summary>Provinces whose population grows alike.</summary>
 /// <param name="Id">Stable ID.</param>
@@ -142,6 +145,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="Technologies">The technology tree, sorted by year. Whatever a technology requires comes before it.</param>
 /// <param name="PopulationRegions">How the population grows in peace, sorted by ID.</param>
 /// <param name="Order">How countries deal with each other after these plans, or null if they have nothing but them.</param>
+/// <param name="Land">What the land does to troops, or null if it makes no difference.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -161,4 +165,5 @@ public sealed record WorldData(
     IReadOnlyList<WarGoal> Goals,
     IReadOnlyList<TechnologyDefinition> Technologies,
     IReadOnlyList<PopulationRegion> PopulationRegions,
-    WorldOrder? Order = null);
+    WorldOrder? Order = null,
+    LandDefinition? Land = null);

@@ -22,7 +22,7 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
 internal sealed class GameState(
-    WorldState world, ProvinceGraph graph, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research)
+    WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research)
 {
     private const int SupplyNearHarbour = 75;
     private const int SupplyOnOpenSea = 50;
@@ -54,6 +54,9 @@ internal sealed class GameState(
     public WorldState World { get; } = world;
 
     public ProvinceGraph Graph { get; } = graph;
+
+    /// <summary>What terrain, weather and fortifications do to troops.</summary>
+    public LandMap Land { get; } = land;
 
     /// <summary>Who is at war, allied or bound by a treaty. Changes that need consequences go through <see cref="DiplomacyRules"/>.</summary>
     public Diplomacy Relations { get; } = relations;
@@ -88,9 +91,15 @@ internal sealed class GameState(
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
 
     /// <summary>A new factory for a country. Better machines make it cheaper.</summary>
-    public Bill FactoryBillOf(CountryResearch research)
+    public Bill FactoryBillOf(CountryResearch research) => CheapenFor(research, Catalog.Factory);
+
+    /// <summary>Another level of fortifications for a country.</summary>
+    public Bill? FortificationBillOf(CountryResearch research) =>
+        Catalog.Fortification is { } bill ? CheapenFor(research, bill) : null;
+
+    private static Bill CheapenFor(CountryResearch research, Bill bill)
     {
-        var (bill, percent) = (Catalog.Factory, research.GetPercent(ResearchEffectKind.Construction));
+        var percent = research.GetPercent(ResearchEffectKind.Construction);
         return percent == 100 ? bill : new Bill(bill.Size, bill.Work * 100 / percent, [.. bill.Goods.Select(amount => amount * 100 / percent)]);
     }
 
@@ -237,6 +246,9 @@ internal sealed class GameState(
             var owner = World.GetOwner(province);
             SetController(province, IsAllied(owner, division.Owner) ? owner : division.Owner);
             HasNewConquests = true;
+
+            // Half of the works are destroyed in the fight for them.
+            World.SetFortification(province, World.GetFortification(province) / 2);
             Report(new ProvinceCaptured(Now, World.Provinces[province].Id, division.Owner, controller));
         }
     }
@@ -277,6 +289,11 @@ internal sealed class GameState(
     public bool CanBuildIn(CountryId country, int province) =>
         World.GetOwner(province) == country && World.GetController(province) == country
         && World.GetIndustry(province) < World.GetMaxIndustry(province);
+
+    /// <summary>Fortifications need no factories, only a province of its own that nobody else holds.</summary>
+    public bool CanFortify(CountryId country, int province) =>
+        World.GetOwner(province) == country && World.GetController(province) == country
+        && World.GetFortification(province) < Land.MostLevels;
 
     /// <summary>Must be called when an alliance begins or ends.</summary>
     public void ForgetAllSupply() => Supply.Clear();
@@ -442,8 +459,15 @@ internal sealed class GameState(
 
     public int StageHours(Division division) => division.Path.TryPeek(out var next) ? StageHours(division, division.Location, next) : 0;
 
+    /// <summary>The hours for the next stage at most. A division may have set out in worse weather than today's.</summary>
+    public int MostStageHours(Division division) =>
+        division.Path.TryPeek(out var next) ? StageHours(division, division.Location, next, Land.MostMarchPercent) : 0;
+
     /// <summary>Hours that a division needs from one place to the next.</summary>
-    public int StageHours(Division division, int from, int to)
+    public int StageHours(Division division, int from, int to) =>
+        StageHours(division, from, to, Graph.IsSea(to) ? 100 : Land.GetWeather(to, Now)?.MarchPercent ?? 100);
+
+    private int StageHours(Division division, int from, int to, int marchPercent)
     {
         if (division.Type.IsAir)
         {
@@ -452,7 +476,7 @@ internal sealed class GameState(
 
         if (!Graph.IsSea(from) && !Graph.IsSea(to))
         {
-            return division.HoursFor(Graph.GetDistance(from, to));
+            return Math.Max(1, division.HoursFor(Graph.GetEffort(from, to)) * marchPercent / 100);
         }
 
         // The way between a harbour and the open sea counts as well, otherwise a stop in a harbour would be a shortcut.

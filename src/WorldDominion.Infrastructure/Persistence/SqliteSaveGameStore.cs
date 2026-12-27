@@ -232,9 +232,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
-            "INSERT INTO construction_queue (country_id, position, province_id, progress) VALUES ($0, $1, $2, $3);",
+            "INSERT INTO construction_queue (country_id, position, province_id, progress, is_fortification) VALUES ($0, $1, $2, $3, $4);",
             snapshot.Economies.SelectMany(entry => entry.Construction.Select(
-                (item, position) => new object[] { entry.Country.Value, position, item.Province.Value, item.Progress })));
+                (item, position) => new object[] { entry.Country.Value, position, item.Province.Value, item.Progress, item.IsFortification ? 1 : 0 })));
         Execute(
             connection,
             transaction,
@@ -267,6 +267,11 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             "INSERT INTO province_population (province_id, count) VALUES ($0, $1);",
             snapshot.Populations.Select(entry => new object[] { entry.Province.Value, entry.Count }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_fortification (province_id, level) VALUES ($0, $1);",
+            snapshot.Fortifications.Select(entry => new object[] { entry.Province.Value, entry.Level }));
         Execute(
             connection,
             transaction,
@@ -344,8 +349,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             .ToLookup(row => row.Country, row => row.Item);
         var construction = Query(
                 connection,
-                "SELECT country_id, province_id, progress FROM construction_queue ORDER BY country_id, position;",
-                row => (Country: row.GetString(0), Item: new ConstructionItem(new(row.GetString(1)), row.GetInt64(2))))
+                "SELECT country_id, province_id, progress, is_fortification FROM construction_queue ORDER BY country_id, position;",
+                row => (Country: row.GetString(0), Item: new ConstructionItem(new(row.GetString(1)), row.GetInt64(2), row.GetBoolean(3))))
             .ToLookup(row => row.Country, row => row.Item);
         var goods = Query(
                 connection,
@@ -421,6 +426,10 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT province_id, count FROM province_population ORDER BY province_id;",
             row => new ProvincePopulation(new(row.GetString(0)), row.GetInt64(1)));
+        var fortifications = Query(
+            connection,
+            "SELECT province_id, level FROM province_fortification ORDER BY province_id;",
+            row => new ProvinceFortification(new(row.GetString(0)), row.GetInt32(1)));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces FROM game;",
@@ -443,6 +452,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     unrest,
                     damage,
                     populations,
+                    fortifications,
                     row.GetBoolean(5),
                     row.GetBoolean(6)))
             .Single();

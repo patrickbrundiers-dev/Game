@@ -26,7 +26,8 @@ public sealed class ProvinceGraph
     /// <summary>Builds the graph. Neighbours share at least one edge, which the map build guarantees.</summary>
     /// <param name="geometries">One shape per province, sorted by ID.</param>
     /// <param name="seas">All sea zones, at most 64.</param>
-    public ProvinceGraph(IReadOnlyList<ProvinceGeometry> geometries, IReadOnlyList<SeaZoneDefinition>? seas = null)
+    /// <param name="getEffort">Tells how long a march from one province to a neighbour at some distance seems. Without it only the distance counts.</param>
+    public ProvinceGraph(IReadOnlyList<ProvinceGeometry> geometries, IReadOnlyList<SeaZoneDefinition>? seas = null, Func<int, int, int, int>? getEffort = null)
     {
         ArgumentNullException.ThrowIfNull(geometries);
         seas ??= [];
@@ -51,13 +52,19 @@ public sealed class ProvinceGraph
             .. seas.Select(zone => (
                 zone.Centre.Longitude / (double)GeoPoint.UnitsPerDegree, zone.Centre.Latitude / (double)GeoPoint.UnitsPerDegree)),
         ];
-        _links = [.. neighbours.Select((set, i) => set.Select(j => new Link(j, Distance(_centres[i], _centres[j]))).ToArray())];
+        _links = [.. neighbours.Select((set, i) => set.Select(j => ToLink(i, j)).ToArray())];
 
         var provinceIndex = geometries.Select((geometry, i) => (geometry.Province, i)).ToDictionary(entry => entry.Province, entry => entry.i);
         var zoneIndex = seas.Select((zone, i) => (zone.Id, i)).ToDictionary(entry => entry.Id, entry => entry.i);
         _coasts = [.. seas.Select(zone => zone.Coasts.Select(coast => provinceIndex[coast]).Order().ToArray())];
         _seas = [.. geometries.Select((_, province) => Enumerable.Range(0, seas.Count).Where(zone => _coasts[zone].Contains(province)).ToArray())];
         _seaLinks = [.. seas.Select(zone => zone.Links.Aggregate(0UL, (links, link) => links | (1UL << zoneIndex[link])))];
+
+        Link ToLink(int from, int to)
+        {
+            var kilometres = Distance(_centres[from], _centres[to]);
+            return new Link(to, kilometres, getEffort?.Invoke(from, to, kilometres) ?? kilometres);
+        }
 
         void AddEdges(IReadOnlyList<GeoPoint> ring, int province)
         {
@@ -79,7 +86,8 @@ public sealed class ProvinceGraph
     /// <summary>A neighbouring province.</summary>
     /// <param name="Province">Its number.</param>
     /// <param name="Kilometres">Distance between the centres, at least 1.</param>
-    public readonly record struct Link(int Province, int Kilometres);
+    /// <param name="Effort">The same for a march, where difficult land counts more.</param>
+    public readonly record struct Link(int Province, int Kilometres, int Effort);
 
     /// <summary>The neighbours of a province, sorted by number.</summary>
     public IReadOnlyList<Link> GetNeighbours(int province) => _links[province];
@@ -173,10 +181,20 @@ public sealed class ProvinceGraph
             : throw new ArgumentException($"Provinces {from} and {to} do not touch.", nameof(to));
     }
 
+    /// <summary>What a march between two neighbours is like, in kilometres on open land.</summary>
+    /// <exception cref="ArgumentException">The provinces do not touch.</exception>
+    public int GetEffort(int from, int to)
+    {
+        var index = Array.FindIndex(_links[from], link => link.Province == to);
+        return index >= 0
+            ? _links[from][index].Effort
+            : throw new ArgumentException($"Provinces {from} and {to} do not touch.", nameof(to));
+    }
+
     /// <summary>Distance between the centres of any two places as the crow flies. Good up to some thousand kilometres.</summary>
     public int GetDirectDistance(int from, int to) => Distance(_centres[from], _centres[to]);
 
-    /// <summary>Finds the shortest way through provinces that may be entered. Equal ways are decided by province number.</summary>
+    /// <summary>Finds the fastest way through provinces that may be entered. Equal ways are decided by province number.</summary>
     /// <returns>The provinces after the start, the target last, or null if there is no way.</returns>
     public IReadOnlyList<int>? FindPath(int start, int target, Func<int, bool> canEnter)
     {
@@ -208,7 +226,7 @@ public sealed class ProvinceGraph
 
             foreach (var link in _links[current])
             {
-                var distance = distances[current] + link.Kilometres;
+                var distance = distances[current] + link.Effort;
                 if (distance < distances[link.Province] && canEnter(link.Province))
                 {
                     distances[link.Province] = distance;
@@ -282,7 +300,7 @@ public sealed class ProvinceGraph
             {
                 foreach (var link in _links[current])
                 {
-                    Try(current, link.Province, link.Kilometres);
+                    Try(current, link.Province, link.Effort);
                 }
 
                 foreach (var zone in _seas[current])

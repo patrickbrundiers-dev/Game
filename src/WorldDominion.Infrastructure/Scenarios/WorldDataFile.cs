@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 10;
+    public const int FormatVersion = 11;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -42,7 +42,19 @@ public static class WorldDataFile
         IReadOnlyList<GoalModel> Goals,
         IReadOnlyList<TechnologyModel> Technologies,
         IReadOnlyList<PopulationRegionModel> PopulationRegions,
-        OrderModel? Order);
+        OrderModel? Order,
+        LandModel? Land);
+
+    private sealed record LandModel(
+        IReadOnlyList<TerrainModel> Terrains,
+        IReadOnlyList<WeatherDefinition> Weathers,
+        IReadOnlyList<string[]> Rivers,
+        int RiverPenalty,
+        FortificationModel Fortification);
+
+    private sealed record TerrainModel(string Id, string Name, int AttackPenalty, int VehiclePenalty, int MarchPercent);
+
+    private sealed record FortificationModel(int MostLevels, int PenaltyPerLevel, int Cost, IReadOnlyDictionary<string, int> Materials);
 
     /// <summary>Growth is a list of years, each with its rate.</summary>
     private sealed record PopulationRegionModel(string Id, string Name, IReadOnlyList<int[]> Growth);
@@ -87,6 +99,9 @@ public static class WorldDataFile
         int Industry,
         int Population,
         string? Region,
+        string? Terrain,
+        string Climate,
+        int Fortification,
         IReadOnlyDictionary<string, int> Deposits,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
@@ -245,7 +260,8 @@ public static class WorldDataFile
         WriteList(writer, "populationRegions", world.PopulationRegions.OrderBy(region => region.Id).Select(region => new PopulationRegionModel(
             region.Id.Value, region.Name, [.. region.Growth.Select(growth => new[] { growth.Year, growth.Rate })])));
         writer.WriteLine(",");
-        writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)}");
+        writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)},");
+        writer.WriteLine($"\"land\":{Json(world.Land is { } land ? ToModel(land) : null)}");
         writer.WriteLine("}");
     }
 
@@ -265,7 +281,8 @@ public static class WorldDataFile
         [.. file.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
         [.. file.Provinces.Select(province => new ProvinceDefinition(
                 new(province.Id), province.Name, province.Area, province.Industry, province.Population, ToAmounts(province.Deposits),
-                province.Region is { } region ? new PopulationRegionId(region) : null))
+                province.Region is { } region ? new PopulationRegionId(region) : null,
+                province.Terrain is { } terrain ? new TerrainId(terrain) : null, province.Climate, province.Fortification))
             .OrderBy(province => province.Id)],
         [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
                 new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
@@ -337,7 +354,30 @@ public static class WorldDataFile
                     ? new GrowthRate(year, rate)
                     : throw new FormatException($"The growth of {region.Id} is not a list of years and rates."))]))
             .OrderBy(region => region.Id)],
-        file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
+        file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
+        file.Land is { } land ? ToDefinition(land) : null);
+
+    private static LandDefinition ToDefinition(LandModel land) => new(
+        [.. land.Terrains.Select(terrain => new TerrainDefinition(
+                new(terrain.Id), terrain.Name, terrain.AttackPenalty, terrain.VehiclePenalty, terrain.MarchPercent))
+            .OrderBy(terrain => terrain.Id)],
+        [.. land.Weathers.OrderBy(weather => weather.Ground)],
+        [.. land.Rivers.Select(river => river is [var first, var second]
+                ? new RiverDefinition(new(first), new(second))
+                : throw new FormatException("A river needs two provinces."))
+            .OrderBy(river => river.First).ThenBy(river => river.Second)],
+        land.RiverPenalty,
+        new FortificationDefinition(
+            land.Fortification.MostLevels, land.Fortification.PenaltyPerLevel, land.Fortification.Cost, ToAmounts(land.Fortification.Materials)));
+
+    private static LandModel ToModel(LandDefinition land) => new(
+        [.. land.Terrains.Select(terrain => new TerrainModel(
+            terrain.Id.Value, terrain.Name, terrain.AttackPenalty, terrain.VehiclePenalty, terrain.MarchPercent))],
+        land.Weathers,
+        [.. land.Rivers.Select(river => new[] { river.First.Value, river.Second.Value })],
+        land.RiverPenalty,
+        new FortificationModel(
+            land.Fortification.MostLevels, land.Fortification.PenaltyPerLevel, land.Fortification.Cost, ToModel(land.Fortification.Materials)));
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
         new(country.Id),
@@ -385,6 +425,9 @@ public static class WorldDataFile
         province.Industry,
         province.Population,
         province.Region?.Value,
+        province.Terrain?.Value,
+        province.Climate,
+        province.Fortification,
         ToModel(province.Deposits),
         [.. owners.OrderBy(entry => entry.ValidFrom)
             .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],

@@ -365,6 +365,9 @@ public partial class Main : Node
                 case FactoryBuilt built when built.Country == session.Player:
                     ShowMessage($"In {Province(built.Province)} arbeitet eine neue Fabrik.", NewsTone.Good);
                     break;
+                case FortificationBuilt built when built.Country == session.Player:
+                    ShowMessage($"Die Festung in {Province(built.Province)} hat jetzt Stufe {built.Level}.", NewsTone.Good);
+                    break;
                 case TechnologyLearned learned when learned.Country == session.Player:
                     ShowMessage($"Forschung abgeschlossen: {Technology(learned.Technology)}.{NewTypes(learned.Technology)}", NewsTone.Good);
                     break;

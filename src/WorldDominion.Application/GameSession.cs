@@ -124,6 +124,16 @@ public sealed class GameSession
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public bool CanBuildFactory(ProvinceId id) => _simulation.CanBuildFactory(id);
 
+    /// <summary>All work in a level of fortifications and its materials, in thousandths of a factory day.</summary>
+    public long FortificationWork => _simulation.FortificationWork;
+
+    /// <summary>Days of work for a level of fortifications without its materials. Zero if the scenario has none.</summary>
+    public int FortificationCost => _scenario.Land?.Fortification.Cost ?? 0;
+
+    /// <summary>Whether the player can order another level of fortifications in a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public bool CanFortify(ProvinceId id) => _simulation.CanFortify(id);
+
     /// <summary>Begins a new game in the same scenario.</summary>
     /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
     public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable

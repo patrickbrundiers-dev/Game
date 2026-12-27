@@ -1,6 +1,6 @@
 # 0024: Einwohner und Geld
 
-Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0017](0017-economy.md). Ersetzt daraus die feste Obergrenze für Fabriken.
+Status: Angenommen mit M12, 27.12.2026. Ergänzt [ADR 0017](0017-economy.md). Ersetzt daraus die feste Obergrenze für Fabriken.
 
 ## Entscheidung
 
