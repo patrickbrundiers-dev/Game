@@ -40,11 +40,14 @@ public sealed record GoodDefinition(GoodId Id, string Name, int Price, int Work,
 /// <param name="Money">What the treasury holds.</param>
 /// <param name="Budget">Income and expenses of the last day.</param>
 /// <param name="Population">Inhabitants of its provinces in thousands, without those that others occupy.</param>
+/// <param name="Growth">How it grows now: new inhabitants for 100,000 per year, without losses in war.</param>
 /// <param name="Recruits">Soldiers that can still be called up.</param>
 /// <param name="LacksFuel">Whether divisions fight at half power because their daily needs are not met.</param>
 /// <param name="Shortage">The raw material that held up the factories on the last day, if any.</param>
 /// <param name="ModernisationPercent">Share of the work that goes into new equipment for old divisions.</param>
 /// <param name="Outdated">Divisions that wait for new equipment.</param>
+/// <param name="Social">What the state spends on its people.</param>
+/// <param name="Science">What it spends on science.</param>
 /// <param name="Queue">Divisions in production, the current one first.</param>
 /// <param name="Construction">Factories being built, the current one first.</param>
 /// <param name="Goods">All goods in the order of the scenario.</param>
@@ -58,11 +61,14 @@ public sealed record EconomyInfo(
     long Money,
     BudgetInfo Budget,
     long Population,
+    int Growth,
     long Recruits,
     bool LacksFuel,
     GoodId? Shortage,
     int ModernisationPercent,
     int Outdated,
+    SpendingInfo Social,
+    SpendingInfo Science,
     IReadOnlyList<ProductionItem> Queue,
     IReadOnlyList<ConstructionItem> Construction,
     IReadOnlyList<GoodInfo> Goods);
@@ -72,7 +78,19 @@ public sealed record EconomyInfo(
 /// <param name="Exports">Income from goods sold abroad.</param>
 /// <param name="Imports">Expenses for goods bought abroad.</param>
 /// <param name="Pay">Expenses for soldiers.</param>
-public readonly record struct BudgetInfo(long Taxes, long Exports, long Imports, long Pay);
+/// <param name="Social">Expenses for the people.</param>
+/// <param name="Science">Expenses for science.</param>
+public readonly record struct BudgetInfo(long Taxes, long Exports, long Imports, long Pay, long Social, long Science)
+{
+    /// <summary>What the treasury gains or loses.</summary>
+    public long Balance => Taxes + Exports - Imports - Pay - Social - Science;
+}
+
+/// <summary>A voluntary expense of the state.</summary>
+/// <param name="Percent">The part of the income that it is meant to get.</param>
+/// <param name="LevelPercent">What has come of it. It follows the money within some months.</param>
+/// <param name="Effect">What it brings now: inhabitants for 100,000 per year, or percent of research.</param>
+public readonly record struct SpendingInfo(int Percent, int LevelPercent, int Effect);
 
 /// <summary>What a country has of a good, in thousandths of a unit.</summary>
 /// <param name="Definition">The good.</param>

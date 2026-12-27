@@ -7,6 +7,9 @@ internal sealed class CountryEconomy(int goods)
 {
     public const int DefaultModernisation = 15;
 
+    /// <summary>The highest level of voluntary expenses.</summary>
+    public const int FullLevel = 100_000;
+
     public int FormedDivisions { get; set; }
 
     public EconomyMode Mode { get; set; }
@@ -19,6 +22,11 @@ internal sealed class CountryEconomy(int goods)
     public long Money { get; set; }
 
     public long Fallen { get; set; }
+
+    /// <summary>Those of them who are still counted as inhabitants.</summary>
+    public long Mourned { get; set; }
+
+    public Spending Spending { get; set; }
 
     public bool LacksFuel { get; set; }
 

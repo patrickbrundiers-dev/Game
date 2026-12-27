@@ -32,6 +32,7 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceTransfer> Transfers,
     IReadOnlyDictionary<string, int> Industry,
     IReadOnlyDictionary<string, int> Populations,
+    IReadOnlyList<SourcePopulationRegion> PopulationRegions,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
     IReadOnlyList<string> Exclude)
 {
@@ -44,7 +45,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 10;
+    private const int SupportedFormat = 11;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -87,6 +88,9 @@ internal sealed record SourceSea(
 
 /// <summary>A link between two sea zones that these provinces control.</summary>
 internal sealed record SourceStrait(string First, string Second, IReadOnlyList<string> Guards);
+
+/// <summary>How the population grows in the given areas of the map data. Growth is a list of years, each with its rate for 100,000 people.</summary>
+internal sealed record SourcePopulationRegion(string Id, string Name, IReadOnlyList<string> Areas, IReadOnlyList<int[]> Growth);
 
 /// <summary>What a new factory costs.</summary>
 internal sealed record SourceFactory(int Cost, IReadOnlyDictionary<string, int> Materials);

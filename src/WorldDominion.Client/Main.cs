@@ -604,6 +604,7 @@ public partial class Main : Node
         Execute(new DeclareWar(_session.Player, neighbour));
         Execute(new ProduceDivision(_session.Player, _session.UnitTypes.First(type => _session.CanRaise(type.Id)).Id));
         Execute(new SetEconomyMode(_session.Player, EconomyMode.War));
+        Execute(new SetSpending(_session.Player, 20, 20));
         Execute(new QueueResearch(_session.Player, _session.Technologies[^1].Id));
         Execute(new BuildFactory(_session.Player, _session.GetCountry(_session.Player).Definition.CapitalProvince));
         var ship = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsNaval);

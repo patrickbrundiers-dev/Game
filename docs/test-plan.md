@@ -32,6 +32,7 @@ und wird über den Smoke-Test geprüft.
 | Forschung | M9 | Ausstoß, Preise, Ursprungsländer, Landesentwicklungen, Liste, Wirkungen, neue Truppentypen, Modernisierung, Laden mitten in der Forschung, ältere Spielstände, Aufbau des Baums, Vollständigkeit bis 2200 auf den echten Daten |
 | Eigene Ziele der KI | M10 | Verhältnis mit Gründen, Verblassen, Rivalen, Bündnisse, Kriegsentscheidung, Ruhezeit, begrenzter Frieden, Rückkehr besetzter Länder, Garnisonen, gleicher Verlauf nach dem Laden |
 | Luftwaffe | M11 | Verlegen, Platz auf Flugplätzen, Aufgaben, Reichweite, Erdkampf, Bomben und Reparatur, Abfangen, Begleitschutz, Angriff auf Schiffe, verlorene Flugplätze, Treibstoff, KI, gleicher Verlauf nach dem Laden, ältere Spielstände |
+| Einwohner und Geld | M12 | Wachstum, Übergang zwischen Jahren, Besatzung, Gefallene, Platz für Fabriken, Ausgaben und Wirkung, leere Kasse, KI, gleicher Verlauf nach dem Laden, ältere Spielstände, fehlerhafte Daten |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln

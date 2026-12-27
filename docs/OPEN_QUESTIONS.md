@@ -21,6 +21,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Forschung | Technologiebaum bis ins Jahr 2200 mit Entwicklungen einzelner Länder, [ADR 0021](adr/0021-research.md) |
 | Ziele der KI nach dem Zweiten Weltkrieg | Rivalen, Bündnisse, Kriegsgründe und Unruhe, [ADR 0022](adr/0022-world-order.md) |
 | Luftwaffe | Geschwader mit Aufgaben, Flugplätzen und eigenem Forschungszweig, [ADR 0023](adr/0023-air-force.md) |
+| Einwohner und Geld | Wachstum nach Zahlen der Vereinten Nationen, Ausgaben für Soziales und Wissenschaft, [ADR 0024](adr/0024-population-and-money.md) |
 | Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
@@ -35,7 +36,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 
 - Bedingte Verträge, Bitte des Spielers um Hilfe bei eigenen Angriffen
 - Wissen tauschen, stehlen oder mit einem Land erobern
-- Geld sammelt sich bei großen Ländern an.
+- Zufriedenheit, Steuersätze, Wanderung zwischen Ländern
 - Neue Staaten aus Kolonien, Weltanschauung als Teil des Verhältnisses
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Flugzeuge auf Trägern, Fallschirmtruppen, Lufttransport, Flugabwehr als eigene Truppe, Atomwaffen

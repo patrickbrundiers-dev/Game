@@ -198,7 +198,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]") => $$"""
-        {"formatVersion":10,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":11,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -219,7 +219,7 @@ public sealed class BuildMapTests : IDisposable
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],"order":{"from":"1946-01-01","greatPowers":3},
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
-        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
+        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"populationRegions":[{"id":"population.b","name":"B","areas":["BBB"],"growth":[[1936,100]]},{"id":"population.a","name":"A","areas":["AAA"],"growth":[[1936,500],[2000,-100]]}],"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
         """;
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

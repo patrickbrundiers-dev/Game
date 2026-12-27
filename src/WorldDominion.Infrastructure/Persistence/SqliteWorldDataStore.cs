@@ -45,7 +45,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "world_order", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "world_order", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -106,6 +106,11 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 "SELECT technology_id, country_id, year FROM technology_origin ORDER BY technology_id, position;",
                 row => (Technology: row.GetString(0), Origin: new TechnologyOrigin(new(row.GetString(1)), row.GetInt32(2))))
             .ToLookup(row => row.Technology, row => row.Origin);
+        var growth = Query(
+                connection,
+                "SELECT region_id, year, rate FROM population_growth ORDER BY region_id, year;",
+                row => (Region: row.GetString(0), Growth: new GrowthRate(row.GetInt32(1), row.GetInt32(2))))
+            .ToLookup(row => row.Region, row => row.Growth);
         return new WorldData(
             id,
             ReadMetadata(connection, NameKey)!,
@@ -131,14 +136,15 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Enum.Parse<EconomyMode>(row.GetString(12)))),
             Query(
                 connection,
-                "SELECT id, name, area_km2, industry, population FROM province ORDER BY id;",
+                "SELECT id, name, area_km2, industry, population, region_id FROM province ORDER BY id;",
                 row => new ProvinceDefinition(
                     new(row.GetString(0)),
                     row.GetString(1),
                     row.GetInt32(2),
                     row.GetInt32(3),
                     row.GetInt32(4),
-                    Amounts(Deposit, row.GetString(0)))),
+                    Amounts(Deposit, row.GetString(0)),
+                    row.IsDBNull(5) ? null : new PopulationRegionId(row.GetString(5)))),
             Query(
                 connection,
                 "SELECT province_id, country_id, valid_from_hour FROM province_ownership ORDER BY province_id, valid_from_hour;",
@@ -235,6 +241,10 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetBoolean(6))),
             Query(
                 connection,
+                "SELECT id, name FROM population_region ORDER BY id;",
+                row => new PopulationRegion(new(row.GetString(0)), row.GetString(1), [.. growth[row.GetString(0)]])),
+            Query(
+                connection,
                 "SELECT from_hour, great_powers FROM world_order;",
                 row => new WorldOrder(new GameTime(row.GetInt64(0)), row.GetInt32(1))).SingleOrDefault());
     }
@@ -263,10 +273,22 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO province VALUES ($0, $1, $2, $3, $4);",
+            "INSERT INTO population_region (id, name) VALUES ($0, $1);",
+            world.PopulationRegions.Select(region => new object[] { region.Id.Value, region.Name }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO population_growth (region_id, year, rate) VALUES ($0, $1, $2);",
+            world.PopulationRegions.SelectMany(region => region.Growth.Select(
+                growth => new object[] { region.Id.Value, growth.Year, growth.Rate })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province (id, name, area_km2, industry, population, region_id) VALUES ($0, $1, $2, $3, $4, $5);",
             world.Provinces.Select(province => new object[]
             {
                 province.Id.Value, province.Name, province.AreaSquareKilometres, province.Industry, province.Population,
+                province.Region is { } region ? region.Value : DBNull.Value,
             }));
         Execute(
             connection,

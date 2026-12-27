@@ -123,7 +123,7 @@ public partial class TimeBar : PanelContainer
         var budget = economy.Budget;
         _factories.Show($"{economy.Industry}", 0);
         _recruits.Show(Texts.Whole(economy.Recruits), 0);
-        _money.Show(Texts.Thousandths(economy.Money), budget.Taxes + budget.Exports - budget.Imports - budget.Pay);
+        _money.Show(Texts.Thousandths(economy.Money), budget.Balance);
         foreach (var good in economy.Goods)
         {
             if (!_goods.TryGetValue(good.Definition.Id, out var chip))

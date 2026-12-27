@@ -10,6 +10,9 @@ public sealed class WorldState
     /// <summary>Factories that fit into a province that had none at the start.</summary>
     private const int EmptyProvinceRoom = 2;
 
+    /// <summary>So many new inhabitants, in thousandths, make room for a factory where there is no industry yet.</summary>
+    private const long PeoplePerNewFactory = 5_000_000L * Catalog.Unit;
+
     private readonly Dictionary<ProvinceId, int> _provinceIndex;
     private readonly Dictionary<CountryId, int> _countryIndex;
     private readonly int[] _ownerIndex;
@@ -17,6 +20,7 @@ public sealed class WorldState
     private readonly int[] _homeIndex;
     private readonly int[] _industry;
     private readonly int[] _damage;
+    private readonly long[] _population;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
     /// <exception cref="ArgumentException">A province has no owner at the start, or its owner is unknown.</exception>
@@ -40,6 +44,7 @@ public sealed class WorldState
 
         _industry = [.. Provinces.Select(province => province.Industry)];
         _damage = new int[Provinces.Count];
+        _population = [.. Provinces.Select(GetPopulationAtStart)];
         _ownerIndex = new int[Provinces.Count];
         _controllerIndex = new int[Provinces.Count];
         Array.Fill(_ownerIndex, -1);
@@ -116,6 +121,10 @@ public sealed class WorldState
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public int GetDamage(ProvinceId id) => GetDamage(IndexOf(id));
 
+    /// <summary>The inhabitants of a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public long GetPopulation(ProvinceId id) => GetPopulation(IndexOf(id)) / Catalog.Unit;
+
     /// <summary>The number of factories a province has room for.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public int GetMaxIndustry(ProvinceId id) => GetMaxIndustry(IndexOf(id));
@@ -129,6 +138,8 @@ public sealed class WorldState
             : throw new ArgumentException($"Unknown country {id}.", nameof(id));
         return Provinces.Where((_, province) => _ownerIndex[province] == owner);
     }
+
+    private static long GetPopulationAtStart(ProvinceDefinition province) => province.Population * 1000L * Catalog.Unit;
 
     /// <summary>The current owner of the province with this number.</summary>
     internal CountryId GetOwner(int province) => Countries[_ownerIndex[province]].Id;
@@ -150,8 +161,23 @@ public sealed class WorldState
 
     internal void SetDamage(int province, int permille) => _damage[province] = permille;
 
-    /// <summary>Industry grows best where there is some already.</summary>
-    internal int GetMaxIndustry(int province) => (Provinces[province].Industry * 2) + EmptyProvinceRoom;
+    /// <summary>The inhabitants in thousandths of a person.</summary>
+    internal long GetPopulation(int province) => _population[province];
+
+    internal void SetPopulation(int province, long count) => _population[province] = count;
+
+    /// <summary>Industry grows best where there is some already. More inhabitants bring room for more, but fewer do not take any away.</summary>
+    internal int GetMaxIndustry(int province)
+    {
+        var (atStart, start) = (Provinces[province].Industry, GetPopulationAtStart(Provinces[province]));
+        var more = Math.Max(0, _population[province] - start);
+        var room = (atStart * 2) + EmptyProvinceRoom
+            + (start == 0 ? 0 : (int)(atStart * more / start))
+            + (int)(more / PeoplePerNewFactory);
+
+        // Factories stay when the people who made room for them have become fewer.
+        return Math.Max(room, _industry[province]);
+    }
 
     internal void SetIndustry(int province, int factories) => _industry[province] = factories;
 

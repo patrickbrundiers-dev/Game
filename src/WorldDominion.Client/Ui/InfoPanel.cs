@@ -54,7 +54,7 @@ public partial class InfoPanel : PanelContainer
             new(LineKind.Section, "Staat"),
             new(LineKind.Row, "Regierungsform", definition.Government),
             new(LineKind.Row, "Hauptstadt", definition.Capital.Name),
-            new(LineKind.Row, "Einwohner", $"{Texts.Whole(country.Economy.Population / 1000.0)} Mio."),
+            new(LineKind.Row, "Einwohner", $"{Texts.Millions(country.Economy.Population)}, {Texts.Growth(country.Economy.Growth)}"),
             new(LineKind.Row, "Fläche", $"{Texts.Whole(country.AreaSquareKilometres)} km²"),
             new(LineKind.Row, "Provinzen", Texts.Whole(country.ProvinceCount)),
             new(LineKind.Row, "Fabriken", Texts.Whole(country.Economy.Industry)),
@@ -82,7 +82,7 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Row, "Besetzt von", Name(province.Controller), Sheet.Bad));
         }
 
-        lines.Add(new(LineKind.Row, "Einwohner", $"{Texts.Whole(province.Definition.Population)} Tsd."));
+        lines.Add(new(LineKind.Row, "Einwohner", $"{Texts.Whole(province.Population / 1000.0)} Tsd., {Texts.Growth(province.Growth)}"));
         lines.Add(new(LineKind.Row, "Fläche", $"{Texts.Whole(province.Definition.AreaSquareKilometres)} km²"));
         lines.Add(new(LineKind.Row, "Fabriken", $"{province.Industry} von höchstens {province.MaxIndustry}"));
         if (province.DamagePercent > 0)

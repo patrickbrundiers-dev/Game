@@ -44,6 +44,10 @@ public partial class CountryPanel : PanelContainer
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
+    private Label _social = null!;
+    private Label _science = null!;
+    private int _socialPercent;
+    private int _sciencePercent;
 
     /// <summary>Raised with every economic decision of the player.</summary>
     public event Action<Func<CountryId, GameCommand>>? CommandChosen;
@@ -97,6 +101,9 @@ public partial class CountryPanel : PanelContainer
             _modes.Add(button);
         }
 
+        AddTitle(page, "Ausgaben für das Land");
+        _social = AddShare(page, "Weniger Geld für Soziales", "Mehr Geld für Soziales. Die Bevölkerung wächst dann schneller", steps => ChangeSpending(steps, 0));
+        _science = AddShare(page, "Weniger Geld für die Wissenschaft", "Mehr Geld für die Wissenschaft. Die Forschung wird dann schneller", steps => ChangeSpending(0, steps));
         AddTitle(page, "Rohstoffe und Güter");
         _goodTable = new GridContainer { Columns = 7 };
         _goodTable.AddThemeConstantOverride("h_separation", 14);
@@ -159,17 +166,25 @@ public partial class CountryPanel : PanelContainer
     private void ChangeModernisation(int steps) =>
         CommandChosen?.Invoke(player => new SetModernisationShare(player, Math.Clamp(_modernisationPercent + (steps * 5), 0, 100)));
 
+    private void ChangeSpending(int social, int science) =>
+        CommandChosen?.Invoke(player => new SetSpending(
+            player, Math.Clamp(_socialPercent + (social * 5), 0, 100), Math.Clamp(_sciencePercent + (science * 5), 0, 100)));
+
     private void RefreshEconomy(GameSession session, EconomyInfo economy)
     {
         var budget = economy.Budget;
         _economy.Show(
         [
-            new(LineKind.Row, "Einwohner und Rekruten", $"{Texts.Whole(economy.Population / 1000.0)} Mio., davon {Texts.Whole(economy.Recruits)} Rekruten"),
+            new(LineKind.Row, "Einwohner", $"{Texts.Millions(economy.Population)}, {Texts.Growth(economy.Growth)}"),
+            new(LineKind.Row, "Rekruten", Texts.Whole(economy.Recruits)),
             new(LineKind.Row, "Fabriken", $"{economy.Industry}, davon {Texts.Work(economy.DailyOutput)} für den Staat"),
             new(LineKind.Row, "Kasse", Texts.Thousandths(economy.Money)),
             new(LineKind.Row, "Einnahmen am Tag", $"{Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf", Sheet.Good),
-            new(LineKind.Row, "Ausgaben am Tag", $"{Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf", Sheet.Bad),
+            new(LineKind.Row, "Ausgaben am Tag", $"{Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf, {Texts.Work(budget.Social + budget.Science)} fürs Land", Sheet.Bad),
         ]);
+        (_socialPercent, _sciencePercent) = (economy.Social.Percent, economy.Science.Percent);
+        _social.Text = $"Soziales: {_socialPercent} % der Einnahmen, wirkt zu {economy.Social.LevelPercent} % ({Texts.Growth(economy.Social.Effect)})";
+        _science.Text = $"Wissenschaft: {_sciencePercent} % der Einnahmen, wirkt zu {economy.Science.LevelPercent} % (Forschung +{economy.Science.Effect} %)";
         for (var i = 0; i < Modes.Length; i++)
         {
             var mode = Modes[i].Mode;

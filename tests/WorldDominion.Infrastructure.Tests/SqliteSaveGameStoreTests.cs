@@ -34,7 +34,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
                 TestWorld.Blue, 2, EconomyMode.War, new(700), 30, 5_000_000_000, 6_000_000_000, true, 25, 7_000_000_000,
                 [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)],
                 [new(TestWorld.A, 12), new(TestWorld.B, 0)],
-                [new(TestWorld.Coal, 7_000_000_000, 17, false, true), new(TestWorld.Iron, 0, 0, true, false)]),
+                [new(TestWorld.Coal, 7_000_000_000, 17, false, true), new(TestWorld.Iron, 0, 0, true, false)],
+                new Spending(10, 20, 30_000, 40_000), 8_000_000_000),
             new(TestWorld.Red, 1, EconomyMode.Peace, null, 50, 0, 0, false, 0, 0, [], [], []),
         ],
         [
@@ -57,7 +58,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(TestWorld.Red, TestWorld.Blue, MemoryKind.Helped, new(800)),
         ],
         [new(new("country.a"), 700)],
-        [new(TestWorld.A, 250)]);
+        [new(TestWorld.A, 250)],
+        [new(TestWorld.A, 9_000_000_000_000), new(TestWorld.B, 0)]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -290,6 +292,34 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.True(game.LacksAirForces);
         Assert.Empty(game.Damage);
         Assert.Equal(AirMission.Rest, Assert.Single(game.Divisions).Mission);
+    }
+
+    [Fact]
+    public void Games_from_before_the_growth_do_not_tell_the_inhabitants()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [.. Migration.LoadEmbeddedForSaves().Take(9)],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, 'scenario.test', 48, 'country.red', 2);
+                INSERT INTO economy (country_id, formed_divisions, mode, construction_percent, money, fallen, lacks_fuel)
+                VALUES ('country.red', 0, 'Peace', 50, 12, 34, 0);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.Empty(game.Populations);
+        var economy = Assert.Single(game.Economies);
+        Assert.Equal((12, 34, 0, default(Spending)), (economy.Money, economy.Fallen, economy.Mourned, economy.Spending));
     }
 
     [Fact]

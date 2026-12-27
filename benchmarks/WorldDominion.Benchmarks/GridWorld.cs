@@ -51,6 +51,7 @@ internal static class GridWorld
                 new(i), $"{i}", $"{i}", type, country, geometries[i * 6 % geometries.Length].Province))],
             [],
             [],
+            [],
             []);
     }
 }

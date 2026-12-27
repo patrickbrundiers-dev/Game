@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 9;
+    public const int FormatVersion = 10;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -41,7 +41,11 @@ public static class WorldDataFile
         IReadOnlyList<TreatyModel> Treaties,
         IReadOnlyList<GoalModel> Goals,
         IReadOnlyList<TechnologyModel> Technologies,
+        IReadOnlyList<PopulationRegionModel> PopulationRegions,
         OrderModel? Order);
+
+    /// <summary>Growth is a list of years, each with its rate.</summary>
+    private sealed record PopulationRegionModel(string Id, string Name, IReadOnlyList<int[]> Growth);
 
     private sealed record OrderModel(string From, int GreatPowers);
 
@@ -82,6 +86,7 @@ public static class WorldDataFile
         int Area,
         int Industry,
         int Population,
+        string? Region,
         IReadOnlyDictionary<string, int> Deposits,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
@@ -237,6 +242,9 @@ public static class WorldDataFile
             [.. technology.Origins.Select(origin => new OriginModel(origin.Country.Value, origin.Year))],
             technology.IsNational)));
         writer.WriteLine(",");
+        WriteList(writer, "populationRegions", world.PopulationRegions.OrderBy(region => region.Id).Select(region => new PopulationRegionModel(
+            region.Id.Value, region.Name, [.. region.Growth.Select(growth => new[] { growth.Year, growth.Rate })])));
+        writer.WriteLine(",");
         writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)}");
         writer.WriteLine("}");
     }
@@ -256,7 +264,8 @@ public static class WorldDataFile
         ParseDate(file.StartDate),
         [.. file.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
         [.. file.Provinces.Select(province => new ProvinceDefinition(
-                new(province.Id), province.Name, province.Area, province.Industry, province.Population, ToAmounts(province.Deposits)))
+                new(province.Id), province.Name, province.Area, province.Industry, province.Population, ToAmounts(province.Deposits),
+                province.Region is { } region ? new PopulationRegionId(region) : null))
             .OrderBy(province => province.Id)],
         [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
                 new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
@@ -321,6 +330,13 @@ public static class WorldDataFile
             [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
             [.. technology.Origins.Select(origin => new TechnologyOrigin(new(origin.Country), origin.Year))],
             technology.National))],
+        [.. file.PopulationRegions.Select(region => new PopulationRegion(
+                new(region.Id),
+                region.Name,
+                [.. region.Growth.Select(growth => growth is [var year, var rate]
+                    ? new GrowthRate(year, rate)
+                    : throw new FormatException($"The growth of {region.Id} is not a list of years and rates."))]))
+            .OrderBy(region => region.Id)],
         file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
@@ -368,6 +384,7 @@ public static class WorldDataFile
         province.AreaSquareKilometres,
         province.Industry,
         province.Population,
+        province.Region?.Value,
         ToModel(province.Deposits),
         [.. owners.OrderBy(entry => entry.ValidFrom)
             .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],

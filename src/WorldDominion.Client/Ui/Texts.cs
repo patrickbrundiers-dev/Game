@@ -116,7 +116,14 @@ internal static class Texts
         _ => null,
     };
 
-    /// <summary>A number that always has its sign.</summary>
+    /// <summary>Percent per year from new people per 100,000.</summary>
+    public static string Growth(int rate) => (rate / 1000.0).ToString("+0.0#;−0.0#;0.0", Numbers) + " % im Jahr";
+
+    /// <summary>A number of thousands of people. Small countries get a decimal.</summary>
+    public static string Millions(long thousands) =>
+        (thousands / 1000.0).ToString(thousands < 10_000 ? "N1" : "N0", Numbers) + " Mio.";
+
+    /// <summary>A number with its sign.</summary>
     public static string Signed(int number) => number.ToString("+0;−0;0", CultureInfo.InvariantCulture);
 
     /// <summary>What a wing of aircraft does.</summary>

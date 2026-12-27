@@ -5,6 +5,9 @@ namespace WorldDominion.Simulation;
 /// <summary>Fills the state from a saved game and refuses games that contradict themselves.</summary>
 internal static class SnapshotReader
 {
+    /// <summary>More inhabitants, in thousandths, than any province can have.</summary>
+    private const long MostPeople = 100_000_000_000_000;
+
     /// <exception cref="ArgumentException">The saved game contradicts itself or the scenario.</exception>
     public static void Restore(GameState state, GameSnapshot snapshot, GameTime start)
     {
@@ -73,6 +76,16 @@ internal static class SnapshotReader
         {
             Check(permille is > 0 and < Catalog.Unit && state.World.TryGetIndex(id, out _), $"Damage in {id}");
             state.World.SetDamage(state.World.IndexOf(id), permille);
+        }
+
+        Check(
+            snapshot.Populations.Count == 0
+                || snapshot.Populations.Select(entry => entry.Province).Order().SequenceEqual(state.World.Provinces.Select(province => province.Id)),
+            "The list of populations");
+        foreach (var (id, count) in snapshot.Populations)
+        {
+            Check(count is >= 0 and <= MostPeople, $"Population of {id}");
+            state.World.SetPopulation(state.World.IndexOf(id), count);
         }
 
         RestoreResearch(state, snapshot, start);
@@ -150,7 +163,9 @@ internal static class SnapshotReader
     {
         Check(
             Enum.IsDefined(saved.Mode)
-            && saved.FormedDivisions >= 0 && saved.Money >= 0 && saved.Fallen >= 0
+            && saved.FormedDivisions >= 0 && saved.Money >= 0 && saved.Fallen >= 0 && saved.Mourned >= 0
+            && saved.Spending is { Social: >= 0 and <= 100, Science: >= 0 and <= 100 }
+            && saved.Spending is { SocialLevel: >= 0 and <= CountryEconomy.FullLevel, ScienceLevel: >= 0 and <= CountryEconomy.FullLevel }
             && saved.ConstructionPercent is >= 0 and <= 100
             && saved.ModernisationPercent is >= 0 and <= 100 && saved.ModernisationWork >= 0
             && saved.Queue.All(item => state.Catalog.UnitTypes.ContainsKey(item.Type)
@@ -164,6 +179,8 @@ internal static class SnapshotReader
         economy.ConstructionPercent = saved.ConstructionPercent;
         economy.Money = saved.Money;
         economy.Fallen = saved.Fallen;
+        economy.Mourned = saved.Mourned;
+        economy.Spending = saved.Spending;
         economy.LacksFuel = saved.LacksFuel;
         economy.ModernisationPercent = saved.ModernisationPercent;
         economy.ModernisationWork = saved.ModernisationWork;

@@ -8,7 +8,7 @@ namespace WorldDominion.Simulation;
 /// The army's upkeep comes first, then replacements for losses, then new divisions and factories. Whatever the state
 /// does not need works for the population and earns money.
 /// </summary>
-internal sealed class EconomySystem(GameState state) : ISimulationSystem
+internal sealed class EconomySystem(GameState state, PopulationSystem population) : ISimulationSystem
 {
     /// <summary>Longest queue of divisions or factories.</summary>
     public const int QueueLimit = 20;
@@ -36,6 +36,9 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
 
     /// <summary>The need for goods is averaged over this many days.</summary>
     private const int UsageDays = 10;
+
+    /// <summary>What money for the people and for science brings follows the money in about this time.</summary>
+    private const int LevelDays = 90;
 
     /// <summary>Stores and treasury at the start.</summary>
     private const int StartDays = 60;
@@ -134,16 +137,21 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             economy.Money,
             economy.Budget,
             industry.Population,
+            population.GetGrowth(country),
             GetRecruits(country),
             economy.LacksFuel,
             economy.Shortage is { } shortage ? state.Catalog.Goods[shortage].Id : null,
             economy.ModernisationPercent,
             state.ArmyOf(country).Count(division => FindSuccessor(state.Research[index], division.Type) is not null),
+            new(economy.Spending.Social, ToPercent(economy.Spending.SocialLevel), PopulationSystem.GetSocialGrowth(economy.Spending.SocialLevel)),
+            new(economy.Spending.Science, ToPercent(economy.Spending.ScienceLevel), ResearchSystem.GetScienceBonus(economy.Spending.ScienceLevel)),
             [.. economy.Queue],
             [.. economy.Construction],
             [.. state.Catalog.Goods.Select((good, i) => new GoodInfo(
                 good, economy.Stock[i], industry.Extraction[i], economy.Usage[i], economy.Trade[i], economy.MayImport[i], economy.MayExport[i]))]);
     }
+
+    private static int ToPercent(int level) => (level + (CountryEconomy.FullLevel / 200)) * 100 / CountryEconomy.FullLevel;
 
     private void RunDay(CountryDefinition country, int index)
     {
@@ -187,10 +195,33 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         var taxes = output - work + _workshop.Work;
         economy.Money += taxes;
         economy.Budget = economy.Budget with { Taxes = taxes };
+        Spend(economy, taxes + economy.Budget.Exports);
         economy.Shortage = _workshop.Shortage;
         for (var good = 0; good < economy.Usage.Length; good++)
         {
             economy.Usage[good] += (_workshop.Wanted[good] - economy.Usage[good]) / UsageDays;
+        }
+    }
+
+    /// <summary>Pays for the people and for science, as far as the treasury allows. Both need some months to have an effect.</summary>
+    private static void Spend(CountryEconomy economy, long income)
+    {
+        var (social, science) = (income * economy.Spending.Social / 100, income * economy.Spending.Science / 100);
+        var wanted = social + science;
+        var paid = Math.Min(wanted, economy.Money);
+        var (forSocial, forScience) = wanted == 0 ? (0, 0) : ((long)((Int128)social * paid / wanted), (long)((Int128)science * paid / wanted));
+        economy.Money -= forSocial + forScience;
+        economy.Budget = economy.Budget with { Social = forSocial, Science = forScience };
+        economy.Spending = economy.Spending with
+        {
+            SocialLevel = Follow(economy.Spending.SocialLevel, forSocial),
+            ScienceLevel = Follow(economy.Spending.ScienceLevel, forScience),
+        };
+
+        int Follow(int level, long money)
+        {
+            var goal = income <= 0 ? 0 : (int)Math.Min(CountryEconomy.FullLevel, (long)((Int128)money * CountryEconomy.FullLevel / income));
+            return level + ((goal - level) / LevelDays);
         }
     }
 
@@ -249,6 +280,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
 
         // Whoever is replaced has fallen. Within a generation others grow up.
         economy.Fallen += called - (economy.Fallen / GenerationDays);
+        economy.Mourned += called;
         return called;
     }
 

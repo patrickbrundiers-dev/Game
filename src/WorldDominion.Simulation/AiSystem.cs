@@ -42,6 +42,14 @@ internal sealed class AiSystem(
     /// <summary>Share of construction while divisions are wanted as well.</summary>
     private const int ConstructionPercent = 20;
 
+    /// <summary>A country thinks about its expenses once in this many days and changes them by a small step.</summary>
+    private const int SpendingDays = 30;
+    private const int SpendingStep = 10;
+
+    /// <summary>It spends more if the treasury holds its taxes for so many days, and less if they are fewer.</summary>
+    private const int RichDays = 365;
+    private const int PoorDays = 180;
+
     /// <summary>One division in this many is of the strongest type, if the industry can afford it.</summary>
     private const int EliteEvery = 5;
     private const int EliteIndustry = 25;
@@ -154,6 +162,11 @@ internal sealed class AiSystem(
             execute(new SetConstructionShare(country, ConstructionPercent));
         }
 
+        if (((state.Now.HoursSinceStart / HoursPerDay) + index) % SpendingDays == 0)
+        {
+            LeadSpending(country, index);
+        }
+
         if (atWar || own.Construction.Count > 0)
         {
             return;
@@ -171,6 +184,19 @@ internal sealed class AiSystem(
         if (best is { } site)
         {
             execute(new BuildFactory(country, state.World.Provinces[site].Id));
+        }
+    }
+
+    /// <summary>A full treasury is of no use to anybody. An empty one does not pay any soldiers.</summary>
+    private void LeadSpending(CountryId country, int index)
+    {
+        var own = state.Economies[index];
+        var income = state.Industry[index].Output * (100 - EconomySystem.StatePercent(own.Mode)) / 100;
+        var step = own.Money > income * RichDays ? SpendingStep : own.Money < income * PoorDays ? -SpendingStep : 0;
+        var (social, science) = (Math.Clamp(own.Spending.Social + step, 0, 100), Math.Clamp(own.Spending.Science + step, 0, 100));
+        if (social != own.Spending.Social || science != own.Spending.Science)
+        {
+            execute(new SetSpending(country, social, science));
         }
     }
 

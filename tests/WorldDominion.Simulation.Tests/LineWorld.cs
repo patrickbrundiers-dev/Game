@@ -98,6 +98,7 @@ internal static class LineWorld
                 new(i + 1), $"{i + 1}. Division", $"{i + 1}. Div.", division.Type, Country(map[division.Province]), Province(division.Province)))],
             treaties,
             [],
+            [],
             []);
     }
 }

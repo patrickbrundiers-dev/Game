@@ -179,8 +179,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             """
             INSERT INTO economy (
                 country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
-                modernisation_percent, modernisation_work)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
+                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);
             """,
             snapshot.Economies.Select(entry => new object[]
             {
@@ -188,6 +188,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 entry.ModeSince is { } since ? since.HoursSinceStart : DBNull.Value,
                 entry.ConstructionPercent, entry.Money, entry.Fallen, entry.LacksFuel ? 1 : 0,
                 entry.ModernisationPercent, entry.ModernisationWork,
+                entry.Spending.Social, entry.Spending.Science, entry.Spending.SocialLevel, entry.Spending.ScienceLevel, entry.Mourned,
             }));
         Execute(
             connection,
@@ -261,6 +262,11 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             "INSERT INTO province_damage (province_id, permille) VALUES ($0, $1);",
             snapshot.Damage.Select(entry => new object[] { entry.Province.Value, entry.Permille }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_population (province_id, count) VALUES ($0, $1);",
+            snapshot.Populations.Select(entry => new object[] { entry.Province.Value, entry.Count }));
         Execute(
             connection,
             transaction,
@@ -351,7 +357,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             """
             SELECT country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
-                modernisation_percent, modernisation_work
+                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned
             FROM economy ORDER BY country_id;
             """,
             row => new EconomySnapshot(
@@ -367,7 +373,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.GetInt64(9),
                 [.. queues[row.GetString(0)]],
                 [.. construction[row.GetString(0)]],
-                [.. goods[row.GetString(0)]]));
+                [.. goods[row.GetString(0)]],
+                new Spending(row.GetInt32(10), row.GetInt32(11), row.GetInt32(12), row.GetInt32(13)),
+                row.GetInt64(14)));
         var factories = Query(
             connection,
             "SELECT province_id, count FROM province_factories ORDER BY province_id;",
@@ -409,6 +417,10 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT province_id, permille FROM province_damage ORDER BY province_id;",
             row => new ProvinceDamage(new(row.GetString(0)), row.GetInt32(1)));
+        var populations = Query(
+            connection,
+            "SELECT province_id, count FROM province_population ORDER BY province_id;",
+            row => new ProvincePopulation(new(row.GetString(0)), row.GetInt64(1)));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces FROM game;",
@@ -430,6 +442,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     [.. memories.OrderBy(memory => memory.Holder).ThenBy(memory => memory.About).ThenBy(memory => memory.Kind)],
                     unrest,
                     damage,
+                    populations,
                     row.GetBoolean(5),
                     row.GetBoolean(6)))
             .Single();

@@ -1,6 +1,6 @@
 # 0023: Luftwaffe
 
-Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0014](0014-production-and-supply.md) und [ADR 0021](0021-research.md).
+Status: Angenommen mit M11, 27.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0014](0014-production-and-supply.md) und [ADR 0021](0021-research.md).
 
 ## Entscheidung
 

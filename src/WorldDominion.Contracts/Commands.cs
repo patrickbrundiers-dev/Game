@@ -66,6 +66,9 @@ public sealed record SetConstructionShare(CountryId Issuer, int Percent) : GameC
 /// <summary>Sets the share of the work, from 0 to 100, that goes into new equipment for old divisions.</summary>
 public sealed record SetModernisationShare(CountryId Issuer, int Percent) : GameCommand(Issuer);
 
+/// <summary>Sets what the state spends on its people and on science, each from 0 to 100 percent of its income.</summary>
+public sealed record SetSpending(CountryId Issuer, int Social, int Science) : GameCommand(Issuer);
+
 /// <summary>Adds a technology to the end of the research queue, after everything it requires.</summary>
 public sealed record QueueResearch(CountryId Issuer, TechnologyId Technology) : GameCommand(Issuer);
 

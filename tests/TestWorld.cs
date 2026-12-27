@@ -28,13 +28,16 @@ internal static class TestWorld
     public static readonly UnitTypeId Tank = new("unit.tank");
     public static readonly UnitTypeId Ship = new("unit.ship");
 
+    public static readonly PopulationRegionId North = new("population.north");
+    public static readonly PopulationRegionId South = new("population.south");
+
     public static WorldData Create() => new(
         "scenario.test",
         "Testwelt",
         GameTime.Start,
         [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
         [
-            new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)]),
+            new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)], North),
             new(B, "B", 200, 0, 40, []),
             new(C, "C", 10, 1, 0, []),
             new(D, "D", 1000, 0, 1, [new(Iron, 1)]),
@@ -81,6 +84,7 @@ internal static class TestWorld
                 [new(ResearchEffectKind.Defense, null, 5), new(ResearchEffectKind.Attack, UnitClass.Infantry, 10)], [new(Blue, 1931)]),
             new(Laser, "Laser", "Licht.", ResearchBranch.Weapons, 1961, 900, [Optics, Steam], [new(ResearchEffectKind.Research, null, 20)], [new(Red, 1960)], IsNational: true),
         ],
+        [new(North, "Norden", [new(1933, 1500), new(1950, -20)]), new(South, "Süden", [new(2000, 0)])],
         new WorldOrder(new(8760), 2));
 
     public static GeoPoint[] Square(int west, int south, int size) =>

@@ -31,6 +31,8 @@ public sealed record CountryInfo(
 /// <param name="Definition">Unchanging facts.</param>
 /// <param name="Owner">Current owner.</param>
 /// <param name="Controller">Whose troops hold it.</param>
+/// <param name="Population">Inhabitants now.</param>
+/// <param name="Growth">How they grow: new inhabitants for 100,000 per year.</param>
 /// <param name="Industry">Number of factories now.</param>
 /// <param name="MaxIndustry">Number of factories it has room for.</param>
 /// <param name="DamagePercent">How much of its factories stands still after attacks from the air.</param>
@@ -40,6 +42,8 @@ public sealed record ProvinceInfo(
     ProvinceDefinition Definition,
     CountryId Owner,
     CountryId Controller,
+    long Population,
+    int Growth,
     int Industry,
     int MaxIndustry,
     int DamagePercent,
