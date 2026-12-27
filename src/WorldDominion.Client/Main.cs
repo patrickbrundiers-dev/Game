@@ -608,6 +608,8 @@ public partial class Main : Node
         Execute(new BuildFactory(_session.Player, _session.GetCountry(_session.Player).Definition.CapitalProvince));
         var ship = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsNaval);
         Execute(new MoveDivision(_session.Player, ship.Id, _session.GetSeaZone(ship.Location.Zone!.Value).Definition.Links[0]));
+        var wing = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsAir);
+        Execute(new SetAirMission(_session.Player, wing.Id, AirMission.Bombing));
         _session.Clock.SetPaused(false);
         _session.Update(TimeSpan.FromSeconds(8));
         var time = _session.CurrentTime;
