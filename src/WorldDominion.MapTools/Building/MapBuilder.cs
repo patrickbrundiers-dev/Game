@@ -100,7 +100,11 @@ public static class MapBuilder
             [.. ids.Select((id, i) => new ProvinceDefinition(id, parts[id].Name, AreaOf(clean[i])))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
             geometries,
-            lakePolygons);
+            lakePolygons,
+            [.. source.UnitTypes.Select(type => new UnitTypeDefinition(new(type.Id), type.Name, type.Symbol, type.KilometresPerDay))
+                .OrderBy(type => type.Id)],
+            [.. source.Divisions.Select((division, i) => new DivisionDefinition(
+                new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))]);
     }
 
     private sealed record Area(string Iso, string Country, string Region, string? Name, Geometry Shape);

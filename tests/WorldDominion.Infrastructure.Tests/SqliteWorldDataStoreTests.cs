@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using WorldDominion.Contracts;
 using WorldDominion.Infrastructure.Persistence;
@@ -46,6 +48,7 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
             Provinces = [.. world.Provinces.Take(3)],
             Ownerships = [.. world.Ownerships.Take(3)],
             Geometries = [.. world.Geometries.Take(3)],
+            Divisions = [world.Divisions[0]],
         };
 
         Assert.True(Import(smaller));
@@ -62,6 +65,33 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
             new MemoryStream([1, 2, 3]), TestContext.Current.CancellationToken));
 
         Assert.Equivalent(TestWorld.Create(), _store.Load(), strict: true);
+    }
+
+    [Fact]
+    public void Units_arrive_even_if_the_scenario_was_imported_before_units_existed()
+    {
+        var path = _directory.File("old.db");
+        void Migrate(int version) => new SqliteDatabaseInitializer(
+            path, [.. Migration.LoadEmbedded().Take(version)], NullLogger<SqliteDatabaseInitializer>.Instance)
+            .Initialize(TestContext.Current.CancellationToken);
+        using var file = new MemoryStream();
+        WorldDataFile.Write(file, TestWorld.Create());
+        Migrate(2);
+        using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO metadata (key, value) VALUES ('scenario.checksum', $checksum);";
+            command.Parameters.AddWithValue("$checksum", Convert.ToHexStringLower(SHA256.HashData(file.ToArray())));
+            command.ExecuteNonQuery();
+        }
+
+        Migrate(3);
+        var store = new SqliteWorldDataStore(path, NullLogger<SqliteWorldDataStore>.Instance);
+        file.Position = 0;
+
+        Assert.True(store.ImportIfChanged(file, TestContext.Current.CancellationToken));
+        Assert.Equal(3, store.Load().Divisions.Count);
     }
 
     [Fact]

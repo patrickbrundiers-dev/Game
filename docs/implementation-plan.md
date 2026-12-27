@@ -37,8 +37,8 @@ Die fünf Länder des Prototyps sind als spielbar markiert. Alle übrigen Lände
 
 1. Befehle und Event-System
 2. Echtzeit mit Pause und Geschwindigkeitsstufen in `Application`
-3. Divisionen, Wegfindung, Bewegung
-4. Spielstand speichern und laden, Sicherung vor Migrationen
+3. Divisionen, Wegfindung, Bewegung, siehe [ADR 0011](adr/0011-commands-events-movement.md)
+4. Spielstand speichern und laden, siehe [ADR 0012](adr/0012-save-games.md)
 5. Determinismustest über Speichern und Laden hinweg
 
 ## M3: Erster Prototyp

@@ -32,7 +32,7 @@ public class MapBenchmarks
         }
         else
         {
-            _geometries = [.. CreateGrid()];
+            _geometries = [.. GridWorld.CreateGeometries()];
             _owners = _geometries.Select((geometry, i) => (geometry.Province, Owner: new CountryId($"country.c{i / 100}")))
                 .ToDictionary(pair => pair.Province, pair => pair.Owner);
         }
@@ -60,26 +60,4 @@ public class MapBenchmarks
 
     [Benchmark]
     public object BuildBorders() => BorderBuilder.Build(_geometries, id => _owners[id]);
-
-    private static IEnumerable<ProvinceGeometry> CreateGrid()
-    {
-        const int Size = 2 * GeoPoint.UnitsPerDegree;
-        const int PointsPerSide = 10;
-        for (var x = 0; x < 180; x++)
-        {
-            for (var y = 0; y < 72; y++)
-            {
-                var (west, south) = ((x * Size) - (180 * GeoPoint.UnitsPerDegree), (y * Size) - (60 * GeoPoint.UnitsPerDegree));
-                var steps = Enumerable.Range(0, PointsPerSide).Select(i => i * Size / PointsPerSide).ToArray();
-                GeoPoint[] ring =
-                [
-                    .. steps.Select(step => new GeoPoint(west + step, south)),
-                    .. steps.Select(step => new GeoPoint(west + Size, south + step)),
-                    .. steps.Select(step => new GeoPoint(west + Size - step, south + Size)),
-                    .. steps.Select(step => new GeoPoint(west, south + Size - step)),
-                ];
-                yield return new ProvinceGeometry(new ProvinceId($"province.x{x}-y{y}"), [new MapPolygon(ring, [])]);
-            }
-        }
-    }
 }

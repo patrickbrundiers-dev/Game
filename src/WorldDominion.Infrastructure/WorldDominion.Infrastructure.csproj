@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Persistence\Migrations\*.sql" LogicalName="Migrations/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Persistence\SaveMigrations\*.sql" LogicalName="SaveMigrations/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />

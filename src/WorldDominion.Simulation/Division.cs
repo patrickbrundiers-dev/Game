@@ -1,0 +1,29 @@
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Simulation;
+
+/// <summary>A division in the running simulation. Provinces are numbered as in <see cref="ProvinceGraph"/>.</summary>
+internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location)
+{
+    public DivisionId Id { get; } = id;
+
+    public string Name { get; } = name;
+
+    public string ShortName { get; } = shortName;
+
+    public UnitTypeDefinition Type { get; } = type;
+
+    public CountryId Owner { get; } = owner;
+
+    public int Location { get; set; } = location;
+
+    /// <summary>The provinces still to reach, the target last.</summary>
+    public Queue<int> Path { get; set; } = [];
+
+    /// <summary>Hours left until the next province of the path is reached.</summary>
+    public int StageHoursLeft { get; set; }
+
+    /// <summary>Hours this division needs for a distance.</summary>
+    public int HoursFor(int kilometres) =>
+        Math.Max(1, ((kilometres * 24) + Type.KilometresPerDay - 1) / Type.KilometresPerDay);
+}

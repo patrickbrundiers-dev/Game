@@ -63,6 +63,8 @@ public sealed record ProvinceGeometry(ProvinceId Province, IReadOnlyList<MapPoly
 /// <param name="Ownerships">Who owns which province from when.</param>
 /// <param name="Geometries">One shape per province.</param>
 /// <param name="Lakes">Large lakes, for display only. They lie on top of the provinces.</param>
+/// <param name="UnitTypes">All unit types.</param>
+/// <param name="Divisions">The divisions that exist at the start.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -71,4 +73,6 @@ public sealed record WorldData(
     IReadOnlyList<ProvinceDefinition> Provinces,
     IReadOnlyList<ProvinceOwnership> Ownerships,
     IReadOnlyList<ProvinceGeometry> Geometries,
-    IReadOnlyList<MapPolygon> Lakes);
+    IReadOnlyList<MapPolygon> Lakes,
+    IReadOnlyList<UnitTypeDefinition> UnitTypes,
+    IReadOnlyList<DivisionDefinition> Divisions);

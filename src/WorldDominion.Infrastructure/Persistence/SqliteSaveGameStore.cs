@@ -1,0 +1,185 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using WorldDominion.Application;
+using WorldDominion.Contracts;
+using static WorldDominion.Infrastructure.Persistence.SqliteConnections;
+
+namespace WorldDominion.Infrastructure.Persistence;
+
+/// <summary>Keeps each saved game as an SQLite file of its own.</summary>
+public sealed partial class SqliteSaveGameStore : ISaveGameStore
+{
+    // The prefix also avoids file names that Windows reserves, such as CON.
+    private const string Prefix = "save-";
+    private const string Extension = ".wdsave";
+
+    private readonly string _directory;
+    private readonly IReadOnlyList<Migration> _migrations;
+    private readonly ILogger<SqliteSaveGameStore> _logger;
+
+    /// <summary>Uses the save format that ships with the game.</summary>
+    /// <param name="directory">Where the files are. It is created when needed.</param>
+    /// <param name="logger">Log.</param>
+    public SqliteSaveGameStore(string directory, ILogger<SqliteSaveGameStore> logger)
+    {
+        _directory = Path.GetFullPath(directory);
+        _migrations = Migration.LoadEmbeddedForSaves();
+        _logger = logger;
+    }
+
+    /// <inheritdoc />
+    public void Save(string name, GameSnapshot snapshot, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        var target = GetPath(name);
+        Directory.CreateDirectory(_directory);
+
+        // Written next to the target and moved at the end, so that an older game survives every failure.
+        var temporary = target + ".tmp";
+        File.Delete(temporary);
+        try
+        {
+            Prepare(temporary, cancellationToken);
+            using (var connection = Open(temporary))
+            {
+                using var transaction = connection.BeginTransaction();
+                Write(connection, transaction, snapshot);
+                cancellationToken.ThrowIfCancellationRequested();
+                transaction.Commit();
+            }
+
+            File.Move(temporary, target, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+
+        LogSaved(name, snapshot.Time);
+    }
+
+    /// <inheritdoc />
+    public GameSnapshot Load(string name, CancellationToken cancellationToken = default)
+    {
+        var source = GetPath(name);
+        if (!File.Exists(source))
+        {
+            throw new SaveGameException($"There is no saved game '{name}'.");
+        }
+
+        // Older files are migrated as a copy. The original stays usable for the version that wrote it.
+        var copy = Path.Combine(Path.GetTempPath(), $"wd-{Guid.NewGuid():N}{Extension}");
+        try
+        {
+            File.Copy(source, copy);
+            Prepare(copy, cancellationToken);
+            using var connection = Open(copy);
+            var snapshot = Read(connection);
+            LogLoaded(name, snapshot.Time);
+            return snapshot;
+        }
+        catch (Exception exception) when (exception
+            is SqliteException or DatabaseSchemaException or ArgumentException or InvalidCastException or InvalidOperationException)
+        {
+            throw new SaveGameException($"The saved game '{name}' cannot be read: {exception.Message}", exception);
+        }
+        finally
+        {
+            File.Delete(copy);
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SaveGameInfo> List() => !Directory.Exists(_directory)
+        ? []
+        : [.. new DirectoryInfo(_directory).EnumerateFiles($"{Prefix}*{Extension}")
+            .Select(file => new SaveGameInfo(file.Name[Prefix.Length..^Extension.Length], file.LastWriteTime))
+            .Where(save => SaveGameName.IsValid(save.Name))
+            .OrderByDescending(save => save.SavedAt).ThenBy(save => save.Name, StringComparer.Ordinal)];
+
+    private string GetPath(string name) => SaveGameName.IsValid(name)
+        ? Path.Combine(_directory, $"{Prefix}{name}{Extension}")
+        : throw new ArgumentException($"'{name}' is not a valid name for a saved game.", nameof(name));
+
+    private void Prepare(string path, CancellationToken cancellationToken) =>
+        new SqliteDatabaseInitializer(
+            path,
+            _migrations,
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(cancellationToken);
+
+    private static void Write(SqliteConnection connection, SqliteTransaction transaction, GameSnapshot snapshot)
+    {
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, $0, $1, $2, $3);",
+            [snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value, snapshot.NextDivision.Value]);
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_owner (province_id, country_id) VALUES ($0, $1);",
+            snapshot.Owners.Select(owner => new object[] { owner.Province.Value, owner.Country.Value }));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO division (id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left)
+            VALUES ($0, $1, $2, $3, $4, $5, $6);
+            """,
+            snapshot.Divisions.Select(division => new object[]
+            {
+                division.Id.Value, division.Name, division.ShortName, division.Type.Value,
+                division.Owner.Value, division.Location.Value, division.StageHoursLeft,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO division_path (division_id, step, province_id) VALUES ($0, $1, $2);",
+            snapshot.Divisions.SelectMany(division => division.Path.Select(
+                (province, step) => new object[] { division.Id.Value, step, province.Value })));
+    }
+
+    private static GameSnapshot Read(SqliteConnection connection)
+    {
+        var paths = Query(
+                connection,
+                "SELECT division_id, province_id FROM division_path ORDER BY division_id, step;",
+                row => (Division: row.GetInt32(0), Province: new ProvinceId(row.GetString(1))))
+            .ToLookup(row => row.Division, row => row.Province);
+        var owners = Query(
+            connection,
+            "SELECT province_id, country_id FROM province_owner ORDER BY province_id;",
+            row => new ProvinceOwner(new(row.GetString(0)), new(row.GetString(1))));
+        var divisions = Query(
+            connection,
+            "SELECT id, name, short_name, unit_type_id, country_id, province_id, stage_hours_left FROM division ORDER BY id;",
+            row => new DivisionSnapshot(
+                new(row.GetInt32(0)),
+                row.GetString(1),
+                row.GetString(2),
+                new(row.GetString(3)),
+                new(row.GetString(4)),
+                new(row.GetString(5)),
+                [.. paths[row.GetInt32(0)]],
+                row.GetInt32(6)));
+        return Query(
+                connection,
+                "SELECT scenario_id, hour, player_id, next_division_id FROM game;",
+                row => new GameSnapshot(
+                    row.GetString(0),
+                    new GameTime(row.GetInt64(1)),
+                    new(row.GetString(2)),
+                    owners,
+                    divisions,
+                    new(row.GetInt32(3))))
+            .Single();
+    }
+
+    [LoggerMessage(EventId = 2003, Level = LogLevel.Information, Message = "Game saved. Name={Name} GameTime={GameTime}")]
+    private partial void LogSaved(string name, GameTime gameTime);
+
+    [LoggerMessage(EventId = 2004, Level = LogLevel.Information, Message = "Game loaded. Name={Name} GameTime={GameTime}")]
+    private partial void LogLoaded(string name, GameTime gameTime);
+}

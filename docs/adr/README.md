@@ -1,6 +1,6 @@
 # Architekturentscheidungen
 
-Die ADRs 0001 bis 0007 gelten seit der Freigabe von M0. 0008 bis 0010 werden mit der Freigabe von M1 angenommen.
+Die ADRs 0001 bis 0010 sind angenommen. 0011 und 0012 gelten mit der Freigabe von M2.
 Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 
 | Nr. | Entscheidung |
@@ -15,3 +15,5 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0008](0008-map-data.md) | Kartendaten aus Natural Earth mit eigener Zuordnung für 1936 |
 | [0009](0009-map-geometry-and-rendering.md) | Koordinaten, Projektion und Darstellung der Karte |
 | [0010](0010-scenario-storage.md) | Szenario als JSON-Datei, zur Laufzeit in SQLite |
+| [0011](0011-commands-events-movement.md) | Befehle, Ereignisse und Bewegung |
+| [0012](0012-save-games.md) | Spielstände als eigene SQLite-Dateien |

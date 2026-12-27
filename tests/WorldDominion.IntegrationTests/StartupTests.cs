@@ -95,6 +95,59 @@ public sealed class StartupTests : IDisposable
         Assert.True(borders.Count(border => border.Kind == BorderKind.Province) > 500);
     }
 
+    [Fact]
+    public void Every_playable_country_has_divisions_that_can_march()
+    {
+        var session = Start();
+        foreach (var country in session.Countries.Where(country => country.Playable))
+        {
+            var game = session.StartNew(country.Id);
+            var own = game.Divisions.Where(division => division.Owner == country.Id).ToArray();
+            Assert.NotEmpty(own);
+            Assert.Contains(own, division => game.Geometries.Any(geometry =>
+                geometry.Province != division.Location
+                && game.Execute(new MoveDivision(country.Id, division.Id, geometry.Province)) == CommandResult.Accepted));
+        }
+    }
+
+    [Fact]
+    public void A_saved_game_continues_exactly_like_the_original()
+    {
+        var germany = new CountryId("country.germany");
+        var game = Start().StartNew(germany);
+        var munich = game.FindProvince(At(11.58, 48.14))!.Value;
+        foreach (var division in game.Divisions.Where(division => division.Owner == germany).ToArray())
+        {
+            game.Execute(new MoveDivision(germany, division.Id, munich));
+        }
+
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        Run(game, 60);
+        var store = new SqliteSaveGameStore(_directory.File("saves"), NullLogger<SqliteSaveGameStore>.Instance);
+        store.Save("Probe", game.CreateSnapshot(), TestContext.Current.CancellationToken);
+        var loaded = Start().Continue(store.Load("Probe", TestContext.Current.CancellationToken));
+        loaded.Clock.SetPaused(false);
+        loaded.Clock.SetSpeed(GameClock.SpeedCount);
+        game.TakeEvents();
+
+        Run(game, 500);
+        Run(loaded, 500);
+
+        Assert.NotEqual(GameTime.Start, game.CurrentTime);
+        Assert.Contains(game.Divisions, division => division.Location == munich && division.Name.StartsWith("4.", StringComparison.Ordinal));
+        Assert.Equivalent(game.CreateSnapshot(), loaded.CreateSnapshot(), strict: true);
+        Assert.Equal(game.TakeEvents(), loaded.TakeEvents());
+
+        static void Run(GameSession session, int hours)
+        {
+            for (var passed = 0; passed < hours;)
+            {
+                passed += session.Update(TimeSpan.FromSeconds(0.05));
+            }
+        }
+    }
+
     private static IEnumerable<GeoPoint> Nearby(CapitalDefinition capital) =>
         from ring in new[] { 0, 0.05, 0.1 }
         from step in Enumerable.Range(0, ring == 0 ? 1 : 8)

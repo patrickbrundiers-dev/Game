@@ -1,6 +1,6 @@
 # 0008: Kartendaten aus Natural Earth mit eigener Zuordnung für 1936
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026 (Freigabe von M1)
 
 ## Kontext
 

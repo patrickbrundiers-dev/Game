@@ -14,6 +14,9 @@ internal static class TestWorld
     public static readonly ProvinceId C = new("province.c");
     public static readonly ProvinceId D = new("province.d");
 
+    public static readonly UnitTypeId Foot = new("unit.foot");
+    public static readonly UnitTypeId Tank = new("unit.tank");
+
     public static WorldData Create() => new(
         "scenario.test",
         "Testwelt",
@@ -27,7 +30,13 @@ internal static class TestWorld
             new(C, [new(Square(5_000, 5_000, 5_000), [])]),
             new(D, [new(Square(-1_800_000, -50_000, 30_000), [])]),
         ],
-        [new(Square(12_000, 12_000, 2_000), [])]);
+        [new(Square(12_000, 12_000, 2_000), [])],
+        [new(Foot, "Fußvolk", UnitSymbol.Infantry, 24), new(Tank, "Panzer", UnitSymbol.Armor, 240)],
+        [
+            new(new(1), "1. Division", "1. Div.", Foot, Red, A),
+            new(new(2), "2. Panzerdivision", "2. Pz.Div.", Tank, Red, A),
+            new(new(3), "Blaue Division", "Bl. Div.", Foot, Blue, C),
+        ]);
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

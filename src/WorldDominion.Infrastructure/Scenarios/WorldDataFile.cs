@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using WorldDominion.Contracts;
 
 namespace WorldDominion.Infrastructure.Scenarios;
@@ -12,12 +13,13 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
     };
@@ -29,7 +31,9 @@ public static class WorldDataFile
         string StartDate,
         IReadOnlyList<CountryModel> Countries,
         IReadOnlyList<ProvinceModel> Provinces,
-        IReadOnlyList<IReadOnlyList<int[]>> Lakes);
+        IReadOnlyList<IReadOnlyList<int[]>> Lakes,
+        IReadOnlyList<UnitTypeModel> UnitTypes,
+        IReadOnlyList<DivisionModel> Divisions);
 
     private sealed record CountryModel(
         string Id,
@@ -46,6 +50,10 @@ public static class WorldDataFile
         int Area,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
+
+    private sealed record UnitTypeModel(string Id, string Name, UnitSymbol Symbol, int KilometresPerDay);
+
+    private sealed record DivisionModel(int Id, string Name, string ShortName, string Type, string Country, string Province);
 
     private sealed record OwnerModel(string Country, string From);
 
@@ -94,6 +102,18 @@ public static class WorldDataFile
             .Select(province => ToModel(province, owners[province.Id], geometries[province.Id])));
         writer.WriteLine(",");
         WriteList(writer, "lakes", world.Lakes.Select(ToModel));
+        writer.WriteLine(",");
+        WriteList(writer, "unitTypes", world.UnitTypes.OrderBy(type => type.Id)
+            .Select(type => new UnitTypeModel(type.Id.Value, type.Name, type.Symbol, type.KilometresPerDay)));
+        writer.WriteLine(",");
+        WriteList(writer, "divisions", world.Divisions.OrderBy(division => division.Id)
+            .Select(division => new DivisionModel(
+                division.Id.Value,
+                division.Name,
+                division.ShortName,
+                division.Type.Value,
+                division.Owner.Value,
+                division.Location.Value)));
         writer.WriteLine();
         writer.WriteLine("}");
     }
@@ -121,7 +141,17 @@ public static class WorldDataFile
                 new(province.Id),
                 [.. province.Polygons.Select(ToPolygon)]))
             .OrderBy(geometry => geometry.Province)],
-        [.. file.Lakes.Select(ToPolygon)]);
+        [.. file.Lakes.Select(ToPolygon)],
+        [.. file.UnitTypes.Select(type => new UnitTypeDefinition(new(type.Id), type.Name, type.Symbol, type.KilometresPerDay))
+            .OrderBy(type => type.Id)],
+        [.. file.Divisions.Select(division => new DivisionDefinition(
+                new(division.Id),
+                division.Name,
+                division.ShortName,
+                new(division.Type),
+                new(division.Country),
+                new(division.Province)))
+            .OrderBy(division => division.Id)]);
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
         new(country.Id),

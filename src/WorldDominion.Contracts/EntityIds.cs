@@ -58,6 +58,58 @@ public readonly record struct ProvinceId : IComparable<ProvinceId>
     public override string ToString() => Value;
 }
 
+/// <summary>Stable ID of a unit type, for example <c>unit.infantry</c>.</summary>
+public readonly record struct UnitTypeId : IComparable<UnitTypeId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid unit type ID.</exception>
+    public UnitTypeId(string value) => Value = EntityIdFormat.Validate(value, "unit.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(UnitTypeId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(UnitTypeId left, UnitTypeId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(UnitTypeId left, UnitTypeId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(UnitTypeId left, UnitTypeId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(UnitTypeId left, UnitTypeId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
+/// <summary>Number of a division. Numbers are given out in ascending order and never reused.</summary>
+/// <param name="Value">The stored number, starting at 1.</param>
+public readonly record struct DivisionId(int Value) : IComparable<DivisionId>
+{
+    /// <inheritdoc />
+    public int CompareTo(DivisionId other) => Value.CompareTo(other.Value);
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator <(DivisionId left, DivisionId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator >(DivisionId left, DivisionId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator <=(DivisionId left, DivisionId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Compares the numbers.</summary>
+    public static bool operator >=(DivisionId left, DivisionId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
 internal static class EntityIdFormat
 {
     public static string Validate(string value, string prefix)

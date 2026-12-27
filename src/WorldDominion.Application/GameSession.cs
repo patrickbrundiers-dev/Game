@@ -4,58 +4,122 @@ using WorldDominion.Simulation;
 
 namespace WorldDominion.Application;
 
-/// <summary>A running game. The presentation layer asks it for everything it shows.</summary>
+/// <summary>
+/// A running game. The presentation layer asks it for everything it shows and sends it every command.
+/// </summary>
 public sealed class GameSession
 {
-    private readonly WorldState _world;
-    private readonly SimulationEngine _engine;
+    private readonly WorldData _scenario;
+    private readonly GameSimulation _simulation;
     private readonly ProvinceLocator _locator;
 
-    internal GameSession(int schemaVersion, WorldData data)
+    /// <summary>Begins a game with the first playable country. The player can then choose another one.</summary>
+    /// <param name="schemaVersion">Version of the database schema in use.</param>
+    /// <param name="scenario">A scenario with at least one country.</param>
+    public GameSession(int schemaVersion, WorldData scenario)
+        : this(
+            schemaVersion,
+            scenario,
+            new ProvinceLocator(scenario.Geometries),
+            new GameSimulation(scenario, (scenario.Countries.FirstOrDefault(country => country.Playable) ?? scenario.Countries[0]).Id))
+    {
+    }
+
+    private GameSession(int schemaVersion, WorldData scenario, ProvinceLocator locator, GameSimulation simulation)
     {
         SchemaVersion = schemaVersion;
-        ScenarioName = data.Name;
-        Geometries = data.Geometries;
-        Lakes = data.Lakes;
-        _world = new WorldState(data);
-        _engine = new SimulationEngine(data.StartTime, []);
-        _locator = new ProvinceLocator(data.Geometries);
+        _scenario = scenario;
+        _locator = locator;
+        _simulation = simulation;
     }
 
     /// <summary>Version of the database schema in use.</summary>
     public int SchemaVersion { get; }
 
     /// <summary>Display name of the scenario.</summary>
-    public string ScenarioName { get; }
+    public string ScenarioName => _scenario.Name;
+
+    /// <summary>Pause and speed.</summary>
+    public GameClock Clock { get; } = new();
 
     /// <summary>Current game time.</summary>
-    public GameTime CurrentTime => _engine.CurrentTime;
+    public GameTime CurrentTime => _simulation.CurrentTime;
+
+    /// <summary>The country of the player.</summary>
+    public CountryId Player => _simulation.Player;
 
     /// <summary>All countries, sorted by ID.</summary>
-    public IReadOnlyList<CountryDefinition> Countries => _world.Countries;
+    public IReadOnlyList<CountryDefinition> Countries => _simulation.World.Countries;
 
     /// <summary>The shapes of all provinces, sorted by ID.</summary>
-    public IReadOnlyList<ProvinceGeometry> Geometries { get; }
+    public IReadOnlyList<ProvinceGeometry> Geometries => _scenario.Geometries;
 
     /// <summary>Large lakes, for display only.</summary>
-    public IReadOnlyList<MapPolygon> Lakes { get; }
+    public IReadOnlyList<MapPolygon> Lakes => _scenario.Lakes;
+
+    /// <summary>All divisions, sorted by number.</summary>
+    public IEnumerable<DivisionInfo> Divisions => _simulation.Divisions;
+
+    /// <summary>Begins a new game in the same scenario.</summary>
+    /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
+    public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable
+        ? new GameSession(SchemaVersion, _scenario, _locator, new GameSimulation(_scenario, player))
+        : throw new ArgumentException($"{player} is not playable.", nameof(player));
+
+    /// <summary>Continues a saved game.</summary>
+    /// <exception cref="SaveGameException">The game does not fit the scenario.</exception>
+    public GameSession Continue(GameSnapshot snapshot)
+    {
+        try
+        {
+            return new GameSession(SchemaVersion, _scenario, _locator, new GameSimulation(_scenario, snapshot));
+        }
+        catch (ArgumentException exception)
+        {
+            throw new SaveGameException($"The saved game does not fit this version: {exception.Message}", exception);
+        }
+    }
+
+    /// <summary>Copies the state for saving.</summary>
+    public GameSnapshot CreateSnapshot() => _simulation.CreateSnapshot();
+
+    /// <summary>Lets the game time pass that is due after the given real time.</summary>
+    /// <returns>The number of hours that passed.</returns>
+    public int Update(TimeSpan elapsed)
+    {
+        var due = Clock.Advance(elapsed);
+        var passed = _simulation.Advance(due);
+        if (passed < due)
+        {
+            // The last hour of the campaign is reached.
+            Clock.SetPaused(true);
+        }
+
+        return passed;
+    }
+
+    /// <summary>Carries out a command or rejects it without changing anything.</summary>
+    public CommandResult Execute(GameCommand command) => _simulation.Execute(command);
+
+    /// <summary>Returns the events since the last call, oldest first.</summary>
+    public IReadOnlyList<GameEvent> TakeEvents() => _simulation.TakeEvents();
 
     /// <summary>The province at a position, or null on water.</summary>
     public ProvinceId? FindProvince(GeoPoint point) => _locator.Find(point);
 
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
-    public ProvinceInfo GetProvince(ProvinceId id) => new(_world.GetProvince(id), _world.GetOwner(id));
+    public ProvinceInfo GetProvince(ProvinceId id) => new(_simulation.World.GetProvince(id), _simulation.World.GetOwner(id));
 
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public CountryInfo GetCountry(CountryId id)
     {
-        var definition = _world.GetCountry(id);
-        var provinces = _world.GetProvincesOf(id).ToArray();
+        var definition = _simulation.World.GetCountry(id);
+        var provinces = _simulation.World.GetProvincesOf(id).ToArray();
         return new CountryInfo(definition, provinces.Length, provinces.Sum(province => (long)province.AreaSquareKilometres));
     }
 
     /// <summary>All borders as they run now.</summary>
-    public IReadOnlyList<BorderSegment> GetBorders() => BorderBuilder.Build(Geometries, _world.GetOwner);
+    public IReadOnlyList<BorderSegment> GetBorders() => BorderBuilder.Build(Geometries, _simulation.World.GetOwner);
 }

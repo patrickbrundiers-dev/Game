@@ -6,8 +6,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | Meilenstein | Ziel | Status |
 | --- | --- | --- |
 | M0 | Technisches Fundament | Freigegeben, [Bericht](docs/reports/M0.md) |
-| M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Wartet auf Freigabe, [Bericht](docs/reports/M1.md) |
-| M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Geplant |
+| M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Freigegeben, [Bericht](docs/reports/M1.md) |
+| M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Wartet auf Freigabe, [Bericht](docs/reports/M2.md) |
 | M3 | Erster Prototyp: Armeegruppen, einfache KI, erste Produktion und Versorgung | Geplant |
 
 ## Ziel des ersten Prototyps (Ende M3)
@@ -15,12 +15,12 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - Realistische Karte Europas (M1)
 - Deutschland, Frankreich, Polen, Großbritannien und Sowjetunion
 - Historischer Start 1936
-- Echtzeit mit Pause
-- Divisionen bewegen
+- Echtzeit mit Pause (M2)
+- Divisionen bewegen (M2)
 - Erste Armeegruppen erstellen
 - Einfache KI für Länder
 - Erste Produktions- und Versorgungsberechnung
-- Spielstand speichern und laden
+- Spielstand speichern und laden (M2)
 
 ## Abnahmekriterien M0
 
@@ -44,6 +44,15 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Kartenimport ist reproduzierbar, Geometrie wird geprüft
 - [x] Messwerte sind dokumentiert, der Aufwand steigt bei hohem Zoom nicht
 - [ ] Bildrate auf einem echten Windows-PC mit Grafikkarte geprüft
+
+## Abnahmekriterien M2
+
+- [x] Spieltakt ist unabhängig von der Bildrate
+- [x] Pause und Geschwindigkeitsstufen
+- [x] Divisionen marschieren auf dem kürzesten Weg, Befehle sind änderbar und abbrechbar
+- [x] Gleicher Start und gleiche Befehle ergeben denselben Verlauf, auch nach Speichern und Laden
+- [x] Beschädigte Spielstände werden gemeldet, ältere bleiben bei Fehlern erhalten
+- [x] Exportierte Windows-Version speichert und lädt in der CI
 
 ## Danach
 

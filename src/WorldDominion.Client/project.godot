@@ -18,6 +18,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="WorldDominion.Client"
 
+[gui]
+
+theme/custom="res://Ui/theme.tres"
+
 [input]
 
 map_left={
