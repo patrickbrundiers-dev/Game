@@ -110,13 +110,17 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         }
 
         var ships = state.Seas.ShipsIn(zone).ToList();
-        if (ships.Find(ship => ships.Exists(other => state.IsAtWar(ship.Owner, other.Owner))) is not { } first)
+
+        // Many ships belong to few countries, so these are compared and not the ships.
+        CountryId[] owners = [.. ships.Select(ship => ship.Owner).Distinct()];
+        CountryId[] fighting = [.. owners.Where(owner => Array.Exists(owners, other => state.IsAtWar(owner, other)))];
+        if (ships.Find(ship => fighting.Contains(ship.Owner)) is not { } first)
         {
             return;
         }
 
-        var attackers = ships.FindAll(ship => (ship.Owner == first.Owner || state.IsAllied(ship.Owner, first.Owner))
-            && ships.Exists(other => state.IsAtWar(ship.Owner, other.Owner)));
+        fighting = [.. fighting.Where(owner => owner == first.Owner || state.IsAllied(owner, first.Owner))];
+        var attackers = ships.FindAll(ship => fighting.Contains(ship.Owner));
         foreach (var ship in attackers)
         {
             ship.IsFighting = true;

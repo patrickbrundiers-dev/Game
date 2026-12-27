@@ -320,21 +320,14 @@ public partial class CountryPanel : PanelContainer
     /// <summary>Who dislikes and who likes the player's country, and where its occupied lands are restive.</summary>
     private void RefreshRelations(GameSession session)
     {
-        if (!_relations.IsVisibleInTree())
-        {
-            return;
-        }
-
         // What others think of the player counts, because it decides who attacks and who offers an alliance.
-        var relations = session.Countries.Where(country => country.Id != session.Player && session.GetCountry(country.Id).ProvinceCount > 0)
-            .Select(country => (country.Name, Relation: session.GetRelation(country.Id, session.Player)))
-            .OrderBy(entry => entry.Relation.Points).ToArray();
+        var relations = session.GetRelationsTo(session.Player);
         var rival = session.GetRival(session.Player);
         List<SheetLine> lines =
         [
             new(LineKind.Row, "Dein Rivale", rival is { } id ? session.GetCountry(id).Definition.Name : "keiner", rival is null ? null : Sheet.Warning),
             new(LineKind.Section, "Wer dir feindlich gesinnt ist"),
-            .. relations.Where(entry => entry.Relation.Points < 0).Take(MostOpponents).Select(Describe),
+            .. relations.Where(relation => relation.Points < 0).Take(MostOpponents).Select(Describe),
         ];
         if (lines.Count == 2)
         {
@@ -342,7 +335,7 @@ public partial class CountryPanel : PanelContainer
         }
 
         lines.Add(new(LineKind.Section, "Wer dir freundlich gesinnt ist"));
-        SheetLine[] friends = [.. relations.Where(entry => entry.Relation.Points > 0).Reverse().Take(MostFriends).Select(Describe)];
+        SheetLine[] friends = [.. relations.Where(relation => relation.Points > 0).Reverse().Take(MostFriends).Select(Describe)];
         lines.AddRange(friends.Length > 0 ? friends : [new(LineKind.Text, "Niemand.", Color: Sheet.Muted)]);
         UnrestInfo[] restive = [.. session.Unrest.Where(entry => entry.Occupier == session.Player).OrderByDescending(entry => entry.Percent)];
         if (restive.Length > 0)
@@ -358,11 +351,11 @@ public partial class CountryPanel : PanelContainer
 
         _relations.Show(lines);
 
-        static SheetLine Describe((string Name, RelationInfo Relation) entry) => new(
+        SheetLine Describe(RelationInfo relation) => new(
             LineKind.Row,
-            entry.Name,
-            $"{string.Join(", ", entry.Relation.Reasons.Where(reason => reason.Points < 0 == entry.Relation.Points < 0).Take(2).Select(reason => Texts.Reason(reason.Kind)))}  {Texts.Signed(entry.Relation.Points)}",
-            Texts.RelationColor(entry.Relation.Points));
+            session.GetCountry(relation.Country).Definition.Name,
+            $"{string.Join(", ", relation.Reasons.Where(reason => reason.Points < 0 == relation.Points < 0).Take(2).Select(reason => Texts.Reason(reason.Kind)))}  {Texts.Signed(relation.Points)}",
+            Texts.RelationColor(relation.Points));
     }
 
     /// <summary>Name and order of an army group.</summary>

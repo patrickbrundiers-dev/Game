@@ -88,10 +88,10 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     public bool IsTired(CountryId country) => IsActive && state.Memories.IsTiredOfWar(country, state.Now, RestYears);
 
     private bool WantsAlliance(RelationBoard board, CountryId country, CountryId partner) =>
-        state.AlliesOf(country).Count() < MostAllies
-        && board.GetPoints(country, partner) >= 0
+        board.GetPoints(country, partner) >= 0
+        && state.AlliesOf(country).Count() < MostAllies
         && !state.AlliesOf(country).Any(ally => state.IsAtWar(ally, partner) || IsOpponent(board, ally, partner))
-        && state.World.Countries.Any(other => other.Id != country && other.Id != partner && state.IsAlive(other.Id)
+        && state.World.Countries.Any(other => other.Id != country && other.Id != partner && board.IsAlive(other.Id)
             && IsOpponent(board, country, other.Id) && IsOpponent(board, partner, other.Id));
 
     private static bool IsOpponent(RelationBoard board, CountryId country, CountryId other) => board.GetPoints(country, other) <= HostilePoints;
@@ -111,7 +111,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     private void FindAlly(CountryId country, RelationBoard board, bool maySuggestToPlayer)
     {
         var partner = state.World.Countries.Select(other => other.Id)
-            .Where(other => other != country && state.IsAlive(other) && !state.IsAtWar(country, other) && !state.IsAllied(country, other)
+            .Where(other => other != country && board.IsAlive(other) && !state.IsAtWar(country, other) && !state.IsAllied(country, other)
                 && WantsAlliance(board, country, other) && (other == player ? maySuggestToPlayer : WantsAlliance(board, other, country)))
             .OrderByDescending(other => board.GetPoints(country, other)).ThenByDescending(state.PowerOf).ThenBy(other => other)
             .Select(other => (CountryId?)other).FirstOrDefault();
@@ -129,7 +129,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
         var isTired = IsTired(country.Id) || enemies.Length > 0;
         CountryId[] allies = [.. state.AlliesOf(country.Id)];
         foreach (var target in state.World.Countries.Select(other => other.Id)
-            .Where(other => other != country.Id && state.IsAlive(other) && !enemies.Contains(other) && !state.Relations.IsBound(country.Id, other)
+            .Where(other => other != country.Id && board.IsAlive(other) && !enemies.Contains(other) && !state.Relations.IsBound(country.Id, other)
                 && IsOpponent(board, country.Id, other))
             .OrderBy(other => board.GetPoints(country.Id, other)).ThenBy(other => other))
         {

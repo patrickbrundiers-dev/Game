@@ -53,7 +53,7 @@ public class WorldOrderTests
         Assert.Equal([RelationReasonKind.HoldsHomeland], Kinds(game, Blue, Red));
         Assert.Equal([RelationReasonKind.Conqueror], Kinds(game, Green, Red));
         Assert.Empty(game.GetRelation(Red, Blue).Reasons);
-        Assert.Equal([Red, Blue], game.GetRelations(Green).Select(relation => relation.Country));
+        Assert.Equal([Blue, Green], game.GetRelationsTo(Red).Select(relation => relation.Country));
     }
 
     [Fact]

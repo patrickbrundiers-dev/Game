@@ -78,8 +78,8 @@ public sealed class GameSession
     /// <inheritdoc cref="GameSimulation.GetRelation"/>
     public RelationInfo GetRelation(CountryId country, CountryId other) => _simulation.GetRelation(country, other);
 
-    /// <inheritdoc cref="GameSimulation.GetRelations"/>
-    public IReadOnlyList<RelationInfo> GetRelations(CountryId country) => _simulation.GetRelations(country);
+    /// <inheritdoc cref="GameSimulation.GetRelationsTo"/>
+    public IReadOnlyList<RelationInfo> GetRelationsTo(CountryId country) => _simulation.GetRelationsTo(country);
 
     /// <inheritdoc cref="GameSimulation.GetRival"/>
     public CountryId? GetRival(CountryId country) => _simulation.GetRival(country);

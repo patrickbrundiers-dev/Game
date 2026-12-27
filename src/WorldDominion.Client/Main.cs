@@ -262,7 +262,7 @@ public partial class Main : Node
                     LogWarDeclared(_logger, war.Time, war.Attacker, war.Defender, war.AttackerPower, war.DefenderPower);
                     ShowMessage($"{Country(war.Attacker)} erklärt {Country(war.Defender)} den Krieg "
                         + $"(Kampfkraft {war.AttackerPower} gegen {war.DefenderPower})."
-                        + (war.Reason is { } reason ? $" Grund: {Texts.Reason(reason)}." : string.Empty), NewsTone.Bad);
+                        + (war.Reason is { } reason ? $" Grund: {Texts.Reason(reason)}." : " Ziel: Eroberung."), NewsTone.Bad);
                     if (war.Defender == session.Player)
                     {
                         session.Clock.SetPaused(true);

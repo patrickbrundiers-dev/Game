@@ -44,6 +44,10 @@ public class WarBenchmarks
     [Benchmark(OperationsPerInvoke = Days)]
     public int Day() => _game.Advance(Days * HoursPerDay);
 
+    /// <summary>What all countries think of the player, with reasons. The diplomacy page asks for it after every update.</summary>
+    [Benchmark]
+    public int DescribeRelations() => _game.GetRelationsTo(_game.Player).Count;
+
     /// <summary>What the client asks for after every update.</summary>
     [Benchmark]
     public int DescribeAllDivisions() => _game.Divisions.Sum(division => division.HoursToTarget);

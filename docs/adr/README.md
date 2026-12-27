@@ -26,3 +26,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0019](0019-terrain-and-art.md) | Geländekarte und Bilder der Oberfläche |
 | [0020](0020-start-1933.md) | Start im Februar 1933, offenes Ende, geplante Besitzwechsel |
 | [0021](0021-research.md) | Forschung, Technologiebaum bis 2200, Modernisierung |
+| [0022](0022-world-order.md) | Eigene Ziele der KI ab 1946: Rivalen, Bündnisse, Kriegsgründe, Unruhe |

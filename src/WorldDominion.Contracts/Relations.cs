@@ -98,7 +98,8 @@ public enum RelationReasonKind
 public readonly record struct RelationReason(RelationReasonKind Kind, int Points);
 
 /// <summary>What a country thinks of another one, ready for display.</summary>
-/// <param name="Country">Whom it is about.</param>
+/// <param name="Country">Who thinks so.</param>
+/// <param name="Other">Whom it is about.</param>
 /// <param name="Points">From -100, hostile, to 100, friendly.</param>
 /// <param name="Reasons">Why, the most important ones first.</param>
-public sealed record RelationInfo(CountryId Country, int Points, IReadOnlyList<RelationReason> Reasons);
+public sealed record RelationInfo(CountryId Country, CountryId Other, int Points, IReadOnlyList<RelationReason> Reasons);

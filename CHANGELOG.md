@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- KI mit eigenen Zielen ab 1946: Rivalen, Bündnisse auf Zeit, Kriegsgründe und begrenzte Kriege
+- Verhältnis zwischen Ländern mit Gründen, Erinnerungen an frühere Kriege, Seite „Diplomatie“
+- Unruhe in besetzten Ländern, die wieder unabhängig werden können
 - Forschung für jedes Land: 147 allgemeine Technologien bis ins Jahr 2200 und 61 Entwicklungen, die nur ihrem Ursprungsland offenstehen
 - 17 neue Truppentypen, zum Beispiel motorisierte Infanterie, Flugzeugträger, Drohnen, Laserpanzer, Kampfläufer und Fusionskreuzer
 - Modernisierung alter Divisionen, Seite mit den Technologiebäumen aller Länder

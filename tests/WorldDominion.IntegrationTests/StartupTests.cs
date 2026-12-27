@@ -218,6 +218,34 @@ public sealed class StartupTests : IDisposable
     }
 
     [Fact]
+    public void After_the_war_years_powers_become_rivals_and_an_occupied_country_returns()
+    {
+        var (poland, germany) = (new CountryId("country.poland"), new CountryId("country.germany"));
+        var session = Start();
+        var start = session.StartNew(new CountryId("country.france")).CreateSnapshot();
+        var game = session.Continue(start with
+        {
+            Time = GameTime.FromDateTime(new DateTime(1946, 1, 1)),
+            Owners = [.. start.Owners.Select(owner => owner.Country == poland ? new ProvinceOwner(owner.Province, germany) : owner)],
+            Divisions = [.. start.Divisions.Where(division => division.Owner != poland)],
+            Treaties = [],
+            Research = [],
+            Unrest = [new Unrest(poland, Unrest.Full - 1)],
+        });
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1946, 2, 15)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.Contains(game.TakeEvents(), happened => happened is CountryRestored { Country.Value: "country.poland" });
+        Assert.Equal("country.united-states", game.GetRival(new CountryId("country.soviet-union"))?.Value);
+        Assert.Contains(RelationReasonKind.Conquered, game.GetRelation(poland, germany).Reasons.Select(reason => reason.Kind));
+        Assert.True(game.GetCountry(poland).DivisionCount > 0);
+    }
+
+    [Fact]
     public void A_saved_game_continues_exactly_like_the_original()
     {
         var germany = new CountryId("country.germany");

@@ -24,6 +24,10 @@ internal sealed class Diplomacy(WorldState world)
 
     public bool IsAtWar(int a, int b) => _atWar[(a * world.Countries.Count) + b];
 
+    /// <summary>Whether two countries are at war with the same third one.</summary>
+    public bool HaveCommonEnemy(int a, int b) => HasWars
+        && Enumerable.Range(0, world.Countries.Count).Any(other => IsAtWar(a, other) && IsAtWar(b, other));
+
     public bool IsAllied(int a, int b) => _allied[(a * world.Countries.Count) + b];
 
     public bool Has(TreatyKind kind, CountryId first, CountryId second) => _treaties.ContainsKey(Key(kind, first, second));

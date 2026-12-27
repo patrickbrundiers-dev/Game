@@ -198,14 +198,14 @@ public sealed class GameSimulation
     public RelationInfo GetRelation(CountryId country, CountryId other) =>
         CreateBoard().Describe(World.GetCountry(country).Id, World.GetCountry(other).Id);
 
-    /// <summary>What a country thinks of all others that still exist, the most hostile relations first.</summary>
+    /// <summary>What all other countries that still exist think of this one, the most hostile first.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
-    public IReadOnlyList<RelationInfo> GetRelations(CountryId country)
+    public IReadOnlyList<RelationInfo> GetRelationsTo(CountryId country)
     {
         var board = CreateBoard();
         World.GetCountry(country);
         return [.. World.Countries.Where(other => other.Id != country && _state.IsAlive(other.Id))
-            .Select(other => board.Describe(country, other.Id))
+            .Select(other => board.Describe(other.Id, country))
             .OrderBy(relation => relation.Points).ThenBy(relation => relation.Country)];
     }
 

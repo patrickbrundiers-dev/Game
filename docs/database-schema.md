@@ -28,6 +28,7 @@ Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [
 | `strait_guard` | `first_id`, `second_id`, `province_id` | Provinzen, die eine Meerenge bewachen |
 | `treaty_plan` | `position`, `kind`, `first_id`, `second_id`, `from_hour`, `until_hour` | Verträge mit Beginn und Ende |
 | `war_goal` | `position`, `country_id`, `target_id`, `from_hour` | Kriegsziele der KI |
+| `world_order` | `id`, `from_hour`, `great_powers` | Ab wann Länder eigene Ziele verfolgen, höchstens eine Zeile |
 | `technology` | `position`, `id`, `name`, `text`, `branch`, `year`, `cost`, `is_national` | Technologien nach Jahr sortiert |
 | `technology_requirement` | `technology_id`, `position`, `required_id` | Voraussetzungen |
 | `technology_effect` | `technology_id`, `position`, `kind`, `units`, `percent` | Wirkungen, ohne `units` für alle Truppen |
@@ -50,6 +51,7 @@ Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [
 | 7 | `0007_seas` | Seegebiete, Häfen und Meerengen, Aufstellung auch auf See. `navy` entfällt. Das Szenario wird neu importiert. |
 | 8 | `0008_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden um 25.536 verschoben, die Daten bleiben gleich. |
 | 9 | `0009_research` | Technologien mit Voraussetzungen, Wirkungen und Ursprungsländern, starke Zweige, Schutz und Nachfolger der Truppentypen. Das Szenario wird neu importiert. |
+| 10 | `0010_world_order` | Beginn der eigenen Ziele und Zahl der Großmächte. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -74,6 +76,8 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `research` | `country_id`, `is_automatic` | Länder mit Forschung |
 | `research_known` | `country_id`, `technology_id` | Bekannte Technologien |
 | `research_progress` | `country_id`, `technology_id`, `points` | Begonnene Technologien |
+| `memory` | `holder_id`, `about_id`, `kind`, `since_hour` | Woran sich Länder erinnern |
+| `unrest` | `country_id`, `points` | Unruhe in besetzten Ländern, 0 bis 1000 |
 | `research_queue` | `country_id`, `position`, `technology_id` | Liste der Forscher |
 
 | Version | Migration | Änderung |
@@ -85,3 +89,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 5 | `0005_fleets` | Orte können auf See liegen. Ältere Spiele bekommen beim Laden die Flotten des Szenarios. |
 | 6 | `0006_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden verschoben, die Daten bleiben gleich. |
 | 7 | `0007_research` | Forschung und Modernisierung. Ältere Spiele bekommen beim Laden das zu ihrem Datum übliche Wissen. |
+| 8 | `0008_relations` | Erinnerungen der Länder und Unruhe. In älteren Spielen beginnen beide leer. |

@@ -29,6 +29,7 @@ internal sealed class RelationBoard
     private readonly long _world;
     private readonly CountryId?[] _rivals;
     private readonly int?[] _points;
+    private readonly bool[] _isAlive;
 
     public RelationBoard(GameState state, WorldOrder? order)
     {
@@ -37,13 +38,13 @@ internal sealed class RelationBoard
         _countries = world.Countries.Count;
         _points = new int?[_countries * _countries];
         (_held, _homes, _foreign) = (new long[_countries * _countries], new long[_countries], new long[_countries]);
-        var alive = new bool[_countries];
+        _isAlive = new bool[_countries];
         for (var province = 0; province < world.Provinces.Count; province++)
         {
             var (home, owner, weight) = (world.GetHomeIndex(province), world.GetOwnerIndex(province), 1L + (world.GetIndustry(province) * FactoryWeight));
             _homes[home] += weight;
             _world += weight;
-            alive[owner] = true;
+            _isAlive[owner] = true;
             if (home != owner)
             {
                 _held[(home * _countries) + owner] += weight;
@@ -54,7 +55,7 @@ internal sealed class RelationBoard
         _rivals = new CountryId?[_countries];
         if (order is not null && state.Now >= order.From)
         {
-            int[] powers = [.. Enumerable.Range(0, _countries).Where(country => alive[country])
+            int[] powers = [.. Enumerable.Range(0, _countries).Where(country => _isAlive[country])
                 .OrderByDescending(country => state.Industry[country].Industry).ThenBy(country => country).Take(order.GreatPowers)];
             var most = Math.Max(1, state.Industry[powers.FirstOrDefault()].Industry);
             foreach (var power in powers)
@@ -71,6 +72,9 @@ internal sealed class RelationBoard
             }
         }
     }
+
+    /// <summary>Whether a country still has provinces.</summary>
+    public bool IsAlive(CountryId country) => _isAlive[_state.World.IndexOf(country)];
 
     /// <summary>The strongest opponent of a great power. Other countries have none.</summary>
     public CountryId? RivalOf(CountryId country) => _rivals[_state.World.IndexOf(country)];
@@ -93,6 +97,7 @@ internal sealed class RelationBoard
             ??= Math.Clamp(GetReasons(country, other).Sum(reason => reason.Points), -Limit, Limit);
 
     public RelationInfo Describe(CountryId country, CountryId other) => new(
+        country,
         other,
         GetPoints(country, other),
         [.. GetReasons(country, other).OrderByDescending(reason => Math.Abs(reason.Points)).ThenBy(reason => reason.Kind)]);
@@ -124,7 +129,7 @@ internal sealed class RelationBoard
             yield return new(RelationReasonKind.Treaty, 10);
         }
 
-        if (_state.EnemiesOf(country).Intersect(_state.EnemiesOf(other)).Any())
+        if (_state.Relations.HaveCommonEnemy(_state.World.IndexOf(country), _state.World.IndexOf(other)))
         {
             yield return new(RelationReasonKind.CommonEnemy, 25);
         }
