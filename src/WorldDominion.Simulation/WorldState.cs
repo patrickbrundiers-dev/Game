@@ -10,6 +10,7 @@ public sealed class WorldState
     private readonly Dictionary<ProvinceId, int> _provinceIndex;
     private readonly Dictionary<CountryId, int> _countryIndex;
     private readonly int[] _ownerIndex;
+    private readonly int[] _controllerIndex;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
     /// <exception cref="ArgumentException">A province has no owner at the start, or its owner is unknown.</exception>
@@ -30,12 +31,17 @@ public sealed class WorldState
         _provinceIndex = Provinces.Select((province, index) => (province.Id, index)).ToDictionary(x => x.Id, x => x.index);
 
         _ownerIndex = new int[Provinces.Count];
+        _controllerIndex = new int[Provinces.Count];
         Array.Fill(_ownerIndex, -1);
         foreach (var entry in owners)
         {
-            _ownerIndex[IndexOf(entry.Province)] = _countryIndex.TryGetValue(entry.Country, out var owner)
-                ? owner
-                : throw new ArgumentException($"{entry.Province} belongs to unknown country {entry.Country}.", nameof(owners));
+            var province = IndexOf(entry.Province);
+            _ownerIndex[province] = Find(entry.Country);
+            _controllerIndex[province] = Find(entry.Controller);
+
+            int Find(CountryId id) => _countryIndex.TryGetValue(id, out var country)
+                ? country
+                : throw new ArgumentException($"{entry.Province} belongs to unknown country {id}.", nameof(owners));
         }
 
         var ownerless = Array.IndexOf(_ownerIndex, -1);
@@ -75,6 +81,10 @@ public sealed class WorldState
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public CountryId GetOwner(ProvinceId id) => Countries[_ownerIndex[IndexOf(id)]].Id;
 
+    /// <summary>Whose troops hold a province.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public CountryId GetController(ProvinceId id) => GetController(IndexOf(id));
+
     /// <summary>The provinces a country owns now, sorted by ID.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public IEnumerable<ProvinceDefinition> GetProvincesOf(CountryId id)
@@ -87,6 +97,20 @@ public sealed class WorldState
 
     /// <summary>The current owner of the province with this number.</summary>
     internal CountryId GetOwner(int province) => Countries[_ownerIndex[province]].Id;
+
+    /// <summary>Who holds the province with this number.</summary>
+    internal CountryId GetController(int province) => Countries[_controllerIndex[province]].Id;
+
+    /// <summary>The number of the country that holds a province. Countries are numbered in the order of their IDs.</summary>
+    internal int GetControllerIndex(int province) => _controllerIndex[province];
+
+    internal int IndexOf(CountryId country) => _countryIndex[country];
+
+    internal void SetOwner(int province, CountryId country) => _ownerIndex[province] = _countryIndex[country];
+
+    internal void SetController(int province, CountryId country) => _controllerIndex[province] = _countryIndex[country];
+
+    internal bool Exists(CountryId country) => _countryIndex.ContainsKey(country);
 
     /// <summary>Provinces are numbered in the order of their IDs.</summary>
     internal bool TryGetIndex(ProvinceId id, out int index) => _provinceIndex.TryGetValue(id, out index);

@@ -21,8 +21,8 @@ internal static class TestWorld
         "scenario.test",
         "Testwelt",
         GameTime.Start,
-        [Country(Blue, 0x0000FF), Country(Red, 0xFF0000)],
-        [new(A, "A", 100), new(B, "B", 200), new(C, "C", 10), new(D, "D", 1000)],
+        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A)],
+        [new(A, "A", 100, 3), new(B, "B", 200, 0), new(C, "C", 10, 1), new(D, "D", 1000, 0)],
         [Owner(A, Red), Owner(B, Red), Owner(C, Blue), Owner(D, Blue)],
         [
             new(A, [new(Square(0, 0, 20_000), [Square(5_000, 5_000, 5_000)])]),
@@ -31,7 +31,10 @@ internal static class TestWorld
             new(D, [new(Square(-1_800_000, -50_000, 30_000), [])]),
         ],
         [new(Square(12_000, 12_000, 2_000), [])],
-        [new(Foot, "Fußvolk", UnitSymbol.Infantry, 24), new(Tank, "Panzer", UnitSymbol.Armor, 240)],
+        [
+            new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div."),
+            new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 60, "Panzerdivision", "Pz.Div."),
+        ],
         [
             new(new(1), "1. Division", "1. Div.", Foot, Red, A),
             new(new(2), "2. Panzerdivision", "2. Pz.Div.", Tank, Red, A),
@@ -41,8 +44,9 @@ internal static class TestWorld
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];
 
-    private static CountryDefinition Country(CountryId id, int color) =>
-        new(id, id.Value, "Amtlicher Name", "Republik", new CapitalDefinition("Hauptstadt", 1.5, 1.25), color, true);
+    private static CountryDefinition Country(CountryId id, int color, ProvinceId capital) =>
+        new(id, id.Value, "Amtlicher Name", "Republik", new CapitalDefinition("Hauptstadt", 1.5, 1.25), color, true, capital,
+            new AiProfile(0, GameTime.Start));
 
     private static ProvinceOwnership Owner(ProvinceId province, CountryId country) => new(province, country, GameTime.Start);
 }

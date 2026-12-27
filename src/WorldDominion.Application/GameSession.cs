@@ -60,6 +60,15 @@ public sealed class GameSession
     /// <summary>All divisions, sorted by number.</summary>
     public IEnumerable<DivisionInfo> Divisions => _simulation.Divisions;
 
+    /// <summary>All army groups, sorted by number.</summary>
+    public IEnumerable<ArmyGroupInfo> ArmyGroups => _simulation.ArmyGroups;
+
+    /// <summary>All battles that are being fought, sorted by province.</summary>
+    public IEnumerable<BattleInfo> Battles => _simulation.Battles;
+
+    /// <summary>All unit types, sorted by ID.</summary>
+    public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
+
     /// <summary>Begins a new game in the same scenario.</summary>
     /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
     public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable
@@ -109,17 +118,16 @@ public sealed class GameSession
 
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
-    public ProvinceInfo GetProvince(ProvinceId id) => new(_simulation.World.GetProvince(id), _simulation.World.GetOwner(id));
+    public ProvinceInfo GetProvince(ProvinceId id) => new(
+        _simulation.World.GetProvince(id), _simulation.World.GetOwner(id), _simulation.World.GetController(id));
 
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
-    public CountryInfo GetCountry(CountryId id)
-    {
-        var definition = _simulation.World.GetCountry(id);
-        var provinces = _simulation.World.GetProvincesOf(id).ToArray();
-        return new CountryInfo(definition, provinces.Length, provinces.Sum(province => (long)province.AreaSquareKilometres));
-    }
+    public CountryInfo GetCountry(CountryId id) => _simulation.GetCountry(id);
 
-    /// <summary>All borders as they run now.</summary>
-    public IReadOnlyList<BorderSegment> GetBorders() => BorderBuilder.Build(Geometries, _simulation.World.GetOwner);
+    /// <summary>Whether two countries are at war.</summary>
+    public bool IsAtWar(CountryId a, CountryId b) => _simulation.IsAtWar(a, b);
+
+    /// <summary>All borders as they run now. Occupied provinces count for the country that holds them.</summary>
+    public IReadOnlyList<BorderSegment> GetBorders() => BorderBuilder.Build(Geometries, _simulation.World.GetController);
 }

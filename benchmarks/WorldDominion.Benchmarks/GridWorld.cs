@@ -37,12 +37,12 @@ internal static class GridWorld
             "scenario.grid",
             "Grid",
             GameTime.Start,
-            [new(country, "Grid", "Grid", "None", new CapitalDefinition("Centre", 1, 1), 0, true)],
-            [.. geometries.Select(geometry => new ProvinceDefinition(geometry.Province, geometry.Province.Value, 1))],
+            [new(country, "Grid", "Grid", "None", new CapitalDefinition("Centre", 1, 1), 0, true, geometries[0].Province, new AiProfile(0, GameTime.Start))],
+            [.. geometries.Select(geometry => new ProvinceDefinition(geometry.Province, geometry.Province.Value, 1, 1))],
             [.. geometries.Select(geometry => new ProvinceOwnership(geometry.Province, country, GameTime.Start))],
             geometries,
             [],
-            [new(type, "Infantry", UnitSymbol.Infantry, 30)],
+            [new(type, "Infantry", UnitSymbol.Infantry, 30, 12, 20, 900, "Infantry", "Inf.")],
             [.. Enumerable.Range(1, divisions).Select(i => new DivisionDefinition(
                 new(i), $"{i}", $"{i}", type, country, geometries[i * 6 % geometries.Length].Province))]);
     }

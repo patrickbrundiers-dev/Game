@@ -1,0 +1,171 @@
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Simulation;
+
+/// <summary>
+/// Fights all battles, one hour per tick. A battle exists as long as a division wants to march into a province that enemies
+/// defend. It follows from the orders, so battles are not saved. There is no luck: the same situation always ends the same way.
+/// </summary>
+internal sealed class CombatSystem(GameState state) : ISimulationSystem
+{
+    /// <summary>Divisions of one side that can fight at once. The others wait as reserve.</summary>
+    private const int FrontWidth = 6;
+
+    /// <summary>More room on the front for every further direction of the attack.</summary>
+    private const int ExtraWidthPerDirection = 3;
+
+    /// <summary>Loss of organisation per hour that one point of fighting power causes.</summary>
+    private const int LossPerPower = 5;
+
+    /// <summary>An attack causes this many times more loss of organisation than of strength.</summary>
+    private const int OrganisationPerStrength = 6;
+
+    /// <summary>Below this organisation a division stops attacking.</summary>
+    private const int LeastOrganisationToAttack = DivisionCondition.Full / 5;
+
+    /// <summary>Below this strength a division breaks up.</summary>
+    private const int LeastStrength = DivisionCondition.Full / 20;
+
+    private const int LeastSupplyPercent = 25;
+
+    /// <summary>Advantage that makes an attack promising.</summary>
+    private const int SafeAdvantagePercent = 115;
+
+    private readonly SortedDictionary<int, List<Division>> _attackers = [];
+
+    /// <summary>Attackers by the province they attack, in the order of the provinces.</summary>
+    public IReadOnlyDictionary<int, List<Division>> Attackers => _attackers;
+
+    public void Tick(GameTime time)
+    {
+        FindBattles();
+        foreach (var (province, attackers) in _attackers)
+        {
+            // The first battles of this hour can have ended this one.
+            attackers.RemoveAll(division => division.IsRetreating || division.Path.Count == 0);
+            if (attackers.Count > 0)
+            {
+                Fight(province, attackers);
+            }
+        }
+    }
+
+    /// <summary>Finds all battles and marks everyone who takes part.</summary>
+    public void FindBattles()
+    {
+        _attackers.Clear();
+        foreach (var division in state.Divisions)
+        {
+            division.IsFighting = false;
+        }
+
+        if (state.Wars.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var division in state.Divisions)
+        {
+            if (!division.IsRetreating && division.Path.TryPeek(out var next) && state.IsDefended(next, division.Owner))
+            {
+                if (!_attackers.TryGetValue(next, out var attackers))
+                {
+                    attackers = [];
+                    _attackers.Add(next, attackers);
+                }
+
+                attackers.Add(division);
+                division.IsFighting = true;
+            }
+        }
+
+        foreach (var (province, attackers) in _attackers)
+        {
+            foreach (var defender in DefendersOf(province, attackers))
+            {
+                defender.IsFighting = true;
+            }
+        }
+    }
+
+    public List<Division> DefendersOf(int province, List<Division> attackers) =>
+        [.. state.DivisionsIn(province).Where(division =>
+            !division.IsRetreating && attackers.Exists(attacker => state.IsAtWar(attacker.Owner, division.Owner)))];
+
+    /// <summary>Fighting power that counts in a battle. Even troops without supplies fight, but poorly.</summary>
+    public long EffectivePower(Division division, int power) =>
+        (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 100;
+
+    /// <summary>
+    /// Whether an attack is promising. Each side loses organisation in proportion to the other side's power on the front,
+    /// so the one with the larger product of power and total organisation holds out longer. Reserves count for the latter.
+    /// </summary>
+    public bool CanWin(List<Division> attackers, int province)
+    {
+        var defenders = DefendersOf(province, attackers);
+        var width = WidthFor(attackers);
+        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Type.Attack)) / DivisionCondition.Full;
+        var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Type.Defense)) / DivisionCondition.Full;
+        return attack * attackers.Sum(division => (long)division.Organisation) * 100
+            >= defense * defenders.Sum(division => (long)division.Organisation) * SafeAdvantagePercent;
+    }
+
+    /// <summary>How many divisions of each side can fight at once.</summary>
+    private static int WidthFor(IEnumerable<Division> attackers) =>
+        FrontWidth + (ExtraWidthPerDirection * (attackers.Select(division => division.Location).Distinct().Count() - 1));
+
+    private void Fight(int province, List<Division> attackers)
+    {
+        var width = WidthFor(attackers);
+        var front = Front(attackers, width);
+        var defenders = Front(DefendersOf(province, attackers), width);
+        if (defenders.Count == 0)
+        {
+            return;
+        }
+
+        var attack = front.Sum(division => EffectivePower(division, division.Type.Attack));
+        var defense = defenders.Sum(division => EffectivePower(division, division.Type.Defense));
+        Hurt(defenders, attack);
+        Hurt(front, defense);
+        foreach (var division in defenders)
+        {
+            if (division.Strength < LeastStrength)
+            {
+                state.Destroy(division);
+            }
+            else if (division.Organisation == 0)
+            {
+                state.Retreat(division);
+            }
+        }
+
+        foreach (var division in front.Where(division => division.Organisation < LeastOrganisationToAttack || division.Strength < LeastStrength))
+        {
+            // It may have been beaten as a defender in an earlier battle of this hour.
+            if (division.Strength < LeastStrength)
+            {
+                state.Destroy(division);
+            }
+            else if (!division.IsRetreating)
+            {
+                GameState.Stop(division);
+                state.Report(new AttackFailed(state.Now, division.Id, state.World.Provinces[province].Id));
+            }
+        }
+    }
+
+    /// <summary>The freshest divisions fight, so that reserves relieve tired ones.</summary>
+    private static List<Division> Front(List<Division> divisions, int width) =>
+        [.. divisions.OrderByDescending(division => division.Organisation).ThenBy(division => division.Id).Take(width)];
+
+    private static void Hurt(List<Division> divisions, long power)
+    {
+        var loss = (int)(power * LossPerPower / DivisionCondition.Full / divisions.Count);
+        foreach (var division in divisions)
+        {
+            division.Organisation = Math.Max(0, division.Organisation - loss);
+            division.Strength = Math.Max(0, division.Strength - (loss / OrganisationPerStrength));
+        }
+    }
+}

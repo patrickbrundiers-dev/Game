@@ -3,22 +3,21 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Simulation;
 
 /// <summary>
-/// The complete simulated world: time, countries, provinces and divisions. It changes only through ticks and commands,
-/// so the same start with the same commands at the same hours always gives the same result. Not thread-safe.
+/// The complete simulated world: time, countries, provinces, divisions, wars and production. It changes only through ticks
+/// and commands, so the same start with the same commands at the same hours always gives the same result. Not thread-safe.
 /// </summary>
 public sealed class GameSimulation
 {
     private readonly string _scenarioId;
-    private readonly ProvinceGraph _graph;
-    private readonly SortedDictionary<DivisionId, Division> _divisions = [];
-    private readonly List<GameEvent> _events = [];
-    private readonly MovementSystem _movement;
+    private readonly GameState _state;
     private readonly SimulationEngine _engine;
-    private readonly DivisionId _nextDivision;
+    private readonly CombatSystem _combat;
+    private readonly EconomySystem _economy;
+    private readonly SurrenderSystem _surrender;
 
     /// <summary>Creates the world at the start of a scenario or continues a saved game.</summary>
     /// <param name="scenario">The scenario.</param>
-    /// <param name="player">The country of the player.</param>
+    /// <param name="player">The country of the player. The computer leads all others.</param>
     /// <exception cref="ArgumentException">The country does not exist.</exception>
     public GameSimulation(WorldData scenario, CountryId player)
         : this(scenario, CreateStart(scenario, player))
@@ -41,15 +40,29 @@ public sealed class GameSimulation
         World = new WorldState(scenario, snapshot.Owners);
         World.GetCountry(snapshot.Player);
         Player = snapshot.Player;
-        _graph = new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)]);
-        _nextDivision = snapshot.NextDivision;
-        _movement = new MovementSystem(World, _graph, _divisions, _events);
-        _engine = new SimulationEngine(snapshot.Time, [_movement]);
-        var types = scenario.UnitTypes.ToDictionary(type => type.Id);
-        foreach (var division in snapshot.Divisions)
-        {
-            Add(division, types);
-        }
+        _state = new GameState(
+            World,
+            new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)]),
+            scenario.UnitTypes.ToDictionary(type => type.Id));
+        SnapshotReader.Restore(_state, snapshot);
+
+        _combat = new CombatSystem(_state);
+        _economy = new EconomySystem(_state);
+        _surrender = new SurrenderSystem(_state);
+        _engine = new SimulationEngine(
+            snapshot.Time,
+            [
+                new ClockSystem(_state),
+                _combat,
+                new ConditionSystem(_state),
+                new MovementSystem(_state),
+                _surrender,
+                _economy,
+                new ArmyGroupSystem(_state, _combat),
+                new AiSystem(_state, _economy, Player, Execute),
+            ]);
+        _state.Now = snapshot.Time;
+        _combat.FindBattles();
     }
 
     /// <summary>Countries, provinces and their owners.</summary>
@@ -62,26 +75,74 @@ public sealed class GameSimulation
     public GameTime CurrentTime => _engine.CurrentTime;
 
     /// <summary>All divisions, sorted by number.</summary>
-    public IEnumerable<DivisionInfo> Divisions => _divisions.Values.Select(ToInfo);
+    public IEnumerable<DivisionInfo> Divisions => _state.Divisions.Select(ToInfo);
+
+    /// <summary>All army groups, sorted by number.</summary>
+    public IEnumerable<ArmyGroupInfo> ArmyGroups => _state.ArmyGroups.Values.Select(group => new ArmyGroupInfo(
+        group.Id,
+        group.Owner,
+        group.Number,
+        group.Order,
+        group.Target,
+        _state.Divisions.Count(division => division.ArmyGroup == group.Id)));
+
+    /// <summary>All battles of the last hour that go on, sorted by province.</summary>
+    public IEnumerable<BattleInfo> Battles
+    {
+        get
+        {
+            foreach (var (province, attackers) in _combat.Attackers)
+            {
+                var defenders = _combat.DefendersOf(province, attackers);
+                if (defenders.Count == 0 || attackers.Count == 0)
+                {
+                    continue;
+                }
+
+                var attack = attackers.Sum(division => Remaining(division, division.Type.Attack));
+                var defense = defenders.Sum(division => Remaining(division, division.Type.Defense));
+                yield return new BattleInfo(
+                    World.Provinces[province].Id,
+                    attackers[0].Owner,
+                    defenders[0].Owner,
+                    attackers.Count,
+                    defenders.Count,
+                    (int)(attack * 100 / Math.Max(1, attack + defense)));
+            }
+
+            long Remaining(Division division, int power) =>
+                _combat.EffectivePower(division, power) * division.Organisation / DivisionCondition.Full;
+        }
+    }
 
     /// <summary>Runs up to <paramref name="ticks"/> hours. See <see cref="SimulationEngine.Advance"/>.</summary>
     /// <returns>The number of hours that passed.</returns>
     public int Advance(int ticks, CancellationToken cancellationToken = default) => _engine.Advance(ticks, cancellationToken);
 
     /// <summary>Carries out a command or rejects it without changing anything.</summary>
-    public CommandResult Execute(GameCommand command) => command switch
-    {
-        MoveDivision move => Move(move),
-        StopDivision stop => Stop(stop),
-        _ => throw new ArgumentException($"Unknown command {command}.", nameof(command)),
-    };
+    public CommandResult Execute(GameCommand command) => CommandHandler.Execute(_state, command);
 
     /// <summary>Returns the events since the last call, oldest first.</summary>
-    public IReadOnlyList<GameEvent> TakeEvents()
+    public IReadOnlyList<GameEvent> TakeEvents() => _state.TakeEvents();
+
+    /// <summary>Whether two countries are at war.</summary>
+    public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
+
+    /// <summary>Current facts about a country.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public CountryInfo GetCountry(CountryId id)
     {
-        GameEvent[] events = [.. _events];
-        _events.Clear();
-        return events;
+        var provinces = World.GetProvincesOf(id).ToArray();
+        var army = _state.ArmyOf(id);
+        var (industry, output, upkeep) = _economy.GetBudget(id, army);
+        return new CountryInfo(
+            World.GetCountry(id),
+            provinces.Length,
+            provinces.Sum(province => (long)province.AreaSquareKilometres),
+            army.Count,
+            [.. _state.EnemiesOf(id)],
+            _surrender.GetPercent(id),
+            new EconomyInfo(industry, output, upkeep, [.. _state.Production.GetValueOrDefault(id)?.Queue ?? []]));
     }
 
     /// <summary>Copies everything that is needed to continue this game later.</summary>
@@ -89,8 +150,9 @@ public sealed class GameSimulation
         _scenarioId,
         CurrentTime,
         Player,
-        [.. World.Provinces.Select((province, index) => new ProvinceOwner(province.Id, World.GetOwner(index)))],
-        [.. _divisions.Values.Select(division => new DivisionSnapshot(
+        [.. World.Provinces.Select((province, index) =>
+            new ProvinceOwner(province.Id, World.GetOwner(index), World.GetController(index)))],
+        [.. _state.Divisions.Select(division => new DivisionSnapshot(
             division.Id,
             division.Name,
             division.ShortName,
@@ -98,8 +160,18 @@ public sealed class GameSimulation
             division.Owner,
             World.Provinces[division.Location].Id,
             [.. division.Path.Select(province => World.Provinces[province].Id)],
-            division.StageHoursLeft))],
-        _nextDivision);
+            division.StageHoursLeft,
+            division.Strength,
+            division.Organisation,
+            division.IsRetreating,
+            division.ArmyGroup))],
+        _state.NextDivision,
+        [.. _state.Wars.Select(war => new War(war.First, war.Second))],
+        [.. _state.ArmyGroups.Values.Select(group =>
+            new ArmyGroupSnapshot(group.Id, group.Owner, group.Number, group.Order, group.Target))],
+        _state.NextArmyGroup,
+        [.. _state.Production.Select(entry =>
+            new ProductionSnapshot(entry.Key, entry.Value.FormedDivisions, [.. entry.Value.Queue]))]);
 
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
     {
@@ -111,93 +183,12 @@ public sealed class GameSimulation
             WorldState.GetOwnersAtStart(scenario),
             [.. scenario.Divisions.Select(division => new DivisionSnapshot(
                 division.Id, division.Name, division.ShortName, division.Type, division.Owner, division.Location, [], 0))],
-            new DivisionId(scenario.Divisions.Select(division => division.Id.Value).DefaultIfEmpty().Max() + 1));
+            new DivisionId(scenario.Divisions.Select(division => division.Id.Value).DefaultIfEmpty().Max() + 1),
+            [],
+            [],
+            new ArmyGroupId(1),
+            []);
     }
-
-    private void Add(DivisionSnapshot saved, Dictionary<UnitTypeId, UnitTypeDefinition> types)
-    {
-        if (!types.TryGetValue(saved.Type, out var type))
-        {
-            throw new ArgumentException($"Division {saved.Id} has unknown type {saved.Type}.", nameof(saved));
-        }
-
-        World.GetCountry(saved.Owner);
-        var division = new Division(saved.Id, saved.Name, saved.ShortName, type, saved.Owner, World.IndexOf(saved.Location))
-        {
-            Path = new Queue<int>(saved.Path.Select(World.IndexOf)),
-            StageHoursLeft = saved.StageHoursLeft,
-        };
-
-        var valid = saved.Id.Value > 0 && saved.Id < _nextDivision;
-        var from = division.Location;
-        foreach (var to in division.Path)
-        {
-            valid &= _graph.GetNeighbours(from).Any(link => link.Province == to);
-            from = to;
-        }
-
-        valid &= division.Path.Count == 0
-            ? saved.StageHoursLeft == 0
-            : saved.StageHoursLeft > 0 && saved.StageHoursLeft <= StageHours(division);
-        if (!valid || !_divisions.TryAdd(saved.Id, division))
-        {
-            throw new ArgumentException($"Division {saved.Id} contradicts itself.", nameof(saved));
-        }
-    }
-
-    private CommandResult Move(MoveDivision command)
-    {
-        if (!TryGetOwn(command.Issuer, command.Division, out var division))
-        {
-            return CommandResult.NotYourDivision;
-        }
-
-        if (!World.TryGetIndex(command.Target, out var target))
-        {
-            return CommandResult.UnknownProvince;
-        }
-
-        if (!_movement.MayEnter(division.Owner, target))
-        {
-            return CommandResult.NoAccess;
-        }
-
-        var path = _graph.FindPath(division.Location, target, province => _movement.MayEnter(division.Owner, province));
-        if (path is null)
-        {
-            return CommandResult.NoPath;
-        }
-
-        // Whoever keeps marching to the same neighbour does not start again.
-        var keepsStage = division.Path.TryPeek(out var next) && path.Count > 0 && path[0] == next;
-        division.Path = new Queue<int>(path);
-        if (!keepsStage)
-        {
-            division.StageHoursLeft = StageHours(division);
-        }
-
-        return CommandResult.Accepted;
-    }
-
-    private CommandResult Stop(StopDivision command)
-    {
-        if (!TryGetOwn(command.Issuer, command.Division, out var division))
-        {
-            return CommandResult.NotYourDivision;
-        }
-
-        division.Path.Clear();
-        division.StageHoursLeft = 0;
-        return CommandResult.Accepted;
-    }
-
-    private bool TryGetOwn(
-        CountryId issuer, DivisionId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Division? division) =>
-        _divisions.TryGetValue(id, out division) && division.Owner == issuer;
-
-    private int StageHours(Division division) => division.Path.TryPeek(out var next)
-        ? division.HoursFor(_graph.GetDistance(division.Location, next))
-        : 0;
 
     private DivisionInfo ToInfo(Division division)
     {
@@ -205,7 +196,7 @@ public sealed class GameSimulation
         var path = division.Path.ToArray();
         for (var i = 1; i < path.Length; i++)
         {
-            hours += division.HoursFor(_graph.GetDistance(path[i - 1], path[i]));
+            hours += division.HoursFor(_state.Graph.GetDistance(path[i - 1], path[i]));
         }
 
         return new DivisionInfo(
@@ -216,8 +207,21 @@ public sealed class GameSimulation
             division.Owner,
             World.Provinces[division.Location].Id,
             [.. path.Select(province => World.Provinces[province].Id)],
-            StageHours(division),
+            _state.StageHours(division),
             division.StageHoursLeft,
-            hours);
+            hours,
+            division.Strength,
+            division.Organisation,
+            _state.GetSupply(division),
+            division.IsFighting,
+            division.IsRetreating,
+            division.ArmyGroup);
+    }
+
+    /// <summary>Runs first, so that all events of a tick carry the hour at which its results become visible.</summary>
+    private sealed class ClockSystem(GameState state) : ISimulationSystem
+    {
+        public void Tick(GameTime time) =>
+            state.Now = time < GameTime.End ? new GameTime(time.HoursSinceStart + 1) : time;
     }
 }
