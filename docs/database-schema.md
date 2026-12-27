@@ -15,7 +15,9 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | `schema_migrations` | `version`, `name`, `checksum`, `applied_at_utc` | Angewendete Migrationen, vom Programm selbst angelegt |
 | `metadata` | `key`, `value` | Kennung, Name, Beginn und Prüfsumme des importierten Szenarios |
 | `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour`, `economy`, `known_until` | Länder |
-| `province` | `id`, `name`, `area_km2`, `industry`, `population` | Provinzen |
+| `population_region` | `id`, `name` | Gebiete mit gleichem Wachstum |
+| `population_growth` | `region_id`, `year`, `rate` | Neue Einwohner je 100.000 und Jahr |
+| `province` | `id`, `name`, `area_km2`, `industry`, `population`, `region_id` | Provinzen |
 | `province_ownership` | `province_id`, `valid_from_hour`, `country_id` | Besitzer ab einer Spielstunde |
 | `province_geometry` | `province_id`, `polygons` | Form der Provinz als Binärblock |
 | `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name`, `soldiers`, `protection`, `technology_id`, `successor_id`, `range_km` | Arten von Divisionen |
@@ -53,6 +55,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | 9 | `0009_research` | Technologien mit Voraussetzungen, Wirkungen und Ursprungsländern, starke Zweige, Schutz und Nachfolger der Truppentypen. Das Szenario wird neu importiert. |
 | 10 | `0010_world_order` | Beginn der eigenen Ziele und Zahl der Großmächte. Das Szenario wird neu importiert. |
 | 11 | `0011_air_forces` | Reichweite der Flugzeuge. Das Szenario wird neu importiert. |
+| 12 | `0012_population_growth` | Wachstumsregionen. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -69,10 +72,11 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `treaty` | `first_country_id`, `second_country_id`, `kind`, `until_hour` | Geltende Verträge |
 | `offer` | `from_country_id`, `to_country_id`, `kind`, `expires_hour`, `until_hour` | Offene Angebote |
 | `army_group` | `id`, `country_id`, `number`, `order_name`, `target_country_id` | Armeegruppen mit Auftrag |
-| `economy` | `country_id`, `formed_divisions`, `mode`, `mode_since_hour`, `construction_percent`, `money`, `fallen`, `lacks_fuel`, `modernisation_percent`, `modernisation_work` | Ausrichtung, Kasse und Gefallene je Land |
+| `economy` | `country_id`, `formed_divisions`, `mode`, `mode_since_hour`, `construction_percent`, `money`, `fallen`, `lacks_fuel`, `modernisation_percent`, `modernisation_work`, `social`, `science`, `social_level`, `science_level`, `mourned` | Ausrichtung, Kasse, Ausgaben und Gefallene je Land |
 | `economy_good` | `country_id`, `good_id`, `stock`, `usage`, `may_import`, `may_export` | Lager, geglätteter Verbrauch und Handel |
 | `division_queue` | `country_id`, `position`, `unit_type_id`, `progress` | Divisionen in Aufstellung |
 | `construction_queue` | `country_id`, `position`, `province_id`, `progress` | Fabriken im Bau |
+| `province_population` | `province_id`, `count` | Einwohner in Tausendsteln einer Person |
 | `province_factories` | `province_id`, `count` | Fabriken in Provinzen, deren Zahl sich geändert hat |
 | `research` | `country_id`, `is_automatic` | Länder mit Forschung |
 | `research_known` | `country_id`, `technology_id` | Bekannte Technologien |
@@ -93,3 +97,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 7 | `0007_research` | Forschung und Modernisierung. Ältere Spiele bekommen beim Laden das zu ihrem Datum übliche Wissen. |
 | 8 | `0008_relations` | Erinnerungen der Länder und Unruhe. In älteren Spielen beginnen beide leer. |
 | 9 | `0009_air_forces` | Aufgaben der Geschwader und Schäden an Fabriken. Ältere Spiele bekommen beim Laden Flugzeuge und das übliche Wissen darüber. |
+| 10 | `0010_population` | Einwohner je Provinz, Ausgaben für Soziales und Wissenschaft. Ältere Spiele bekommen beim Laden die bis dahin üblichen Einwohner. |

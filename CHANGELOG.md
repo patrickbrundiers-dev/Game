@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Einwohner jeder Provinz wachsen oder schrumpfen bis 2200, ab 1950 nach Zahlen der Vereinten Nationen für 51 Länder und 21 Weltregionen
+- Ausgaben für Soziales und Wissenschaft, die Wachstum und Forschung fördern
+- Mehr Platz für Fabriken in wachsenden Provinzen
 - Luftwaffe: 88 Geschwader zu Beginn, Jäger, Schlachtflugzeuge und Bomber mit fünf Aufgaben, Reichweite und Flugplätzen
 - Luftkämpfe, Angriffe auf Truppen und Schiffe, Bomben auf Fabriken, die danach repariert werden
 - 34 Technologien für Flugzeuge, 17 Flugzeuge einzelner Länder, 21 Flugzeugtypen vom Doppeldecker bis zum Orbitalbomber

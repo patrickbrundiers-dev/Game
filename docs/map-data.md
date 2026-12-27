@@ -31,6 +31,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `order` | Ab wann Länder statt dieser Pläne eigene Ziele verfolgen (`from`) und wie viele Großmächte es gibt (`greatPowers`). Darf `null` sein |
 | `industry` | Fabriken je Provinz |
 | `populations` | Einwohner in Tausend für einzelne Provinzen, vor allem Kolonien. Auf die übrigen verteilen sich die Einwohner des Landes nach Fläche und Fabriken. |
+| `populationRegions` | Gebiete mit gleichem Wachstum: heutige Staaten (`areas`, Ländercodes) und neue Einwohner je 100.000 und Jahr für einzelne Jahre (`growth`) |
 | `goods` | Güter mit Preis (nur Rohstoffe), Arbeit und Vorprodukten |
 | `deposits` | Förderung je Tag, nach Rohstoff und Provinz |
 | `factory` | Arbeit und Material für eine neue Fabrik |
@@ -99,6 +100,9 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
   Sowjetunion (1.300 bis 1.500) folgen einer [Antwort im britischen Unterhaus vom 20.02.1934](https://api.parliament.uk/historic-hansard/written-answers/1934/feb/20/air-forces-comparative-strengths),
   alle übrigen sind Schätzungen. Verteilung auf Typen und Flugplätze ist erfunden. Deutschland hat 1933 keine Luftwaffe.
 - Tagesleistung, Kampfwerte, Kosten, Fabriken und KI-Werte sind Spielwerte und keine historischen Angaben.
+- Das Wachstum von 1950 bis 2100 stammt aus den World Population Prospects 2024 der Vereinten Nationen, mittlere Variante, als
+  Durchschnitt je Jahrzehnt ([Herkunft](DATA_AND_LICENSES.md)). Das Wachstum bis 1950 ist geschätzt und nur an den Summen der Erdteile
+  geprüft. Von 2095 bis 2150 läuft es als eigene Annahme gegen null.
 - Die Fabriken sind gegenüber 1936 geschätzt verringert, die Einwohner mit geschätztem Wachstum zurückgerechnet.
 - Einwohnerzahlen, Fördermengen und die Zahl der Geschwader sind gerundete Schätzungen aus Allgemeinwissen, die Mengen zusätzlich für
   das Gleichgewicht angepasst.
