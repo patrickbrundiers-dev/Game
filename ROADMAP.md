@@ -153,6 +153,6 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Flugzeuge kämpfen gegeneinander und schaden Truppen, Schiffen und Fabriken, Fabriken werden danach repariert
 - [x] Der Forschungsbaum enthält Flugzeuge bis ins 22. Jahrhundert und Flugzeuge einzelner Länder mit Quellen
 - [x] Der Computer baut Flugzeuge, verlegt sie an die Front und setzt sie ein
-- [x] Verlauf bis Herbst 1940 ohne Eingriff nah an der Geschichte, geprüft in drei Durchläufen
+- [x] Verlauf bis Juni 1940 ohne Eingriff nah an der Geschichte, geprüft in drei Durchläufen
 - [x] Ältere Spielstände laufen weiter
 - [ ] Exportierte Windows-Version startet in der CI

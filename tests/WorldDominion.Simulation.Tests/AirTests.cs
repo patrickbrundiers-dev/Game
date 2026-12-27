@@ -124,9 +124,22 @@ public class AirTests
 
         game.Execute(new SetAirMission(Red, new(1), AirMission.Rest));
         game.Execute(new SetAirMission(Red, new(2), AirMission.Rest));
-        Run(game, 81 * Day);
+        Run(game, 161 * Day);
         Assert.Equal(0, game.GetProvince(Province(1)).DamagePercent);
         Assert.Empty(game.CreateSnapshot().Damage);
+    }
+
+    [Fact]
+    public void Bombers_attack_the_largest_industry_together_until_enough_of_it_stands_still()
+    {
+        var game = AtWar(new GameSimulation(
+            Create("RBB", [], province => province == 2 ? 1 : 2).WithWings((Bomber, 0), (Bomber, 0)), Red));
+
+        Run(game, AfterAttack);
+        Assert.Equal((Province(1), 2), (Assert.Single(game.AirRaids).Target.Province, game.AirRaids[0].Wings));
+        Run(game, 20 * Day);
+        Assert.True(game.GetProvince(Province(1)).DamagePercent >= 70);
+        Assert.True(game.GetProvince(Province(2)).DamagePercent > 0);
     }
 
     [Fact]

@@ -12,7 +12,8 @@ Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), 
   Geschwader täglich um 12 Uhr selbst: das lohnendste in Reichweite, wobei jedes weitere Geschwader den Wert des Ziels senkt.
 - **Luftkampf ohne Zufall:** Jäger fliegen dorthin, wo die meisten Angreifer sind. Je größer der Anteil der gegnerischen Kraft, desto weniger
   kommt durch, höchstens 80 % werden aufgehalten. Danach verlieren beide Seiten Stärke.
-- **Bomben** legen bis zu 80 % der Fabriken einer Provinz still. Je Tag wird 1 % repariert. Fabriken werden nicht zerstört.
+- **Bomben** legen bis zu 80 % der Fabriken einer Provinz still. Bomber einer Seite greifen gemeinsam das größte Industriegebiet in
+  Reichweite an, bis drei Viertel stillstehen. Je Tag wird 0,5 % repariert. Fabriken werden nicht zerstört.
 - **KI:** Sie baut ein Geschwader auf drei Divisionen, stellt es in Reichweite der Front auf und schützt mit jedem dritten Jagdgeschwader die
   Hauptstadt. Sie handelt nur über Befehle.
 - **Ältere Spielstände** bekommen beim Laden die Geschwader des Szenarios in ihrer neuesten Bauart und das bis dahin übliche Wissen.

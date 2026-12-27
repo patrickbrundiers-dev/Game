@@ -37,7 +37,9 @@ internal sealed class AirSystem(GameState state, CombatSystem combat) : ISimulat
 
     /// <summary>In thousandths. A part of the machines always goes on.</summary>
     private const int MostDamage = 800;
-    private const int RepairPerDay = 10;
+    /// <summary>From this damage on, bombers look for another target.</summary>
+    private const int EnoughDamage = 750;
+    private const int RepairPerDay = 5;
 
     /// <summary>The loss of an airfield costs a wing this much strength.</summary>
     private const int EvacuationLoss = DivisionCondition.Full / 5;
@@ -98,8 +100,8 @@ internal sealed class AirSystem(GameState state, CombatSystem combat) : ISimulat
         AirMission.NavalStrike => Enumerable.Range(state.Graph.Provinces, state.Graph.SeaZones)
             .Select(place => (place, EnemiesAt(country, place).Sum(division => division.Power))),
         AirMission.Bombing => Enumerable.Range(0, state.Graph.Provinces)
-            .Where(province => state.IsAtWar(country, state.World.GetController(province)))
-            .Select(province => (province, (long)state.World.GetIndustry(province) * Math.Max(0, MostDamage - state.World.GetDamage(province)))),
+            .Where(province => state.World.GetDamage(province) < EnoughDamage && state.IsAtWar(country, state.World.GetController(province)))
+            .Select(province => (province, (long)state.World.GetIndustry(province))),
         _ => [],
     };
 
@@ -153,13 +155,14 @@ internal sealed class AirSystem(GameState state, CombatSystem combat) : ISimulat
             group.Sum(attack => state.IsAtWar(fighter.Owner, attack.Wing.Owner) ? 2L * attack.Wing.Attack
                 : IsSameSide(fighter.Owner, attack.Wing.Owner) ? attack.Wing.Attack : 0L)))]);
 
-    /// <summary>The most valuable target within range. Every wing that is on its way already makes it less valuable.</summary>
+    /// <summary>The most valuable target within range. Every wing that is on its way already
+    /// makes it less valuable, but bombers stay together, because the machines are repaired every day.</summary>
     private int? Choose(Division wing, (int Place, long Value)[] targets)
     {
         (int? best, var most) = (null, 0L);
         foreach (var (place, value) in targets)
         {
-            var worth = value / (1 + _sent.GetValueOrDefault((wing.Owner, place)));
+            var worth = wing.Mission == AirMission.Bombing ? value : value / (1 + _sent.GetValueOrDefault((wing.Owner, place)));
             if (worth > most && CanReach(wing.Type, wing.Location, place))
             {
                 (best, most) = (place, worth);
