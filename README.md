@@ -1,7 +1,7 @@
 # World Dominion
 
-Eigenständiges Grand-Strategy-Spiel für Windows, Zeitraum 1936–2026.
-Aktueller Stand: **M7, neue Optik**. Land wählen, Rohstoffe und Fabriken nutzen, Divisionen und Geschwader aufstellen und führen, Truppen übersetzen, Verträge schließen, Krieg erklären, Länder erobern, speichern und laden. Die übrigen Länder führt der Computer.
+Eigenständiges Grand-Strategy-Spiel für Windows, Beginn am 1. Februar 1933, ohne festes Ende.
+Aktueller Stand: **M8, Start 1933**. Land wählen, Rohstoffe und Fabriken nutzen, Divisionen und Geschwader aufstellen und führen, Truppen übersetzen, Verträge schließen, Krieg erklären, Länder erobern, speichern und laden. Die übrigen Länder führt der Computer.
 
 ## Voraussetzungen
 

@@ -12,14 +12,15 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Freigegeben, [Bericht](docs/reports/M4.md) |
 | M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Freigegeben, [Bericht](docs/reports/M5.md) |
 | M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Freigegeben, [Bericht](docs/reports/M6.md) |
-| M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Wartet auf Freigabe, [Bericht](docs/reports/M7.md) |
-| M8 | Start am 1. Februar 1933 statt 1936 | Geplant, beginnt nach der Freigabe von M7 |
+| M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Freigegeben, [Bericht](docs/reports/M7.md) |
+| M8 | Start am 1. Februar 1933 statt 1936, kein festes Enddatum | Wartet auf Freigabe, [Bericht](docs/reports/M8.md) |
+| M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Geplant, beginnt nach der Freigabe von M8 |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
 - Realistische Karte Europas (M1)
 - Deutschland, Frankreich, Polen, Großbritannien und Sowjetunion
-- Historischer Start 1936
+- Historischer Start 1936, seit M8 Februar 1933
 - Echtzeit mit Pause (M2)
 - Divisionen bewegen (M2)
 - Einfacher Krieg mit Kämpfen, Eroberung und Kapitulation (M3)
@@ -101,7 +102,7 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 
 ## Danach
 
-Erste Veröffentlichung ist der Zeitraum 1936 bis 1945, die Zeit bis 2026 folgt später. Nach dem Prototyp werden die Systeme
+Erste Veröffentlichung ist der Zeitraum 1933 bis 1945, die Zeit danach folgt später. Ein festes Ende gibt es nicht. Nach dem Prototyp werden die Systeme
 in dieser Reihenfolge ausgebaut: Wirtschaft, Militär und Logistik, KI, Politik, Forschung und Ereignissen. Die Bündnisse aus M4 wurden vorgezogen.
 Darauf folgt eine kleine, vollständige Kampagne, die externe Tester spielen. Erst wenn sie überzeugt, kommen weitere Inhalte
 dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
@@ -114,3 +115,12 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Herkunft und Lizenz aller Bilder und Schriften sind eingetragen, vorgeschriebene Nennungen stehen im Spiel
 - [x] Exportierte Windows-Version startet in der CI
 - [ ] Bildrate auf einem echten Windows-PC mit Grafikkarte geprüft
+
+## Abnahmekriterien M8
+
+- [x] Das Spiel beginnt am 1. Februar 1933 mit Regierungen, Truppen, Fabriken und Verträgen dieser Zeit
+- [x] Das Saargebiet steht unter Verwaltung des Völkerbunds und kommt am 1. März 1935 zu Deutschland, ohne Sonderregel im Programm
+- [x] Bis Herbst 1939 verläuft die Welt ohne Eingriff des Spielers nah an der Geschichte, geprüft in drei Durchläufen
+- [x] Das Spiel hat kein festes Enddatum mehr
+- [x] Spielstände mit Start 1936 werden mit einer verständlichen Meldung abgelehnt
+- [x] Exportierte Windows-Version startet in der CI

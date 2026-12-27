@@ -8,7 +8,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | --- | --- |
 | Godot- und .NET-Version | [ADR 0001](adr/0001-platform.md) |
 | Projektion, Laufzeitgeometrie | [ADR 0009](adr/0009-map-geometry-and-rendering.md) |
-| Datenquelle für die Karte und die Grenzen von 1936 | [ADR 0008](adr/0008-map-data.md) |
+| Datenquelle für die Karte und die Grenzen von 1933 | [ADR 0008](adr/0008-map-data.md), [ADR 0020](adr/0020-start-1933.md) |
 | Windows-Export | [ADR 0006](adr/0006-testing-and-ci.md). Ein Installer folgt vor der ersten Veröffentlichung. |
 | Grundtakt der Simulation, Determinismus | [ADR 0003](adr/0003-deterministic-simulation.md) |
 | Bewegung, Befehle, Spielstände | [ADR 0011](adr/0011-commands-events-movement.md), [ADR 0012](adr/0012-save-games.md) |
@@ -16,7 +16,9 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Bündnisse, Verträge, Frieden, Nähe zur Geschichte | [ADR 0016](adr/0016-diplomacy.md) |
 | Güter, Rohstoffe, Bevölkerung, Handel, Bau von Fabriken | [ADR 0017](adr/0017-economy.md) |
 | Seetransport, Meerengen, Flotten, Seeblockade | [ADR 0018](adr/0018-naval.md) |
-| Startdatum | 1. Februar 1933, kurz nach der Machtübernahme. Umsetzung in M8 |
+| Startdatum | 1. Februar 1933, kurz nach der Machtübernahme, [ADR 0020](adr/0020-start-1933.md) |
+| Enddatum | Offen gelassen, [ADR 0020](adr/0020-start-1933.md) |
+| Forschung | Forschungsbaum für jedes Land bis ins Jahr 2200 mit Zukunftswaffen, geplant als M9 |
 | Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
@@ -32,7 +34,8 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
-- Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen.
+- Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.
+- Regierungsformen, die sich im Lauf des Spiels ändern
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
 

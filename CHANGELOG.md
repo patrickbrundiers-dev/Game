@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Start am 1. Februar 1933: Regierungen, Truppen, Fabriken, Einwohner und Verträge dieser Zeit
+- Saargebiet, das 1935 zu Deutschland kommt, geplante Besitzwechsel im Szenario
+- Krieg Italiens gegen Äthiopien ab 1935
 - Geländekarte mit Relief, Wäldern, Wüsten, Flüssen und Meerestiefe, Länderfarben kräftig an den Grenzen
 - Truppenmarken mit Metallrahmen, grauen Symbolen, 72 Flaggen und Balken, Zusammenfassen dicht stehender Marken
 - Hauptstädte, Ländernamen passend zur Größe des Gebiets
@@ -24,7 +27,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - Bündnisse, Garantien und Nichtangriffspakte, Kriegseintritt von Verbündeten und Garanten
 - Friedensschluss mit Rückgabe oder Übernahme besetzter Gebiete
 - Durchmarsch und Versorgung im Gebiet von Verbündeten
-- 38 Verträge und 21 Kriegsziele ab 1936 im Szenario
+- Verträge und Kriegsziele mit Datum im Szenario
 - Verhandlungen in der Infotafel, Angebote anderer Länder
 - Krieg erklären, Kämpfe, Rückzug, Besatzung, Eroberung und Kapitulation
 - Fabriken, Produktion neuer Divisionen, Auffrischung und Versorgung
@@ -53,7 +56,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
-- Szenariodateien haben Format 6, die Datenbank Schemaversion 7 und Spielstände Schemaversion 5. Ältere Spielstände bekommen die Flotten des Szenarios.
+- Das Spiel hat kein festes Enddatum mehr.
+- Länder rüsten erst auf, wenn ihre Eroberungspläne weniger als vier Jahre entfernt sind.
+- Spielstände mit Start 1936 lassen sich nicht fortsetzen, das Spiel sagt das beim Laden.
+- Szenariodateien haben Format 7, die Datenbank Schemaversion 8 und Spielstände Schemaversion 6. Ältere Spielstände bekommen die Flotten des Szenarios.
 - Die Flottenstärke je Land entfällt, an ihre Stelle treten Geschwader.
 - Die KI greift zuerst den schwächsten Gegner an und hält die anderen Fronten.
 - Szenariodateien haben Format 5, die Datenbank Schemaversion 6 und Spielstände Schemaversion 4. Ältere Spielstände laufen mit leeren Lagern weiter.

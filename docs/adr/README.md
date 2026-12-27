@@ -24,3 +24,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0017](0017-economy.md) | Wirtschaft mit Gütern, Handel und Fabrikbau |
 | [0018](0018-naval.md) | Seegebiete, Flotten und Seetransport |
 | [0019](0019-terrain-and-art.md) | Geländekarte und Bilder der Oberfläche |
+| [0020](0020-start-1933.md) | Start im Februar 1933, offenes Ende, geplante Besitzwechsel |
