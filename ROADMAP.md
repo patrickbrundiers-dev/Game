@@ -11,7 +11,9 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Freigegeben, [Bericht](docs/reports/M3.md) |
 | M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Freigegeben, [Bericht](docs/reports/M4.md) |
 | M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Freigegeben, [Bericht](docs/reports/M5.md) |
-| M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Wartet auf Freigabe, [Bericht](docs/reports/M6.md) |
+| M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Freigegeben, [Bericht](docs/reports/M6.md) |
+| M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Wartet auf Freigabe, [Bericht](docs/reports/M7.md) |
+| M8 | Start am 1. Februar 1933 statt 1936 | Geplant, beginnt nach der Freigabe von M7 |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -103,3 +105,12 @@ Erste Veröffentlichung ist der Zeitraum 1936 bis 1945, die Zeit bis 2026 folgt 
 in dieser Reihenfolge ausgebaut: Wirtschaft, Militär und Logistik, KI, Politik, Forschung und Ereignissen. Die Bündnisse aus M4 wurden vorgezogen.
 Darauf folgt eine kleine, vollständige Kampagne, die externe Tester spielen. Erst wenn sie überzeugt, kommen weitere Inhalte
 dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
+
+## Abnahmekriterien M7
+
+- [x] Gelände, Truppenmarken und Oberfläche entsprechen den freigegebenen Entwürfen
+- [x] Alle bisherigen Funktionen sind weiter erreichbar
+- [x] Lesbar in Fenstern von 1280 × 720 bis 1920 × 1080
+- [x] Herkunft und Lizenz aller Bilder und Schriften sind eingetragen, vorgeschriebene Nennungen stehen im Spiel
+- [x] Exportierte Windows-Version startet in der CI
+- [ ] Bildrate auf einem echten Windows-PC mit Grafikkarte geprüft

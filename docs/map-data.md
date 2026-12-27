@@ -42,6 +42,21 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `names` | Deutsche Namen, die von der Quelle abweichen |
 | `exclude` | Nicht enthaltene Gebiete, etwa die Antarktis und einzelne Kleinstinseln |
 
+## Geländebilder neu malen
+
+Nötig nur, wenn sich Küsten, Seen oder die Projektion ändern. Gebraucht werden Python mit `numpy`, `scipy` und `Pillow`, Node.js mit
+Playwright und ein leerer Datenordner mit etwa 1 GB Platz.
+
+1. `python build/art/fetch_elevation.py <Daten>` lädt rund 3.100 Höhenkacheln.
+2. [Natural Earth 2 mit Bodenbedeckung, 1:10m, hohe Auflösung (`NE2_HR_LC`)](https://www.naturalearthdata.com/downloads/10m-raster-data/) als `NE2.tif`
+   und die Flüsse 1:10m aus Natural Earth 5.1.2 als `rivers.geojson` in denselben Ordner legen.
+3. `python build/art/bake_terrain.py src/WorldDominion.Client/scenarios/world-1936.json <Daten> src/WorldDominion.Client/Art/terrain` malt
+   beide Bilder in etwa anderthalb Minuten.
+
+Truppenmarken, Flaggen und Oberfläche: `node build/art/bake_symbols.js <Ordner des npm-Pakets three> <Symbole>`, danach
+`node build/art/bake_ui.js <Szenario> <Symbole> src/WorldDominion.Client/Art`. Flaggen stehen als Formen in `build/art/flags.js`. Länder ohne
+Eintrag zeigen ihre Kartenfarbe.
+
 ## Was der Bau prüft
 
 Unbekannte Länder, Gebiete ohne Regel, Einträge ohne Wirkung und falsche Prüfsummen brechen ab. Lücken unter 0,01 Quadratgrad

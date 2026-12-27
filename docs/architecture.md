@@ -82,7 +82,7 @@ neben dem Projekt verlangt.
 
 1. `Main` (Client) baut Logging, Datenbank und `GameBootstrapper` zusammen.
 2. `GameBootstrapper` aktualisiert die Datenbank, übernimmt ein geändertes Szenario, lädt es und erzeugt die `GameSession`.
-3. `MapView` und `MapLabels` zeichnen die Karte aus der `GameSession`.
+3. `MapView` und `MapLabels` zeichnen die Karte aus der `GameSession`. `MapTerrain` legt das Gelände darauf ([ADR 0019](adr/0019-terrain-and-art.md)).
 4. Ein Klick wird in eine Position umgerechnet, `GameSession` nennt die Provinz, `InfoPanel` zeigt die Daten.
    Fehler beim Start werden geloggt und dem Spieler angezeigt.
 

@@ -27,6 +27,7 @@ und wird über den Smoke-Test geprüft.
 | Diplomatie | M4 | Kriegseintritt, Bindung an beide Seiten, Kündigung, Frieden, Durchmarsch, Befreiung, Verträge und Ziele des Szenarios, September 1939 auf der echten Karte |
 | Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
 | See | M6 | Transport, Platz, Umkehr, Landung, Seegefecht, Blockade, Handel, Meerengen, Nachschub, Schiffbau, KI, Seegebiete der echten Karte |
+| Darstellung | M7 | Abstand zu Grenzen, Löcher, gleichzeitige Berechnung, Zusammenfassen von Truppenmarken; Bilder und Shader nur über Smoke-Test und Bildschirmfotos |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln
