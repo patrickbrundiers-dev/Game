@@ -1,0 +1,3223 @@
+{
+  "formatVersion": 1,
+  "id": "scenario.world-1936",
+  "name": "Welt 1936",
+  "startDate": "1936-01-01",
+  "source": {
+    "name": "Natural Earth 1:10m Admin 1 – States, Provinces, v5.1.2",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
+    "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
+    "license": "Public Domain"
+  },
+  "lakes": {
+    "name": "Natural Earth 1:10m Lakes, v5.1.2",
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_lakes.geojson",
+    "sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9",
+    "license": "Public Domain"
+  },
+  "countries": [
+    {
+      "id": "country.germany",
+      "name": "Deutschland",
+      "officialName": "Deutsches Reich",
+      "government": "Nationalsozialistische Diktatur",
+      "capital": {
+        "name": "Berlin",
+        "longitude": 13.4,
+        "latitude": 52.52
+      },
+      "color": "#5c6670",
+      "playable": true
+    },
+    {
+      "id": "country.united-kingdom",
+      "name": "Großbritannien",
+      "officialName": "Vereinigtes Königreich Großbritannien und Nordirland",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "London",
+        "longitude": -0.13,
+        "latitude": 51.51
+      },
+      "color": "#b5566b",
+      "playable": true
+    },
+    {
+      "id": "country.france",
+      "name": "Frankreich",
+      "officialName": "Französische Republik",
+      "government": "Parlamentarische Republik",
+      "capital": {
+        "name": "Paris",
+        "longitude": 2.35,
+        "latitude": 48.86
+      },
+      "color": "#4a78b8",
+      "playable": true
+    },
+    {
+      "id": "country.soviet-union",
+      "name": "Sowjetunion",
+      "officialName": "Union der Sozialistischen Sowjetrepubliken",
+      "government": "Kommunistische Diktatur",
+      "capital": {
+        "name": "Moskau",
+        "longitude": 37.62,
+        "latitude": 55.75
+      },
+      "color": "#a03a32",
+      "playable": true
+    },
+    {
+      "id": "country.poland",
+      "name": "Polen",
+      "officialName": "Republik Polen",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Warschau",
+        "longitude": 21.01,
+        "latitude": 52.23
+      },
+      "color": "#c98a9a",
+      "playable": true
+    },
+    {
+      "id": "country.italy",
+      "name": "Italien",
+      "officialName": "Königreich Italien",
+      "government": "Faschistische Diktatur unter einem König",
+      "capital": {
+        "name": "Rom",
+        "longitude": 12.5,
+        "latitude": 41.9
+      },
+      "color": "#5f9150",
+      "playable": false
+    },
+    {
+      "id": "country.spain",
+      "name": "Spanien",
+      "officialName": "Spanische Republik",
+      "government": "Parlamentarische Republik",
+      "capital": {
+        "name": "Madrid",
+        "longitude": -3.7,
+        "latitude": 40.42
+      },
+      "color": "#d3b04a",
+      "playable": false
+    },
+    {
+      "id": "country.portugal",
+      "name": "Portugal",
+      "officialName": "Portugiesische Republik",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Lissabon",
+        "longitude": -9.14,
+        "latitude": 38.72
+      },
+      "color": "#3f8a6b",
+      "playable": false
+    },
+    {
+      "id": "country.belgium",
+      "name": "Belgien",
+      "officialName": "Königreich Belgien",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Brüssel",
+        "longitude": 4.35,
+        "latitude": 50.85
+      },
+      "color": "#c9a227",
+      "playable": false
+    },
+    {
+      "id": "country.netherlands",
+      "name": "Niederlande",
+      "officialName": "Königreich der Niederlande",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Amsterdam",
+        "longitude": 4.9,
+        "latitude": 52.37
+      },
+      "color": "#dd8b3c",
+      "playable": false
+    },
+    {
+      "id": "country.luxembourg",
+      "name": "Luxemburg",
+      "officialName": "Großherzogtum Luxemburg",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Luxemburg",
+        "longitude": 6.13,
+        "latitude": 49.61
+      },
+      "color": "#7fb7c9",
+      "playable": false
+    },
+    {
+      "id": "country.switzerland",
+      "name": "Schweiz",
+      "officialName": "Schweizerische Eidgenossenschaft",
+      "government": "Bundesstaatliche Republik",
+      "capital": {
+        "name": "Bern",
+        "longitude": 7.45,
+        "latitude": 46.95
+      },
+      "color": "#b98f7a",
+      "playable": false
+    },
+    {
+      "id": "country.austria",
+      "name": "Österreich",
+      "officialName": "Bundesstaat Österreich",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Wien",
+        "longitude": 16.37,
+        "latitude": 48.21
+      },
+      "color": "#c7c0ae",
+      "playable": false
+    },
+    {
+      "id": "country.czechoslovakia",
+      "name": "Tschechoslowakei",
+      "officialName": "Tschechoslowakische Republik",
+      "government": "Parlamentarische Republik",
+      "capital": {
+        "name": "Prag",
+        "longitude": 14.42,
+        "latitude": 50.09
+      },
+      "color": "#4e93a6",
+      "playable": false
+    },
+    {
+      "id": "country.hungary",
+      "name": "Ungarn",
+      "officialName": "Königreich Ungarn",
+      "government": "Regentschaft",
+      "capital": {
+        "name": "Budapest",
+        "longitude": 19.04,
+        "latitude": 47.5
+      },
+      "color": "#8c6f52",
+      "playable": false
+    },
+    {
+      "id": "country.romania",
+      "name": "Rumänien",
+      "officialName": "Königreich Rumänien",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Bukarest",
+        "longitude": 26.1,
+        "latitude": 44.43
+      },
+      "color": "#c4b65a",
+      "playable": false
+    },
+    {
+      "id": "country.yugoslavia",
+      "name": "Jugoslawien",
+      "officialName": "Königreich Jugoslawien",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Belgrad",
+        "longitude": 20.46,
+        "latitude": 44.82
+      },
+      "color": "#4d6fa0",
+      "playable": false
+    },
+    {
+      "id": "country.bulgaria",
+      "name": "Bulgarien",
+      "officialName": "Zarentum Bulgarien",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Sofia",
+        "longitude": 23.32,
+        "latitude": 42.7
+      },
+      "color": "#7a9a5d",
+      "playable": false
+    },
+    {
+      "id": "country.greece",
+      "name": "Griechenland",
+      "officialName": "Königreich Griechenland",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Athen",
+        "longitude": 23.73,
+        "latitude": 37.98
+      },
+      "color": "#6fb0d6",
+      "playable": false
+    },
+    {
+      "id": "country.albania",
+      "name": "Albanien",
+      "officialName": "Königreich Albanien",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Tirana",
+        "longitude": 19.82,
+        "latitude": 41.33
+      },
+      "color": "#9a5048",
+      "playable": false
+    },
+    {
+      "id": "country.turkey",
+      "name": "Türkei",
+      "officialName": "Republik Türkei",
+      "government": "Einparteienrepublik",
+      "capital": {
+        "name": "Ankara",
+        "longitude": 32.86,
+        "latitude": 39.93
+      },
+      "color": "#b9a678",
+      "playable": false
+    },
+    {
+      "id": "country.denmark",
+      "name": "Dänemark",
+      "officialName": "Königreich Dänemark",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Kopenhagen",
+        "longitude": 12.57,
+        "latitude": 55.68
+      },
+      "color": "#c77d6a",
+      "playable": false
+    },
+    {
+      "id": "country.norway",
+      "name": "Norwegen",
+      "officialName": "Königreich Norwegen",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Oslo",
+        "longitude": 10.75,
+        "latitude": 59.91
+      },
+      "color": "#7b6a9c",
+      "playable": false
+    },
+    {
+      "id": "country.sweden",
+      "name": "Schweden",
+      "officialName": "Königreich Schweden",
+      "government": "Parlamentarische Monarchie",
+      "capital": {
+        "name": "Stockholm",
+        "longitude": 18.07,
+        "latitude": 59.33
+      },
+      "color": "#5b9bc0",
+      "playable": false
+    },
+    {
+      "id": "country.finland",
+      "name": "Finnland",
+      "officialName": "Republik Finnland",
+      "government": "Parlamentarische Republik",
+      "capital": {
+        "name": "Helsinki",
+        "longitude": 24.94,
+        "latitude": 60.17
+      },
+      "color": "#b9c9d6",
+      "playable": false
+    },
+    {
+      "id": "country.estonia",
+      "name": "Estland",
+      "officialName": "Republik Estland",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Tallinn",
+        "longitude": 24.75,
+        "latitude": 59.44
+      },
+      "color": "#5fa8a0",
+      "playable": false
+    },
+    {
+      "id": "country.latvia",
+      "name": "Lettland",
+      "officialName": "Republik Lettland",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Riga",
+        "longitude": 24.11,
+        "latitude": 56.95
+      },
+      "color": "#8d5a72",
+      "playable": false
+    },
+    {
+      "id": "country.lithuania",
+      "name": "Litauen",
+      "officialName": "Republik Litauen",
+      "government": "Autoritäres Regime",
+      "capital": {
+        "name": "Kaunas",
+        "longitude": 23.9,
+        "latitude": 54.9
+      },
+      "color": "#b7b04e",
+      "playable": false
+    },
+    {
+      "id": "country.ireland",
+      "name": "Irland",
+      "officialName": "Irischer Freistaat",
+      "government": "Dominion im britischen Commonwealth",
+      "capital": {
+        "name": "Dublin",
+        "longitude": -6.26,
+        "latitude": 53.35
+      },
+      "color": "#5fa85c",
+      "playable": false
+    },
+    {
+      "id": "country.iceland",
+      "name": "Island",
+      "officialName": "Königreich Island",
+      "government": "Monarchie in Personalunion mit Dänemark",
+      "capital": {
+        "name": "Reykjavík",
+        "longitude": -21.94,
+        "latitude": 64.15
+      },
+      "color": "#7f9fb8",
+      "playable": false
+    },
+    {
+      "id": "country.danzig",
+      "name": "Danzig",
+      "officialName": "Freie Stadt Danzig",
+      "government": "Freie Stadt unter Schutz des Völkerbunds",
+      "capital": {
+        "name": "Danzig",
+        "longitude": 18.65,
+        "latitude": 54.35
+      },
+      "color": "#d6a35c",
+      "playable": false
+    },
+    {
+      "id": "country.andorra",
+      "name": "Andorra",
+      "officialName": "Fürstentum Andorra",
+      "government": "Kofürstentum",
+      "capital": {
+        "name": "Andorra la Vella",
+        "longitude": 1.52,
+        "latitude": 42.51
+      },
+      "color": "#8a7fb5",
+      "playable": false
+    },
+    {
+      "id": "country.liechtenstein",
+      "name": "Liechtenstein",
+      "officialName": "Fürstentum Liechtenstein",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Vaduz",
+        "longitude": 9.52,
+        "latitude": 47.14
+      },
+      "color": "#7d6fb0",
+      "playable": false
+    },
+    {
+      "id": "country.san-marino",
+      "name": "San Marino",
+      "officialName": "Republik San Marino",
+      "government": "Republik",
+      "capital": {
+        "name": "San Marino",
+        "longitude": 12.45,
+        "latitude": 43.94
+      },
+      "color": "#8fc3d8",
+      "playable": false
+    },
+    {
+      "id": "country.united-states",
+      "name": "Vereinigte Staaten",
+      "officialName": "Vereinigte Staaten von Amerika",
+      "government": "Präsidentielle Republik",
+      "capital": {
+        "name": "Washington, D.C.",
+        "longitude": -77.04,
+        "latitude": 38.91
+      },
+      "color": "#4f7f9f",
+      "playable": false
+    },
+    {
+      "id": "country.canada",
+      "name": "Kanada",
+      "officialName": "Dominion Kanada",
+      "government": "Dominion im britischen Commonwealth",
+      "capital": {
+        "name": "Ottawa",
+        "longitude": -75.7,
+        "latitude": 45.42
+      },
+      "color": "#b06d55",
+      "playable": false
+    },
+    {
+      "id": "country.mexico",
+      "name": "Mexiko",
+      "officialName": "Vereinigte Mexikanische Staaten",
+      "government": "Präsidentielle Republik",
+      "capital": {
+        "name": "Mexiko-Stadt",
+        "longitude": -99.13,
+        "latitude": 19.43
+      },
+      "color": "#6d9a55",
+      "playable": false
+    },
+    {
+      "id": "country.guatemala",
+      "name": "Guatemala",
+      "officialName": "Republik Guatemala",
+      "government": "Republik",
+      "capital": {
+        "name": "Guatemala-Stadt",
+        "longitude": -90.51,
+        "latitude": 14.63
+      },
+      "color": "#79a9b5",
+      "playable": false
+    },
+    {
+      "id": "country.honduras",
+      "name": "Honduras",
+      "officialName": "Republik Honduras",
+      "government": "Republik",
+      "capital": {
+        "name": "Tegucigalpa",
+        "longitude": -87.21,
+        "latitude": 14.07
+      },
+      "color": "#5d8fae",
+      "playable": false
+    },
+    {
+      "id": "country.el-salvador",
+      "name": "El Salvador",
+      "officialName": "Republik El Salvador",
+      "government": "Republik",
+      "capital": {
+        "name": "San Salvador",
+        "longitude": -89.19,
+        "latitude": 13.69
+      },
+      "color": "#a0739a",
+      "playable": false
+    },
+    {
+      "id": "country.nicaragua",
+      "name": "Nicaragua",
+      "officialName": "Republik Nicaragua",
+      "government": "Republik",
+      "capital": {
+        "name": "Managua",
+        "longitude": -86.25,
+        "latitude": 12.14
+      },
+      "color": "#6f8fc2",
+      "playable": false
+    },
+    {
+      "id": "country.costa-rica",
+      "name": "Costa Rica",
+      "officialName": "Republik Costa Rica",
+      "government": "Republik",
+      "capital": {
+        "name": "San José",
+        "longitude": -84.09,
+        "latitude": 9.93
+      },
+      "color": "#b0a35a",
+      "playable": false
+    },
+    {
+      "id": "country.panama",
+      "name": "Panama",
+      "officialName": "Republik Panama",
+      "government": "Republik",
+      "capital": {
+        "name": "Panama-Stadt",
+        "longitude": -79.52,
+        "latitude": 8.98
+      },
+      "color": "#a86a5e",
+      "playable": false
+    },
+    {
+      "id": "country.cuba",
+      "name": "Kuba",
+      "officialName": "Republik Kuba",
+      "government": "Republik",
+      "capital": {
+        "name": "Havanna",
+        "longitude": -82.38,
+        "latitude": 23.13
+      },
+      "color": "#8d7ab0",
+      "playable": false
+    },
+    {
+      "id": "country.haiti",
+      "name": "Haiti",
+      "officialName": "Republik Haiti",
+      "government": "Republik",
+      "capital": {
+        "name": "Port-au-Prince",
+        "longitude": -72.34,
+        "latitude": 18.54
+      },
+      "color": "#b5667a",
+      "playable": false
+    },
+    {
+      "id": "country.dominican-republic",
+      "name": "Dominikanische Republik",
+      "officialName": "Dominikanische Republik",
+      "government": "Republik",
+      "capital": {
+        "name": "Ciudad Trujillo",
+        "longitude": -69.93,
+        "latitude": 18.48
+      },
+      "color": "#5b84a8",
+      "playable": false
+    },
+    {
+      "id": "country.colombia",
+      "name": "Kolumbien",
+      "officialName": "Republik Kolumbien",
+      "government": "Republik",
+      "capital": {
+        "name": "Bogotá",
+        "longitude": -74.07,
+        "latitude": 4.71
+      },
+      "color": "#cfae52",
+      "playable": false
+    },
+    {
+      "id": "country.venezuela",
+      "name": "Venezuela",
+      "officialName": "Vereinigte Staaten von Venezuela",
+      "government": "Republik",
+      "capital": {
+        "name": "Caracas",
+        "longitude": -66.9,
+        "latitude": 10.49
+      },
+      "color": "#a4574f",
+      "playable": false
+    },
+    {
+      "id": "country.ecuador",
+      "name": "Ecuador",
+      "officialName": "Republik Ecuador",
+      "government": "Republik",
+      "capital": {
+        "name": "Quito",
+        "longitude": -78.47,
+        "latitude": -0.18
+      },
+      "color": "#d0955a",
+      "playable": false
+    },
+    {
+      "id": "country.peru",
+      "name": "Peru",
+      "officialName": "Republik Peru",
+      "government": "Republik",
+      "capital": {
+        "name": "Lima",
+        "longitude": -77.04,
+        "latitude": -12.05
+      },
+      "color": "#b8737e",
+      "playable": false
+    },
+    {
+      "id": "country.bolivia",
+      "name": "Bolivien",
+      "officialName": "Republik Bolivien",
+      "government": "Republik",
+      "capital": {
+        "name": "La Paz",
+        "longitude": -68.15,
+        "latitude": -16.5
+      },
+      "color": "#7f9b4f",
+      "playable": false
+    },
+    {
+      "id": "country.brazil",
+      "name": "Brasilien",
+      "officialName": "Vereinigte Staaten von Brasilien",
+      "government": "Republik",
+      "capital": {
+        "name": "Rio de Janeiro",
+        "longitude": -43.17,
+        "latitude": -22.91
+      },
+      "color": "#4f9a6d",
+      "playable": false
+    },
+    {
+      "id": "country.paraguay",
+      "name": "Paraguay",
+      "officialName": "Republik Paraguay",
+      "government": "Republik",
+      "capital": {
+        "name": "Asunción",
+        "longitude": -57.58,
+        "latitude": -25.26
+      },
+      "color": "#5a7fb0",
+      "playable": false
+    },
+    {
+      "id": "country.uruguay",
+      "name": "Uruguay",
+      "officialName": "Republik Östlich des Uruguay",
+      "government": "Republik",
+      "capital": {
+        "name": "Montevideo",
+        "longitude": -56.16,
+        "latitude": -34.9
+      },
+      "color": "#9fbfd0",
+      "playable": false
+    },
+    {
+      "id": "country.argentina",
+      "name": "Argentinien",
+      "officialName": "Argentinische Republik",
+      "government": "Republik",
+      "capital": {
+        "name": "Buenos Aires",
+        "longitude": -58.38,
+        "latitude": -34.6
+      },
+      "color": "#79a8cf",
+      "playable": false
+    },
+    {
+      "id": "country.chile",
+      "name": "Chile",
+      "officialName": "Republik Chile",
+      "government": "Republik",
+      "capital": {
+        "name": "Santiago",
+        "longitude": -70.67,
+        "latitude": -33.45
+      },
+      "color": "#96607a",
+      "playable": false
+    },
+    {
+      "id": "country.ethiopia",
+      "name": "Äthiopien",
+      "officialName": "Kaiserreich Abessinien",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Addis Abeba",
+        "longitude": 38.75,
+        "latitude": 9.03
+      },
+      "color": "#8a8f45",
+      "playable": false
+    },
+    {
+      "id": "country.liberia",
+      "name": "Liberia",
+      "officialName": "Republik Liberia",
+      "government": "Republik",
+      "capital": {
+        "name": "Monrovia",
+        "longitude": -10.8,
+        "latitude": 6.3
+      },
+      "color": "#5f7f9a",
+      "playable": false
+    },
+    {
+      "id": "country.egypt",
+      "name": "Ägypten",
+      "officialName": "Königreich Ägypten",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Kairo",
+        "longitude": 31.24,
+        "latitude": 30.04
+      },
+      "color": "#cdb878",
+      "playable": false
+    },
+    {
+      "id": "country.south-africa",
+      "name": "Südafrika",
+      "officialName": "Südafrikanische Union",
+      "government": "Dominion im britischen Commonwealth",
+      "capital": {
+        "name": "Pretoria",
+        "longitude": 28.19,
+        "latitude": -25.75
+      },
+      "color": "#b98a4a",
+      "playable": false
+    },
+    {
+      "id": "country.saudi-arabia",
+      "name": "Saudi-Arabien",
+      "officialName": "Königreich Saudi-Arabien",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Riad",
+        "longitude": 46.72,
+        "latitude": 24.71
+      },
+      "color": "#8fa65a",
+      "playable": false
+    },
+    {
+      "id": "country.yemen",
+      "name": "Jemen",
+      "officialName": "Königreich Jemen",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Sanaa",
+        "longitude": 44.21,
+        "latitude": 15.35
+      },
+      "color": "#9c6b4d",
+      "playable": false
+    },
+    {
+      "id": "country.oman",
+      "name": "Maskat und Oman",
+      "officialName": "Sultanat Maskat und Oman",
+      "government": "Monarchie unter britischem Einfluss",
+      "capital": {
+        "name": "Maskat",
+        "longitude": 58.41,
+        "latitude": 23.59
+      },
+      "color": "#b07a68",
+      "playable": false
+    },
+    {
+      "id": "country.iraq",
+      "name": "Irak",
+      "officialName": "Königreich Irak",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Bagdad",
+        "longitude": 44.37,
+        "latitude": 33.31
+      },
+      "color": "#a39a6a",
+      "playable": false
+    },
+    {
+      "id": "country.iran",
+      "name": "Iran",
+      "officialName": "Kaiserreich Iran",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Teheran",
+        "longitude": 51.39,
+        "latitude": 35.69
+      },
+      "color": "#6b9c8a",
+      "playable": false
+    },
+    {
+      "id": "country.afghanistan",
+      "name": "Afghanistan",
+      "officialName": "Königreich Afghanistan",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Kabul",
+        "longitude": 69.17,
+        "latitude": 34.53
+      },
+      "color": "#80a0a0",
+      "playable": false
+    },
+    {
+      "id": "country.nepal",
+      "name": "Nepal",
+      "officialName": "Königreich Nepal",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Kathmandu",
+        "longitude": 85.32,
+        "latitude": 27.72
+      },
+      "color": "#8f9f4a",
+      "playable": false
+    },
+    {
+      "id": "country.bhutan",
+      "name": "Bhutan",
+      "officialName": "Königreich Bhutan",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Punakha",
+        "longitude": 89.86,
+        "latitude": 27.59
+      },
+      "color": "#cf9a4f",
+      "playable": false
+    },
+    {
+      "id": "country.siam",
+      "name": "Siam",
+      "officialName": "Königreich Siam",
+      "government": "Konstitutionelle Monarchie",
+      "capital": {
+        "name": "Bangkok",
+        "longitude": 100.5,
+        "latitude": 13.76
+      },
+      "color": "#7d8fc0",
+      "playable": false
+    },
+    {
+      "id": "country.china",
+      "name": "China",
+      "officialName": "Republik China",
+      "government": "Einparteienrepublik",
+      "capital": {
+        "name": "Nanking",
+        "longitude": 118.8,
+        "latitude": 32.06
+      },
+      "color": "#c9b36b",
+      "playable": false
+    },
+    {
+      "id": "country.manchukuo",
+      "name": "Mandschukuo",
+      "officialName": "Kaiserreich Mandschukuo",
+      "government": "Von Japan abhängige Monarchie",
+      "capital": {
+        "name": "Hsinking",
+        "longitude": 125.32,
+        "latitude": 43.88
+      },
+      "color": "#c48a58",
+      "playable": false
+    },
+    {
+      "id": "country.tibet",
+      "name": "Tibet",
+      "officialName": "Tibet",
+      "government": "Theokratie, faktisch unabhängig",
+      "capital": {
+        "name": "Lhasa",
+        "longitude": 91.12,
+        "latitude": 29.65
+      },
+      "color": "#9a7f5f",
+      "playable": false
+    },
+    {
+      "id": "country.mongolia",
+      "name": "Mongolei",
+      "officialName": "Mongolische Volksrepublik",
+      "government": "Von der Sowjetunion abhängige Volksrepublik",
+      "capital": {
+        "name": "Ulan-Bator",
+        "longitude": 106.91,
+        "latitude": 47.92
+      },
+      "color": "#9a6b45",
+      "playable": false
+    },
+    {
+      "id": "country.tannu-tuva",
+      "name": "Tannu-Tuwa",
+      "officialName": "Tuwinische Volksrepublik",
+      "government": "Von der Sowjetunion abhängige Volksrepublik",
+      "capital": {
+        "name": "Kysyl",
+        "longitude": 94.45,
+        "latitude": 51.72
+      },
+      "color": "#7f5a48",
+      "playable": false
+    },
+    {
+      "id": "country.japan",
+      "name": "Japan",
+      "officialName": "Kaiserreich Japan",
+      "government": "Monarchie",
+      "capital": {
+        "name": "Tokio",
+        "longitude": 139.69,
+        "latitude": 35.69
+      },
+      "color": "#c96a5a",
+      "playable": false
+    },
+    {
+      "id": "country.australia",
+      "name": "Australien",
+      "officialName": "Commonwealth of Australia",
+      "government": "Dominion im britischen Commonwealth",
+      "capital": {
+        "name": "Canberra",
+        "longitude": 149.13,
+        "latitude": -35.28
+      },
+      "color": "#6a9a80",
+      "playable": false
+    },
+    {
+      "id": "country.new-zealand",
+      "name": "Neuseeland",
+      "officialName": "Dominion Neuseeland",
+      "government": "Dominion im britischen Commonwealth",
+      "capital": {
+        "name": "Wellington",
+        "longitude": 174.78,
+        "latitude": -41.29
+      },
+      "color": "#5f7fa8",
+      "playable": false
+    }
+  ],
+  "rules": [
+    {
+      "country": "country.netherlands",
+      "source": "ABW",
+      "split": "none",
+      "name": "Aruba"
+    },
+    {
+      "country": "country.afghanistan",
+      "source": "AFG",
+      "split": "none",
+      "name": "Afghanistan"
+    },
+    {
+      "country": "country.portugal",
+      "source": "AGO",
+      "split": "none",
+      "name": "Angola"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "AIA",
+      "split": "none",
+      "name": "Anguilla"
+    },
+    {
+      "country": "country.albania",
+      "source": "ALB",
+      "split": "unit"
+    },
+    {
+      "country": "country.finland",
+      "source": "ALD",
+      "split": "none",
+      "name": "Åland"
+    },
+    {
+      "country": "country.andorra",
+      "source": "AND",
+      "split": "none",
+      "name": "Andorra"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ARE",
+      "split": "none",
+      "name": "Vertragsstaaten am Persischen Golf"
+    },
+    {
+      "country": "country.argentina",
+      "source": "ARG",
+      "split": "none",
+      "name": "Argentinien"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "ARM",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-states",
+      "source": "ASM",
+      "split": "none",
+      "name": "Amerikanisch-Samoa"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ATG",
+      "split": "none",
+      "name": "Antigua"
+    },
+    {
+      "country": "country.australia",
+      "source": "AUS",
+      "split": "none",
+      "name": "Australien"
+    },
+    {
+      "country": "country.austria",
+      "source": "AUT",
+      "split": "unit"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "AZE",
+      "split": "none",
+      "name": "Aserbaidschan"
+    },
+    {
+      "country": "country.belgium",
+      "source": "BDI",
+      "split": "none",
+      "name": "Urundi"
+    },
+    {
+      "country": "country.belgium",
+      "source": "BEL",
+      "split": "unit"
+    },
+    {
+      "country": "country.france",
+      "source": "BEN",
+      "split": "none",
+      "name": "Dahomey"
+    },
+    {
+      "country": "country.france",
+      "source": "BFA",
+      "split": "none",
+      "name": "Obervolta"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BGD",
+      "split": "none",
+      "name": "Ostbengalen"
+    },
+    {
+      "country": "country.bulgaria",
+      "source": "BGR",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BHR",
+      "split": "none",
+      "name": "Bahrain"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BHS",
+      "split": "none",
+      "name": "Bahamas"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "BIH",
+      "split": "region"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "BLR",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BLZ",
+      "split": "none",
+      "name": "Britisch-Honduras"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BMU",
+      "split": "none",
+      "name": "Bermuda"
+    },
+    {
+      "country": "country.bolivia",
+      "source": "BOL",
+      "split": "none",
+      "name": "Bolivien"
+    },
+    {
+      "country": "country.brazil",
+      "source": "BRA",
+      "split": "none",
+      "name": "Brasilien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BRB",
+      "split": "none",
+      "name": "Barbados"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BRN",
+      "split": "none",
+      "name": "Brunei"
+    },
+    {
+      "country": "country.bhutan",
+      "source": "BTN",
+      "split": "none",
+      "name": "Bhutan"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "BWA",
+      "split": "none",
+      "name": "Betschuanaland"
+    },
+    {
+      "country": "country.france",
+      "source": "CAF",
+      "split": "none",
+      "name": "Ubangi-Schari"
+    },
+    {
+      "country": "country.canada",
+      "source": "CAN",
+      "split": "none",
+      "name": "Kanada"
+    },
+    {
+      "country": "country.switzerland",
+      "source": "CHE",
+      "split": "unit"
+    },
+    {
+      "country": "country.chile",
+      "source": "CHL",
+      "split": "none",
+      "name": "Chile"
+    },
+    {
+      "country": "country.china",
+      "source": "CHN",
+      "split": "none",
+      "name": "China"
+    },
+    {
+      "country": "country.france",
+      "source": "CIV",
+      "split": "none",
+      "name": "Elfenbeinküste"
+    },
+    {
+      "country": "country.france",
+      "source": "CMR",
+      "split": "none",
+      "name": "Kamerun"
+    },
+    {
+      "country": "country.belgium",
+      "source": "COD",
+      "split": "none",
+      "name": "Belgisch-Kongo"
+    },
+    {
+      "country": "country.france",
+      "source": "COG",
+      "split": "none",
+      "name": "Mittelkongo"
+    },
+    {
+      "country": "country.new-zealand",
+      "source": "COK",
+      "split": "none",
+      "name": "Cookinseln"
+    },
+    {
+      "country": "country.colombia",
+      "source": "COL",
+      "split": "none",
+      "name": "Kolumbien"
+    },
+    {
+      "country": "country.france",
+      "source": "COM",
+      "split": "none",
+      "name": "Komoren"
+    },
+    {
+      "country": "country.portugal",
+      "source": "CPV",
+      "split": "none",
+      "name": "Kap Verde"
+    },
+    {
+      "country": "country.costa-rica",
+      "source": "CRI",
+      "split": "none",
+      "name": "Costa Rica"
+    },
+    {
+      "country": "country.cuba",
+      "source": "CUB",
+      "split": "none",
+      "name": "Kuba"
+    },
+    {
+      "country": "country.netherlands",
+      "source": "CUW",
+      "split": "none",
+      "name": "Curaçao"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "CYM",
+      "split": "none",
+      "name": "Kaimaninseln"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "CYN",
+      "split": "none",
+      "name": "Zypern"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "CYP",
+      "split": "none",
+      "name": "Zypern"
+    },
+    {
+      "country": "country.czechoslovakia",
+      "source": "CZE",
+      "split": "unit"
+    },
+    {
+      "country": "country.germany",
+      "source": "DEU",
+      "split": "unit"
+    },
+    {
+      "country": "country.france",
+      "source": "DJI",
+      "split": "none",
+      "name": "Französisch-Somaliland"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "DMA",
+      "split": "none",
+      "name": "Dominica"
+    },
+    {
+      "country": "country.denmark",
+      "source": "DNK",
+      "split": "unit"
+    },
+    {
+      "country": "country.dominican-republic",
+      "source": "DOM",
+      "split": "none",
+      "name": "Dominikanische Republik"
+    },
+    {
+      "country": "country.france",
+      "source": "DZA",
+      "split": "none",
+      "name": "Algerien"
+    },
+    {
+      "country": "country.ecuador",
+      "source": "ECU",
+      "split": "none",
+      "name": "Ecuador"
+    },
+    {
+      "country": "country.egypt",
+      "source": "EGY",
+      "split": "none",
+      "name": "Ägypten"
+    },
+    {
+      "country": "country.italy",
+      "source": "ERI",
+      "split": "none",
+      "name": "Eritrea"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ESB",
+      "split": "none",
+      "name": "Zypern"
+    },
+    {
+      "country": "country.spain",
+      "source": "ESP",
+      "split": "region"
+    },
+    {
+      "country": "country.estonia",
+      "source": "EST",
+      "split": "unit"
+    },
+    {
+      "country": "country.ethiopia",
+      "source": "ETH",
+      "split": "none",
+      "name": "Äthiopien"
+    },
+    {
+      "country": "country.finland",
+      "source": "FIN",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "FJI",
+      "split": "none",
+      "name": "Fidschi"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "FLK",
+      "split": "none",
+      "name": "Falklandinseln"
+    },
+    {
+      "country": "country.france",
+      "source": "FRA",
+      "split": "region"
+    },
+    {
+      "country": "country.denmark",
+      "source": "FRO",
+      "split": "none",
+      "name": "Färöer"
+    },
+    {
+      "country": "country.japan",
+      "source": "FSM",
+      "split": "none",
+      "name": "Karolinen"
+    },
+    {
+      "country": "country.france",
+      "source": "GAB",
+      "split": "none",
+      "name": "Gabun"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GBR",
+      "split": "region"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "GEO",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GGY",
+      "split": "none",
+      "name": "Guernsey"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GHA",
+      "split": "none",
+      "name": "Goldküste"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GIB",
+      "split": "none",
+      "name": "Gibraltar"
+    },
+    {
+      "country": "country.france",
+      "source": "GIN",
+      "split": "none",
+      "name": "Französisch-Guinea"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GMB",
+      "split": "none",
+      "name": "Gambia"
+    },
+    {
+      "country": "country.portugal",
+      "source": "GNB",
+      "split": "none",
+      "name": "Portugiesisch-Guinea"
+    },
+    {
+      "country": "country.spain",
+      "source": "GNQ",
+      "split": "none",
+      "name": "Spanisch-Guinea"
+    },
+    {
+      "country": "country.greece",
+      "source": "GRC",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GRD",
+      "split": "none",
+      "name": "Grenada"
+    },
+    {
+      "country": "country.denmark",
+      "source": "GRL",
+      "split": "none",
+      "name": "Grönland"
+    },
+    {
+      "country": "country.guatemala",
+      "source": "GTM",
+      "split": "none",
+      "name": "Guatemala"
+    },
+    {
+      "country": "country.united-states",
+      "source": "GUM",
+      "split": "none",
+      "name": "Guam"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "GUY",
+      "split": "none",
+      "name": "Britisch-Guayana"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "HKG",
+      "split": "none",
+      "name": "Hongkong"
+    },
+    {
+      "country": "country.honduras",
+      "source": "HND",
+      "split": "none",
+      "name": "Honduras"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "HRV",
+      "split": "unit"
+    },
+    {
+      "country": "country.haiti",
+      "source": "HTI",
+      "split": "none",
+      "name": "Haiti"
+    },
+    {
+      "country": "country.hungary",
+      "source": "HUN",
+      "split": "region"
+    },
+    {
+      "country": "country.netherlands",
+      "source": "IDN",
+      "split": "none",
+      "name": "Niederländisch-Indien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "IMN",
+      "split": "none",
+      "name": "Insel Man"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "IND",
+      "split": "none",
+      "name": "Britisch-Indien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "IOT",
+      "split": "none",
+      "name": "Tschagos-Archipel"
+    },
+    {
+      "country": "country.ireland",
+      "source": "IRL",
+      "split": "region"
+    },
+    {
+      "country": "country.iran",
+      "source": "IRN",
+      "split": "none",
+      "name": "Iran"
+    },
+    {
+      "country": "country.iraq",
+      "source": "IRQ",
+      "split": "none",
+      "name": "Irak"
+    },
+    {
+      "country": "country.iceland",
+      "source": "ISL",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ISR",
+      "split": "none",
+      "name": "Palästina"
+    },
+    {
+      "country": "country.italy",
+      "source": "ITA",
+      "split": "region"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "JAM",
+      "split": "none",
+      "name": "Jamaika"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "JEY",
+      "split": "none",
+      "name": "Jersey"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "JOR",
+      "split": "none",
+      "name": "Transjordanien"
+    },
+    {
+      "country": "country.japan",
+      "source": "JPN",
+      "split": "none",
+      "name": "Japanische Hauptinseln"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "KAB",
+      "split": "none",
+      "name": "Baikonur"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "KAS",
+      "split": "none",
+      "name": "Siachen"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "KAZ",
+      "split": "none",
+      "name": "Kasachstan"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "KEN",
+      "split": "none",
+      "name": "Kenia"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "KGZ",
+      "split": "none",
+      "name": "Kirgisien"
+    },
+    {
+      "country": "country.france",
+      "source": "KHM",
+      "split": "none",
+      "name": "Kambodscha"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "KIR",
+      "split": "none",
+      "name": "Gilbertinseln"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "KNA",
+      "split": "none",
+      "name": "St. Kitts und Nevis"
+    },
+    {
+      "country": "country.japan",
+      "source": "KOR",
+      "split": "none",
+      "name": "Südliches Korea"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "KOS",
+      "split": "none",
+      "name": "Kosovo"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "KWT",
+      "split": "none",
+      "name": "Kuwait"
+    },
+    {
+      "country": "country.france",
+      "source": "LAO",
+      "split": "none",
+      "name": "Laos"
+    },
+    {
+      "country": "country.france",
+      "source": "LBN",
+      "split": "none",
+      "name": "Libanon"
+    },
+    {
+      "country": "country.liberia",
+      "source": "LBR",
+      "split": "none",
+      "name": "Liberia"
+    },
+    {
+      "country": "country.italy",
+      "source": "LBY",
+      "split": "none",
+      "name": "Libyen"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "LCA",
+      "split": "none",
+      "name": "St. Lucia"
+    },
+    {
+      "country": "country.liechtenstein",
+      "source": "LIE",
+      "split": "none",
+      "name": "Liechtenstein"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "LKA",
+      "split": "none",
+      "name": "Ceylon"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "LSO",
+      "split": "none",
+      "name": "Basutoland"
+    },
+    {
+      "country": "country.lithuania",
+      "source": "LTU",
+      "split": "unit"
+    },
+    {
+      "country": "country.luxembourg",
+      "source": "LUX",
+      "split": "none",
+      "name": "Luxemburg"
+    },
+    {
+      "country": "country.latvia",
+      "source": "LVA",
+      "split": "region"
+    },
+    {
+      "country": "country.portugal",
+      "source": "MAC",
+      "split": "none",
+      "name": "Macau"
+    },
+    {
+      "country": "country.france",
+      "source": "MAR",
+      "split": "none",
+      "name": "Französisch-Marokko"
+    },
+    {
+      "country": "country.romania",
+      "source": "MDA",
+      "split": "none",
+      "name": "Bessarabien"
+    },
+    {
+      "country": "country.france",
+      "source": "MDG",
+      "split": "none",
+      "name": "Madagaskar"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MDV",
+      "split": "none",
+      "name": "Malediven"
+    },
+    {
+      "country": "country.mexico",
+      "source": "MEX",
+      "split": "none",
+      "name": "Mexiko"
+    },
+    {
+      "country": "country.japan",
+      "source": "MHL",
+      "split": "none",
+      "name": "Marshallinseln"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "MKD",
+      "split": "none",
+      "name": "Mazedonien"
+    },
+    {
+      "country": "country.france",
+      "source": "MLI",
+      "split": "none",
+      "name": "Französisch-Sudan"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MLT",
+      "split": "none",
+      "name": "Malta"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MMR",
+      "split": "none",
+      "name": "Birma"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "MNE",
+      "split": "none",
+      "name": "Montenegro"
+    },
+    {
+      "country": "country.mongolia",
+      "source": "MNG",
+      "split": "none",
+      "name": "Mongolei"
+    },
+    {
+      "country": "country.japan",
+      "source": "MNP",
+      "split": "none",
+      "name": "Marianen"
+    },
+    {
+      "country": "country.portugal",
+      "source": "MOZ",
+      "split": "none",
+      "name": "Mosambik"
+    },
+    {
+      "country": "country.france",
+      "source": "MRT",
+      "split": "none",
+      "name": "Mauretanien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MSR",
+      "split": "none",
+      "name": "Montserrat"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MUS",
+      "split": "none",
+      "name": "Mauritius"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MWI",
+      "split": "none",
+      "name": "Njassaland"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "MYS",
+      "split": "none",
+      "name": "Britisch-Malaya und Nordborneo"
+    },
+    {
+      "country": "country.south-africa",
+      "source": "NAM",
+      "split": "none",
+      "name": "Südwestafrika"
+    },
+    {
+      "country": "country.france",
+      "source": "NCL",
+      "split": "none",
+      "name": "Neukaledonien"
+    },
+    {
+      "country": "country.france",
+      "source": "NER",
+      "split": "none",
+      "name": "Niger"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "NGA",
+      "split": "none",
+      "name": "Nigeria"
+    },
+    {
+      "country": "country.nicaragua",
+      "source": "NIC",
+      "split": "none",
+      "name": "Nicaragua"
+    },
+    {
+      "country": "country.new-zealand",
+      "source": "NIU",
+      "split": "none",
+      "name": "Niue"
+    },
+    {
+      "country": "country.netherlands",
+      "source": "NLD",
+      "split": "unit"
+    },
+    {
+      "country": "country.norway",
+      "source": "NOR",
+      "split": "unit"
+    },
+    {
+      "country": "country.nepal",
+      "source": "NPL",
+      "split": "none",
+      "name": "Nepal"
+    },
+    {
+      "country": "country.australia",
+      "source": "NRU",
+      "split": "none",
+      "name": "Nauru"
+    },
+    {
+      "country": "country.new-zealand",
+      "source": "NZL",
+      "split": "none",
+      "name": "Neuseeland"
+    },
+    {
+      "country": "country.oman",
+      "source": "OMN",
+      "split": "none",
+      "name": "Maskat und Oman"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "PAK",
+      "split": "none",
+      "name": "Westliches Britisch-Indien"
+    },
+    {
+      "country": "country.panama",
+      "source": "PAN",
+      "split": "none",
+      "name": "Panama"
+    },
+    {
+      "country": "country.peru",
+      "source": "PER",
+      "split": "none",
+      "name": "Peru"
+    },
+    {
+      "country": "country.united-states",
+      "source": "PHL",
+      "split": "none",
+      "name": "Philippinen"
+    },
+    {
+      "country": "country.japan",
+      "source": "PLW",
+      "split": "none",
+      "name": "Palau"
+    },
+    {
+      "country": "country.australia",
+      "source": "PNG",
+      "split": "none",
+      "name": "Papua und Neuguinea"
+    },
+    {
+      "country": "country.poland",
+      "source": "POL",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-states",
+      "source": "PRI",
+      "split": "none",
+      "name": "Puerto Rico"
+    },
+    {
+      "country": "country.japan",
+      "source": "PRK",
+      "split": "none",
+      "name": "Nördliches Korea"
+    },
+    {
+      "country": "country.portugal",
+      "source": "PRT",
+      "split": "region"
+    },
+    {
+      "country": "country.paraguay",
+      "source": "PRY",
+      "split": "none",
+      "name": "Paraguay"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "PSX",
+      "split": "none",
+      "name": "Palästina (Osten und Gaza)"
+    },
+    {
+      "country": "country.france",
+      "source": "PYF",
+      "split": "none",
+      "name": "Französisch-Polynesien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "QAT",
+      "split": "none",
+      "name": "Katar"
+    },
+    {
+      "country": "country.romania",
+      "source": "ROU",
+      "split": "unit"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "RUS",
+      "split": "unit"
+    },
+    {
+      "country": "country.belgium",
+      "source": "RWA",
+      "split": "none",
+      "name": "Ruanda"
+    },
+    {
+      "country": "country.spain",
+      "source": "SAH",
+      "split": "none",
+      "name": "Spanisch-Sahara"
+    },
+    {
+      "country": "country.saudi-arabia",
+      "source": "SAU",
+      "split": "none",
+      "name": "Saudi-Arabien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SDN",
+      "split": "none",
+      "name": "Anglo-Ägyptischer Sudan"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SDS",
+      "split": "none",
+      "name": "Südsudan"
+    },
+    {
+      "country": "country.france",
+      "source": "SEN",
+      "split": "none",
+      "name": "Senegal"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SGP",
+      "split": "none",
+      "name": "Singapur"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SGS",
+      "split": "none",
+      "name": "Südgeorgien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SHN",
+      "split": "none",
+      "name": "St. Helena"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SLB",
+      "split": "none",
+      "name": "Salomonen"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SLE",
+      "split": "none",
+      "name": "Sierra Leone"
+    },
+    {
+      "country": "country.el-salvador",
+      "source": "SLV",
+      "split": "none",
+      "name": "El Salvador"
+    },
+    {
+      "country": "country.san-marino",
+      "source": "SMR",
+      "split": "none",
+      "name": "San Marino"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SOL",
+      "split": "none",
+      "name": "Britisch-Somaliland"
+    },
+    {
+      "country": "country.italy",
+      "source": "SOM",
+      "split": "none",
+      "name": "Italienisch-Somaliland"
+    },
+    {
+      "country": "country.france",
+      "source": "SPM",
+      "split": "none",
+      "name": "Saint-Pierre und Miquelon"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "SRB",
+      "split": "none",
+      "name": "Serbien"
+    },
+    {
+      "country": "country.portugal",
+      "source": "STP",
+      "split": "none",
+      "name": "São Tomé und Príncipe"
+    },
+    {
+      "country": "country.netherlands",
+      "source": "SUR",
+      "split": "none",
+      "name": "Suriname"
+    },
+    {
+      "country": "country.czechoslovakia",
+      "source": "SVK",
+      "split": "unit"
+    },
+    {
+      "country": "country.yugoslavia",
+      "source": "SVN",
+      "split": "region"
+    },
+    {
+      "country": "country.sweden",
+      "source": "SWE",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SWZ",
+      "split": "none",
+      "name": "Swasiland"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "SYC",
+      "split": "none",
+      "name": "Seychellen"
+    },
+    {
+      "country": "country.france",
+      "source": "SYR",
+      "split": "none",
+      "name": "Syrien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "TCA",
+      "split": "none",
+      "name": "Turks- und Caicosinseln"
+    },
+    {
+      "country": "country.france",
+      "source": "TCD",
+      "split": "none",
+      "name": "Tschad"
+    },
+    {
+      "country": "country.france",
+      "source": "TGO",
+      "split": "none",
+      "name": "Französisch-Togo"
+    },
+    {
+      "country": "country.siam",
+      "source": "THA",
+      "split": "none",
+      "name": "Siam"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "TJK",
+      "split": "none",
+      "name": "Tadschikistan"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "TKM",
+      "split": "none",
+      "name": "Turkmenistan"
+    },
+    {
+      "country": "country.portugal",
+      "source": "TLS",
+      "split": "none",
+      "name": "Portugiesisch-Timor"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "TON",
+      "split": "none",
+      "name": "Tonga"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "TTO",
+      "split": "none",
+      "name": "Trinidad und Tobago"
+    },
+    {
+      "country": "country.france",
+      "source": "TUN",
+      "split": "none",
+      "name": "Tunesien"
+    },
+    {
+      "country": "country.turkey",
+      "source": "TUR",
+      "split": "unit"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "TUV",
+      "split": "none",
+      "name": "Elliceinseln"
+    },
+    {
+      "country": "country.japan",
+      "source": "TWN",
+      "split": "none",
+      "name": "Formosa"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "TZA",
+      "split": "none",
+      "name": "Tanganjika und Sansibar"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "UGA",
+      "split": "none",
+      "name": "Uganda"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "UKR",
+      "split": "unit"
+    },
+    {
+      "country": "country.uruguay",
+      "source": "URY",
+      "split": "none",
+      "name": "Uruguay"
+    },
+    {
+      "country": "country.united-states",
+      "source": "USA",
+      "split": "none",
+      "name": "Vereinigte Staaten"
+    },
+    {
+      "country": "country.cuba",
+      "source": "USG",
+      "split": "none",
+      "name": "Guantánamo"
+    },
+    {
+      "country": "country.soviet-union",
+      "source": "UZB",
+      "split": "none",
+      "name": "Usbekistan"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "VCT",
+      "split": "none",
+      "name": "St. Vincent"
+    },
+    {
+      "country": "country.venezuela",
+      "source": "VEN",
+      "split": "none",
+      "name": "Venezuela"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "VGB",
+      "split": "none",
+      "name": "Britische Jungferninseln"
+    },
+    {
+      "country": "country.united-states",
+      "source": "VIR",
+      "split": "none",
+      "name": "Amerikanische Jungferninseln"
+    },
+    {
+      "country": "country.france",
+      "source": "VNM",
+      "split": "none",
+      "name": "Vietnam (Tonkin, Annam, Cochinchina)"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "VUT",
+      "split": "none",
+      "name": "Neue Hebriden"
+    },
+    {
+      "country": "country.france",
+      "source": "WLF",
+      "split": "none",
+      "name": "Wallis und Futuna"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "WSB",
+      "split": "none",
+      "name": "Zypern"
+    },
+    {
+      "country": "country.new-zealand",
+      "source": "WSM",
+      "split": "none",
+      "name": "Westsamoa"
+    },
+    {
+      "country": "country.yemen",
+      "source": "YEM",
+      "split": "none",
+      "name": "Jemen"
+    },
+    {
+      "country": "country.south-africa",
+      "source": "ZAF",
+      "split": "none",
+      "name": "Südafrika"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ZMB",
+      "split": "none",
+      "name": "Nordrhodesien"
+    },
+    {
+      "country": "country.united-kingdom",
+      "source": "ZWE",
+      "split": "none",
+      "name": "Südrhodesien"
+    }
+  ],
+  "overrides": [
+    {
+      "country": "country.germany",
+      "units": ["RU-KGD"],
+      "id": "province.ru-kgd",
+      "name": "Nördliches Ostpreußen"
+    },
+    {
+      "country": "country.germany",
+      "units": ["PL-DS"],
+      "id": "province.pl-ds",
+      "name": "Niederschlesien"
+    },
+    {
+      "country": "country.germany",
+      "units": ["PL-LB"],
+      "id": "province.pl-lb",
+      "name": "Neumark"
+    },
+    {
+      "country": "country.germany",
+      "units": ["PL-OP"],
+      "id": "province.pl-op",
+      "name": "Oberschlesien"
+    },
+    {
+      "country": "country.germany",
+      "units": ["PL-WN"],
+      "id": "province.pl-wn",
+      "name": "Südliches Ostpreußen"
+    },
+    {
+      "country": "country.germany",
+      "units": ["PL-ZP"],
+      "id": "province.pl-zp",
+      "name": "Hinterpommern"
+    },
+    {
+      "country": "country.poland",
+      "units": ["BY-BR"],
+      "id": "province.by-br",
+      "name": "Polesien"
+    },
+    {
+      "country": "country.poland",
+      "units": ["BY-HR"],
+      "id": "province.by-hr",
+      "name": "Nowogródek"
+    },
+    {
+      "country": "country.poland",
+      "units": ["UA-07"],
+      "id": "province.ua-07",
+      "name": "Wolhynien (Luzk)"
+    },
+    {
+      "country": "country.poland",
+      "units": ["UA-56"],
+      "id": "province.ua-56",
+      "name": "Wolhynien (Rowno)"
+    },
+    {
+      "country": "country.poland",
+      "units": ["UA-46"],
+      "id": "province.ua-46",
+      "name": "Lemberg"
+    },
+    {
+      "country": "country.poland",
+      "units": ["UA-61"],
+      "id": "province.ua-61",
+      "name": "Tarnopol"
+    },
+    {
+      "country": "country.poland",
+      "units": ["UA-26"],
+      "id": "province.ua-26",
+      "name": "Stanislau"
+    },
+    {
+      "country": "country.poland",
+      "units": ["LT-VL"],
+      "id": "province.lt-vl",
+      "name": "Wilna"
+    },
+    {
+      "country": "country.czechoslovakia",
+      "units": ["UA-21"],
+      "id": "province.ua-21",
+      "name": "Karpatenrussland"
+    },
+    {
+      "country": "country.romania",
+      "units": ["UA-77"],
+      "id": "province.ua-77",
+      "name": "Nordbukowina"
+    },
+    {
+      "country": "country.romania",
+      "units": ["BG-08",     "BG-19"],
+      "id": "province.romania.southern-dobruja",
+      "name": "Süddobrudscha"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["MD-SN",     "MD-CAM",     "MD-GRI"],
+      "id": "province.md-transnistria",
+      "name": "Moldauische ASSR"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["UA-43",     "UA-40"],
+      "id": "province.crimea",
+      "name": "Krim"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["RU-MOS",     "RU-MOW"],
+      "id": "province.moscow",
+      "name": "Moskau"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["RU-LEN",     "RU-SPE"],
+      "id": "province.leningrad",
+      "name": "Leningrad"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["UA-30",     "UA-32"],
+      "id": "province.kiev",
+      "name": "Kiew"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["BY-MI",     "BY-HM"],
+      "id": "province.minsk",
+      "name": "Minsk"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["RU-ARK",     "RU-NEN"],
+      "id": "province.arkhangelsk",
+      "name": "Archangelsk"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["RU-CHE"],
+      "id": "province.ru-che",
+      "name": "Tscheljabinsk"
+    },
+    {
+      "country": "country.soviet-union",
+      "units": ["RU-CE",     "RU-IN"],
+      "id": "province.chechnya-ingushetia",
+      "name": "Tschetscheno-Inguschetien"
+    },
+    {
+      "country": "country.tannu-tuva",
+      "units": ["RU-TY"],
+      "id": "province.ru-ty",
+      "name": "Tannu-Tuwa"
+    },
+    {
+      "country": "country.italy",
+      "units": ["HR-18"],
+      "id": "province.hr-18",
+      "name": "Istrien"
+    },
+    {
+      "country": "country.france",
+      "units": ["TR-31"],
+      "id": "province.tr-31",
+      "name": "Sandschak Alexandrette"
+    },
+    {
+      "country": "country.manchukuo",
+      "units": ["CN-HL",     "CN-JL",     "CN-LN"],
+      "id": "province.manchuria",
+      "name": "Mandschurei"
+    },
+    {
+      "country": "country.tibet",
+      "units": ["CN-XZ"],
+      "id": "province.cn-xz",
+      "name": "Tibet"
+    },
+    {
+      "country": "country.china",
+      "units": ["CN-XJ"],
+      "id": "province.cn-xj",
+      "name": "Xinjiang"
+    },
+    {
+      "country": "country.united-kingdom",
+      "units": ["YE-AD",     "YE-LA",     "YE-AB",     "YE-SH",     "YE-HD",     "YE-MR",     "YE-DA"],
+      "id": "province.aden",
+      "name": "Aden"
+    },
+    {
+      "country": "country.united-kingdom",
+      "units": ["CA-NL"],
+      "id": "province.ca-nl",
+      "name": "Neufundland"
+    },
+    {
+      "country": "country.spain",
+      "units": ["MA-15",     "MA-16"],
+      "id": "province.spanish-sahara-north",
+      "name": "Nördliche Spanisch-Sahara"
+    },
+    {
+      "country": "country.france",
+      "units": ["FR-GF"],
+      "id": "province.fr-gf",
+      "name": "Französisch-Guayana"
+    },
+    {
+      "country": "country.france",
+      "units": ["FR-GP",     "FR-MQ"],
+      "id": "province.french-antilles",
+      "name": "Französische Antillen"
+    },
+    {
+      "country": "country.france",
+      "units": ["FR-RE"],
+      "id": "province.fr-re",
+      "name": "Réunion"
+    },
+    {
+      "country": "country.france",
+      "units": ["FR-YT"],
+      "id": "province.fr-yt",
+      "name": "Mayotte"
+    },
+    {
+      "country": "country.netherlands",
+      "units": ["NL-BQ1",     "NL-BQ2",     "NL-BQ3"],
+      "id": "province.dutch-antilles",
+      "name": "Niederländische Antillen"
+    },
+    {
+      "country": "country.netherlands",
+      "units": ["NL-FL"],
+      "id": "province.nl-fl",
+      "name": "Flevoland"
+    },
+    {
+      "country": "country.norway",
+      "units": ["NO-21"],
+      "id": "province.no-21",
+      "name": "Spitzbergen"
+    },
+    {
+      "country": "country.norway",
+      "units": ["NO-X01~"],
+      "id": "province.no-bouvet",
+      "name": "Bouvetinsel"
+    },
+    {
+      "country": "country.portugal",
+      "units": ["PT-20"],
+      "id": "province.pt-20",
+      "name": "Azoren"
+    },
+    {
+      "country": "country.portugal",
+      "units": ["PT-30"],
+      "id": "province.pt-30",
+      "name": "Madeira"
+    },
+    {
+      "country": "country.germany",
+      "units": ["DE-NI",     "DE-HB"],
+      "id": "province.de-ni",
+      "name": "Hannover, Oldenburg und Bremen"
+    },
+    {
+      "country": "country.germany",
+      "units": ["DE-SH",     "DE-HH"],
+      "id": "province.de-sh",
+      "name": "Schleswig-Holstein und Hamburg"
+    },
+    {
+      "country": "country.italy",
+      "regions": ["SVN/Goriška",     "SVN/Obalno-kraška",     "SVN/Notranjsko-kraška"],
+      "units": [],
+      "id": "province.italy.julian-march",
+      "name": "Julisch Venetien"
+    },
+    {
+      "country": "country.yugoslavia",
+      "regions": ["SVN/Gorenjska",     "SVN/Jugovzhodna Slovenija",     "SVN/Koroška",     "SVN/Osrednjeslovenska",     "SVN/Podravska",     "SVN/Pomurska",     "SVN/Savinjska",     "SVN/Spodnjeposavska",     "SVN/Zasavska"],
+      "units": [],
+      "id": "province.yugoslavia.slovenia",
+      "name": "Slowenien"
+    }
+  ],
+  "cuts": [
+    {
+      "country": "country.germany",
+      "id": "province.germany.gleiwitz",
+      "name": "Oberschlesien (Gleiwitz)",
+      "units": ["PL-SL"],
+      "ring": [
+        [17.3, 50.8],
+        [17.3, 49.7],
+        [18.33, 49.7],
+        [18.33, 49.93],
+        [18.32, 50.05],
+        [18.38, 50.13],
+        [18.45, 50.18],
+        [18.6, 50.2],
+        [18.75, 50.24],
+        [18.86, 50.27],
+        [18.93, 50.31],
+        [18.96, 50.37],
+        [18.9, 50.4],
+        [18.78, 50.41],
+        [18.7, 50.48],
+        [18.62, 50.52],
+        [18.5, 50.56],
+        [18.42, 50.62],
+        [18.42, 50.8]
+      ]
+    },
+    {
+      "country": "country.germany",
+      "id": "province.germany.schneidemuehl",
+      "name": "Grenzmark (Schneidemühl)",
+      "units": ["PL-WP"],
+      "ring": [
+        [15.5, 52.86],
+        [16.0, 52.86],
+        [16.3, 52.91],
+        [16.55, 52.92],
+        [16.75, 53.02],
+        [16.85, 53.09],
+        [17.0, 53.13],
+        [17.15, 53.25],
+        [17.2, 53.35],
+        [17.35, 53.5],
+        [17.35, 53.9],
+        [15.5, 53.9]
+      ]
+    },
+    {
+      "country": "country.germany",
+      "id": "province.germany.stolp",
+      "name": "Hinterpommern (Stolp)",
+      "units": ["PL-PM"],
+      "ring": [
+        [16.4, 53.3],
+        [17.42, 53.3],
+        [17.42, 53.5],
+        [17.47, 53.65],
+        [17.45, 53.75],
+        [17.45, 53.9],
+        [17.55, 54.0],
+        [17.68, 54.1],
+        [17.72, 54.25],
+        [17.85, 54.35],
+        [17.88, 54.48],
+        [17.95, 54.6],
+        [18.03, 54.75],
+        [18.0, 55.0],
+        [16.4, 55.0]
+      ]
+    },
+    {
+      "country": "country.danzig",
+      "id": "province.danzig",
+      "name": "Danzig",
+      "units": ["PL-PM"],
+      "ring": [
+        [18.56, 54.47],
+        [18.47, 54.4],
+        [18.38, 54.28],
+        [18.45, 54.18],
+        [18.62, 54.12],
+        [18.8, 54.13],
+        [18.83, 54.08],
+        [18.8, 54.02],
+        [18.88, 53.93],
+        [18.98, 53.98],
+        [19.02, 54.05],
+        [19.15, 54.13],
+        [19.3, 54.22],
+        [19.27, 54.28],
+        [19.4, 54.36],
+        [19.4, 54.6],
+        [18.56, 54.6]
+      ]
+    },
+    {
+      "country": "country.germany",
+      "id": "province.germany.marienwerder",
+      "name": "Westpreußen (Marienwerder)",
+      "units": ["PL-PM"],
+      "ring": [
+        [18.88, 53.93],
+        [18.98, 53.98],
+        [19.02, 54.05],
+        [19.15, 54.13],
+        [19.3, 54.22],
+        [19.27, 54.28],
+        [19.4, 54.36],
+        [19.4, 54.6],
+        [19.8, 54.6],
+        [19.8, 53.4],
+        [18.92, 53.4],
+        [18.9, 53.58],
+        [18.82, 53.7],
+        [18.8, 53.8]
+      ]
+    },
+    {
+      "country": "country.poland",
+      "id": "province.poland.soldau",
+      "name": "Soldau und Löbau",
+      "units": ["PL-WN"],
+      "ring": [
+        [19.2, 52.9],
+        [20.45, 52.9],
+        [20.4, 53.2],
+        [20.3, 53.28],
+        [20.15, 53.33],
+        [20.0, 53.4],
+        [19.95, 53.5],
+        [19.8, 53.58],
+        [19.65, 53.55],
+        [19.45, 53.53],
+        [19.2, 53.55]
+      ]
+    },
+    {
+      "country": "country.lithuania",
+      "id": "province.lithuania.ukmerge",
+      "name": "Ukmergė",
+      "units": ["LT-VL"],
+      "ring": [
+        [24.0, 54.4],
+        [24.55, 54.4],
+        [24.72, 54.65],
+        [24.82, 54.78],
+        [24.92, 54.9],
+        [25.1, 55.0],
+        [25.15, 55.1],
+        [25.1, 55.25],
+        [25.2, 55.8],
+        [24.0, 55.8]
+      ]
+    },
+    {
+      "country": "country.poland",
+      "id": "province.poland.nieswiez",
+      "name": "Nieśwież und Wilejka",
+      "units": ["BY-MI",     "BY-HM"],
+      "ring": [
+        [25.0, 52.4],
+        [27.2, 52.4],
+        [27.0, 52.9],
+        [26.88, 53.1],
+        [26.85, 53.25],
+        [26.9, 53.45],
+        [26.93, 53.62],
+        [27.02, 53.8],
+        [27.12, 53.95],
+        [27.22, 54.08],
+        [27.35, 54.25],
+        [27.5, 54.45],
+        [27.62, 54.65],
+        [27.75, 54.85],
+        [27.8, 55.3],
+        [25.0, 55.3]
+      ]
+    },
+    {
+      "country": "country.poland",
+      "id": "province.poland.glebokie",
+      "name": "Głębokie",
+      "units": ["BY-VI"],
+      "ring": [
+        [26.0, 56.3],
+        [27.58, 56.3],
+        [27.58, 55.82],
+        [27.8, 55.7],
+        [28.05, 55.62],
+        [28.22, 55.56],
+        [28.3, 55.45],
+        [28.25, 55.25],
+        [28.15, 55.05],
+        [28.0, 54.9],
+        [27.8, 54.6],
+        [26.0, 54.5]
+      ]
+    },
+    {
+      "country": "country.romania",
+      "id": "province.romania.budjak",
+      "name": "Südbessarabien",
+      "units": ["UA-51"],
+      "ring": [
+        [30.55, 45.9],
+        [30.5, 46.05],
+        [30.42, 46.2],
+        [30.25, 46.42],
+        [29.95, 46.55],
+        [29.5, 46.6],
+        [28.0, 46.7],
+        [28.0, 45.0],
+        [30.55, 45.0]
+      ]
+    },
+    {
+      "country": "country.finland",
+      "id": "province.finland.karelian-isthmus",
+      "name": "Karelische Landenge",
+      "units": ["RU-LEN"],
+      "ring": [
+        [29.0, 60.1],
+        [29.9, 60.17],
+        [30.15, 60.27],
+        [30.3, 60.42],
+        [30.55, 60.6],
+        [31.2, 60.75],
+        [31.0, 61.5],
+        [27.4, 61.5],
+        [27.4, 60.3]
+      ]
+    },
+    {
+      "country": "country.finland",
+      "id": "province.finland.ladoga-karelia",
+      "name": "Ladogakarelien",
+      "units": ["RU-KR"],
+      "ring": [
+        [28.4, 61.05],
+        [32.1, 61.15],
+        [32.3, 61.4],
+        [32.55, 61.7],
+        [32.8, 62.0],
+        [32.95, 62.3],
+        [32.9, 62.55],
+        [32.4, 62.75],
+        [31.6, 62.92],
+        [31.0, 63.05],
+        [28.4, 62.5]
+      ]
+    },
+    {
+      "country": "country.finland",
+      "id": "province.finland.petsamo",
+      "name": "Petsamo",
+      "units": ["RU-MUR"],
+      "ring": [
+        [32.1, 70.2],
+        [32.05, 69.8],
+        [31.75, 69.55],
+        [31.45, 69.25],
+        [30.6, 68.85],
+        [29.6, 68.75],
+        [28.45, 68.53],
+        [27.8, 68.6],
+        [27.8, 70.2]
+      ]
+    },
+    {
+      "country": "country.finland",
+      "id": "province.finland.salla",
+      "name": "Salla und Kuusamo",
+      "units": ["RU-MUR",     "RU-KR"],
+      "ring": [
+        [28.4, 67.72],
+        [30.0, 67.68],
+        [30.4, 67.2],
+        [30.5, 66.85],
+        [30.1, 66.4],
+        [29.9, 66.0],
+        [28.4, 66.0]
+      ]
+    },
+    {
+      "country": "country.italy",
+      "id": "province.italy.dodecanese",
+      "name": "Dodekanes",
+      "units": ["GR-L"],
+      "ring": [
+        [26.15, 35.0],
+        [30.2, 35.0],
+        [30.2, 36.6],
+        [28.0, 37.0],
+        [27.2, 37.5],
+        [26.4, 37.5],
+        [26.15, 36.8]
+      ]
+    },
+    {
+      "country": "country.italy",
+      "id": "province.italy.fiume",
+      "name": "Fiume, Cres und Lošinj",
+      "units": ["HR-08"],
+      "ring": [
+        [13.9, 44.3],
+        [14.6, 44.3],
+        [14.55, 44.65],
+        [14.53, 44.92],
+        [14.43, 45.02],
+        [14.42, 45.12],
+        [14.45, 45.3],
+        [14.46, 45.65],
+        [13.9, 45.65]
+      ]
+    },
+    {
+      "country": "country.manchukuo",
+      "id": "province.manchukuo.jehol-hsingan",
+      "name": "Jehol und Hsingan",
+      "units": ["CN-NM"],
+      "ring": [
+        [114.9, 53.8],
+        [114.9, 47.3],
+        [119.7, 47.0],
+        [119.9, 46.3],
+        [119.3, 45.4],
+        [118.3, 44.7],
+        [117.3, 44.2],
+        [116.8, 43.3],
+        [116.9, 42.6],
+        [117.0, 40.5],
+        [127.5, 40.5],
+        [127.5, 53.8]
+      ]
+    },
+    {
+      "country": "country.japan",
+      "id": "province.japan.karafuto",
+      "name": "Karafuto und Kurilen",
+      "units": ["RU-SAK"],
+      "ring": [
+        [140.5, 50.0],
+        [146.0, 50.0],
+        [156.55, 51.2],
+        [158.0, 51.2],
+        [158.0, 42.5],
+        [140.5, 42.5]
+      ]
+    }
+  ],
+  "names": {
+    "GBR/Greater London": "Groß-London",
+    "GBR/Northern Ireland": "Nordirland",
+    "GBR/North West": "Nordwestengland",
+    "GBR/South East": "Südostengland",
+    "GBR/South West": "Südwestengland (Cornwall und Devon)",
+    "GBR/South Western": "Südwestschottland",
+    "GBR/Yorkshire and the Humber": "Yorkshire",
+    "GBR/East Wales": "Ostwales",
+    "GBR/West Wales and the Valleys": "Westwales",
+    "GBR/West Midlands": "West Midlands",
+    "GBR/East Midlands": "East Midlands",
+    "GBR/Eastern": "Ostschottland",
+    "GBR/North Eastern": "Nordostschottland",
+    "GBR/North East": "Nordostengland",
+    "GBR/East": "Ostengland",
+    "GBR/Highlands and Islands": "Schottische Highlands und Inseln",
+    "FRA/Occitanie": "Languedoc",
+    "FRA/Auvergne-Rhône-Alpes": "Auvergne und Rhône-Alpen",
+    "FRA/Nouvelle-Aquitaine": "Aquitanien",
+    "FRA/Grand Est": "Champagne, Lothringen und Elsass",
+    "FRA/Bourgogne-Franche-Comté": "Burgund",
+    "FRA/Île-de-France": "Paris und Umland",
+    "FRA/Provence-Alpes-Côte-d'Azur": "Provence",
+    "FRA/Centre-Val de Loire": "Loire (Orléans)",
+    "FRA/Hauts-de-France": "Picardie und Flandern",
+    "FRA/Pays de la Loire": "Loiremündung (Nantes)",
+    "FRA/Normandie": "Normandie",
+    "FRA/Bretagne": "Bretagne",
+    "FRA/Corse": "Korsika",
+    "ITA/Lombardia": "Lombardei",
+    "ITA/Toscana": "Toskana",
+    "ITA/Sicily": "Sizilien",
+    "ITA/Piemonte": "Piemont",
+    "ITA/Sardegna": "Sardinien",
+    "ITA/Veneto": "Venetien",
+    "ITA/Apulia": "Apulien",
+    "ITA/Marche": "Marken",
+    "ITA/Calabria": "Kalabrien",
+    "ITA/Campania": "Kampanien",
+    "ITA/Lazio": "Latium",
+    "ITA/Liguria": "Ligurien",
+    "ITA/Friuli-Venezia Giulia": "Friaul und Triest",
+    "ITA/Abruzzo": "Abruzzen",
+    "ITA/Trentino-Alto Adige": "Trentino und Südtirol",
+    "ITA/Umbria": "Umbrien",
+    "ITA/Valle d'Aosta": "Aostatal",
+    "ITA/Basilicata": "Basilikata",
+    "ITA/Molise": "Molise",
+    "ITA/Emilia-Romagna": "Emilia-Romagna",
+    "ESP/Castilla y León": "Altkastilien und León",
+    "ESP/Andalucía": "Andalusien",
+    "ESP/Castilla-La Mancha": "Neukastilien",
+    "ESP/Cataluña": "Katalonien",
+    "ESP/Galicia": "Galicien",
+    "ESP/País Vasco": "Baskenland",
+    "ESP/Aragón": "Aragonien",
+    "ESP/Valenciana": "Valencia",
+    "ESP/Extremadura": "Extremadura",
+    "ESP/Foral de Navarra": "Navarra",
+    "ESP/Asturias": "Asturien",
+    "ESP/Cantabria": "Kantabrien",
+    "ESP/Islas Baleares": "Balearen",
+    "ESP/Canary Is.": "Kanarische Inseln",
+    "PRT/Lisbon": "Lissabon",
+    "PRT/Norte, Centro": "Aveiro",
+    "PRT/Norte": "Nordportugal",
+    "PRT/Centro": "Mittelportugal",
+    "IRL/Border": "Ulster und Connacht (Norden)",
+    "IRL/South-East": "Südosten",
+    "IRL/Mid-West": "Mittlerer Westen",
+    "IRL/West": "Westen",
+    "IRL/Midlands": "Midlands",
+    "IRL/Mid-East": "Mittlerer Osten",
+    "IRL/South-West": "Südwesten",
+    "IRL/Dublin": "Dublin",
+    "HUN/Southern Transdanubia": "Südtransdanubien",
+    "HUN/Great Southern Plain": "Südliche Große Tiefebene",
+    "HUN/Northern Great Plain": "Nördliche Große Tiefebene",
+    "HUN/Central Hungary": "Mittelungarn",
+    "HUN/Northern Hungary": "Nordungarn",
+    "HUN/Central Transdanubia": "Mitteltransdanubien",
+    "HUN/Western Transdanubia": "Westtransdanubien",
+    "LVA/Kurzeme": "Kurland",
+    "LVA/Latgale": "Lettgallen",
+    "LVA/Vidzeme": "Livland",
+    "LVA/Zemgale": "Semgallen",
+    "LVA/Riga": "Riga",
+    "BIH/Federacija Bosna i Hercegovina": "Bosnien und Herzegowina (Westen)",
+    "BIH/Repuplika Srpska": "Bosnien und Herzegowina (Osten)",
+    "PL-SL": "Kattowitz",
+    "PL-MA": "Krakau",
+    "PL-PK": "Rzeszów",
+    "PL-PD": "Białystok",
+    "PL-LU": "Lublin",
+    "PL-PM": "Pommerellen",
+    "PL-MZ": "Warschau",
+    "PL-LD": "Lodz",
+    "PL-KP": "Bromberg und Thorn",
+    "PL-WP": "Posen",
+    "PL-SK": "Kielce",
+    "DE-TH": "Thüringen",
+    "DE-BW": "Baden und Württemberg",
+    "DE-MV": "Mecklenburg und Vorpommern",
+    "DE-NW": "Westfalen und Niederrhein",
+    "DE-RP": "Pfalz und Mosel",
+    "DE-ST": "Provinz Sachsen und Anhalt",
+    "DE-SL": "Saargebiet",
+    "DE-HE": "Hessen und Nassau",
+    "BY-HO": "Gomel",
+    "BY-MA": "Mogiljow",
+    "BY-VI": "Witebsk",
+    "UA-68": "Kamenez-Podolsk",
+    "UA-12": "Dnjepropetrowsk",
+    "UA-23": "Saporoschje",
+    "UA-35": "Kirowograd",
+    "UA-48": "Nikolajew",
+    "UA-63": "Charkow",
+    "UA-74": "Tschernigow",
+    "CZ-JC": "Südböhmen",
+    "CZ-JM": "Südmähren",
+    "CZ-KA": "Karlsbad",
+    "CZ-KR": "Königgrätz",
+    "CZ-LI": "Reichenberg",
+    "CZ-MO": "Mährisch-Ostrau",
+    "CZ-OL": "Olmütz",
+    "CZ-PA": "Pardubitz",
+    "CZ-PL": "Pilsen",
+    "CZ-ST": "Mittelböhmen",
+    "CZ-US": "Aussig",
+    "CZ-VY": "Iglau",
+    "CZ-ZL": "Zlín",
+    "DK-81": "Nordjütland",
+    "DK-82": "Mitteljütland",
+    "DK-83": "Süddänemark",
+    "DK-84": "Kopenhagen",
+    "DK-85": "Seeland",
+    "HR-01": "Umland von Zagreb",
+    "BE-BRU": "Brüssel",
+    "LT-AL": "Alytus",
+    "NO-09": "Aust-Agder",
+    "NO-10": "Vest-Agder",
+    "SK-BL": "Pressburg",
+    "SK-TA": "Tyrnau",
+    "SK-BC": "Neusohl",
+    "SK-KI": "Kaschau",
+    "SK-NI": "Neutra",
+    "SK-PV": "Prešov",
+    "SK-TC": "Trentschin",
+    "SK-ZI": "Sillein",
+    "RU-VGG": "Stalingrad",
+    "RU-SVE": "Swerdlowsk",
+    "RU-NIZ": "Gorki",
+    "RU-TVE": "Kalinin",
+    "RU-SAM": "Kuibyschew",
+    "UA-14": "Stalino",
+    "UA-09": "Woroschilowgrad",
+    "RU-KHM": "Chanten und Mansen",
+    "RU-YAN": "Jamal-Nenzen",
+    "RU-CHU": "Tschuktschen",
+    "RU-YEV": "Jüdisches Autonomes Gebiet",
+    "RU-KC": "Karatschai-Tscherkessien",
+    "RU-ALT": "Altai",
+    "RU-AL": "Ojrotien (Hochaltai)",
+    "RU-KEM": "Kusnezk",
+    "RU-X01~": "Sowjetisches Inselgebiet",
+    "RU-PER": "Perm",
+    "RU-ORE": "Orenburg",
+    "GR-A1": "Attika",
+    "GR-A": "Ostmakedonien und Thrakien",
+    "GR-L": "Kykladen",
+    "GR-K": "Nordägäische Inseln",
+    "HR-08": "Kroatisches Küstenland",
+    "IS-1": "Hauptstadtgebiet",
+    "RU-LEN": "Leningrad"
+  },
+  "exclude": ["ATA",   "ATC",   "ATF",   "BLM",   "CLP",   "CSI",   "HMD",   "IOA",   "MAF",   "MCO",   "NFK",   "PCN",   "PGA",   "SXM",   "TKL",   "UMI",   "VAT"]
+}

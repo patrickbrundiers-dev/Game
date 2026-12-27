@@ -1,0 +1,174 @@
+using System.Security.Cryptography;
+using System.Text;
+using WorldDominion.Contracts;
+using WorldDominion.Infrastructure.Scenarios;
+
+namespace WorldDominion.MapTools.Tests;
+
+/// <summary>
+/// Builds a small map from three modern areas: west (0-2° E) and middle (2-4° E) in AAA, east (4-6° E) in BBB.
+/// The gap between middle and east is a drawing error that the build has to close.
+/// </summary>
+public sealed class BuildMapTests : IDisposable
+{
+    private const string Areas = """
+        {"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{"iso_3166_2":"AA-W","adm0_a3":"AAA","name_de":"Kreis West"},
+         "geometry":{"type":"Polygon","coordinates":[[[0,0],[2,0],[2,2],[0,2],[0,0]]]}},
+        {"type":"Feature","properties":{"iso_3166_2":"AA-M","adm0_a3":"AAA","name_de":"Mitte"},
+         "geometry":{"type":"Polygon","coordinates":[[[2,0],[4,0],[4,2],[2,2],[2,0]]]}},
+        {"type":"Feature","properties":{"iso_3166_2":"BB-E","adm0_a3":"BBB","name_de":"Ost"},
+         "geometry":{"type":"Polygon","coordinates":[[[4,0],[6,0],[6,2],[4,2],[4.004,1],[4,0]]]}}]}
+        """;
+
+    private const string Lakes = """
+        {"type":"FeatureCollection","features":[
+        {"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[0.5,0.5],[1.5,0.5],[1.5,1.5],[0.5,1.5],[0.5,0.5]]]}},
+        {"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[3,1],[3.1,1],[3.1,1.1],[3,1.1],[3,1]]]}}]}
+        """;
+
+    private const string NoOverrides = "[]";
+
+    private const string Cut = """
+        [{"country":"country.b","id":"province.corner","name":"Ecke","units":["AA-W"],"ring":[[-1,1],[1,1],[1,3],[-1,3]]}]
+        """;
+
+    private readonly TempDirectory _directory = new();
+    private readonly StringWriter _output = new();
+    private readonly StringWriter _error = new();
+
+    public void Dispose()
+    {
+        _directory.Dispose();
+        _output.Dispose();
+        _error.Dispose();
+    }
+
+    [Fact]
+    public void Areas_become_provinces_of_their_historical_country()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Equal(["province.aa-m", "province.aa-w", "province.bb-e"], world.Provinces.Select(p => p.Id.Value));
+        Assert.Equal(["Mitte", "West", "Ost"], world.Provinces.Select(p => p.Name));
+        Assert.Equal(["country.a", "country.a", "country.b"], world.Ownerships.Select(o => o.Country.Value));
+
+        // 2° x 2° at the equator are 222.39 km x 222.39 km, a little less on a sphere.
+        Assert.InRange(world.Provinces[1].AreaSquareKilometres, 49_400, 49_460);
+    }
+
+    [Fact]
+    public void Gap_between_neighbours_is_closed()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Contains("1 slivers closed", _output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(148_350, world.Provinces.Sum(p => p.AreaSquareKilometres), 100.0);
+    }
+
+    [Fact]
+    public void Only_large_lakes_are_kept() => Assert.Single(BuildAndRead(Source()).Lakes);
+
+    [Fact]
+    public void Cut_moves_part_of_an_area_to_another_country()
+    {
+        var world = BuildAndRead(Source(cuts: Cut));
+
+        var corner = world.Provinces.Single(p => p.Id == new ProvinceId("province.corner"));
+        var rest = world.Provinces.Single(p => p.Id == new ProvinceId("province.aa-w"));
+        Assert.Equal("Ecke", corner.Name);
+        Assert.Equal(new CountryId("country.b"), world.Ownerships.Single(o => o.Province == corner.Id).Country);
+        Assert.Equal(3.0, rest.AreaSquareKilometres / (double)corner.AreaSquareKilometres, 0.01);
+    }
+
+    [Fact]
+    public void Override_joins_areas_into_one_province()
+    {
+        var world = BuildAndRead(Source(overrides: """
+            [{"country":"country.b","id":"province.joined","name":"Zusammen","units":["AA-M","BB-E"]}]
+            """));
+
+        Assert.Equal(["province.aa-w", "province.joined"], world.Provinces.Select(p => p.Id.Value));
+        Assert.Equal(new CountryId("country.b"), world.Ownerships[1].Country);
+    }
+
+    [Fact]
+    public void Same_input_gives_the_same_file()
+    {
+        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut), "one.json"));
+        Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut), "two.json"));
+
+        Assert.Equal(File.ReadAllBytes(_directory.File("one.json")), File.ReadAllBytes(_directory.File("two.json")));
+    }
+
+    [Theory]
+    [InlineData("checksum")]
+    [InlineData("AAA")]
+    [InlineData("country.missing")]
+    [InlineData("province.unused")]
+    public void Contradictory_input_is_rejected_and_writes_no_file(string problem)
+    {
+        var source = problem switch
+        {
+            "checksum" => Source().Replace(Hash(Areas), new string('0', 64), StringComparison.Ordinal),
+            "AAA" => Source().Replace("\"source\":\"AAA\"", "\"source\":\"XXX\"", StringComparison.Ordinal),
+            "country.missing" => Source(cuts: Cut.Replace("country.b", problem, StringComparison.Ordinal)),
+            _ => Source(cuts: Cut.Replace("AA-W", "ZZ-1", StringComparison.Ordinal)
+                .Replace("province.corner", problem, StringComparison.Ordinal)),
+        };
+
+        Assert.Equal(MapToolsCli.Failure, Build(source, "map.json"));
+
+        Assert.Contains(problem, _error.ToString(), StringComparison.Ordinal);
+        Assert.False(File.Exists(_directory.File("map.json")));
+    }
+
+    [Fact]
+    public void Validate_map_accepts_a_built_file_and_rejects_a_damaged_one()
+    {
+        Build(Source(), "map.json");
+        var path = _directory.File("map.json");
+
+        Assert.Equal(MapToolsCli.Success, MapToolsCli.Run(["validate-map", path], _output, _error));
+        Assert.Contains("is valid: 2 countries, 3 provinces", _output.ToString(), StringComparison.Ordinal);
+
+        File.WriteAllText(path, File.ReadAllText(path).Replace("country.b", "country.c", StringComparison.Ordinal)
+            .Replace("\"id\":\"country.c\"", "\"id\":\"country.b\"", StringComparison.Ordinal));
+        Assert.Equal(MapToolsCli.Failure, MapToolsCli.Run(["validate-map", path], _output, _error));
+        Assert.Contains("country.c", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    private static string Source(string overrides = NoOverrides, string cuts = "[]") => $$"""
+        {"formatVersion":1,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
+        "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
+        "countries":[
+        {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":5,"latitude":1},"color":"#0000FF","playable":false},
+        {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true}],
+        "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
+        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"exclude":[]}
+        """;
+
+    private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+    private int Build(string source, string target)
+    {
+        File.WriteAllText(_directory.File("source.json"), source);
+        File.WriteAllText(_directory.File("areas.geojson"), Areas);
+        File.WriteAllText(_directory.File("lakes.geojson"), Lakes);
+        return MapToolsCli.Run(
+            [
+                "build-map", _directory.File("source.json"), _directory.File("areas.geojson"),
+                _directory.File("lakes.geojson"), _directory.File(target),
+            ],
+            _output,
+            _error);
+    }
+
+    private WorldData BuildAndRead(string source)
+    {
+        Assert.True(Build(source, "map.json") == MapToolsCli.Success, _error.ToString());
+        using var stream = File.OpenRead(_directory.File("map.json"));
+        return WorldDataFile.Read(stream);
+    }
+}

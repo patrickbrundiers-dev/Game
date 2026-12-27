@@ -1,0 +1,370 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using NetTopologySuite.Coverage;
+using NetTopologySuite.Features;
+using NetTopologySuite.Geometries;
+using NetTopologySuite.Geometries.Utilities;
+using NetTopologySuite.Index.Strtree;
+using NetTopologySuite.IO.Converters;
+using NetTopologySuite.Operation.Overlay;
+using NetTopologySuite.Operation.OverlayNG;
+using NetTopologySuite.Operation.Polygonize;
+using NetTopologySuite.Simplify;
+using WorldDominion.Contracts;
+
+namespace WorldDominion.MapTools.Building;
+
+/// <summary>Turns modern administrative areas and a scenario source into the provinces of a scenario.</summary>
+public static class MapBuilder
+{
+    /// <summary>Simplification in degrees for provinces in and around Europe.</summary>
+    private const double DetailedTolerance = 0.02;
+
+    /// <summary>Simplification in degrees for the rest of the world.</summary>
+    private const double OverviewTolerance = 0.08;
+
+    /// <summary>Islands below this size in square degrees are dropped if the province has more land.</summary>
+    private const double SmallestIsland = 0.003;
+
+    /// <summary>Lakes below this size in square degrees are left out.</summary>
+    private const double SmallestLake = 0.25;
+
+    /// <summary>Gaps between provinces below this size in square degrees are drawing errors, larger ones are water.</summary>
+    private const double LargestSliver = 0.01;
+
+    private const double EarthRadiusKilometres = 6371.0088;
+
+    private static readonly Envelope DetailedArea = new(-25, 60, 34, 72);
+    private static readonly PrecisionModel Grid = new(GeoPoint.UnitsPerDegree);
+    private static readonly GeometryFactory Factory = new(Grid, 4326);
+
+    private static readonly JsonSerializerOptions GeoJsonOptions = new()
+    {
+        Converters = { new GeoJsonConverterFactory(Factory) },
+    };
+
+    /// <summary>Builds the scenario. The same input always gives the same result.</summary>
+    /// <param name="scenarioSource">Hand-written scenario source.</param>
+    /// <param name="areas">GeoJSON named in the scenario source. Its checksum must match.</param>
+    /// <param name="lakes">Lake GeoJSON named in the scenario source. Its checksum must match.</param>
+    /// <param name="log">Receives progress messages.</param>
+    /// <param name="cancellationToken">Stops the build between steps.</param>
+    /// <exception cref="MapBuildException">The input is incomplete or contradictory.</exception>
+    public static WorldData Build(
+        Stream scenarioSource,
+        Stream areas,
+        Stream lakes,
+        TextWriter log,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        var source = ScenarioSource.Read(scenarioSource);
+        var lakePolygons = ReadLakes(lakes, source.Lakes.Sha256);
+        var parts = Assign(source, ReadAreas(areas, source.Source.Sha256));
+        log.WriteLine($"{parts.Count} provinces assigned.");
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var ids = parts.Keys.ToArray();
+        var rough = ids.Select(id => UnaryUnionNG.Union(parts[id].Shapes, Factory, Grid)).ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var clean = RemoveGapsAndOverlaps(rough, log);
+        for (var i = 0; i < ids.Length; i++)
+        {
+            if (clean[i].IsEmpty)
+            {
+                throw new MapBuildException($"{ids[i]} has no area left after cleaning.");
+            }
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        var tolerances = clean.Select(shape =>
+            DetailedArea.Contains(shape.EnvelopeInternal.Centre) ? DetailedTolerance : OverviewTolerance).ToArray();
+        var simple = CoverageSimplifier.Simplify(clean, tolerances);
+        if (!CoverageValidator.IsValid(simple))
+        {
+            throw new MapBuildException("The simplified provinces overlap or have gaps.");
+        }
+
+        var start = GameTime.FromDateTime(
+            DateTime.ParseExact(source.StartDate, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+        var geometries = ids.Select((id, i) => new ProvinceGeometry(id, ToPolygons(simple[i]))).ToArray();
+        log.WriteLine($"{geometries.Sum(CountPoints)} points after simplification.");
+        return new WorldData(
+            source.Id,
+            source.Name,
+            start,
+            [.. source.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
+            [.. ids.Select((id, i) => new ProvinceDefinition(id, parts[id].Name, AreaOf(clean[i])))],
+            [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
+            geometries,
+            lakePolygons);
+    }
+
+    private sealed record Area(string Iso, string Country, string Region, string? Name, Geometry Shape);
+
+    private sealed record Part(CountryId Country, string Name, List<Geometry> Shapes);
+
+    private static List<Area> ReadAreas(Stream stream, string expectedSha256) =>
+        [.. ReadFeatures(stream, expectedSha256).Select(feature =>
+        {
+            string? Text(string name) => feature.Attributes.GetOptionalValue(name) as string;
+            var iso = Text("iso_3166_2") ?? string.Empty;
+            return new Area(
+                iso,
+                Text("adm0_a3") ?? throw new MapBuildException($"Area '{iso}' has no country."),
+                Text("region") ?? string.Empty,
+                Text("name_de") ?? Text("name"),
+                GeometryFixer.Fix(feature.Geometry));
+        })];
+
+    private static MapPolygon[] ReadLakes(Stream stream, string expectedSha256) =>
+        [.. ReadFeatures(stream, expectedSha256)
+            .Select(feature => GeometryFixer.Fix(feature.Geometry))
+            .Where(lake => lake.Area >= SmallestLake)
+            .Select(lake => NetTopologySuite.Precision.GeometryPrecisionReducer.Reduce(
+                TopologyPreservingSimplifier.Simplify(lake, DetailedTolerance), Grid))
+            .OrderByDescending(lake => lake.Area)
+            .SelectMany(ToPolygons)];
+
+    private static FeatureCollection ReadFeatures(Stream stream, string expectedSha256)
+    {
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        var actual = Convert.ToHexStringLower(SHA256.HashData(buffer.ToArray()));
+        if (actual != expectedSha256)
+        {
+            throw new MapBuildException($"The GeoJSON file has checksum {actual}, expected {expectedSha256}.");
+        }
+
+        buffer.Position = 0;
+        return JsonSerializer.Deserialize<FeatureCollection>(buffer, GeoJsonOptions)
+            ?? throw new MapBuildException("The GeoJSON file is empty.");
+    }
+
+    private static SortedDictionary<ProvinceId, Part> Assign(ScenarioSource source, List<Area> areas)
+    {
+        var countries = source.Countries.Select(country => new CountryId(country.Id)).ToHashSet();
+        var rules = source.Rules.ToDictionary(rule => rule.Source);
+        var byUnit = source.Overrides
+            .SelectMany(entry => entry.Units.Select(unit => (unit, entry))).ToDictionary(x => x.unit, x => x.entry);
+        var byRegion = source.Overrides
+            .SelectMany(entry => (entry.Regions ?? []).Select(region => (region, entry)))
+            .ToDictionary(x => x.region, x => x.entry);
+        var parts = new SortedDictionary<ProvinceId, Part>();
+        var used = new HashSet<string>();
+
+        void Add(string id, string country, string name, Geometry shape)
+        {
+            if (shape.IsEmpty)
+            {
+                return;
+            }
+
+            var countryId = new CountryId(country);
+            if (!countries.Contains(countryId))
+            {
+                throw new MapBuildException($"{id} belongs to unknown country {country}.");
+            }
+
+            var key = new ProvinceId(id);
+            if (!parts.TryGetValue(key, out var part))
+            {
+                parts.Add(key, part = new Part(countryId, name, []));
+            }
+            else if (part.Country != countryId || part.Name != name)
+            {
+                throw new MapBuildException($"{id} is defined twice with different values.");
+            }
+
+            part.Shapes.Add(shape);
+        }
+
+        foreach (var area in areas.Where(area => !source.Exclude.Contains(area.Country)))
+        {
+            var rest = area.Shape;
+            foreach (var cut in source.Cuts.Where(cut => cut.Units.Contains(area.Iso)))
+            {
+                used.Add(cut.Id);
+                var ring = Factory.CreatePolygon(
+                    [.. cut.Ring.Append(cut.Ring[0]).Select(point => new Coordinate(point[0], point[1]))]);
+                Add(cut.Id, cut.Country, cut.Name, OverlayNGRobust.Overlay(rest, ring, SpatialFunction.Intersection));
+                rest = OverlayNGRobust.Overlay(rest, ring, SpatialFunction.Difference);
+            }
+
+            var regionKey = $"{area.Country}/{area.Region}";
+            if (byUnit.TryGetValue(area.Iso, out var entry) || byRegion.TryGetValue(regionKey, out entry))
+            {
+                used.Add(entry.Id);
+                Add(entry.Id, entry.Country, entry.Name, rest);
+                continue;
+            }
+
+            if (!rules.TryGetValue(area.Country, out var rule))
+            {
+                throw new MapBuildException($"No rule for areas of '{area.Country}'.");
+            }
+
+            var (id, name) = rule.Split switch
+            {
+                "none" => ($"province.{Slug(area.Country)}", rule.Name),
+                "unit" => ($"province.{Slug(area.Iso)}", source.Names.GetValueOrDefault(area.Iso) ?? ShortName(area.Name)),
+                "region" => ($"province.{Slug(regionKey)}", source.Names.GetValueOrDefault(regionKey) ?? area.Region),
+                _ => throw new MapBuildException($"Unknown split '{rule.Split}' for '{area.Country}'."),
+            };
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new MapBuildException($"{id} has no name.");
+            }
+
+            // Several source areas can share one code. They become one province under the first name.
+            Add(id, rule.Country, parts.TryGetValue(new ProvinceId(id), out var known) ? known.Name : name, rest);
+        }
+
+        var unused = source.Overrides.Select(o => o.Id).Concat(source.Cuts.Select(c => c.Id)).Except(used).ToArray();
+        return unused.Length == 0
+            ? parts
+            : throw new MapBuildException($"These entries matched no area: {string.Join(", ", unused)}.");
+    }
+
+    /// <summary>
+    /// Cuts all outlines at their crossings, rebuilds the faces between them and gives each face to one province.
+    /// Afterwards neighbours share exactly the same points.
+    /// </summary>
+    private static Geometry[] RemoveGapsAndOverlaps(Geometry[] shapes, TextWriter log)
+    {
+        var lines = UnaryUnionNG.Union(shapes.Select(shape => shape.Boundary), Factory, Grid);
+        var polygonizer = new Polygonizer();
+        polygonizer.Add(lines);
+
+        var index = new STRtree<int>();
+        for (var i = 0; i < shapes.Length; i++)
+        {
+            // Splitting into polygons keeps the search boxes small.
+            for (var n = 0; n < shapes[i].NumGeometries; n++)
+            {
+                index.Insert(shapes[i].GetGeometryN(n).EnvelopeInternal, i);
+            }
+        }
+
+        var faces = shapes.Select(_ => new List<Geometry>()).ToArray();
+        var slivers = 0;
+        var prepared = shapes.Select(NetTopologySuite.Geometries.Prepared.PreparedGeometryFactory.Prepare).ToArray();
+        foreach (var face in polygonizer.GetPolygons())
+        {
+            var point = face.InteriorPoint;
+            var candidates = index.Query(face.EnvelopeInternal).Distinct().Order().ToArray();
+            var owner = Array.FindIndex(candidates, i => prepared[i].Contains(point));
+            if (owner < 0 && face.Area < LargestSliver)
+            {
+                // A gap between modern borders: give it to the province that shares the longest border with it.
+                slivers++;
+                var shared = candidates.Select(i => face.Boundary.Intersection(shapes[i].Boundary).Length).ToArray();
+                owner = shared.Length > 0 && shared.Max() > 0 ? Array.IndexOf(shared, shared.Max()) : -1;
+            }
+
+            if (owner >= 0)
+            {
+                faces[candidates[owner]].Add(face);
+            }
+        }
+
+        log.WriteLine($"{slivers} slivers closed.");
+        return [.. faces.Select(DropSmallIslands)];
+    }
+
+    private static Geometry DropSmallIslands(List<Geometry> faces)
+    {
+        if (faces.Count == 0)
+        {
+            return Factory.CreatePolygon();
+        }
+
+        var union = NetTopologySuite.Coverage.CoverageUnion.Union([.. faces]);
+        var polygons = Enumerable.Range(0, union.NumGeometries).Select(union.GetGeometryN).ToArray();
+        var kept = polygons.Where(polygon => polygon.Area >= SmallestIsland).ToArray();
+        return Factory.BuildGeometry(kept.Length > 0 ? kept : [polygons.MaxBy(polygon => polygon.Area)!]);
+    }
+
+    private static MapPolygon[] ToPolygons(Geometry geometry) =>
+        [.. Enumerable.Range(0, geometry.NumGeometries)
+            .Select(geometry.GetGeometryN)
+            .OfType<Polygon>()
+            .OrderByDescending(polygon => polygon.Area)
+            .Select(polygon => new MapPolygon(
+                ToRing(polygon.ExteriorRing),
+                [.. polygon.InteriorRings.Select(ToRing)]))];
+
+    private static GeoPoint[] ToRing(LineString ring) =>
+        [.. ring.Coordinates.Take(ring.NumPoints - 1).Select(point => new GeoPoint(
+            (int)Math.Round(point.X * GeoPoint.UnitsPerDegree),
+            (int)Math.Round(point.Y * GeoPoint.UnitsPerDegree)))];
+
+    private static int CountPoints(ProvinceGeometry geometry) =>
+        geometry.Polygons.Sum(polygon => polygon.Shell.Count + polygon.Holes.Sum(hole => hole.Count));
+
+    /// <summary>Area on a sphere, in square kilometres.</summary>
+    private static int AreaOf(Geometry geometry)
+    {
+        static double Ring(LineString ring)
+        {
+            var points = ring.Coordinates;
+            var sum = 0.0;
+            for (var i = 0; i < points.Length - 1; i++)
+            {
+                sum += double.DegreesToRadians(points[i + 1].X - points[i].X)
+                    * (2 + Math.Sin(double.DegreesToRadians(points[i].Y)) + Math.Sin(double.DegreesToRadians(points[i + 1].Y)));
+            }
+
+            return Math.Abs(sum) / 2 * EarthRadiusKilometres * EarthRadiusKilometres;
+        }
+
+        var area = Enumerable.Range(0, geometry.NumGeometries).Select(i => (Polygon)geometry.GetGeometryN(i))
+            .Sum(polygon => Ring(polygon.ExteriorRing) - polygon.InteriorRings.Sum(Ring));
+        return Math.Max(1, (int)Math.Round(area));
+    }
+
+    private static CountryDefinition ToDefinition(SourceCountry country) => new(
+        new(country.Id),
+        country.Name,
+        country.OfficialName,
+        country.Government,
+        country.Capital,
+        int.Parse(country.Color.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture),
+        country.Playable);
+
+    /// <summary>Turns a code of the source data into the last part of an ID.</summary>
+    private static string Slug(string code)
+    {
+        var result = new StringBuilder();
+        foreach (var c in code.Normalize(NormalizationForm.FormD).ToLowerInvariant())
+        {
+            if (char.IsAsciiLetterOrDigit(c))
+            {
+                result.Append(c);
+            }
+            else if (c == '/')
+            {
+                result.Append('.');
+            }
+            else if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark
+                && result.Length > 0 && result[^1] is not ('-' or '.'))
+            {
+                result.Append('-');
+            }
+        }
+
+        return result.ToString().Trim('-');
+    }
+
+    /// <summary>Removes words such as "Kanton" that add nothing on a map.</summary>
+    private static string? ShortName(string? name)
+    {
+        string[] prefixes = ["Kanton ", "Qark ", "Gespanschaft ", "Autonomer Kreis der ", "Republik ", "Kreis ", "Bezirk "];
+        var prefix = prefixes.FirstOrDefault(p => name?.StartsWith(p, StringComparison.Ordinal) == true);
+        name = prefix is null ? name : name![prefix.Length..];
+        return name?.EndsWith(" län", StringComparison.Ordinal) == true ? name[..^4].TrimEnd('s') : name;
+    }
+}
