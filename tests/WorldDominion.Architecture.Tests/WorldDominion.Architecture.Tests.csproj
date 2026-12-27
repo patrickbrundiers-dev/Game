@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WorldDominion.Application\WorldDominion.Application.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Contracts\WorldDominion.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Infrastructure\WorldDominion.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.MapTools\WorldDominion.MapTools.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Simulation\WorldDominion.Simulation.csproj" />
+  </ItemGroup>
+</Project>

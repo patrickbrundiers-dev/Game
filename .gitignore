@@ -1,0 +1,18 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+*.user
+TestResults/
+artifacts/
+
+# Godot
+.godot/
+*.translation
+
+# Local databases and savegames
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

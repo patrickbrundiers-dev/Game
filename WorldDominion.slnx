@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorldDominion.Application/WorldDominion.Application.csproj" />
+    <Project Path="src/WorldDominion.Client/WorldDominion.Client.csproj" />
+    <Project Path="src/WorldDominion.Contracts/WorldDominion.Contracts.csproj" />
+    <Project Path="src/WorldDominion.Infrastructure/WorldDominion.Infrastructure.csproj" />
+    <Project Path="src/WorldDominion.MapTools/WorldDominion.MapTools.csproj" />
+    <Project Path="src/WorldDominion.Simulation/WorldDominion.Simulation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorldDominion.Application.Tests/WorldDominion.Application.Tests.csproj" />
+    <Project Path="tests/WorldDominion.Architecture.Tests/WorldDominion.Architecture.Tests.csproj" />
+    <Project Path="tests/WorldDominion.Contracts.Tests/WorldDominion.Contracts.Tests.csproj" />
+    <Project Path="tests/WorldDominion.Infrastructure.Tests/WorldDominion.Infrastructure.Tests.csproj" />
+    <Project Path="tests/WorldDominion.IntegrationTests/WorldDominion.IntegrationTests.csproj" />
+    <Project Path="tests/WorldDominion.MapTools.Tests/WorldDominion.MapTools.Tests.csproj" />
+    <Project Path="tests/WorldDominion.Simulation.Tests/WorldDominion.Simulation.Tests.csproj" />
+  </Folder>
+</Solution>
