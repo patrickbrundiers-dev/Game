@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WorldDominion.Application\WorldDominion.Application.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Contracts\WorldDominion.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Infrastructure\WorldDominion.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\WorldDominion.Simulation\WorldDominion.Simulation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\src\WorldDominion.Client\scenarios\world-1936.json" Link="world-1936.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
