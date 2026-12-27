@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **5**, der Spielstände: **3**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **6**, der Spielstände: **4**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -14,11 +14,13 @@ Aktuelle Version der Spieldatenbank: **5**, der Spielstände: **3**. Vorgehen: [
 | --- | --- | --- |
 | `schema_migrations` | `version`, `name`, `checksum`, `applied_at_utc` | Angewendete Migrationen, vom Programm selbst angelegt |
 | `metadata` | `key`, `value` | Kennung, Name, Beginn und Prüfsumme des importierten Szenarios |
-| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour` | Länder |
-| `province` | `id`, `name`, `area_km2`, `industry` | Provinzen |
+| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour`, `economy`, `navy` | Länder |
+| `province` | `id`, `name`, `area_km2`, `industry`, `population` | Provinzen |
 | `province_ownership` | `province_id`, `valid_from_hour`, `country_id` | Besitzer ab einer Spielstunde |
 | `province_geometry` | `province_id`, `polygons` | Form der Provinz als Binärblock |
-| `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name` | Arten von Divisionen |
+| `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name`, `soldiers` | Arten von Divisionen |
+| `good` | `position`, `id`, `name`, `price`, `work` | Rohstoffe und hergestellte Güter |
+| `good_amount` | `purpose`, `owner_id`, `good_id`, `amount` | Alle Mengen: Vorprodukte, Förderung, Ausrüstung, Tagesbedarf und Material einer Fabrik |
 | `division_start` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `province_id` | Aufstellung zu Beginn |
 | `treaty_plan` | `position`, `kind`, `first_id`, `second_id`, `from_hour`, `until_hour` | Verträge mit Beginn und Ende |
 | `war_goal` | `position`, `country_id`, `target_id`, `from_hour` | Kriegsziele der KI |
@@ -35,6 +37,7 @@ Aktuelle Version der Spieldatenbank: **5**, der Spielstände: **3**. Vorgehen: [
 | 3 | `0003_units` | Einheitentypen und Aufstellung. Das Szenario wird beim nächsten Start neu importiert. |
 | 4 | `0004_war` | Hauptstadtprovinz, KI-Werte, Fabriken, Kampfwerte und Kosten. Das Szenario wird neu importiert. |
 | 5 | `0005_diplomacy` | Verträge und Kriegsziele. Das Szenario wird neu importiert. |
+| 6 | `0006_economy` | Güter, Einwohner, Rohstoffe, Ausrüstung, Flottenstärke. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -51,11 +54,15 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `treaty` | `first_country_id`, `second_country_id`, `kind`, `until_hour` | Geltende Verträge |
 | `offer` | `from_country_id`, `to_country_id`, `kind`, `expires_hour`, `until_hour` | Offene Angebote |
 | `army_group` | `id`, `country_id`, `number`, `order_name`, `target_country_id` | Armeegruppen mit Auftrag |
-| `production` | `country_id`, `formed_divisions` | Zahl der neu gebildeten Divisionen |
-| `production_queue` | `country_id`, `position`, `unit_type_id`, `progress` | Aufträge und Fortschritt |
+| `economy` | `country_id`, `formed_divisions`, `mode`, `mode_since_hour`, `construction_percent`, `money`, `fallen`, `lacks_fuel` | Ausrichtung, Kasse und Gefallene je Land |
+| `economy_good` | `country_id`, `good_id`, `stock`, `usage`, `may_import`, `may_export` | Lager, geglätteter Verbrauch und Handel |
+| `division_queue` | `country_id`, `position`, `unit_type_id`, `progress` | Divisionen in Aufstellung |
+| `construction_queue` | `country_id`, `position`, `province_id`, `progress` | Fabriken im Bau |
+| `province_factories` | `province_id`, `count` | Fabriken in Provinzen, deren Zahl sich geändert hat |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
 | 1 | `0001_initial` | Alle Tabellen |
 | 2 | `0002_war` | Kriege, Besatzung, Zustand der Divisionen, Armeegruppen, Produktion. Ältere Spiele laufen im Frieden mit vollständigen Divisionen weiter. |
 | 3 | `0003_diplomacy` | Verträge, Angebote, Beginn der Kriege. Ältere Spiele laufen ohne Verträge weiter, ihre Kriege zählen ab dem Speichern. |
+| 4 | `0004_economy` | Wirtschaft ersetzt `production` und `production_queue`. Ältere Spiele laufen mit Aufrüstung, leeren Lagern und etwas Geld weiter. |

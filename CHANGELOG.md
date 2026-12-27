@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Wirtschaft mit Kohle, Eisenerz, Erdöl, Stahl, Waffen und Fahrzeugen, Lagern und Haushalt
+- Einwohner, Rekruten und drei Ausrichtungen der Wirtschaft
+- Handel mit Rohstoffen, Seeblockade durch die stärkere Flotte
+- Bau von Fabriken
+- Seiten für Wirtschaft, Produktion und Heeresgruppen
 - Bündnisse, Garantien und Nichtangriffspakte, Kriegseintritt von Verbündeten und Garanten
 - Friedensschluss mit Rückgabe oder Übernahme besetzter Gebiete
 - Durchmarsch und Versorgung im Gebiet von Verbündeten
@@ -38,6 +43,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Szenariodateien haben Format 5, die Datenbank Schemaversion 6 und Spielstände Schemaversion 4. Ältere Spielstände laufen mit leeren Lagern weiter.
+- Divisionen kosten Aufstellung und Ausrüstung. Die KI rüstet nur noch mit Grund auf, Kämpfe dauern länger.
 - Szenariodateien haben Format 4, die Datenbank Schemaversion 5 und Spielstände Schemaversion 3. Ältere Spielstände laufen ohne Verträge weiter.
 - Die KI führt Truppen nur noch an Grenzen, die sie über Land erreichen, und umgeht beim Verlegen feindliches Gebiet.
 - Szenariodateien haben Format 3, die Datenbank Schemaversion 4 und Spielstände Schemaversion 2. Ältere Spielstände werden übernommen.
