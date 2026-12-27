@@ -1,0 +1,8 @@
+P:System.DateTime.Now;Wall clock time breaks determinism. Use GameTime.
+P:System.DateTime.UtcNow;Wall clock time breaks determinism. Use GameTime.
+P:System.DateTime.Today;Wall clock time breaks determinism. Use GameTime.
+P:System.DateTimeOffset.Now;Wall clock time breaks determinism. Use GameTime.
+P:System.DateTimeOffset.UtcNow;Wall clock time breaks determinism. Use GameTime.
+T:System.Diagnostics.Stopwatch;Wall clock time breaks determinism. Use GameTime.
+T:System.Random;Its algorithm is not guaranteed across .NET versions. Add a seeded generator whose state is saved.
+M:System.Guid.NewGuid;Random IDs break determinism. Use stable IDs.
