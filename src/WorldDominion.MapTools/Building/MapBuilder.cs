@@ -120,7 +120,16 @@ public static class MapBuilder
                     type.DivisionShortName))
                 .OrderBy(type => type.Id)],
             [.. source.Divisions.Select((division, i) => new DivisionDefinition(
-                new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))]);
+                new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))],
+            [.. source.Treaties.Select(treaty => new TreatyDefinition(
+                    treaty.Kind,
+                    new(treaty.First),
+                    new(treaty.Second),
+                    treaty.From is null ? start : ParseDate(treaty.From),
+                    treaty.Until is null ? null : ParseDate(treaty.Until)))
+                .OrderBy(treaty => treaty.From)],
+            [.. source.Goals.Select(goal => new WarGoal(new(goal.Country), new(goal.Target), ParseDate(goal.From)))
+                .OrderBy(goal => goal.From)]);
 
         // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
         ProvinceId FindCapitalProvince(SourceCountry country)

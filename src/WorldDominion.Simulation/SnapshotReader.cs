@@ -12,8 +12,28 @@ internal static class SnapshotReader
         state.NextArmyGroup = snapshot.NextArmyGroup;
         foreach (var war in snapshot.Wars)
         {
-            Check(state.World.Exists(war.First) && state.World.Exists(war.Second) && war.First < war.Second, $"War {war}");
-            state.AddWar(war.First, war.Second);
+            Check(state.World.Exists(war.First) && state.World.Exists(war.Second) && war.First < war.Second && war.Since <= snapshot.Time, $"War {war}");
+            state.Relations.AddWar(war.First, war.Second, war.Since);
+        }
+
+        foreach (var treaty in snapshot.Treaties)
+        {
+            Check(
+                Enum.IsDefined(treaty.Kind)
+                && state.World.Exists(treaty.First) && state.World.Exists(treaty.Second) && treaty.First != treaty.Second
+                && (treaty.Kind == TreatyKind.Guarantee || treaty.First < treaty.Second)
+                && !state.IsAtWar(treaty.First, treaty.Second)
+                && state.Relations.TryAdd(treaty),
+                $"{treaty}");
+        }
+
+        foreach (var offer in snapshot.Offers)
+        {
+            Check(
+                Enum.IsDefined(offer.Kind)
+                && state.World.Exists(offer.From) && state.World.Exists(offer.To) && offer.From != offer.To
+                && state.Relations.TryAdd(offer),
+                $"{offer}");
         }
 
         foreach (var saved in snapshot.ArmyGroups)

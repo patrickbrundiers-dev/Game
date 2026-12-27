@@ -44,6 +44,8 @@ internal static class GridWorld
             [],
             [new(type, "Infantry", UnitSymbol.Infantry, 30, 12, 20, 900, "Infantry", "Inf.")],
             [.. Enumerable.Range(1, divisions).Select(i => new DivisionDefinition(
-                new(i), $"{i}", $"{i}", type, country, geometries[i * 6 % geometries.Length].Province))]);
+                new(i), $"{i}", $"{i}", type, country, geometries[i * 6 % geometries.Length].Province))],
+            [],
+            []);
     }
 }

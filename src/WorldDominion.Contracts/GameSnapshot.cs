@@ -11,6 +11,8 @@ namespace WorldDominion.Contracts;
 /// <param name="ArmyGroups">All army groups, sorted by number.</param>
 /// <param name="NextArmyGroup">The number of the next army group to be created.</param>
 /// <param name="Production">What each country produces, sorted by country. Countries without any production are left out.</param>
+/// <param name="Treaties">All treaties in force, sorted.</param>
+/// <param name="Offers">All proposals without an answer, sorted.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -21,7 +23,9 @@ public sealed record GameSnapshot(
     IReadOnlyList<War> Wars,
     IReadOnlyList<ArmyGroupSnapshot> ArmyGroups,
     ArmyGroupId NextArmyGroup,
-    IReadOnlyList<ProductionSnapshot> Production);
+    IReadOnlyList<ProductionSnapshot> Production,
+    IReadOnlyList<Treaty> Treaties,
+    IReadOnlyList<DiplomaticOffer> Offers);
 
 /// <summary>Who owns a province now, and whose troops hold it.</summary>
 /// <param name="Province">The province.</param>
@@ -37,7 +41,10 @@ public readonly record struct ProvinceOwner(ProvinceId Province, CountryId Count
 }
 
 /// <summary>Two countries at war. <paramref name="First"/> is always the smaller ID.</summary>
-public readonly record struct War(CountryId First, CountryId Second);
+/// <param name="First">One side.</param>
+/// <param name="Second">The other side.</param>
+/// <param name="Since">When it began.</param>
+public readonly record struct War(CountryId First, CountryId Second, GameTime Since);
 
 /// <summary>An army group in the middle of a game.</summary>
 /// <param name="Id">Its number.</param>

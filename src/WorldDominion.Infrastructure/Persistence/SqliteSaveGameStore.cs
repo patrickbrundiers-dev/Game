@@ -130,8 +130,26 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
-            "INSERT INTO war (first_country_id, second_country_id) VALUES ($0, $1);",
-            snapshot.Wars.Select(war => new object[] { war.First.Value, war.Second.Value }));
+            "INSERT INTO war (first_country_id, second_country_id, since_hour) VALUES ($0, $1, $2);",
+            snapshot.Wars.Select(war => new object[] { war.First.Value, war.Second.Value, war.Since.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO treaty (kind, first_country_id, second_country_id, until_hour) VALUES ($0, $1, $2, $3);",
+            snapshot.Treaties.Select(treaty => new object[]
+            {
+                treaty.Kind.ToString(), treaty.First.Value, treaty.Second.Value,
+                treaty.Until is { } until ? until.HoursSinceStart : DBNull.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO offer (kind, from_country_id, to_country_id, expires_hour, until_hour) VALUES ($0, $1, $2, $3, $4);",
+            snapshot.Offers.Select(offer => new object[]
+            {
+                offer.Kind.ToString(), offer.From.Value, offer.To.Value, offer.Expires.HoursSinceStart,
+                offer.Until is { } until ? until.HoursSinceStart : DBNull.Value,
+            }));
         Execute(
             connection,
             transaction,
@@ -209,8 +227,25 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.IsDBNull(10) ? null : new ArmyGroupId(row.GetInt32(10))));
         var wars = Query(
             connection,
-            "SELECT first_country_id, second_country_id FROM war ORDER BY first_country_id, second_country_id;",
-            row => new War(new(row.GetString(0)), new(row.GetString(1))));
+            "SELECT first_country_id, second_country_id, since_hour FROM war ORDER BY first_country_id, second_country_id;",
+            row => new War(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2))));
+        var treaties = Query(
+            connection,
+            "SELECT kind, first_country_id, second_country_id, until_hour FROM treaty;",
+            row => new Treaty(
+                Enum.Parse<TreatyKind>(row.GetString(0)),
+                new(row.GetString(1)),
+                new(row.GetString(2)),
+                row.IsDBNull(3) ? null : new GameTime(row.GetInt64(3))));
+        var offers = Query(
+            connection,
+            "SELECT kind, from_country_id, to_country_id, expires_hour, until_hour FROM offer;",
+            row => new DiplomaticOffer(
+                Enum.Parse<OfferKind>(row.GetString(0)),
+                new(row.GetString(1)),
+                new(row.GetString(2)),
+                new GameTime(row.GetInt64(3)),
+                row.IsDBNull(4) ? null : new GameTime(row.GetInt64(4))));
         var groups = Query(
             connection,
             "SELECT id, country_id, number, order_name, target_country_id FROM army_group ORDER BY id;",
@@ -242,7 +277,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     wars,
                     groups,
                     new(row.GetInt32(4)),
-                    production))
+                    production,
+                    [.. treaties.OrderBy(treaty => treaty.First).ThenBy(treaty => treaty.Second).ThenBy(treaty => treaty.Kind)],
+                    [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)]))
             .Single();
     }
 

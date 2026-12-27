@@ -139,7 +139,7 @@ public class WarTests
         var game = new GameSimulation(Create("RRBGG", [(Tank, 1), (Tank, 1)]), start with
         {
             Owners = [.. start.Owners.Select(owner => owner.Province == Province(3) ? owner with { Controller = Blue } : owner)],
-            Wars = [new(Blue, Green), new(Blue, Red)],
+            Wars = [new(Blue, Green, GameTime.Start), new(Blue, Red, GameTime.Start)],
         });
         var world = game.World;
 

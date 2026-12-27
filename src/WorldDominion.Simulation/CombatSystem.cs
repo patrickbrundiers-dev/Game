@@ -59,7 +59,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             division.IsFighting = false;
         }
 
-        if (state.Wars.Count == 0)
+        if (!state.Relations.HasWars)
         {
             return;
         }

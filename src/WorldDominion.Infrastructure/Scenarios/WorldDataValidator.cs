@@ -56,6 +56,10 @@ public static class WorldDataValidator
         }
 
         CheckDivisions(world, owners, problems);
+        CheckTreaties(world, countries, problems);
+        problems.AddRange(world.Goals
+            .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
+            .Select(goal => $"{goal} needs two different known countries."));
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
@@ -85,6 +89,31 @@ public static class WorldDataValidator
             if (!owners.TryGetValue(division.Location, out var owner) || owner != division.Owner)
             {
                 problems.Add($"Division {division.Id} stands in {division.Location}, which does not belong to {division.Owner}.");
+            }
+        }
+    }
+
+    private static void CheckTreaties(WorldData world, HashSet<CountryId> countries, List<string> problems)
+    {
+        for (var i = 0; i < world.Treaties.Count; i++)
+        {
+            var treaty = world.Treaties[i];
+            if (!countries.Contains(treaty.First) || !countries.Contains(treaty.Second) || treaty.First == treaty.Second)
+            {
+                problems.Add($"{treaty} needs two different known countries.");
+            }
+
+            if (treaty.Until <= treaty.From)
+            {
+                problems.Add($"{treaty} ends before it begins.");
+            }
+
+            var isMutual = treaty.Kind != TreatyKind.Guarantee;
+            if (world.Treaties.Take(i).Any(other => other.Kind == treaty.Kind
+                && ((other.First, other.Second) == (treaty.First, treaty.Second)
+                    || (isMutual && (other.Second, other.First) == (treaty.First, treaty.Second)))))
+            {
+                problems.Add($"{treaty} exists twice.");
             }
         }
     }

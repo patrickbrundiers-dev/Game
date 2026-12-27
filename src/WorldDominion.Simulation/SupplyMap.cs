@@ -3,10 +3,10 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Simulation;
 
 /// <summary>
-/// How well each province is supplied. Supplies come from a country's own industrial provinces, its capital and, less of them, from its
-/// own harbours. They travel only through provinces it holds. The result follows from the map alone and is therefore not saved.
+/// How well each province is supplied. Supplies come from the industrial provinces of a country and its allies, its capital and, less
+/// of them, from harbours. They travel only through provinces that this side holds. The result follows from the map alone and is therefore not saved.
 /// </summary>
-internal sealed class SupplyMap(WorldState world, ProvinceGraph graph)
+internal sealed class SupplyMap(WorldState world, ProvinceGraph graph, Diplomacy relations)
 {
     private const int FullUpTo = 300;
     private const int LeastFrom = 1100;
@@ -31,13 +31,16 @@ internal sealed class SupplyMap(WorldState world, ProvinceGraph graph)
     /// <summary>Must be called when a province of the country changes hands.</summary>
     public void Forget(CountryId country) => _percent.Remove(country);
 
+    public void Clear() => _percent.Clear();
+
     private int[] Calculate(CountryId country)
     {
         var sources = new List<(int Province, int Distance)>();
+        var own = world.IndexOf(country);
         var capital = world.IndexOf(world.GetCountry(country).CapitalProvince);
         for (var province = 0; province < world.Provinces.Count; province++)
         {
-            if (world.GetOwner(province) == country && world.GetController(province) == country)
+            if (world.GetOwner(province) == world.GetController(province) && IsFriendly(province))
             {
                 if (world.Provinces[province].Industry > 0 || province == capital)
                 {
@@ -50,8 +53,14 @@ internal sealed class SupplyMap(WorldState world, ProvinceGraph graph)
             }
         }
 
-        var distances = graph.GetDistances(sources, province => world.GetController(province) == country);
+        var distances = graph.GetDistances(sources, IsFriendly);
         return [.. distances.Select(ToPercent)];
+
+        bool IsFriendly(int province)
+        {
+            var controller = world.GetControllerIndex(province);
+            return controller == own || relations.IsAllied(own, controller);
+        }
     }
 
     private static int ToPercent(int distance) => distance switch

@@ -28,19 +28,22 @@ internal sealed class Production
 /// The state that all systems share. Everything that several of them do, such as taking a province, happens here,
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
-internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> unitTypes)
+internal sealed class GameState(
+    WorldState world, ProvinceGraph graph, Diplomacy relations, IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> unitTypes)
 {
     private readonly List<Division>[] _byProvince = [.. world.Provinces.Select(_ => new List<Division>())];
     private readonly Dictionary<CountryId, List<Division>> _byOwner = world.Countries.ToDictionary(country => country.Id, _ => new List<Division>());
     private readonly Dictionary<DivisionId, Division> _byId = [];
     private readonly List<Division> _divisions = [];
-    private readonly SortedSet<(CountryId First, CountryId Second)> _wars = [];
     private readonly List<GameEvent> _events = [];
-    private readonly SupplyMap _supply = new(world, graph);
+    private readonly SupplyMap _supply = new(world, graph, relations);
 
     public WorldState World { get; } = world;
 
     public ProvinceGraph Graph { get; } = graph;
+
+    /// <summary>Who is at war, allied or bound by a treaty. Changes that need consequences go through <see cref="DiplomacyRules"/>.</summary>
+    public Diplomacy Relations { get; } = relations;
 
     public IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> UnitTypes { get; } = unitTypes;
 
@@ -50,8 +53,6 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
 
     public SortedDictionary<CountryId, Production> Production { get; } = [];
-
-    public IReadOnlyCollection<(CountryId First, CountryId Second)> Wars => _wars;
 
     public DivisionId NextDivision { get; set; }
 
@@ -74,22 +75,34 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
 
     public Division? FindDivision(DivisionId id) => _byId.GetValueOrDefault(id);
 
-    public bool IsAtWar(CountryId a, CountryId b) => _wars.Count > 0 && a != b && _wars.Contains(Pair(a, b));
+    public bool IsAtWar(CountryId a, CountryId b) => Relations.HasWars && Relations.IsAtWar(World.IndexOf(a), World.IndexOf(b));
 
-    public void AddWar(CountryId a, CountryId b) => _wars.Add(Pair(a, b));
+    public bool IsAllied(CountryId a, CountryId b) => Relations.IsAllied(World.IndexOf(a), World.IndexOf(b));
 
     /// <summary>Everyone who is at war with a country, sorted by ID.</summary>
-    public IEnumerable<CountryId> EnemiesOf(CountryId country) => _wars
-        .Where(war => war.First == country || war.Second == country)
-        .Select(war => war.First == country ? war.Second : war.First)
-        .Order();
-
-    /// <summary>Troops may enter provinces that their country or an enemy holds.</summary>
-    public bool MayEnter(CountryId country, int province)
+    public IEnumerable<CountryId> EnemiesOf(CountryId country)
     {
-        var controller = World.GetController(province);
-        return controller == country || IsAtWar(country, controller);
+        var index = World.IndexOf(country);
+        return World.Countries.Where((_, other) => Relations.IsAtWar(index, other)).Select(other => other.Id);
     }
+
+    /// <summary>The allies of a country, sorted by ID.</summary>
+    public IEnumerable<CountryId> AlliesOf(CountryId country)
+    {
+        var index = World.IndexOf(country);
+        return World.Countries.Where((_, other) => Relations.IsAllied(index, other)).Select(other => other.Id);
+    }
+
+    /// <summary>Whether a country or one of its allies holds a province.</summary>
+    public bool IsFriendly(CountryId country, int province)
+    {
+        var (own, controller) = (World.IndexOf(country), World.GetControllerIndex(province));
+        return own == controller || Relations.IsAllied(own, controller);
+    }
+
+    /// <summary>Troops may enter provinces that their country, an ally or an enemy holds.</summary>
+    public bool MayEnter(CountryId country, int province) =>
+        IsFriendly(country, province) || Relations.IsAtWar(World.IndexOf(country), World.GetControllerIndex(province));
 
     /// <summary>The divisions in a province, sorted by number.</summary>
     public IReadOnlyList<Division> DivisionsIn(int province) => _byProvince[province];
@@ -133,7 +146,7 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
         _byProvince[division.Location].Remove(division);
     }
 
-    /// <summary>Puts a division into another province. If an enemy holds it, the division takes it.</summary>
+    /// <summary>Puts a division into another province. If an enemy holds it, the division takes it, for an ally if it is the ally's.</summary>
     public void Relocate(Division division, int province)
     {
         _byProvince[division.Location].Remove(division);
@@ -142,7 +155,8 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
         var controller = World.GetController(province);
         if (IsAtWar(division.Owner, controller))
         {
-            SetController(province, division.Owner);
+            var owner = World.GetOwner(province);
+            SetController(province, IsAllied(owner, division.Owner) ? owner : division.Owner);
             HasNewConquests = true;
             Report(new ProvinceCaptured(Now, World.Provinces[province].Id, division.Owner, controller));
         }
@@ -150,26 +164,33 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
 
     public void SetController(int province, CountryId country)
     {
-        _supply.Forget(World.GetController(province));
-        _supply.Forget(country);
+        ForgetSupply(World.GetController(province));
+        ForgetSupply(country);
         World.SetController(province, country);
     }
 
     public void SetOwner(int province, CountryId country)
     {
-        _supply.Forget(World.GetOwner(province));
-        _supply.Forget(country);
+        ForgetSupply(World.GetOwner(province));
+        ForgetSupply(country);
         World.SetOwner(province, country);
     }
+
+    /// <summary>Must be called when an alliance begins or ends.</summary>
+    public void ForgetAllSupply() => _supply.Clear();
 
     /// <summary>How well troops of the holder are supplied in a province, from 0 to 100.</summary>
     public int GetSupply(Division division) => _supply.Get(division.Owner, division.Location);
 
     /// <summary>Sends a division on its way.</summary>
+    /// <param name="division">The division.</param>
+    /// <param name="target">Where it shall go.</param>
+    /// <param name="avoidsEnemies">Whether it stays in the provinces of its side.</param>
     /// <returns>False if there is no way.</returns>
-    public bool TryOrder(Division division, int target)
+    public bool TryOrder(Division division, int target, bool avoidsEnemies = false)
     {
-        var path = Graph.FindPath(division.Location, target, province => MayEnter(division.Owner, province));
+        var path = Graph.FindPath(division.Location, target, province =>
+            avoidsEnemies ? IsFriendly(division.Owner, province) : MayEnter(division.Owner, province));
         if (path is null)
         {
             return false;
@@ -199,7 +220,7 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
     }
 
     /// <summary>
-    /// Lets a beaten division fall back to the nearest neighbouring province of its country that no enemy attacks.
+    /// Lets a beaten division fall back to the nearest neighbouring province of its side that no enemy attacks.
     /// Without such a province it is surrounded and ceases to exist.
     /// </summary>
     public void Retreat(Division division)
@@ -209,7 +230,7 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
         foreach (var link in Graph.GetNeighbours(division.Location))
         {
             var key = (Threatened: IsUnderAttack(link.Province), link.Kilometres);
-            if (World.GetController(link.Province) == division.Owner && key.CompareTo(bestKey) < 0)
+            if (IsFriendly(division.Owner, link.Province) && key.CompareTo(bestKey) < 0)
             {
                 (best, bestKey) = (link.Province, key);
             }
@@ -265,7 +286,29 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
         return power;
     }
 
-    public void EndWars(CountryId country) => _wars.RemoveWhere(war => war.First == country || war.Second == country);
+    /// <summary>Whether a country still has provinces.</summary>
+    public bool IsAlive(CountryId country)
+    {
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            if (World.GetOwner(province) == country)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Supplies also come through the provinces of allies.</summary>
+    private void ForgetSupply(CountryId country)
+    {
+        _supply.Forget(country);
+        foreach (var ally in AlliesOf(country))
+        {
+            _supply.Forget(ally);
+        }
+    }
 
     private bool IsUnderAttack(int province)
     {
@@ -297,6 +340,4 @@ internal sealed class GameState(WorldState world, ProvinceGraph graph, IReadOnly
 
         list.Insert(index, division);
     }
-
-    private static (CountryId, CountryId) Pair(CountryId a, CountryId b) => a < b ? (a, b) : (b, a);
 }

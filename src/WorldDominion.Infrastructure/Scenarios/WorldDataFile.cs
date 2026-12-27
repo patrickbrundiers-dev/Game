@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 4;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -33,7 +33,9 @@ public static class WorldDataFile
         IReadOnlyList<ProvinceModel> Provinces,
         IReadOnlyList<IReadOnlyList<int[]>> Lakes,
         IReadOnlyList<UnitTypeModel> UnitTypes,
-        IReadOnlyList<DivisionModel> Divisions);
+        IReadOnlyList<DivisionModel> Divisions,
+        IReadOnlyList<TreatyModel> Treaties,
+        IReadOnlyList<GoalModel> Goals);
 
     private sealed record CountryModel(
         string Id,
@@ -67,6 +69,10 @@ public static class WorldDataFile
         string DivisionShortName);
 
     private sealed record DivisionModel(int Id, string Name, string ShortName, string Type, string Country, string Province);
+
+    private sealed record TreatyModel(TreatyKind Kind, string First, string Second, string From, string? Until);
+
+    private sealed record GoalModel(string Country, string Target, string From);
 
     private sealed record OwnerModel(string Country, string From);
 
@@ -136,6 +142,16 @@ public static class WorldDataFile
                 division.Type.Value,
                 division.Owner.Value,
                 division.Location.Value)));
+        writer.WriteLine(",");
+        WriteList(writer, "treaties", world.Treaties.Select(treaty => new TreatyModel(
+            treaty.Kind,
+            treaty.First.Value,
+            treaty.Second.Value,
+            FormatDate(treaty.From),
+            treaty.Until is { } until ? FormatDate(until) : null)));
+        writer.WriteLine(",");
+        WriteList(writer, "goals", world.Goals.Select(goal => new GoalModel(
+            goal.Country.Value, goal.Target.Value, FormatDate(goal.From))));
         writer.WriteLine();
         writer.WriteLine("}");
     }
@@ -183,7 +199,14 @@ public static class WorldDataFile
                 new(division.Type),
                 new(division.Country),
                 new(division.Province)))
-            .OrderBy(division => division.Id)]);
+            .OrderBy(division => division.Id)],
+        [.. file.Treaties.Select(treaty => new TreatyDefinition(
+            treaty.Kind,
+            new(treaty.First),
+            new(treaty.Second),
+            ParseDate(treaty.From),
+            treaty.Until is null ? null : ParseDate(treaty.Until)))],
+        [.. file.Goals.Select(goal => new WarGoal(new(goal.Country), new(goal.Target), ParseDate(goal.From)))]);
 
     private static CountryDefinition ToDefinition(CountryModel country) => new(
         new(country.Id),

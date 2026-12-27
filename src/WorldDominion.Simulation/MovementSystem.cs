@@ -50,13 +50,13 @@ internal sealed class MovementSystem(GameState state) : ISimulationSystem
     }
 
     private bool CanGoTo(Division division, int province) => division.IsRetreating
-        ? state.World.GetController(province) == division.Owner
+        ? state.IsFriendly(division.Owner, province)
         : state.MayEnter(division.Owner, province);
 
     private void Halt(Division division)
     {
         // If the way out was cut off, look for another one.
-        if (division.IsRetreating && state.World.GetController(division.Location) != division.Owner)
+        if (division.IsRetreating && !state.IsFriendly(division.Owner, division.Location))
         {
             state.Retreat(division);
             return;

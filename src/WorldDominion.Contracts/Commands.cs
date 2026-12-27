@@ -13,8 +13,26 @@ public sealed record MoveDivision(CountryId Issuer, DivisionId Division, Provinc
 /// <summary>Stops a division in the province it is in.</summary>
 public sealed record StopDivision(CountryId Issuer, DivisionId Division) : GameCommand(Issuer);
 
-/// <summary>Begins a war at once.</summary>
+/// <summary>Begins a war at once. Whoever has promised to defend the target joins it.</summary>
 public sealed record DeclareWar(CountryId Issuer, CountryId Target) : GameCommand(Issuer);
+
+/// <summary>Proposes a treaty or peace. The other country answers later.</summary>
+/// <param name="Issuer">The country that gives the order.</param>
+/// <param name="Target">Who shall answer.</param>
+/// <param name="Kind">What is proposed.</param>
+/// <param name="Until">When the treaty shall end, or null if it shall have no end. It means nothing for peace.</param>
+public sealed record MakeOffer(CountryId Issuer, CountryId Target, OfferKind Kind, GameTime? Until = null) : GameCommand(Issuer);
+
+/// <summary>Accepts or declines a proposal of another country.</summary>
+public sealed record AnswerOffer(CountryId Issuer, CountryId From, OfferKind Kind, bool Accept) : GameCommand(Issuer);
+
+/// <summary>Promises to defend another country. It needs no consent.</summary>
+public sealed record GiveGuarantee(CountryId Issuer, CountryId Target) : GameCommand(Issuer);
+
+/// <summary>
+/// Ends a treaty. Pacts of non-aggression go on for a while, and allies may not attack each other during that time either.
+/// </summary>
+public sealed record CancelTreaty(CountryId Issuer, CountryId Partner, TreatyKind Kind) : GameCommand(Issuer);
 
 /// <summary>Adds a division to the end of the production queue.</summary>
 public sealed record ProduceDivision(CountryId Issuer, UnitTypeId Type) : GameCommand(Issuer);
@@ -61,6 +79,24 @@ public enum CommandResult
 
     /// <summary>The two countries are at war already.</summary>
     AlreadyAtWar,
+
+    /// <summary>The two countries are not at war.</summary>
+    NotAtWar,
+
+    /// <summary>A treaty between the two countries forbids it or already contains it.</summary>
+    TreatyInForce,
+
+    /// <summary>There is no such treaty.</summary>
+    NoSuchTreaty,
+
+    /// <summary>Allies cannot be abandoned while they are at war.</summary>
+    PartnerAtWar,
+
+    /// <summary>The same proposal is waiting for an answer already.</summary>
+    AlreadyOffered,
+
+    /// <summary>There is no such proposal.</summary>
+    NoSuchOffer,
 
     /// <summary>There is no such unit type.</summary>
     UnknownUnitType,
@@ -111,3 +147,28 @@ public sealed record WarDeclared(
 
 /// <summary>A country gave up. Its provinces went to those who occupied them, the rest to the victor.</summary>
 public sealed record CountrySurrendered(GameTime Time, CountryId Country, CountryId Victor) : GameEvent(Time);
+
+/// <summary>A country entered a war to defend another one.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">Who joined.</param>
+/// <param name="Supported">Who was attacked.</param>
+/// <param name="Enemy">Who attacked.</param>
+public sealed record WarJoined(GameTime Time, CountryId Country, CountryId Supported, CountryId Enemy) : GameEvent(Time);
+
+/// <summary>Two countries made peace.</summary>
+public sealed record PeaceMade(GameTime Time, CountryId First, CountryId Second, OfferKind Terms) : GameEvent(Time);
+
+/// <summary>A treaty came into force.</summary>
+public sealed record TreatySigned(GameTime Time, Treaty Treaty) : GameEvent(Time);
+
+/// <summary>A country gave notice of a treaty.</summary>
+public sealed record TreatyCancelled(GameTime Time, TreatyKind Kind, CountryId By, CountryId Partner) : GameEvent(Time);
+
+/// <summary>A treaty came to its end.</summary>
+public sealed record TreatyExpired(GameTime Time, Treaty Treaty) : GameEvent(Time);
+
+/// <summary>A country proposed something to another one.</summary>
+public sealed record OfferMade(GameTime Time, DiplomaticOffer Offer) : GameEvent(Time);
+
+/// <summary>A country declined a proposal.</summary>
+public sealed record OfferDeclined(GameTime Time, DiplomaticOffer Offer) : GameEvent(Time);

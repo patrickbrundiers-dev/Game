@@ -26,7 +26,8 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":3", "\"formatVersion\":2")]
+    [InlineData("\"formatVersion\":4", "\"formatVersion\":3")]
+    [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("#ff0000", "red")]
     [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
@@ -51,6 +52,12 @@ public class WorldDataFileTests
             Countries = [world.Countries[0] with { CapitalProvince = TestWorld.A, Ai = new(101, GameTime.Start) }],
             Provinces = [.. world.Provinces, world.Provinces[0], new(new("province.x"), "X", 1, -1)],
             Geometries = [.. world.Geometries.Skip(1), new(new("province.y"), [])],
+            Treaties =
+            [
+                new(TreatyKind.Alliance, TestWorld.Blue, TestWorld.Blue, new(48), new(24)),
+                new(TreatyKind.Guarantee, TestWorld.Blue, new("country.z"), GameTime.Start, null),
+                new(TreatyKind.Guarantee, TestWorld.Blue, new("country.z"), GameTime.Start, null),
+            ],
         };
 
         var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
@@ -58,6 +65,9 @@ public class WorldDataFileTests
         Assert.Contains("belongs to unknown country country.red", message, StringComparison.Ordinal);
         Assert.Contains("capital province province.a does not belong to country.blue", message, StringComparison.Ordinal);
         Assert.Contains("aggression of country.blue is not between", message, StringComparison.Ordinal);
+        Assert.Contains("needs two different known countries", message, StringComparison.Ordinal);
+        Assert.Contains("ends before it begins", message, StringComparison.Ordinal);
+        Assert.Contains("exists twice", message, StringComparison.Ordinal);
         Assert.Contains("Duplicate province province.a", message, StringComparison.Ordinal);
         Assert.Contains("province.x has no owner at the start", message, StringComparison.Ordinal);
         Assert.Contains("province.x has negative industry", message, StringComparison.Ordinal);

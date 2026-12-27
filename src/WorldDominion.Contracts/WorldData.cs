@@ -32,6 +32,12 @@ public sealed record CountryDefinition(
 /// <param name="ExpansionFrom">It begins no war before this time.</param>
 public sealed record AiProfile(int Aggression, GameTime ExpansionFrom);
 
+/// <summary>A country that the computer wants to conquer. It accepts more risk for it than for other wars.</summary>
+/// <param name="Country">Who wants to conquer.</param>
+/// <param name="Target">Whom it wants to conquer.</param>
+/// <param name="From">It does not begin before this time.</param>
+public sealed record WarGoal(CountryId Country, CountryId Target, GameTime From);
+
 /// <summary>Unchanging facts about a province. The owner is not part of it, because it changes over time.</summary>
 /// <param name="Id">Stable ID.</param>
 /// <param name="Name">Display name.</param>
@@ -75,6 +81,8 @@ public sealed record ProvinceGeometry(ProvinceId Province, IReadOnlyList<MapPoly
 /// <param name="Lakes">Large lakes, for display only. They lie on top of the provinces.</param>
 /// <param name="UnitTypes">All unit types.</param>
 /// <param name="Divisions">The divisions that exist at the start.</param>
+/// <param name="Treaties">The treaties of the time, sorted by their beginning.</param>
+/// <param name="Goals">What the computer's countries want to conquer, sorted by time.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -85,4 +93,6 @@ public sealed record WorldData(
     IReadOnlyList<ProvinceGeometry> Geometries,
     IReadOnlyList<MapPolygon> Lakes,
     IReadOnlyList<UnitTypeDefinition> UnitTypes,
-    IReadOnlyList<DivisionDefinition> Divisions);
+    IReadOnlyList<DivisionDefinition> Divisions,
+    IReadOnlyList<TreatyDefinition> Treaties,
+    IReadOnlyList<WarGoal> Goals);
