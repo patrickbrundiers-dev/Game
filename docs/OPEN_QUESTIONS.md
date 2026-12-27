@@ -12,6 +12,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Windows-Export | [ADR 0006](adr/0006-testing-and-ci.md). Ein Installer folgt vor der ersten Veröffentlichung. |
 | Grundtakt der Simulation, Determinismus | [ADR 0003](adr/0003-deterministic-simulation.md) |
 | Bewegung, Befehle, Spielstände | [ADR 0011](adr/0011-commands-events-movement.md), [ADR 0012](adr/0012-save-games.md) |
+| Krieg, Produktion, Versorgung, Armeegruppen, KI im Prototyp | [ADR 0013](adr/0013-war-and-combat.md), [ADR 0014](adr/0014-production-and-supply.md), [ADR 0015](adr/0015-army-groups-and-ai.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
 ## Noch offen aus M2
@@ -21,15 +22,15 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Zielauflösung und Mindesthardware | 1920 × 1080, 60 Bilder je Sekunde auf einem Bürorechner mit eingebauter Grafik; Messung auf dem PC des Auftraggebers |
 | Größe der Provinzen außerhalb Europas | Zunächst grob, Verfeinerung bei Bedarf |
 
-## Vor M3 (Armeegruppen, KI, Produktion, Versorgung)
+## Für die Zeit nach dem Prototyp
 
-- Ob der Prototyp schon Krieg und einfache Kämpfe braucht. Ohne sie hat die KI kaum etwas zu entscheiden.
+- Bündnisse, Friedensverhandlungen, Durchmarschrechte und Garantien. Ohne sie kämpft jedes Land allein.
+- Seetransport, Meerengen und Flotten. Inseln sind nicht erreichbar.
+- Aufklärung: Spieler und KI sehen alle Truppen.
+- Güter und Rohstoffe, Bau von Fabriken
 - Flaggen von 1936: Verfassungsfeindliche Symbole kommen nicht ins Spiel, der Ersatz ist zu entscheiden.
-- Meerengen und Seetransport
+- Wie nah der Verlauf ohne Eingriff des Spielers an der Geschichte bleiben soll
 - Maßstab und Aufbau einer Division
-- Welche Güter die erste Produktion kennt
-- Wie weit Versorgung von der Hauptstadt reicht
-- Rechenzeit der KI je Spieltag
 
 ## Später
 

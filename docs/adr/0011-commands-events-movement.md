@@ -1,6 +1,6 @@
 # 0011: Befehle, Ereignisse und Bewegung
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026
 
 ## Entscheidung
 

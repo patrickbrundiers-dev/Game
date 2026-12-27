@@ -43,6 +43,7 @@ Die fünf Länder des Prototyps sind als spielbar markiert. Alle übrigen Lände
 
 ## M3: Erster Prototyp
 
+0. Krieg, Kämpfe, Eroberung und Kapitulation (mit der Freigabe von M2 ergänzt)
 1. Armeegruppen erstellen und gemeinsam bewegen
 2. Erste Produktionsberechnung
 3. Erste Versorgungsberechnung

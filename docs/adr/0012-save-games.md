@@ -1,6 +1,6 @@
 # 0012: Spielstände als eigene SQLite-Dateien
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026
 
 ## Entscheidung
 

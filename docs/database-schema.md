@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **3**, der Spielstände: **1**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **4**, der Spielstände: **2**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -14,11 +14,11 @@ Aktuelle Version der Spieldatenbank: **3**, der Spielstände: **1**. Vorgehen: [
 | --- | --- | --- |
 | `schema_migrations` | `version`, `name`, `checksum`, `applied_at_utc` | Angewendete Migrationen, vom Programm selbst angelegt |
 | `metadata` | `key`, `value` | Kennung, Name, Beginn und Prüfsumme des importierten Szenarios |
-| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable` | Länder |
-| `province` | `id`, `name`, `area_km2` | Provinzen |
+| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour` | Länder |
+| `province` | `id`, `name`, `area_km2`, `industry` | Provinzen |
 | `province_ownership` | `province_id`, `valid_from_hour`, `country_id` | Besitzer ab einer Spielstunde |
 | `province_geometry` | `province_id`, `polygons` | Form der Provinz als Binärblock |
-| `unit_type` | `id`, `name`, `symbol`, `km_per_day` | Arten von Divisionen |
+| `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name` | Arten von Divisionen |
 | `division_start` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `province_id` | Aufstellung zu Beginn |
 | `lake` | `id`, `polygons` | Große Seen, nur zur Anzeige |
 
@@ -31,6 +31,7 @@ Aktuelle Version der Spieldatenbank: **3**, der Spielstände: **1**. Vorgehen: [
 | 1 | `0001_initial` | Tabelle `metadata` |
 | 2 | `0002_world` | Länder, Provinzen, Besitz, Geometrie und Seen. Vorhandene Daten bleiben unverändert. |
 | 3 | `0003_units` | Einheitentypen und Aufstellung. Das Szenario wird beim nächsten Start neu importiert. |
+| 4 | `0004_war` | Hauptstadtprovinz, KI-Werte, Fabriken, Kampfwerte und Kosten. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -39,11 +40,16 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 
 | Tabelle | Spalten | Zweck |
 | --- | --- | --- |
-| `game` | `scenario_id`, `hour`, `player_id`, `next_division_id` | Genau eine Zeile |
-| `province_owner` | `province_id`, `country_id` | Aktueller Besitz |
-| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `province_id`, `stage_hours_left` | Alle Divisionen |
+| `game` | `scenario_id`, `hour`, `player_id`, `next_division_id`, `next_army_group_id` | Genau eine Zeile |
+| `province_owner` | `province_id`, `country_id`, `controller_id` | Besitzer und Land, das die Provinz hält |
+| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `province_id`, `stage_hours_left`, `strength`, `organisation`, `is_retreating`, `army_group_id` | Alle Divisionen |
 | `division_path` | `division_id`, `step`, `province_id` | Noch zu marschierende Provinzen |
+| `war` | `first_country_id`, `second_country_id` | Laufende Kriege |
+| `army_group` | `id`, `country_id`, `number`, `order_name`, `target_country_id` | Armeegruppen mit Auftrag |
+| `production` | `country_id`, `formed_divisions` | Zahl der neu gebildeten Divisionen |
+| `production_queue` | `country_id`, `position`, `unit_type_id`, `progress` | Aufträge und Fortschritt |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
 | 1 | `0001_initial` | Alle Tabellen |
+| 2 | `0002_war` | Kriege, Besatzung, Zustand der Divisionen, Armeegruppen, Produktion. Ältere Spiele laufen im Frieden mit vollständigen Divisionen weiter. |
