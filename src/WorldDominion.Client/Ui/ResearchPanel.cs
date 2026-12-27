@@ -173,9 +173,10 @@ public partial class ResearchPanel : PanelContainer
                 new(LineKind.Section, "Vorsprung des Landes"),
                 .. research.Bonuses.Select(bonus => new SheetLine(LineKind.Row, Texts.EffectName(bonus), $"+{bonus.Percent} %", Sheet.Good)),
                 new(LineKind.Section, "Eigene Entwicklungen"),
-                .. _session.Technologies.Where(technology => technology.Origins.Any(origin => origin.Country == country))
-                    .Select(technology => new SheetLine(
-                        LineKind.Row, technology.Name, $"{technology.Origins.First(origin => origin.Country == country).Year}")),
+                .. _session.Technologies
+                    .SelectMany(technology => technology.Origins, (technology, origin) => (technology.Name, Origin: origin))
+                    .Where(entry => entry.Origin.Country == country).OrderBy(entry => entry.Origin.Year)
+                    .Select(entry => new SheetLine(LineKind.Row, entry.Name, $"{entry.Origin.Year}")),
                 new(LineKind.Text, "Klicke auf eine Technologie. Alles, was ihr vorausgeht, kommt mit auf die Liste.", string.Empty, Sheet.Muted),
             ]);
             return;

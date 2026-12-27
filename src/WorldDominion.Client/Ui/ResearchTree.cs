@@ -8,11 +8,11 @@ namespace WorldDominion.Client.Ui;
 internal sealed partial class ResearchTree : Control
 {
     private const float ColumnWidth = 206;
-    private const float RowHeight = 52;
+    private const float RowHeight = 45;
     private const float HeaderHeight = 28;
     private const float LabelWidth = 128;
-    private const float BranchGap = 6;
-    private static readonly Vector2 NodeSize = new(176, 44);
+    private const float BranchGap = 5;
+    private static readonly Vector2 NodeSize = new(176, 39);
 
     private static readonly Color Ink = new("f4f0e2");
     private static readonly Color Locked = new("8d897b");
@@ -203,12 +203,12 @@ internal sealed partial class ResearchTree : Control
             size--;
         }
 
-        DrawString(_font, box.Position + new Vector2(7, 19), technology.Name, HorizontalAlignment.Left, room, size, ink);
+        DrawString(_font, box.Position + new Vector2(7, 17), technology.Name, HorizontalAlignment.Left, room, size, ink);
         var note = state.IsKnown ? "erforscht"
             : place == 0 ? $"in Arbeit, {state.ProgressPercent} %"
             : place > 0 ? $"Platz {place + 1} der Liste"
             : $"{state.Year}";
-        DrawString(_font, box.Position + new Vector2(7, 37), note, HorizontalAlignment.Left, room, 13, state.IsKnown ? Known : frame with { A = 1 });
+        DrawString(_font, box.Position + new Vector2(7, 33), note, HorizontalAlignment.Left, room, 13, state.IsKnown ? Known : frame with { A = 1 });
     }
 
     private int IndexInQueue(TechnologyId technology)
