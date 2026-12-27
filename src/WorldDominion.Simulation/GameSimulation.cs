@@ -56,6 +56,7 @@ public sealed class GameSimulation
             [
                 new ClockSystem(_state),
                 new DiplomacySystem(_state),
+                new TransferSystem(_state, scenario),
                 new SeaSystem(_state),
                 _combat,
                 new ConditionSystem(_state),

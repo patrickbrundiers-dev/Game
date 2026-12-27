@@ -16,7 +16,7 @@ namespace WorldDominion.Client;
 public partial class Main : Node
 {
     private const string SmokeTestArgument = "--smoke-test";
-    private const string ScenarioPath = "res://scenarios/world-1936.json";
+    private const string ScenarioPath = "res://scenarios/world-1933.json";
     private const float PanelGap = 16;
     private const string QuickSaveName = "Schnellspeicherung";
 
@@ -287,6 +287,10 @@ public partial class Main : Node
                 case OfferDeclined { Offer: var offer } when offer.From == session.Player:
                     ShowMessage($"{Country(offer.To)} lehnt dein Angebot ab.");
                     break;
+                case ProvinceTransferred transfer:
+                    hasNewOwners = true;
+                    ShowMessage($"{Province(transfer.Province)} gehört jetzt zu {Country(transfer.To)}.");
+                    break;
                 case CountrySurrendered surrender:
                     LogSurrendered(_logger, surrender.Time, surrender.Country, surrender.Victor);
                     hasNewOwners = true;
@@ -488,6 +492,11 @@ public partial class Main : Node
         {
             BeginGame(_session!.Continue(_saves.Load(name)));
             ShowMessage($"„{name}“ geladen.");
+        }
+        catch (ForeignScenarioException exception)
+        {
+            LogLoadFailed(_logger, exception);
+            OpenMenu("Dieser Spielstand stammt aus einem Szenario mit anderem Startdatum. Er lässt sich hier nicht fortsetzen.");
         }
         catch (Exception exception) when (exception is SaveGameException or IOException or UnauthorizedAccessException)
         {

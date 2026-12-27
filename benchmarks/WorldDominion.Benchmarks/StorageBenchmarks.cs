@@ -18,7 +18,7 @@ public class StorageBenchmarks
     public void Setup()
     {
         Directory.CreateDirectory(_directory);
-        _scenario = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "world-1936.json"));
+        _scenario = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "world-1933.json"));
         Import(Loaded);
     }
 

@@ -170,6 +170,19 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Planned_transfers_become_later_owners()
+    {
+        var world = BuildAndRead(Source(transfers: """[{"province":"province.aa-w","country":"country.b","from":"1937-03-01"}]"""));
+
+        Assert.Equal(
+            [("country.a", 1936), ("country.b", 1937)],
+            world.Ownerships.Where(entry => entry.Province.Value == "province.aa-w")
+                .Select(entry => (entry.Country.Value, entry.ValidFrom.ToDateTime().Year)));
+        Assert.Equal(MapToolsCli.Failure, Build(Source(transfers: """[{"province":"province.x","country":"country.b","from":"1937-03-01"}]"""), "x.json"));
+        Assert.Contains("province.x", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Validate_map_accepts_a_built_file_and_rejects_a_damaged_one()
     {
         Build(Source(), "map.json");
@@ -184,8 +197,8 @@ public sealed class BuildMapTests : IDisposable
         Assert.Contains("country.c", _error.ToString(), StringComparison.Ordinal);
     }
 
-    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m") => $$"""
-        {"formatVersion":6,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+    private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]") => $$"""
+        {"formatVersion":7,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -202,7 +215,7 @@ public sealed class BuildMapTests : IDisposable
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
-        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
+        "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
         """;
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

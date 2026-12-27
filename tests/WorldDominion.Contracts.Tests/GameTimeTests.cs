@@ -6,16 +6,17 @@ namespace WorldDominion.Contracts.Tests;
 public class GameTimeTests
 {
     [Fact]
-    public void Campaign_runs_from_1936_through_2026()
+    public void Campaign_begins_in_1933_and_has_no_planned_end()
     {
-        Assert.Equal(new DateTime(1936, 1, 1), GameTime.Start.ToDateTime());
-        Assert.Equal(new DateTime(2026, 12, 31, 23, 0, 0), GameTime.End.ToDateTime());
+        Assert.Equal(new DateTime(1933, 2, 1), GameTime.Start.ToDateTime());
+        Assert.Equal(new DateTime(9999, 12, 31, 23, 0, 0), GameTime.End.ToDateTime());
+        Assert.Equal("2200-01-01 00:00", GameTime.FromDateTime(new DateTime(2200, 1, 1)).ToString());
     }
 
     [Theory]
-    [InlineData(24, "1936-01-02 00:00")]
-    [InlineData((31 + 28) * 24, "1936-02-29 00:00")] // 1936 is a leap year.
-    [InlineData(366 * 24, "1937-01-01 00:00")]
+    [InlineData(24, "1933-02-02 00:00")]
+    [InlineData((1064 + 31 + 28) * 24, "1936-02-29 00:00")] // 1936 is a leap year.
+    [InlineData(365 * 24, "1934-02-01 00:00")]
     public void Hours_map_to_the_calendar(long hours, string expected) =>
         Assert.Equal(expected, new GameTime(hours).ToString());
 
@@ -44,7 +45,7 @@ public class GameTimeTests
             var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
             culture.DateTimeFormat.TimeSeparator = ".";
             CultureInfo.CurrentCulture = culture;
-            Assert.Equal("1936-01-01 00:00", GameTime.Start.ToString());
+            Assert.Equal("1933-02-01 00:00", GameTime.Start.ToString());
         }
         finally
         {

@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **7**, der Spielstände: **5**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **8**, der Spielstände: **6**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -43,6 +43,7 @@ Aktuelle Version der Spieldatenbank: **7**, der Spielstände: **5**. Vorgehen: [
 | 5 | `0005_diplomacy` | Verträge und Kriegsziele. Das Szenario wird neu importiert. |
 | 6 | `0006_economy` | Güter, Einwohner, Rohstoffe, Ausrüstung, Flottenstärke. Das Szenario wird neu importiert. |
 | 7 | `0007_seas` | Seegebiete, Häfen und Meerengen, Aufstellung auch auf See. `navy` entfällt. Das Szenario wird neu importiert. |
+| 8 | `0008_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden um 25.536 verschoben, die Daten bleiben gleich. |
 
 ## Spielstände
 
@@ -72,3 +73,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 3 | `0003_diplomacy` | Verträge, Angebote, Beginn der Kriege. Ältere Spiele laufen ohne Verträge weiter, ihre Kriege zählen ab dem Speichern. |
 | 4 | `0004_economy` | Wirtschaft ersetzt `production` und `production_queue`. Ältere Spiele laufen mit Aufrüstung, leeren Lagern und etwas Geld weiter. |
 | 5 | `0005_fleets` | Orte können auf See liegen. Ältere Spiele bekommen beim Laden die Flotten des Szenarios. |
+| 6 | `0006_epoch` | Stunde 0 ist der 01.02.1933. Alle Stunden werden verschoben, die Daten bleiben gleich. |

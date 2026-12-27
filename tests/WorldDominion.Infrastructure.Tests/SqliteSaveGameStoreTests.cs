@@ -8,6 +8,9 @@ namespace WorldDominion.Infrastructure.Tests;
 
 public sealed class SqliteSaveGameStoreTests : IDisposable
 {
+    /// <summary>Older games count their hours from 1936-01-01.</summary>
+    private const int HoursBeforeMove = 1064 * 24;
+
     private static readonly GameSnapshot Snapshot = new(
         "scenario.test",
         new GameTime(1234),
@@ -156,7 +159,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
 
         var game = Load("Alt");
 
-        Assert.Equal([new War(TestWorld.Blue, TestWorld.Red, new(100))], game.Wars);
+        Assert.Equal([new War(TestWorld.Blue, TestWorld.Red, new(100 + HoursBeforeMove))], game.Wars);
         Assert.Empty(game.Treaties);
         Assert.Empty(game.Offers);
     }
@@ -190,6 +193,36 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Empty(economy.Goods);
         Assert.Empty(game.Factories);
         Assert.True(game.LacksFleets);
+    }
+
+    [Fact]
+    public void Games_from_before_the_new_epoch_keep_their_dates()
+    {
+        Directory.CreateDirectory(_directory.File("saves"));
+        new SqliteDatabaseInitializer(
+            PathOf("Alt"),
+            [.. Migration.LoadEmbeddedForSaves().Take(5)],
+            NullLogger<SqliteDatabaseInitializer>.Instance,
+            SqliteDatabaseInitializer.SaveGameApplicationId).Initialize(TestContext.Current.CancellationToken);
+        using (var connection = new SqliteConnection($"Data Source={PathOf("Alt")};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO game (id, scenario_id, hour, player_id, next_division_id) VALUES (1, 'scenario.test', 48, 'country.red', 1);
+                INSERT INTO treaty VALUES ('country.blue', 'country.red', 'Alliance', 72), ('country.blue', 'country.red', 'NonAggression', NULL);
+                INSERT INTO offer VALUES ('country.blue', 'country.red', 'Alliance', 96, 120);
+                INSERT INTO economy VALUES ('country.red', 0, 'War', 24, 50, 0, 0, 0), ('country.blue', 0, 'Peace', NULL, 50, 0, 0, 0);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        var game = Load("Alt");
+
+        Assert.Equal("1936-01-03 00:00", game.Time.ToString());
+        Assert.Equal(["1936-01-04 00:00", null], game.Treaties.Select(treaty => treaty.Until?.ToString()));
+        Assert.Equal("1936-01-05 00:00 1936-01-06 00:00", $"{game.Offers[0].Expires} {game.Offers[0].Until}");
+        Assert.Equal([null, "1936-01-02 00:00"], game.Economies.Select(economy => economy.ModeSince?.ToString()));
     }
 
     [Fact]

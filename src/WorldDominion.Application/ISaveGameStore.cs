@@ -36,11 +36,19 @@ public static class SaveGameName
 }
 
 /// <summary>A saved game cannot be used.</summary>
-public sealed class SaveGameException : Exception
+public class SaveGameException : Exception
 {
     /// <summary>Creates the exception.</summary>
     public SaveGameException(string message, Exception? innerException = null)
         : base(message, innerException)
     {
     }
+}
+
+/// <summary>A saved game belongs to another scenario, for example to one with another start date.</summary>
+public sealed class ForeignScenarioException(string scenarioId)
+    : SaveGameException($"The saved game belongs to scenario {scenarioId}.")
+{
+    /// <summary>The scenario of the saved game.</summary>
+    public string ScenarioId { get; } = scenarioId;
 }

@@ -97,6 +97,36 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
     }
 
     [Fact]
+    public void Dates_survive_the_move_of_the_epoch()
+    {
+        var path = _directory.File("old.db");
+        void Migrate(int version) => new SqliteDatabaseInitializer(
+            path, [.. Migration.LoadEmbedded().Take(version)], NullLogger<SqliteDatabaseInitializer>.Instance)
+            .Initialize(TestContext.Current.CancellationToken);
+        Migrate(7);
+        using var connection = new SqliteConnection($"Data Source={path};Pooling=False;Foreign Keys=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO metadata (key, value) VALUES ('scenario.start_hour', '0');
+            INSERT INTO province_ownership (province_id, valid_from_hour, country_id)
+            VALUES ('province.a', 0, 'country.red'), ('province.a', 25536, 'country.blue');
+            INSERT INTO treaty_plan VALUES (0, 'Alliance', 'country.red', 'country.blue', 24, NULL);
+            INSERT INTO war_goal VALUES (0, 'country.red', 'country.blue', 48);
+            """;
+        command.ExecuteNonQuery();
+
+        Migrate(8);
+
+        command.CommandText = """
+            SELECT (SELECT value FROM metadata WHERE key = 'scenario.start_hour')
+                || ' ' || (SELECT group_concat(valid_from_hour, ' ') FROM (SELECT valid_from_hour FROM province_ownership ORDER BY valid_from_hour))
+                || ' ' || (SELECT from_hour FROM treaty_plan) || ' ' || (SELECT from_hour FROM war_goal);
+            """;
+        Assert.Equal("25536 25536 51072 25560 25584", command.ExecuteScalar());
+    }
+
+    [Fact]
     public void Loading_without_import_is_an_error() => Assert.Throws<InvalidOperationException>(() => _store.Load());
 
     private bool Import(WorldData world)

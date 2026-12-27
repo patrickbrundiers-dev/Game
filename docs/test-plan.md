@@ -28,6 +28,7 @@ und wird über den Smoke-Test geprüft.
 | Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
 | See | M6 | Transport, Platz, Umkehr, Landung, Seegefecht, Blockade, Handel, Meerengen, Nachschub, Schiffbau, KI, Seegebiete der echten Karte |
 | Darstellung | M7 | Abstand zu Grenzen, Löcher, gleichzeitige Berechnung, Zusammenfassen von Truppenmarken; Bilder und Shader nur über Smoke-Test und Bildschirmfotos |
+| Start 1933 | M8 | Geplante Besitzwechsel, Verschiebung der Stunden in Datenbank und Spielständen, Beginn der Aufrüstung, Saargebiet bis 1935, Spieltage im Jahr 2200 |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln

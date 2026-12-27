@@ -57,7 +57,7 @@ neben dem Projekt verlangt.
 
 | Schnittstelle | Modul | Zweck |
 | --- | --- | --- |
-| `GameTime` | Contracts | Spielzeit als ganze Stunden seit 01.01.1936 |
+| `GameTime` | Contracts | Spielzeit als ganze Stunden seit 01.02.1933 |
 | `CountryId`, `ProvinceId`, `SeaZoneId`, `PlaceId`, `DivisionId`, `ArmyGroupId`, `GoodId` | Contracts | Stabile IDs, je Art ein eigener Typ. `PlaceId` ist eine Provinz oder ein Seegebiet. |
 | `WorldData` | Contracts | Vollständiges Szenario: Länder, Provinzen, Seegebiete, Meerengen, Besitz, Geometrie, Seen |
 | `CountryInfo`, `ProvinceInfo`, `SeaZoneInfo`, `BorderSegment` | Contracts | Was die Oberfläche anzeigt |

@@ -1,8 +1,8 @@
 {
-  "formatVersion": 6,
-  "id": "scenario.world-1936",
-  "name": "Welt 1936",
-  "startDate": "1936-01-01",
+  "formatVersion": 7,
+  "id": "scenario.world-1933",
+  "name": "Welt 1933",
+  "startDate": "1933-02-01",
   "source": {
     "name": "Natural Earth 1:10m Admin 1 – States, Provinces, v5.1.2",
     "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson",
@@ -20,7 +20,7 @@
       "id": "country.germany",
       "name": "Deutschland",
       "officialName": "Deutsches Reich",
-      "government": "Nationalsozialistische Diktatur",
+      "government": "Präsidialkabinett Hitler",
       "capital": {
         "name": "Berlin",
         "longitude": 13.4,
@@ -28,8 +28,7 @@
       },
       "color": "#5c6670",
       "playable": true,
-      "population": 67300,
-      "economy": "rearmament",
+      "population": 65200,
       "aggression": 80,
       "expansionFrom": "1938-03-12"
     },
@@ -45,7 +44,7 @@
       },
       "color": "#b5566b",
       "playable": true,
-      "population": 47200
+      "population": 46600
     },
     {
       "id": "country.france",
@@ -59,7 +58,7 @@
       },
       "color": "#4a78b8",
       "playable": true,
-      "population": 41900
+      "population": 41800
     },
     {
       "id": "country.soviet-union",
@@ -73,7 +72,7 @@
       },
       "color": "#a03a32",
       "playable": true,
-      "population": 138000,
+      "population": 135100,
       "economy": "rearmament",
       "aggression": 50,
       "expansionFrom": "1939-11-30"
@@ -90,7 +89,7 @@
       },
       "color": "#c98a9a",
       "playable": true,
-      "population": 34200
+      "population": 33000
     },
     {
       "id": "country.italy",
@@ -104,7 +103,7 @@
       },
       "color": "#5f9150",
       "playable": false,
-      "population": 42900,
+      "population": 41900,
       "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1939-04-07"
@@ -121,7 +120,7 @@
       },
       "color": "#d3b04a",
       "playable": false,
-      "population": 25000
+      "population": 24300
     },
     {
       "id": "country.portugal",
@@ -135,7 +134,7 @@
       },
       "color": "#3f8a6b",
       "playable": false,
-      "population": 7300
+      "population": 7000
     },
     {
       "id": "country.belgium",
@@ -149,7 +148,7 @@
       },
       "color": "#c9a227",
       "playable": false,
-      "population": 8300
+      "population": 8200
     },
     {
       "id": "country.netherlands",
@@ -163,7 +162,7 @@
       },
       "color": "#dd8b3c",
       "playable": false,
-      "population": 8500
+      "population": 8200
     },
     {
       "id": "country.luxembourg",
@@ -191,13 +190,13 @@
       },
       "color": "#b98f7a",
       "playable": false,
-      "population": 4150
+      "population": 4100
     },
     {
       "id": "country.austria",
       "name": "Österreich",
-      "officialName": "Bundesstaat Österreich",
-      "government": "Autoritäres Regime",
+      "officialName": "Republik Österreich",
+      "government": "Parlamentarische Republik",
       "capital": {
         "name": "Wien",
         "longitude": 16.37,
@@ -205,7 +204,7 @@
       },
       "color": "#c7c0ae",
       "playable": false,
-      "population": 6750
+      "population": 6700
     },
     {
       "id": "country.czechoslovakia",
@@ -219,7 +218,7 @@
       },
       "color": "#4e93a6",
       "playable": false,
-      "population": 15200
+      "population": 14900
     },
     {
       "id": "country.hungary",
@@ -233,7 +232,7 @@
       },
       "color": "#8c6f52",
       "playable": false,
-      "population": 9000
+      "population": 8800
     },
     {
       "id": "country.romania",
@@ -247,13 +246,13 @@
       },
       "color": "#c4b65a",
       "playable": false,
-      "population": 19200
+      "population": 18500
     },
     {
       "id": "country.yugoslavia",
       "name": "Jugoslawien",
       "officialName": "Königreich Jugoslawien",
-      "government": "Monarchie",
+      "government": "Königsdiktatur",
       "capital": {
         "name": "Belgrad",
         "longitude": 20.46,
@@ -261,13 +260,13 @@
       },
       "color": "#4d6fa0",
       "playable": false,
-      "population": 15000
+      "population": 14400
     },
     {
       "id": "country.bulgaria",
       "name": "Bulgarien",
       "officialName": "Zarentum Bulgarien",
-      "government": "Monarchie",
+      "government": "Parlamentarische Monarchie",
       "capital": {
         "name": "Sofia",
         "longitude": 23.32,
@@ -275,13 +274,13 @@
       },
       "color": "#7a9a5d",
       "playable": false,
-      "population": 6200
+      "population": 6000
     },
     {
       "id": "country.greece",
       "name": "Griechenland",
-      "officialName": "Königreich Griechenland",
-      "government": "Monarchie",
+      "officialName": "Griechische Republik",
+      "government": "Parlamentarische Republik",
       "capital": {
         "name": "Athen",
         "longitude": 23.73,
@@ -289,7 +288,7 @@
       },
       "color": "#6fb0d6",
       "playable": false,
-      "population": 6800
+      "population": 6500
     },
     {
       "id": "country.albania",
@@ -303,7 +302,7 @@
       },
       "color": "#9a5048",
       "playable": false,
-      "population": 1030
+      "population": 990
     },
     {
       "id": "country.turkey",
@@ -317,7 +316,7 @@
       },
       "color": "#b9a678",
       "playable": false,
-      "population": 16200
+      "population": 15200
     },
     {
       "id": "country.denmark",
@@ -331,7 +330,7 @@
       },
       "color": "#c77d6a",
       "playable": false,
-      "population": 3700
+      "population": 3610
     },
     {
       "id": "country.norway",
@@ -345,7 +344,7 @@
       },
       "color": "#7b6a9c",
       "playable": false,
-      "population": 2900
+      "population": 2860
     },
     {
       "id": "country.sweden",
@@ -359,7 +358,7 @@
       },
       "color": "#5b9bc0",
       "playable": false,
-      "population": 6250
+      "population": 6200
     },
     {
       "id": "country.finland",
@@ -373,13 +372,13 @@
       },
       "color": "#b9c9d6",
       "playable": false,
-      "population": 3650
+      "population": 3590
     },
     {
       "id": "country.estonia",
       "name": "Estland",
       "officialName": "Republik Estland",
-      "government": "Autoritäres Regime",
+      "government": "Parlamentarische Republik",
       "capital": {
         "name": "Tallinn",
         "longitude": 24.75,
@@ -393,7 +392,7 @@
       "id": "country.latvia",
       "name": "Lettland",
       "officialName": "Republik Lettland",
-      "government": "Autoritäres Regime",
+      "government": "Parlamentarische Republik",
       "capital": {
         "name": "Riga",
         "longitude": 24.11,
@@ -444,6 +443,20 @@
       "color": "#7f9fb8",
       "playable": false,
       "population": 116
+    },
+    {
+      "id": "country.saar",
+      "name": "Saargebiet",
+      "officialName": "Saargebiet",
+      "government": "Verwaltung durch den Völkerbund",
+      "capital": {
+        "name": "Saarbrücken",
+        "longitude": 7.0,
+        "latitude": 49.24
+      },
+      "color": "#7fa3b5",
+      "playable": false,
+      "population": 820
     },
     {
       "id": "country.danzig",
@@ -513,7 +526,7 @@
       },
       "color": "#4f7f9f",
       "playable": false,
-      "population": 128000
+      "population": 125300
     },
     {
       "id": "country.canada",
@@ -527,7 +540,7 @@
       },
       "color": "#b06d55",
       "playable": false,
-      "population": 11000
+      "population": 10600
     },
     {
       "id": "country.mexico",
@@ -541,7 +554,7 @@
       },
       "color": "#6d9a55",
       "playable": false,
-      "population": 18500
+      "population": 17500
     },
     {
       "id": "country.guatemala",
@@ -639,7 +652,7 @@
       },
       "color": "#8d7ab0",
       "playable": false,
-      "population": 4100
+      "population": 3920
     },
     {
       "id": "country.haiti",
@@ -681,7 +694,7 @@
       },
       "color": "#cfae52",
       "playable": false,
-      "population": 8700
+      "population": 8200
     },
     {
       "id": "country.venezuela",
@@ -751,7 +764,7 @@
       },
       "color": "#4f9a6d",
       "playable": false,
-      "population": 38700
+      "population": 36500
     },
     {
       "id": "country.paraguay",
@@ -793,7 +806,7 @@
       },
       "color": "#79a8cf",
       "playable": false,
-      "population": 13300
+      "population": 12600
     },
     {
       "id": "country.chile",
@@ -807,7 +820,7 @@
       },
       "color": "#96607a",
       "playable": false,
-      "population": 4700
+      "population": 4490
     },
     {
       "id": "country.ethiopia",
@@ -821,7 +834,7 @@
       },
       "color": "#8a8f45",
       "playable": false,
-      "population": 12000
+      "population": 11600
     },
     {
       "id": "country.liberia",
@@ -849,7 +862,7 @@
       },
       "color": "#cdb878",
       "playable": false,
-      "population": 15900
+      "population": 15300
     },
     {
       "id": "country.south-africa",
@@ -863,7 +876,7 @@
       },
       "color": "#b98a4a",
       "playable": false,
-      "population": 9600
+      "population": 9100
     },
     {
       "id": "country.saudi-arabia",
@@ -919,12 +932,12 @@
       },
       "color": "#a39a6a",
       "playable": false,
-      "population": 3700
+      "population": 3490
     },
     {
       "id": "country.iran",
-      "name": "Iran",
-      "officialName": "Kaiserreich Iran",
+      "name": "Persien",
+      "officialName": "Kaiserreich Persien",
       "government": "Monarchie",
       "capital": {
         "name": "Teheran",
@@ -933,7 +946,7 @@
       },
       "color": "#6b9c8a",
       "playable": false,
-      "population": 14500
+      "population": 13900
     },
     {
       "id": "country.afghanistan",
@@ -989,7 +1002,7 @@
       },
       "color": "#7d8fc0",
       "playable": false,
-      "population": 14500
+      "population": 13700
     },
     {
       "id": "country.china",
@@ -1003,13 +1016,13 @@
       },
       "color": "#c9b36b",
       "playable": false,
-      "population": 458000
+      "population": 451200
     },
     {
       "id": "country.manchukuo",
       "name": "Mandschukuo",
-      "officialName": "Kaiserreich Mandschukuo",
-      "government": "Von Japan abhängige Monarchie",
+      "officialName": "Staat Mandschukuo",
+      "government": "Von Japan abhängiger Staat",
       "capital": {
         "name": "Hsinking",
         "longitude": 125.32,
@@ -1017,7 +1030,7 @@
       },
       "color": "#c48a58",
       "playable": false,
-      "population": 35300
+      "population": 33300
     },
     {
       "id": "country.tibet",
@@ -1073,7 +1086,7 @@
       },
       "color": "#c96a5a",
       "playable": false,
-      "population": 70000,
+      "population": 67300,
       "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1937-07-07"
@@ -1090,7 +1103,7 @@
       },
       "color": "#6a9a80",
       "playable": false,
-      "population": 6800
+      "population": 6600
     },
     {
       "id": "country.new-zealand",
@@ -1213,32 +1226,14 @@
   "divisions": [
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.ru-kgd"},
     {"name": "2. Infanteriedivision", "shortName": "2. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-zp"},
-    {"name": "3. Infanteriedivision", "shortName": "3. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-lb"},
+    {"name": "3. Infanteriedivision", "shortName": "3. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-be"},
     {"name": "4. Infanteriedivision", "shortName": "4. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-sn"},
-    {"name": "5. Infanteriedivision", "shortName": "5. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-by"},
+    {"name": "5. Infanteriedivision", "shortName": "5. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-bw"},
     {"name": "6. Infanteriedivision", "shortName": "6. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-nw"},
     {"name": "7. Infanteriedivision", "shortName": "7. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-by"},
-    {"name": "8. Infanteriedivision", "shortName": "8. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-op"},
-    {"name": "9. Infanteriedivision", "shortName": "9. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-he"},
-    {"name": "10. Infanteriedivision", "shortName": "10. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-by"},
-    {"name": "11. Infanteriedivision", "shortName": "11. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-wn"},
-    {"name": "12. Infanteriedivision", "shortName": "12. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-mv"},
-    {"name": "13. Infanteriedivision", "shortName": "13. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-st"},
-    {"name": "14. Infanteriedivision", "shortName": "14. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-sn"},
-    {"name": "15. Infanteriedivision", "shortName": "15. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-he"},
-    {"name": "16. Infanteriedivision", "shortName": "16. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-nw"},
-    {"name": "17. Infanteriedivision", "shortName": "17. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-by"},
-    {"name": "18. Infanteriedivision", "shortName": "18. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-ds"},
-    {"name": "19. Infanteriedivision", "shortName": "19. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-ni"},
-    {"name": "20. Infanteriedivision", "shortName": "20. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-sh"},
-    {"name": "21. Infanteriedivision", "shortName": "21. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.pl-wn"},
-    {"name": "22. Infanteriedivision", "shortName": "22. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-ni"},
-    {"name": "23. Infanteriedivision", "shortName": "23. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-bb"},
-    {"name": "24. Infanteriedivision", "shortName": "24. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.de-sn"},
-    {"name": "1. Panzerdivision", "shortName": "1. Pz.Div.", "type": "unit.armor", "country": "country.germany", "province": "province.de-th"},
-    {"name": "2. Panzerdivision", "shortName": "2. Pz.Div.", "type": "unit.armor", "country": "country.germany", "province": "province.de-by"},
-    {"name": "3. Panzerdivision", "shortName": "3. Pz.Div.", "type": "unit.armor", "country": "country.germany", "province": "province.de-be"},
-    {"name": "1. Kavalleriebrigade", "shortName": "1. Kav.Brig.", "type": "unit.cavalry", "country": "country.germany", "province": "province.ru-kgd"},
+    {"name": "1. Kavalleriedivision", "shortName": "1. Kav.Div.", "type": "unit.cavalry", "country": "country.germany", "province": "province.pl-lb"},
+    {"name": "2. Kavalleriedivision", "shortName": "2. Kav.Div.", "type": "unit.cavalry", "country": "country.germany", "province": "province.pl-ds"},
+    {"name": "3. Kavalleriedivision", "shortName": "3. Kav.Div.", "type": "unit.cavalry", "country": "country.germany", "province": "province.de-th"},
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.france", "province": "province.fra.hauts-de-france"},
     {"name": "3. Infanteriedivision", "shortName": "3. Inf.Div.", "type": "unit.infantry", "country": "country.france", "province": "province.fra.hauts-de-france"},
     {"name": "5. Infanteriedivision", "shortName": "5. Inf.Div.", "type": "unit.infantry", "country": "country.france", "province": "province.fra.normandie"},
@@ -1259,7 +1254,6 @@
     {"name": "27. Gebirgsdivision", "shortName": "27. Geb.Div.", "type": "unit.mountain", "country": "country.france", "province": "province.fra.auvergne-rh-ne-alpes"},
     {"name": "29. Gebirgsdivision", "shortName": "29. Geb.Div.", "type": "unit.mountain", "country": "country.france", "province": "province.fra.provence-alpes-c-te-d-azur"},
     {"name": "31. Gebirgsdivision", "shortName": "31. Geb.Div.", "type": "unit.mountain", "country": "country.france", "province": "province.fra.occitanie"},
-    {"name": "1. Leichte Mechanisierte Division", "shortName": "1. L.Mech.Div.", "type": "unit.armor", "country": "country.france", "province": "province.fra.grand-est"},
     {"name": "1. Kavalleriedivision", "shortName": "1. Kav.Div.", "type": "unit.cavalry", "country": "country.france", "province": "province.fra.hauts-de-france"},
     {"name": "2. Kavalleriedivision", "shortName": "2. Kav.Div.", "type": "unit.cavalry", "country": "country.france", "province": "province.fra.grand-est"},
     {"name": "3. Kavalleriedivision", "shortName": "3. Kav.Div.", "type": "unit.cavalry", "country": "country.france", "province": "province.fra.le-de-france"},
@@ -1322,20 +1316,11 @@
     {"name": "29. Schützendivision", "shortName": "29. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ru-smo"},
     {"name": "30. Schützendivision", "shortName": "30. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-12"},
     {"name": "33. Schützendivision", "shortName": "33. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.by-ma"},
-    {"name": "43. Schützendivision", "shortName": "43. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ru-psk"},
-    {"name": "44. Schützendivision", "shortName": "44. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-18"},
-    {"name": "45. Schützendivision", "shortName": "45. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.kiev"},
-    {"name": "46. Schützendivision", "shortName": "46. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-18"},
-    {"name": "48. Schützendivision", "shortName": "48. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ru-tve"},
     {"name": "51. Schützendivision", "shortName": "51. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-51"},
     {"name": "56. Schützendivision", "shortName": "56. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ru-psk"},
     {"name": "64. Schützendivision", "shortName": "64. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ru-smo"},
     {"name": "80. Schützendivision", "shortName": "80. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-14"},
-    {"name": "96. Schützendivision", "shortName": "96. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-05"},
-    {"name": "99. Schützendivision", "shortName": "99. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-71"},
     {"name": "100. Schützendivision", "shortName": "100. Schtz.Div.", "type": "unit.infantry", "country": "country.soviet-union", "province": "province.ua-18"},
-    {"name": "5. Mechanisiertes Korps", "shortName": "5. Mech.Korps", "type": "unit.armor", "country": "country.soviet-union", "province": "province.moscow"},
-    {"name": "7. Mechanisiertes Korps", "shortName": "7. Mech.Korps", "type": "unit.armor", "country": "country.soviet-union", "province": "province.leningrad"},
     {"name": "45. Mechanisiertes Korps", "shortName": "45. Mech.Korps", "type": "unit.armor", "country": "country.soviet-union", "province": "province.kiev"},
     {"name": "11. Mechanisiertes Korps", "shortName": "11. Mech.Korps", "type": "unit.armor", "country": "country.soviet-union", "province": "province.minsk"},
     {"name": "3. Kavalleriedivision", "shortName": "3. Kav.Div.", "type": "unit.cavalry", "country": "country.soviet-union", "province": "province.ua-68"},
@@ -1371,7 +1356,6 @@
     {"name": "4. Gebirgsdivision", "shortName": "4. Geb.Div.", "type": "unit.mountain", "country": "country.italy", "province": "province.ita.lombardia"},
     {"name": "1. Kavalleriedivision", "shortName": "1. Kav.Div.", "type": "unit.cavalry", "country": "country.italy", "province": "province.ita.lazio"},
     {"name": "2. Kavalleriedivision", "shortName": "2. Kav.Div.", "type": "unit.cavalry", "country": "country.italy", "province": "province.lby"},
-    {"name": "1. Panzerdivision", "shortName": "1. Pz.Div.", "type": "unit.armor", "country": "country.italy", "province": "province.ita.friuli-venezia-giulia"},
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.czechoslovakia", "province": "province.cz-pl"},
     {"name": "2. Infanteriedivision", "shortName": "2. Inf.Div.", "type": "unit.infantry", "country": "country.czechoslovakia", "province": "province.cz-ka"},
     {"name": "3. Infanteriedivision", "shortName": "3. Inf.Div.", "type": "unit.infantry", "country": "country.czechoslovakia", "province": "province.cz-us"},
@@ -1548,8 +1532,7 @@
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.albania", "province": "province.al-11"},
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.ireland", "province": "province.irl.dublin"},
     {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.north-sea"},
-    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.north-sea"},
-    {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.baltic"},
+    {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.germany", "province": "sea.baltic"},
     {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
     {"name": "2. Geschwader", "shortName": "2. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
     {"name": "3. Geschwader", "shortName": "3. Geschw.", "type": "unit.squadron", "country": "country.united-kingdom", "province": "sea.north-sea"},
@@ -1604,7 +1587,13 @@
     {"name": "7. Geschwader", "shortName": "7. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
     {"name": "8. Geschwader", "shortName": "8. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
     {"name": "9. Geschwader", "shortName": "9. Geschw.", "type": "unit.squadron", "country": "country.japan", "province": "sea.east-china-sea"},
-    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.australia", "province": "sea.tasman-sea"}
+    {"name": "1. Geschwader", "shortName": "1. Geschw.", "type": "unit.squadron", "country": "country.australia", "province": "sea.tasman-sea"},
+    {"name": "Kaiserliche Garde", "shortName": "Garde", "type": "unit.infantry", "country": "country.ethiopia", "province": "province.eth"},
+    {"name": "1. Kolonialdivision", "shortName": "1. Kol.Div.", "type": "unit.infantry", "country": "country.italy", "province": "province.eri"},
+    {"name": "2. Kolonialdivision", "shortName": "2. Kol.Div.", "type": "unit.infantry", "country": "country.italy", "province": "province.eri"},
+    {"name": "3. Kolonialdivision", "shortName": "3. Kol.Div.", "type": "unit.infantry", "country": "country.italy", "province": "province.eri"},
+    {"name": "4. Kolonialdivision", "shortName": "4. Kol.Div.", "type": "unit.infantry", "country": "country.italy", "province": "province.eri"},
+    {"name": "5. Kolonialdivision", "shortName": "5. Kol.Div.", "type": "unit.infantry", "country": "country.italy", "province": "province.eri"}
   ],
   "treaties": [
     {"kind": "alliance", "first": "country.france", "second": "country.poland"},
@@ -1619,13 +1608,22 @@
     {"kind": "guarantee", "first": "country.united-kingdom", "second": "country.france"},
     {"kind": "guarantee", "first": "country.united-kingdom", "second": "country.belgium"},
     {"kind": "guarantee", "first": "country.france", "second": "country.belgium"},
-    {"kind": "nonAggression", "first": "country.germany", "second": "country.poland", "until": "1939-04-28"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.poland", "until": "1939-09-17"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.finland", "until": "1939-11-28"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.estonia", "until": "1940-06-14"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.latvia", "until": "1940-06-14"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.lithuania", "until": "1940-06-14"},
-    {"kind": "alliance", "first": "country.soviet-union", "second": "country.mongolia", "from": "1936-03-12"},
+    {"kind": "alliance", "first": "country.italy", "second": "country.albania", "until": "1939-04-07"},
+    {"kind": "guarantee", "first": "country.united-kingdom", "second": "country.germany", "until": "1936-03-07"},
+    {"kind": "guarantee", "first": "country.italy", "second": "country.france", "until": "1936-03-07"},
+    {"kind": "guarantee", "first": "country.italy", "second": "country.belgium", "until": "1936-03-07"},
+    {"kind": "guarantee", "first": "country.italy", "second": "country.germany", "until": "1936-03-07"},
+    {"kind": "guarantee", "first": "country.united-kingdom", "second": "country.egypt"},
+    {"kind": "nonAggression", "first": "country.germany", "second": "country.soviet-union", "until": "1939-08-23"},
+    {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.france", "from": "1933-02-15"},
+    {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.italy", "from": "1933-09-02"},
+    {"kind": "nonAggression", "first": "country.germany", "second": "country.poland", "from": "1934-01-26", "until": "1939-04-28"},
+    {"kind": "alliance", "first": "country.soviet-union", "second": "country.mongolia", "from": "1934-11-27"},
     {"kind": "alliance", "first": "country.united-kingdom", "second": "country.egypt", "from": "1936-08-26"},
     {"kind": "nonAggression", "first": "country.italy", "second": "country.yugoslavia", "from": "1937-03-25", "until": "1941-04-06"},
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.china", "from": "1937-08-21"},
@@ -1647,6 +1645,7 @@
     {"kind": "nonAggression", "first": "country.soviet-union", "second": "country.japan", "from": "1941-04-13", "until": "1945-08-08"}
   ],
   "goals": [
+    {"country": "country.italy", "target": "country.ethiopia", "from": "1935-10-03"},
     {"country": "country.japan", "target": "country.china", "from": "1937-07-07"},
     {"country": "country.germany", "target": "country.austria", "from": "1938-03-12"},
     {"country": "country.germany", "target": "country.czechoslovakia", "from": "1939-03-15"},
@@ -2241,7 +2240,7 @@
       "country": "country.iran",
       "source": "IRN",
       "split": "none",
-      "name": "Iran"
+      "name": "Persien"
     },
     {
       "country": "country.iraq",
@@ -3047,6 +3046,14 @@
   ],
   "overrides": [
     {
+      "country": "country.saar",
+      "units": [
+        "DE-SL"
+      ],
+      "id": "province.de-sl",
+      "name": "Saargebiet"
+    },
+    {
       "country": "country.germany",
       "units": ["RU-KGD"],
       "id": "province.ru-kgd",
@@ -3694,22 +3701,25 @@
       ]
     }
   ],
+  "transfers": [
+    {"province": "province.de-sl", "country": "country.germany", "from": "1935-03-01"}
+  ],
   "industry": {
-    "province.de-bb": 4,
-    "province.de-be": 7,
-    "province.de-bw": 6,
-    "province.de-by": 6,
-    "province.de-he": 4,
-    "province.de-ni": 5,
-    "province.de-nw": 12,
+    "province.de-bb": 3,
+    "province.de-be": 6,
+    "province.de-bw": 4,
+    "province.de-by": 4,
+    "province.de-he": 3,
+    "province.de-ni": 3,
+    "province.de-nw": 10,
     "province.de-rp": 2,
-    "province.de-sh": 4,
+    "province.de-sh": 3,
     "province.de-sl": 2,
-    "province.de-sn": 6,
-    "province.de-st": 4,
+    "province.de-sn": 5,
+    "province.de-st": 3,
     "province.de-th": 2,
     "province.germany.gleiwitz": 2,
-    "province.pl-ds": 3,
+    "province.pl-ds": 2,
     "province.pl-zp": 1,
     "province.ru-kgd": 1,
     "province.fra.auvergne-rh-ne-alpes": 6,
@@ -3725,8 +3735,8 @@
     "province.fra.provence-alpes-c-te-d-azur": 2,
     "province.dza": 1,
     "province.gbr.east-midlands": 4,
-    "province.gbr.west-midlands": 7,
-    "province.gbr.greater-london": 7,
+    "province.gbr.west-midlands": 6,
+    "province.gbr.greater-london": 6,
     "province.gbr.north-west": 7,
     "province.gbr.yorkshire-and-the-humber": 5,
     "province.gbr.north-east": 3,
@@ -3745,35 +3755,31 @@
     "province.pl-wp": 1,
     "province.pl-ma": 1,
     "province.pl-sk": 1,
-    "province.moscow": 8,
-    "province.leningrad": 8,
+    "province.moscow": 6,
+    "province.leningrad": 6,
     "province.kiev": 2,
-    "province.ua-63": 5,
-    "province.ua-12": 5,
-    "province.ua-14": 5,
-    "province.ua-09": 2,
-    "province.ua-23": 2,
+    "province.ua-63": 4,
+    "province.ua-12": 4,
+    "province.ua-14": 4,
+    "province.ua-09": 1,
+    "province.ua-23": 1,
     "province.ua-51": 1,
     "province.minsk": 1,
-    "province.ru-niz": 3,
-    "province.ru-tul": 2,
+    "province.ru-niz": 2,
+    "province.ru-tul": 1,
     "province.ru-yar": 1,
     "province.ru-iva": 1,
     "province.ru-vor": 1,
-    "province.ru-ros": 2,
-    "province.ru-vgg": 2,
+    "province.ru-ros": 1,
+    "province.ru-vgg": 1,
     "province.ru-sam": 1,
-    "province.ru-sar": 1,
     "province.ru-ta": 1,
-    "province.ru-sve": 3,
-    "province.ru-che": 2,
+    "province.ru-sve": 2,
+    "province.ru-che": 1,
     "province.ru-per": 1,
-    "province.ru-kem": 2,
+    "province.ru-kem": 1,
     "province.aze": 2,
-    "province.uzb": 1,
-    "province.ru-bry": 1,
-    "province.ge-tb": 1,
-    "province.ita.lombardia": 7,
+    "province.ita.lombardia": 6,
     "province.ita.piemonte": 5,
     "province.ita.liguria": 3,
     "province.ita.veneto": 1,
@@ -3782,6 +3788,7 @@
     "province.ita.lazio": 1,
     "province.ita.campania": 1,
     "province.ita.friuli-venezia-giulia": 1,
+    "province.eri": 1,
     "province.at-9": 3,
     "province.at-6": 2,
     "province.at-3": 1,
@@ -3847,8 +3854,8 @@
     "province.prt.lisbon": 1,
     "province.prt.norte": 1,
     "province.irl.dublin": 1,
-    "province.usa": 150,
-    "province.jpn": 30,
+    "province.usa": 140,
+    "province.jpn": 25,
     "province.chn": 8,
     "province.can": 10,
     "province.aus": 6,
@@ -3857,29 +3864,29 @@
     "province.zaf": 3
   },
   "populations": {
-    "province.ind": 265000, "province.pak": 34000, "province.bgd": 37000, "province.mmr": 15800, "province.lka": 5800, "province.mys": 5000,
-    "province.sgp": 600, "province.hkg": 990, "province.nga": 21000, "province.gha": 3700, "province.ken": 3300, "province.uga": 3700,
-    "province.tza": 5200, "province.sdn": 5000, "province.sds": 1000, "province.zmb": 1370, "province.zwe": 1300, "province.mwi": 1650,
-    "province.sle": 1770, "province.gmb": 200, "province.bwa": 265, "province.lso": 560, "province.swz": 155, "province.sol": 350,
-    "province.aden": 650, "province.are": 80, "province.bhr": 90, "province.kwt": 75, "province.qat": 25, "province.isr": 1000,
-    "province.psx": 350, "province.jor": 300, "province.cyp": 350, "province.mlt": 260, "province.gib": 20, "province.jam": 1150,
-    "province.tto": 430, "province.brb": 190, "province.guy": 330, "province.blz": 55, "province.bhs": 65, "province.ca-nl": 290,
-    "province.fji": 200, "province.mus": 400, "province.ggy": 41, "province.jey": 50, "province.imn": 50, "province.syc": 30,
-    "province.ben": 1300, "province.bfa": 3000, "province.caf": 830, "province.civ": 3900, "province.cmr": 2400, "province.cog": 750,
-    "province.com": 120, "province.dji": 45, "province.dza": 7200, "province.fr-gf": 30, "province.fr-re": 210, "province.fr-yt": 15,
-    "province.french-antilles": 550, "province.gab": 410, "province.gin": 2000, "province.khm": 3050, "province.lao": 1010, "province.lbn": 860,
-    "province.mar": 6250, "province.mdg": 3800, "province.mli": 3600, "province.mrt": 380, "province.ncl": 53, "province.ner": 1750,
-    "province.pyf": 44, "province.sen": 1700, "province.spm": 4, "province.syr": 2400, "province.tcd": 1430, "province.tgo": 740,
-    "province.tr-31": 220, "province.tun": 2600, "province.vnm": 19000, "province.wlf": 6, "province.idn": 67000, "province.sur": 160,
-    "province.abw": 30, "province.cuw": 60, "province.cod": 10200, "province.rwa": 1900, "province.bdi": 1500, "province.ago": 3500,
-    "province.moz": 4100, "province.gnb": 350, "province.cpv": 160, "province.mac": 160, "province.stp": 60, "province.tls": 460,
-    "province.eri": 600, "province.lby": 850, "province.som": 1000, "province.gnq": 130, "province.sah": 30, "province.kor": 15500,
-    "province.prk": 7400, "province.twn": 5450, "province.japan.karafuto": 330, "province.phl": 14700, "province.pri": 1750, "province.png": 1100,
-    "province.nam": 360, "province.kaz": 6000, "province.kab": 100, "province.uzb": 6200, "province.tkm": 1250, "province.tjk": 1450,
-    "province.kgz": 1450, "province.aze": 3200, "province.cn-xj": 2570, "province.grl": 17, "province.usg": 2, "province.ru-sa": 400,
-    "province.ru-chu": 20, "province.ru-mag": 60, "province.ru-kam": 60, "province.ru-yan": 30, "province.ru-khm": 80, "province.ru-sak": 60,
-    "province.ru-kha": 700, "province.ru-kya": 1900, "province.ru-ko": 320, "province.ru-mur": 290, "province.chechnya-ingushetia": 700, "province.arkhangelsk": 1100,
-    "province.no-21": 2, "province.wsm": 55
+    "province.ind": 256000, "province.pak": 32800, "province.bgd": 35700, "province.mmr": 15200, "province.lka": 5600, "province.mys": 4820,
+    "province.sgp": 579, "province.hkg": 955, "province.nga": 20300, "province.gha": 3570, "province.ken": 3180, "province.uga": 3570,
+    "province.tza": 5020, "province.sdn": 4820, "province.sds": 965, "province.zmb": 1320, "province.zwe": 1250, "province.mwi": 1590,
+    "province.sle": 1710, "province.gmb": 193, "province.bwa": 256, "province.lso": 540, "province.swz": 150, "province.sol": 338,
+    "province.aden": 627, "province.are": 77, "province.bhr": 87, "province.kwt": 72, "province.qat": 24, "province.isr": 965,
+    "province.psx": 338, "province.jor": 290, "province.cyp": 338, "province.mlt": 251, "province.gib": 19, "province.jam": 1110,
+    "province.tto": 415, "province.brb": 183, "province.guy": 318, "province.blz": 53, "province.bhs": 63, "province.ca-nl": 280,
+    "province.fji": 193, "province.mus": 386, "province.ggy": 40, "province.jey": 48, "province.imn": 48, "province.syc": 29,
+    "province.ben": 1250, "province.bfa": 2900, "province.caf": 801, "province.civ": 3760, "province.cmr": 2320, "province.cog": 724,
+    "province.com": 116, "province.dji": 43, "province.dza": 6950, "province.fr-gf": 29, "province.fr-re": 203, "province.fr-yt": 14,
+    "province.french-antilles": 531, "province.gab": 396, "province.gin": 1930, "province.khm": 2940, "province.lao": 975, "province.lbn": 830,
+    "province.mar": 6030, "province.mdg": 3670, "province.mli": 3470, "province.mrt": 367, "province.ncl": 51, "province.ner": 1690,
+    "province.pyf": 42, "province.sen": 1640, "province.spm": 4, "province.syr": 2320, "province.tcd": 1380, "province.tgo": 714,
+    "province.tr-31": 212, "province.tun": 2510, "province.vnm": 18300, "province.wlf": 6, "province.idn": 64700, "province.sur": 154,
+    "province.abw": 29, "province.cuw": 58, "province.cod": 9840, "province.rwa": 1830, "province.bdi": 1450, "province.ago": 3380,
+    "province.moz": 3960, "province.gnb": 338, "province.cpv": 154, "province.mac": 154, "province.stp": 58, "province.tls": 444,
+    "province.eri": 579, "province.lby": 820, "province.som": 965, "province.gnq": 125, "province.sah": 29, "province.kor": 15000,
+    "province.prk": 7140, "province.twn": 5260, "province.japan.karafuto": 318, "province.phl": 14200, "province.pri": 1690, "province.png": 1060,
+    "province.nam": 347, "province.kaz": 5790, "province.kab": 96, "province.uzb": 5980, "province.tkm": 1210, "province.tjk": 1400,
+    "province.kgz": 1400, "province.aze": 3090, "province.cn-xj": 2480, "province.grl": 16, "province.usg": 2, "province.ru-sa": 386,
+    "province.ru-chu": 19, "province.ru-mag": 58, "province.ru-kam": 58, "province.ru-yan": 29, "province.ru-khm": 77, "province.ru-sak": 58,
+    "province.ru-kha": 676, "province.ru-kya": 1830, "province.ru-ko": 309, "province.ru-mur": 280, "province.chechnya-ingushetia": 676, "province.arkhangelsk": 1060,
+    "province.no-21": 2, "province.wsm": 53
   },
   "deposits": {
     "good.coal": {
@@ -4015,7 +4022,6 @@
     "DE-NW": "Westfalen und Niederrhein",
     "DE-RP": "Pfalz und Mosel",
     "DE-ST": "Provinz Sachsen und Anhalt",
-    "DE-SL": "Saargebiet",
     "DE-HE": "Hessen und Nassau",
     "BY-HO": "Gomel",
     "BY-MA": "Mogiljow",
@@ -4062,9 +4068,9 @@
     "RU-SVE": "Swerdlowsk",
     "RU-NIZ": "Gorki",
     "RU-TVE": "Kalinin",
-    "RU-SAM": "Kuibyschew",
+    "RU-SAM": "Samara",
     "UA-14": "Stalino",
-    "UA-09": "Woroschilowgrad",
+    "UA-09": "Lugansk",
     "RU-KHM": "Chanten und Mansen",
     "RU-YAN": "Jamal-Nenzen",
     "RU-CHU": "Tschuktschen",
@@ -4075,6 +4081,7 @@
     "RU-KEM": "Kusnezk",
     "RU-X01~": "Sowjetisches Inselgebiet",
     "RU-PER": "Perm",
+    "RU-KIR": "Wjatka",
     "RU-ORE": "Orenburg",
     "GR-A1": "Attika",
     "GR-A": "Ostmakedonien und Thrakien",

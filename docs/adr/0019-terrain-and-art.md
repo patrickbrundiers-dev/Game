@@ -1,6 +1,6 @@
 # 0019: Geländekarte und Bilder der Oberfläche
 
-Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0009](0009-map-geometry-and-rendering.md).
+Status: Angenommen, 27.12.2026. Ergänzt [ADR 0009](0009-map-geometry-and-rendering.md).
 
 ## Entscheidung
 

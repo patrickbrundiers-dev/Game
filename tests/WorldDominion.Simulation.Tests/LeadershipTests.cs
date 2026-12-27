@@ -92,6 +92,18 @@ public class LeadershipTests
         Assert.Equal(Blue, game.World.GetOwner(Province(2)));
     }
 
+    [Theory]
+    [InlineData(3, EconomyMode.Rearmament)]
+    [InlineData(5, EconomyMode.Peace)]
+    public void Aggressive_countries_arm_only_some_years_before_their_time(int years, EconomyMode expected)
+    {
+        var game = new GameSimulation(Create("BR", [], _ => 5, new AiProfile(80, new GameTime(years * Year))), Red);
+
+        Run(game, 48);
+
+        Assert.Equal(expected, game.GetCountry(Blue).Economy.Mode);
+    }
+
     [Fact]
     public void Peaceful_countries_begin_no_war_but_guard_their_borders()
     {

@@ -102,9 +102,16 @@ public sealed class GameSession
         : throw new ArgumentException($"{player} is not playable.", nameof(player));
 
     /// <summary>Continues a saved game.</summary>
+    /// <exception cref="ForeignScenarioException">The game was started in another scenario.</exception>
     /// <exception cref="SaveGameException">The game does not fit the scenario.</exception>
     public GameSession Continue(GameSnapshot snapshot)
     {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (snapshot.ScenarioId != _scenario.ScenarioId)
+        {
+            throw new ForeignScenarioException(snapshot.ScenarioId);
+        }
+
         try
         {
             return new GameSession(SchemaVersion, _scenario, _locator, _borders, new GameSimulation(_scenario, snapshot));

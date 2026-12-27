@@ -7,8 +7,8 @@ Herkunft und Lizenz: [Daten und Lizenzen](DATA_AND_LICENSES.md).
 
 | Datei | Rolle |
 | --- | --- |
-| `data/scenarios/world-1936.source.json` | Von Hand gepflegt: Länder und Zuordnung |
-| `src/WorldDominion.Client/scenarios/world-1936.json` | Erzeugt, wird mit dem Spiel ausgeliefert. Nicht von Hand ändern. |
+| `data/scenarios/world-1933.source.json` | Von Hand gepflegt: Länder und Zuordnung |
+| `src/WorldDominion.Client/scenarios/world-1933.json` | Erzeugt, wird mit dem Spiel ausgeliefert. Nicht von Hand ändern. |
 
 ## Karte neu bauen
 
@@ -16,8 +16,8 @@ Herkunft und Lizenz: [Daten und Lizenzen](DATA_AND_LICENSES.md).
 2. Bauen, das dauert rund 80 Sekunden:
 
 ```
-dotnet run -c Release --project src/WorldDominion.MapTools -- build-map data/scenarios/world-1936.source.json <gebiete.geojson> <seen.geojson> src/WorldDominion.Client/scenarios/world-1936.json
-dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/WorldDominion.Client/scenarios/world-1936.json
+dotnet run -c Release --project src/WorldDominion.MapTools -- build-map data/scenarios/world-1933.source.json <gebiete.geojson> <seen.geojson> src/WorldDominion.Client/scenarios/world-1933.json
+dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/WorldDominion.Client/scenarios/world-1933.json
 ```
 
 ## Aufbau der Zuordnung
@@ -26,6 +26,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | --- | --- |
 | `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, Einwohnern in Tausend (ohne die unter `populations` genannten Provinzen), und Ausrichtung der Wirtschaft (`economy`), dazu `aggression` und `expansionFrom` für die KI |
 | `treaties` | Verträge: `alliance`, `guarantee` (der erste garantiert den zweiten) oder `nonAggression`, mit `from` und `until`. Ohne `from` gelten sie von Beginn an. |
+| `transfers` | Provinzen, die an einem Tag im Frieden den Besitzer wechseln. Es geschieht nur, wenn der bisherige Besitzer sie dann noch hält. |
 | `goals` | Wen die KI eines Landes ab wann erobern will |
 | `industry` | Fabriken je Provinz |
 | `populations` | Einwohner in Tausend für einzelne Provinzen, vor allem Kolonien. Auf die übrigen verteilen sich die Einwohner des Landes nach Fläche und Fabriken. |
@@ -36,7 +37,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `divisions` | Aufstellung zu Beginn, Geschwader in Seegebieten. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
 | `seas` | Seegebiete mit Name, Mittelpunkt (`centre`), Nachbarn (`links`) und Umrissen (`rings`). Land wird beim Bau ausgeschnitten, Häfen ergeben sich aus der Küste. |
 | `straits` | Meerengen zwischen zwei Seegebieten und die Provinzen, die sie bewachen (`guards`) |
-| `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1936 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
+| `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1933 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
 | `overrides` | Fasst einzelne Gebiete (ISO 3166-2) oder Regionen zu einer Provinz zusammen und geht den Regeln vor |
 | `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
 | `names` | Deutsche Namen, die von der Quelle abweichen |
@@ -50,7 +51,7 @@ Playwright und ein leerer Datenordner mit etwa 1 GB Platz.
 1. `python build/art/fetch_elevation.py <Daten>` lädt rund 3.100 Höhenkacheln.
 2. [Natural Earth 2 mit Bodenbedeckung, 1:10m, hohe Auflösung (`NE2_HR_LC`)](https://www.naturalearthdata.com/downloads/10m-raster-data/) als `NE2.tif`
    und die Flüsse 1:10m aus Natural Earth 5.1.2 als `rivers.geojson` in denselben Ordner legen.
-3. `python build/art/bake_terrain.py src/WorldDominion.Client/scenarios/world-1936.json <Daten> src/WorldDominion.Client/Art/terrain` malt
+3. `python build/art/bake_terrain.py src/WorldDominion.Client/scenarios/world-1933.json <Daten> src/WorldDominion.Client/Art/terrain` malt
    beide Bilder in etwa anderthalb Minuten.
 
 Truppenmarken, Flaggen und Oberfläche: `node build/art/bake_symbols.js <Ordner des npm-Pakets three> <Symbole>`, danach
@@ -71,7 +72,11 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Die selbst gezeichneten Schnittlinien sind wenige Punkte lang und daher auf einige Kilometer genau.
 - Nicht getrennt: Petseri und Abrene (heute Russland, damals Estland und Lettland), Spanisch-Marokko (bei Frankreich),
   Zara (bei Jugoslawien) und Britisch-Kamerun.
-- Der Sandschak Alexandrette gehört 1936 noch zum französischen Mandat Syrien.
+- Der Sandschak Alexandrette gehört 1933 zum französischen Mandat Syrien.
+- Das Saargebiet hat die Grenzen des heutigen Saarlands und ist damit etwas zu groß.
+- Jehol gehört schon zu Mandschukuo. Die Besetzung begann erst Ende Februar 1933.
+- Neufundland gehört zu Großbritannien, obwohl es 1933 noch ein eigenes Dominion war.
+- Der Chacokrieg zwischen Bolivien und Paraguay und der japanische Vorstoß in Nordchina 1933 fehlen.
 - Kolonien, Mandate und Protektorate gehören der verwaltenden Macht. Eigene Statusformen gibt es noch nicht.
 - Vatikanstadt und Monaco fehlen, weil sie zu klein zum Anklicken sind.
 - Chinas Machtbereiche der Kriegsherren sind nicht dargestellt.
@@ -84,8 +89,11 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
   keine Kolonialtruppen und keine Reserven.
   Bei Frankreich, Polen und der Sowjetunion fehlen vor allem Kavallerieverbände.
 - Verbände anderer Größe, etwa die 1. Kavalleriebrigade oder sowjetische Mechanisierte Korps, zählen als eine Division.
-- Vertragsdaten und Kriegsziele stammen aus Allgemeinwissen. Verträge mit Bedingungen fehlen, etwa die Kleine Entente, das
+- Die Reichswehr hat sieben Infanterie- und drei Kavalleriedivisionen. Entmilitarisierte Gebiete kennt das Spiel nicht.
+- Italiens fünf Kolonialdivisionen und die Fabrik in Eritrea stehen für den Aufmarsch bis 1935, die kaiserliche Garde für das Heer Äthiopiens.
+- Vertragsdaten und Kriegsziele stammen aus Allgemeinwissen. Verträge mit Bedingungen fehlen, etwa die Kleine Entente, der Balkanpakt, das
   polnisch-rumänische Bündnis und die Beistandspakte der Sowjetunion mit Frankreich und der Tschechoslowakei.
 - Tagesleistung, Kampfwerte, Kosten, Fabriken und KI-Werte sind Spielwerte und keine historischen Angaben.
+- Die Fabriken sind gegenüber 1936 geschätzt verringert, die Einwohner mit geschätztem Wachstum zurückgerechnet.
 - Einwohnerzahlen, Fördermengen und die Zahl der Geschwader sind gerundete Schätzungen aus Allgemeinwissen, die Mengen zusätzlich für
   das Gleichgewicht angepasst.

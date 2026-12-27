@@ -27,6 +27,7 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceOverride> Overrides,
     IReadOnlyList<SourceCut> Cuts,
     IReadOnlyDictionary<string, string> Names,
+    IReadOnlyList<SourceTransfer> Transfers,
     IReadOnlyDictionary<string, int> Industry,
     IReadOnlyDictionary<string, int> Populations,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
@@ -41,7 +42,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 6;
+    private const int SupportedFormat = 7;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -105,6 +106,9 @@ internal sealed record SourceTreaty(TreatyKind Kind, string First, string Second
 
 /// <summary>A country that the computer wants to conquer from a certain day on.</summary>
 internal sealed record SourceGoal(string Country, string Target, string From);
+
+/// <summary>A province that gets another owner on a certain day, if its owner still holds it in peace.</summary>
+internal sealed record SourceTransfer(string Province, string Country, string From);
 
 /// <summary>Default for all areas of one modern country. Split is "unit", "region" or "none".</summary>
 internal sealed record SourceRule(string Country, string Source, string Split, string? Name = null);
