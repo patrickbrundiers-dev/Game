@@ -7,7 +7,7 @@ namespace WorldDominion.Client.Ui;
 /// <summary>The research of the player's country: the tree, the chosen technology and the queue.</summary>
 public partial class ResearchPanel : PanelContainer
 {
-    private const float DetailWidth = 330;
+    private const float DetailWidth = 340;
 
     private readonly ResearchTree _tree = new() { MouseFilter = MouseFilterEnum.Pass };
     private TitleBar _title = null!;
@@ -69,8 +69,14 @@ public partial class ResearchPanel : PanelContainer
         var side = new VBoxContainer { CustomMinimumSize = new Vector2(DetailWidth, 0) };
         side.AddThemeConstantOverride("separation", 8);
         body.AddChild(side);
-        _details = new Sheet(DetailWidth);
-        side.AddChild(_details);
+        _details = new Sheet(DetailWidth - 12);
+        var details = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        };
+        details.AddChild(_details);
+        side.AddChild(details);
         _research = Texts.AddButton(side, "Erforschen", () => Command(id => player => new QueueResearch(player, id)));
         _cancel = Texts.AddButton(side, "Aus der Liste nehmen", () => Command(id => player => new CancelResearch(player, id)),
             "Der Fortschritt bleibt erhalten");

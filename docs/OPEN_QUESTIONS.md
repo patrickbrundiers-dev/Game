@@ -18,7 +18,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Seetransport, Meerengen, Flotten, Seeblockade | [ADR 0018](adr/0018-naval.md) |
 | Startdatum | 1. Februar 1933, kurz nach der Machtübernahme, [ADR 0020](adr/0020-start-1933.md) |
 | Enddatum | Offen gelassen, [ADR 0020](adr/0020-start-1933.md) |
-| Forschung | Forschungsbaum für jedes Land bis ins Jahr 2200 mit Zukunftswaffen, geplant als M9 |
+| Forschung | Technologiebaum bis ins Jahr 2200 mit Entwicklungen einzelner Länder, [ADR 0021](adr/0021-research.md) |
 | Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 
@@ -32,6 +32,8 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 ## Für die Zeit nach dem Prototyp
 
 - Bedingte Verträge, Bitte um Hilfe bei eigenen Angriffen, Vertrauen zwischen Ländern
+- Wissen tauschen, stehlen oder mit einem Land erobern
+- Kriege nach 1950: Die KI hat dann keine Kriegsziele mehr, und Geld sammelt sich an.
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.

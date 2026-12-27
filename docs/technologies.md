@@ -77,8 +77,8 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 
 ## Allgemeine Technologien mit Ursprungsland
 
-Die meisten Jahre sind bei der Recherche nachgeschlagen. Kohleverflüssigung, Katalytisches Cracken, Solarzellen, Kampfwagen und Drehturm
-stammen aus Allgemeinwissen.
+Die meisten Jahre sind bei der Recherche nachgeschlagen. Aus Allgemeinwissen stammen: Kohleverflüssigung, Katalytisches Cracken,
+Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar und Satelliten.
 
 | Technologie | Üblich ab | Zuerst in |
 | --- | --- | --- |
