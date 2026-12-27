@@ -1,10 +1,13 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using WorldDominion.Application;
+using WorldDominion.Application.Map;
 using WorldDominion.Contracts;
 using WorldDominion.Infrastructure.Persistence;
 
 namespace WorldDominion.IntegrationTests;
 
+/// <summary>Starts the game with the scenario that ships with it.</summary>
 public sealed class StartupTests : IDisposable
 {
     private readonly TempDirectory _directory = new();
@@ -17,11 +20,99 @@ public sealed class StartupTests : IDisposable
         var first = Start();
         var second = Start();
 
-        Assert.Equal(new StartupReport(Migration.LoadEmbedded().Count, GameTime.Start), first);
-        Assert.Equal(first, second);
+        Assert.Equal(Migration.LoadEmbedded().Count, first.SchemaVersion);
+        Assert.Equal(GameTime.Start, first.CurrentTime);
+        Assert.Equal(first.Countries, second.Countries);
+        Assert.Equal(first.Geometries.Count, second.Geometries.Count);
     }
 
-    private StartupReport Start() => new GameBootstrapper(
-        new SqliteDatabaseInitializer(_directory.File("game.db"), NullLogger<SqliteDatabaseInitializer>.Instance),
-        NullLogger<GameBootstrapper>.Instance).Start(TestContext.Current.CancellationToken);
+    [Theory]
+    [InlineData("Berlin", 13.40, 52.52, "country.germany")]
+    [InlineData("Breslau", 17.03, 51.11, "country.germany")]
+    [InlineData("Königsberg", 20.51, 54.71, "country.germany")]
+    [InlineData("Gleiwitz", 18.67, 50.29, "country.germany")]
+    [InlineData("Kattowitz", 19.02, 50.26, "country.poland")]
+    [InlineData("Bromberg", 18.00, 53.12, "country.poland")]
+    [InlineData("Wilna", 25.28, 54.69, "country.poland")]
+    [InlineData("Lemberg", 24.03, 49.84, "country.poland")]
+    [InlineData("Danzig", 18.65, 54.35, "country.danzig")]
+    [InlineData("Minsk", 27.56, 53.90, "country.soviet-union")]
+    [InlineData("Wyborg", 28.75, 60.71, "country.finland")]
+    [InlineData("Straßburg", 7.75, 48.57, "country.france")]
+    [InlineData("Belfast", -5.93, 54.60, "country.united-kingdom")]
+    [InlineData("Czernowitz", 25.94, 48.29, "country.romania")]
+    [InlineData("Triest", 13.80, 45.66, "country.italy")]
+    [InlineData("Algier", 3.05, 36.70, "country.france")]
+    [InlineData("Delhi", 77.21, 28.61, "country.united-kingdom")]
+    [InlineData("Seoul", 126.99, 37.55, "country.japan")]
+    [InlineData("Harbin", 126.64, 45.75, "country.manchukuo")]
+    [InlineData("Manila", 121.00, 14.60, "country.united-states")]
+    public void Cities_belong_to_their_owner_of_1936(string city, double longitude, double latitude, string owner)
+    {
+        var session = Start();
+
+        var province = session.FindProvince(At(longitude, latitude));
+
+        Assert.True(province is not null, $"{city} lies in no province.");
+        Assert.Equal(owner, session.GetProvince(province.Value).Owner.Value);
+    }
+
+    [Fact]
+    public void Every_country_owns_its_capital()
+    {
+        var session = Start();
+
+        Assert.All(session.Countries, country =>
+        {
+            // Coastlines are simplified, so a harbour city may end up a few kilometres offshore.
+            var province = Nearby(country.Capital).Select(session.FindProvince).FirstOrDefault(found => found is not null);
+            Assert.True(province is not null, $"{country.Capital.Name} lies in no province.");
+            Assert.Equal(country.Id, session.GetProvince(province.Value).Owner);
+        });
+    }
+
+    [Fact]
+    public void Countries_of_the_first_prototype_are_playable()
+    {
+        var playable = Start().Countries.Where(country => country.Playable).Select(country => country.Id.Value);
+
+        Assert.Equal(
+            ["country.france", "country.germany", "country.poland", "country.soviet-union", "country.united-kingdom"],
+            playable);
+    }
+
+    [Fact]
+    public void Neighbouring_provinces_share_their_borders()
+    {
+        var session = Start();
+
+        // Germany and Poland must touch. With gaps or shifted points every edge would count as coast.
+        var borders = BorderBuilder.Build(
+            session.Geometries.Where(geometry => session.GetProvince(geometry.Province).Owner.Value is "country.germany" or "country.poland"),
+            id => session.GetProvince(id).Owner);
+
+        Assert.True(borders.Count(border => border.Kind == BorderKind.Country) > 100);
+        Assert.True(borders.Count(border => border.Kind == BorderKind.Province) > 500);
+    }
+
+    private static IEnumerable<GeoPoint> Nearby(CapitalDefinition capital) =>
+        from ring in new[] { 0, 0.05, 0.1 }
+        from step in Enumerable.Range(0, ring == 0 ? 1 : 8)
+        select At(
+            capital.Longitude + (ring * Math.Cos(step * Math.PI / 4)),
+            capital.Latitude + (ring * Math.Sin(step * Math.PI / 4)));
+
+    private static GeoPoint At(double longitude, double latitude) =>
+        new((int)(longitude * GeoPoint.UnitsPerDegree), (int)(latitude * GeoPoint.UnitsPerDegree));
+
+    private GameSession Start([CallerFilePath] string thisFile = "")
+    {
+        var path = _directory.File("game.db");
+        using var scenario = File.OpenRead(Path.Combine(
+            Path.GetDirectoryName(thisFile)!, "..", "..", "src", "WorldDominion.Client", "scenarios", "world-1936.json"));
+        return new GameBootstrapper(
+            new SqliteDatabaseInitializer(path, NullLogger<SqliteDatabaseInitializer>.Instance),
+            new SqliteWorldDataStore(path, NullLogger<SqliteWorldDataStore>.Instance),
+            NullLogger<GameBootstrapper>.Instance).Start(scenario, TestContext.Current.CancellationToken);
+    }
 }
