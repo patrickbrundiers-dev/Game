@@ -30,7 +30,7 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Godot-Projekt startet
 - [x] Simulationsengine ist unabhängig von Godot
 - [x] SQLite lässt sich initialisieren
-- [ ] CI-Build ist eingerichtet
+- [x] CI-Build ist eingerichtet
 - [x] Dokumentation ist vollständig
 
 ## Abnahmekriterien M1
