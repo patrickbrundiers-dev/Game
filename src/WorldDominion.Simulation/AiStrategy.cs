@@ -133,7 +133,9 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
                 && IsOpponent(board, country.Id, other))
             .OrderBy(other => board.GetPoints(country.Id, other)).ThenBy(other => other))
         {
-            var isJoining = allies.Any(ally => state.IsAtWar(ally, target));
+            // Whoever has just made peace with the target leaves it to its allies.
+            var isJoining = allies.Any(ally => state.IsAtWar(ally, target))
+                && !state.Memories.HaveFought(state.World.IndexOf(country.Id), state.World.IndexOf(target), state.Now, RestYears);
             if ((isTired && !isJoining) || !CanReach(country.Id, target, borders))
             {
                 continue;

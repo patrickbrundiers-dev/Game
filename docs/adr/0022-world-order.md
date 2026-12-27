@@ -13,7 +13,8 @@ Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0015](0015-army-groups-and-ai.m
 - **Bündnisse auf Zeit:** Die KI verbündet sich für zehn Jahre mit einem Land, das denselben Gegner hat, höchstens mit vieren. Bündnisse
   mit einem Rivalen kündigt sie.
 - **Krieg:** Alle 90 Tage prüft ein Land seine Gegner (Verhältnis bis -40). Je schlechter das Verhältnis, desto weniger Übermacht verlangt es.
-  Verbündete mit demselben Gegner zählen zu drei Vierteln mit. Nach einem Krieg ruht es acht Jahre, außer ein Verbündeter kämpft schon.
+  Verbündete mit demselben Gegner zählen zu drei Vierteln mit. Nach einem Krieg ruht es acht Jahre. Nur einem
+  Verbündeten springt es bei, wenn es mit dessen Gegner nicht selbst gerade Frieden geschlossen hat.
 - **Begrenzte Kriege:** Der Verlierer tritt besetzte Provinzen ab, bevor er ganz untergeht, und der Sieger nimmt das an.
 - **Unruhe:** Besetzte Länder werden mit der Zeit wieder unabhängig, umso schneller, je mehr fremdes Gebiet der Besatzer hält. Eine Division
   je 1,5 Millionen Einwohner hält sie ruhig. Das gilt auch für den Spieler. Beide Seiten halten danach zehn Jahre Frieden.

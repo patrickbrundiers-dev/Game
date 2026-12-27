@@ -123,6 +123,27 @@ public class WorldOrderTests
         Assert.Contains(tired.TakeEvents(), happened => happened is WarDeclared { Attacker.Value: "country.b" });
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void Even_tired_countries_join_the_war_of_an_ally_unless_they_have_just_left_it(bool hasFoughtTarget, bool joins)
+    {
+        // Yellow, an ally of Blue, is at war with Red, which holds blue homeland.
+        var data = Data("YRRBBBG", (Foot, 0), (Foot, 0), (Foot, 0), (Foot, 0), (Foot, 1), (Foot, 3), (Foot, 3));
+        var start = new GameSimulation(data, Green).CreateSnapshot();
+        var game = new GameSimulation(data, start with
+        {
+            Owners = [.. start.Owners.Select((owner, i) => i is 4 or 5 ? new ProvinceOwner(owner.Province, Red) : owner)],
+            Wars = [new War(Red, Yellow, GameTime.Start)],
+            Treaties = [new Treaty(TreatyKind.Alliance, Blue, Yellow, null)],
+            Memories = [new Memory(Blue, hasFoughtTarget ? Red : Green, MemoryKind.Fought, GameTime.Start)],
+        });
+
+        Run(game, (3 * Month) + (3 * Day));
+
+        Assert.Equal(joins, game.TakeEvents().Any(happened => happened is WarDeclared { Attacker.Value: "country.b" }));
+    }
+
     [Fact]
     public void Losers_buy_peace_with_what_they_have_lost()
     {

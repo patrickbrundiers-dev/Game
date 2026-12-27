@@ -67,12 +67,23 @@ internal sealed class MemoryBook(WorldState world)
         var own = world.IndexOf(country);
         for (var other = 0; other < world.Countries.Count; other++)
         {
-            foreach (var kind in (ReadOnlySpan<MemoryKind>)[MemoryKind.Attacked, MemoryKind.Conquered, MemoryKind.Fought])
+            if (HaveFought(own, other, now, years))
             {
-                if (IsFresh(Find(own, other, kind)) || IsFresh(Find(other, own, kind)))
-                {
-                    return true;
-                }
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether two countries, given by their numbers, began or ended a war with each other less than this many years ago.</summary>
+    public bool HaveFought(int own, int other, GameTime now, int years)
+    {
+        foreach (var kind in (ReadOnlySpan<MemoryKind>)[MemoryKind.Attacked, MemoryKind.Conquered, MemoryKind.Fought])
+        {
+            if (IsFresh(Find(own, other, kind)) || IsFresh(Find(other, own, kind)))
+            {
+                return true;
             }
         }
 
