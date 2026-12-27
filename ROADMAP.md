@@ -18,6 +18,18 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M10 | KI mit eigenen Zielen nach dem Zweiten Weltkrieg: Rivalen, Bündnisse, Kriegsgründe, Unruhe in besetzten Ländern | Freigegeben, [Bericht](docs/reports/M10.md) |
 | M11 | Luftwaffe: Jäger, Schlachtflugzeuge, Bomber, Flugplätze und Flugzeuge im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M11.md) |
 | M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Wartet auf Freigabe, [Bericht](docs/reports/M12.md) |
+| M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Geplant |
+| M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Geplant |
+| M15 | Ereignisse mit Auswahl und Weltzeitung | Geplant |
+| M16 | Schulden, Zinsen und Wirtschaftskrisen | Geplant |
+| M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Geplant, eher groß |
+| M18 | Kolonien werden unabhängig, abhängige Staaten | Geplant, eher groß |
+| M19 | Stellvertreterkriege, braucht M17 | Geplant |
+| M20 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
+| M21 | Absprachen mit Verbündeten | Geplant |
+
+M13 bis M21 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
+Ideen, umgesetzt mit eigenem Code, eigenen Texten und eigenen Bildern. Jeder Meilenstein wird einzeln freigegeben.
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -167,4 +179,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Geld sammelt sich bei Ländern des Computers nicht mehr ohne Grenze an, geprüft in drei Durchläufen bis 2200
 - [x] Verlauf bis Sommer 1940 ohne Eingriff mindestens so nah an der Geschichte wie in M11, geprüft in drei Durchläufen
 - [x] Ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI

@@ -12,7 +12,7 @@ Status: Vorgeschlagen, 27.12.2026. Ergänzt [ADR 0017](0017-economy.md). Ersetzt
 - **Krieg:** Besetzte Provinzen wachsen nicht. Gefallene fehlen in der Region der Hauptstadt, nicht in Kolonien anderer Regionen, höchstens
   ein Zwanzigstel je Monat.
 - **Fabriken:** Zur bisherigen Obergrenze kommt Platz im Verhältnis zum Bevölkerungswachstum und für je 5 Millionen neue Einwohner
-  mindestens eine Fabrik. Schrumpft die Bevölkerung, geht kein Platz verloren.
+  mindestens eine Fabrik. Schrumpft die Bevölkerung, sinkt der zusätzliche Platz wieder, gebaute Fabriken bleiben.
 - **Ausgaben für das Land:** Jedes Land gibt je 0 bis 100 % seiner Einnahmen für Soziales und Wissenschaft aus. Soziales bringt bis zu 0,3 % mehr
   Wachstum im Jahr, Wissenschaft bis zu 40 % schnellere Forschung. Die Wirkung folgt dem Geld über etwa 90 Tage. Bezahlt wird nur,
   was die Kasse hergibt, nach Einkauf und Sold.
