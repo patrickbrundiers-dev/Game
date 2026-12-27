@@ -16,6 +16,12 @@ internal static class Texts
     /// <summary>Work is counted in thousandths of a factory day.</summary>
     public static string Work(long thousandths) => (thousandths / 1000.0).ToString("N1", Numbers);
 
+    /// <summary>A number without decimals.</summary>
+    public static string Whole(double number) => number.ToString("N0", Numbers);
+
+    /// <summary>Money and stores are counted in thousandths, but nobody needs to see fractions of them.</summary>
+    public static string Thousandths(long thousandths) => Whole(Math.Floor(thousandths / 1000.0));
+
     /// <summary>Why a command was refused.</summary>
     public static string Refusal(CommandResult result) => result switch
     {
@@ -24,6 +30,9 @@ internal static class Texts
         CommandResult.NoPath => "Dorthin führt kein Weg über Land.",
         CommandResult.Retreating => "Diese Division zieht sich zurück und nimmt keine Befehle an.",
         CommandResult.QueueFull => "Die Warteschlange ist voll.",
+        CommandResult.ChangedRecently => "Die Wirtschaft lässt sich nur alle 90 Tage umstellen.",
+        CommandResult.NotYourProvince => "Bauen kannst du nur in eigenen, nicht besetzten Provinzen.",
+        CommandResult.NoRoom => "In dieser Provinz ist kein Platz für weitere Fabriken.",
         CommandResult.AlreadyAtWar => "Ihr seid schon im Krieg.",
         CommandResult.TreatyInForce => "Ein Vertrag zwischen euch steht dem entgegen.",
         CommandResult.PartnerAtWar => "Ein Bündnis lässt sich im Krieg nicht kündigen.",
@@ -32,9 +41,10 @@ internal static class Texts
         _ => "Der Befehl ist nicht möglich.",
     };
 
-    /// <summary>What a diplomatic step is called on its button.</summary>
+    /// <summary>What a step in the info panel is called on its button.</summary>
     public static string Action(GameCommand command) => command switch
     {
+        BuildFactory => "Fabrik bauen",
         DeclareWar => "Krieg erklären",
         GiveGuarantee => "Unabhängigkeit garantieren",
         MakeOffer { Kind: OfferKind.Alliance } => "Bündnis anbieten",

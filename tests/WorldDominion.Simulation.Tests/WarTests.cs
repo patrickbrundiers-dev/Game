@@ -49,7 +49,7 @@ public class WarTests
         Assert.Equal((Province(2), Red, Blue, 3, 1), (battle.Province, battle.Attacker, battle.Defender, battle.AttackerCount, battle.DefenderCount));
         Assert.All(game.Divisions, division => Assert.True(division.IsFighting));
 
-        Run(game, 200);
+        Run(game, 330);
         var events = game.TakeEvents();
         Assert.Contains(events, happened => happened is DivisionRetreated { Division.Value: 4 });
         Assert.Contains(events, happened => happened is ProvinceCaptured { Province.Value: "province.p2" });
@@ -64,7 +64,7 @@ public class WarTests
         game.Execute(new DeclareWar(Red, Blue));
         Attack(game, 1, 2);
 
-        Run(game, 100);
+        Run(game, 170);
 
         Assert.Contains(game.TakeEvents(), happened => happened is AttackFailed { Division.Value: 1 });
         Assert.Equal(Province(1), Get(game, 1).Location);
@@ -160,7 +160,7 @@ public class WarTests
         var data = Create("RBRBBB", [(Foot, 2)]);
         var landlocked = data with
         {
-            Provinces = [.. data.Provinces, new(new("province.north"), "Nord", 1, 0), new(new("province.south"), "Süd", 1, 0)],
+            Provinces = [.. data.Provinces, new(new("province.north"), "Nord", 1, 0, 0, []), new(new("province.south"), "Süd", 1, 0, 0, [])],
             Ownerships =
             [
                 .. data.Ownerships,

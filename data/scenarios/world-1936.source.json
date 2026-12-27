@@ -1,5 +1,5 @@
 {
-  "formatVersion": 4,
+  "formatVersion": 5,
   "id": "scenario.world-1936",
   "name": "Welt 1936",
   "startDate": "1936-01-01",
@@ -28,6 +28,9 @@
       },
       "color": "#5c6670",
       "playable": true,
+      "population": 67300,
+      "navy": 20,
+      "economy": "rearmament",
       "aggression": 80,
       "expansionFrom": "1938-03-12"
     },
@@ -42,7 +45,9 @@
         "latitude": 51.51
       },
       "color": "#b5566b",
-      "playable": true
+      "playable": true,
+      "population": 47200,
+      "navy": 100
     },
     {
       "id": "country.france",
@@ -55,7 +60,9 @@
         "latitude": 48.86
       },
       "color": "#4a78b8",
-      "playable": true
+      "playable": true,
+      "population": 41900,
+      "navy": 45
     },
     {
       "id": "country.soviet-union",
@@ -69,6 +76,9 @@
       },
       "color": "#a03a32",
       "playable": true,
+      "population": 138000,
+      "navy": 15,
+      "economy": "rearmament",
       "aggression": 50,
       "expansionFrom": "1939-11-30"
     },
@@ -83,7 +93,9 @@
         "latitude": 52.23
       },
       "color": "#c98a9a",
-      "playable": true
+      "playable": true,
+      "population": 34200,
+      "navy": 3
     },
     {
       "id": "country.italy",
@@ -97,6 +109,9 @@
       },
       "color": "#5f9150",
       "playable": false,
+      "population": 42900,
+      "navy": 40,
+      "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1939-04-07"
     },
@@ -111,7 +126,9 @@
         "latitude": 40.42
       },
       "color": "#d3b04a",
-      "playable": false
+      "playable": false,
+      "population": 25000,
+      "navy": 6
     },
     {
       "id": "country.portugal",
@@ -124,7 +141,9 @@
         "latitude": 38.72
       },
       "color": "#3f8a6b",
-      "playable": false
+      "playable": false,
+      "population": 7300,
+      "navy": 2
     },
     {
       "id": "country.belgium",
@@ -137,7 +156,8 @@
         "latitude": 50.85
       },
       "color": "#c9a227",
-      "playable": false
+      "playable": false,
+      "population": 8300
     },
     {
       "id": "country.netherlands",
@@ -150,7 +170,9 @@
         "latitude": 52.37
       },
       "color": "#dd8b3c",
-      "playable": false
+      "playable": false,
+      "population": 8500,
+      "navy": 8
     },
     {
       "id": "country.luxembourg",
@@ -163,7 +185,8 @@
         "latitude": 49.61
       },
       "color": "#7fb7c9",
-      "playable": false
+      "playable": false,
+      "population": 297
     },
     {
       "id": "country.switzerland",
@@ -176,7 +199,8 @@
         "latitude": 46.95
       },
       "color": "#b98f7a",
-      "playable": false
+      "playable": false,
+      "population": 4150
     },
     {
       "id": "country.austria",
@@ -189,7 +213,8 @@
         "latitude": 48.21
       },
       "color": "#c7c0ae",
-      "playable": false
+      "playable": false,
+      "population": 6750
     },
     {
       "id": "country.czechoslovakia",
@@ -202,7 +227,8 @@
         "latitude": 50.09
       },
       "color": "#4e93a6",
-      "playable": false
+      "playable": false,
+      "population": 15200
     },
     {
       "id": "country.hungary",
@@ -215,7 +241,8 @@
         "latitude": 47.5
       },
       "color": "#8c6f52",
-      "playable": false
+      "playable": false,
+      "population": 9000
     },
     {
       "id": "country.romania",
@@ -228,7 +255,9 @@
         "latitude": 44.43
       },
       "color": "#c4b65a",
-      "playable": false
+      "playable": false,
+      "population": 19200,
+      "navy": 2
     },
     {
       "id": "country.yugoslavia",
@@ -241,7 +270,9 @@
         "latitude": 44.82
       },
       "color": "#4d6fa0",
-      "playable": false
+      "playable": false,
+      "population": 15000,
+      "navy": 2
     },
     {
       "id": "country.bulgaria",
@@ -254,7 +285,8 @@
         "latitude": 42.7
       },
       "color": "#7a9a5d",
-      "playable": false
+      "playable": false,
+      "population": 6200
     },
     {
       "id": "country.greece",
@@ -267,7 +299,9 @@
         "latitude": 37.98
       },
       "color": "#6fb0d6",
-      "playable": false
+      "playable": false,
+      "population": 6800,
+      "navy": 4
     },
     {
       "id": "country.albania",
@@ -280,7 +314,8 @@
         "latitude": 41.33
       },
       "color": "#9a5048",
-      "playable": false
+      "playable": false,
+      "population": 1030
     },
     {
       "id": "country.turkey",
@@ -293,7 +328,9 @@
         "latitude": 39.93
       },
       "color": "#b9a678",
-      "playable": false
+      "playable": false,
+      "population": 16200,
+      "navy": 4
     },
     {
       "id": "country.denmark",
@@ -306,7 +343,9 @@
         "latitude": 55.68
       },
       "color": "#c77d6a",
-      "playable": false
+      "playable": false,
+      "population": 3700,
+      "navy": 2
     },
     {
       "id": "country.norway",
@@ -319,7 +358,9 @@
         "latitude": 59.91
       },
       "color": "#7b6a9c",
-      "playable": false
+      "playable": false,
+      "population": 2900,
+      "navy": 3
     },
     {
       "id": "country.sweden",
@@ -332,7 +373,9 @@
         "latitude": 59.33
       },
       "color": "#5b9bc0",
-      "playable": false
+      "playable": false,
+      "population": 6250,
+      "navy": 6
     },
     {
       "id": "country.finland",
@@ -345,7 +388,9 @@
         "latitude": 60.17
       },
       "color": "#b9c9d6",
-      "playable": false
+      "playable": false,
+      "population": 3650,
+      "navy": 2
     },
     {
       "id": "country.estonia",
@@ -358,7 +403,8 @@
         "latitude": 59.44
       },
       "color": "#5fa8a0",
-      "playable": false
+      "playable": false,
+      "population": 1130
     },
     {
       "id": "country.latvia",
@@ -371,7 +417,8 @@
         "latitude": 56.95
       },
       "color": "#8d5a72",
-      "playable": false
+      "playable": false,
+      "population": 1950
     },
     {
       "id": "country.lithuania",
@@ -384,7 +431,8 @@
         "latitude": 54.9
       },
       "color": "#b7b04e",
-      "playable": false
+      "playable": false,
+      "population": 2500
     },
     {
       "id": "country.ireland",
@@ -397,7 +445,8 @@
         "latitude": 53.35
       },
       "color": "#5fa85c",
-      "playable": false
+      "playable": false,
+      "population": 2970
     },
     {
       "id": "country.iceland",
@@ -410,7 +459,8 @@
         "latitude": 64.15
       },
       "color": "#7f9fb8",
-      "playable": false
+      "playable": false,
+      "population": 116
     },
     {
       "id": "country.danzig",
@@ -423,7 +473,8 @@
         "latitude": 54.35
       },
       "color": "#d6a35c",
-      "playable": false
+      "playable": false,
+      "population": 410
     },
     {
       "id": "country.andorra",
@@ -436,7 +487,8 @@
         "latitude": 42.51
       },
       "color": "#8a7fb5",
-      "playable": false
+      "playable": false,
+      "population": 5
     },
     {
       "id": "country.liechtenstein",
@@ -449,7 +501,8 @@
         "latitude": 47.14
       },
       "color": "#7d6fb0",
-      "playable": false
+      "playable": false,
+      "population": 10
     },
     {
       "id": "country.san-marino",
@@ -462,7 +515,8 @@
         "latitude": 43.94
       },
       "color": "#8fc3d8",
-      "playable": false
+      "playable": false,
+      "population": 14
     },
     {
       "id": "country.united-states",
@@ -475,7 +529,9 @@
         "latitude": 38.91
       },
       "color": "#4f7f9f",
-      "playable": false
+      "playable": false,
+      "population": 128000,
+      "navy": 95
     },
     {
       "id": "country.canada",
@@ -488,7 +544,9 @@
         "latitude": 45.42
       },
       "color": "#b06d55",
-      "playable": false
+      "playable": false,
+      "population": 11000,
+      "navy": 3
     },
     {
       "id": "country.mexico",
@@ -501,7 +559,8 @@
         "latitude": 19.43
       },
       "color": "#6d9a55",
-      "playable": false
+      "playable": false,
+      "population": 18500
     },
     {
       "id": "country.guatemala",
@@ -514,7 +573,8 @@
         "latitude": 14.63
       },
       "color": "#79a9b5",
-      "playable": false
+      "playable": false,
+      "population": 2200
     },
     {
       "id": "country.honduras",
@@ -527,7 +587,8 @@
         "latitude": 14.07
       },
       "color": "#5d8fae",
-      "playable": false
+      "playable": false,
+      "population": 1000
     },
     {
       "id": "country.el-salvador",
@@ -540,7 +601,8 @@
         "latitude": 13.69
       },
       "color": "#a0739a",
-      "playable": false
+      "playable": false,
+      "population": 1550
     },
     {
       "id": "country.nicaragua",
@@ -553,7 +615,8 @@
         "latitude": 12.14
       },
       "color": "#6f8fc2",
-      "playable": false
+      "playable": false,
+      "population": 900
     },
     {
       "id": "country.costa-rica",
@@ -566,7 +629,8 @@
         "latitude": 9.93
       },
       "color": "#b0a35a",
-      "playable": false
+      "playable": false,
+      "population": 600
     },
     {
       "id": "country.panama",
@@ -579,7 +643,8 @@
         "latitude": 8.98
       },
       "color": "#a86a5e",
-      "playable": false
+      "playable": false,
+      "population": 550
     },
     {
       "id": "country.cuba",
@@ -592,7 +657,8 @@
         "latitude": 23.13
       },
       "color": "#8d7ab0",
-      "playable": false
+      "playable": false,
+      "population": 4100
     },
     {
       "id": "country.haiti",
@@ -605,7 +671,8 @@
         "latitude": 18.54
       },
       "color": "#b5667a",
-      "playable": false
+      "playable": false,
+      "population": 2700
     },
     {
       "id": "country.dominican-republic",
@@ -618,7 +685,8 @@
         "latitude": 18.48
       },
       "color": "#5b84a8",
-      "playable": false
+      "playable": false,
+      "population": 1550
     },
     {
       "id": "country.colombia",
@@ -631,7 +699,8 @@
         "latitude": 4.71
       },
       "color": "#cfae52",
-      "playable": false
+      "playable": false,
+      "population": 8700
     },
     {
       "id": "country.venezuela",
@@ -644,7 +713,8 @@
         "latitude": 10.49
       },
       "color": "#a4574f",
-      "playable": false
+      "playable": false,
+      "population": 3500
     },
     {
       "id": "country.ecuador",
@@ -657,7 +727,8 @@
         "latitude": -0.18
       },
       "color": "#d0955a",
-      "playable": false
+      "playable": false,
+      "population": 2700
     },
     {
       "id": "country.peru",
@@ -670,7 +741,8 @@
         "latitude": -12.05
       },
       "color": "#b8737e",
-      "playable": false
+      "playable": false,
+      "population": 6500
     },
     {
       "id": "country.bolivia",
@@ -683,7 +755,8 @@
         "latitude": -16.5
       },
       "color": "#7f9b4f",
-      "playable": false
+      "playable": false,
+      "population": 2500
     },
     {
       "id": "country.brazil",
@@ -696,7 +769,9 @@
         "latitude": -22.91
       },
       "color": "#4f9a6d",
-      "playable": false
+      "playable": false,
+      "population": 38700,
+      "navy": 5
     },
     {
       "id": "country.paraguay",
@@ -709,7 +784,8 @@
         "latitude": -25.26
       },
       "color": "#5a7fb0",
-      "playable": false
+      "playable": false,
+      "population": 950
     },
     {
       "id": "country.uruguay",
@@ -722,7 +798,8 @@
         "latitude": -34.9
       },
       "color": "#9fbfd0",
-      "playable": false
+      "playable": false,
+      "population": 2000
     },
     {
       "id": "country.argentina",
@@ -735,7 +812,9 @@
         "latitude": -34.6
       },
       "color": "#79a8cf",
-      "playable": false
+      "playable": false,
+      "population": 13300,
+      "navy": 6
     },
     {
       "id": "country.chile",
@@ -748,7 +827,9 @@
         "latitude": -33.45
       },
       "color": "#96607a",
-      "playable": false
+      "playable": false,
+      "population": 4700,
+      "navy": 5
     },
     {
       "id": "country.ethiopia",
@@ -761,7 +842,8 @@
         "latitude": 9.03
       },
       "color": "#8a8f45",
-      "playable": false
+      "playable": false,
+      "population": 12000
     },
     {
       "id": "country.liberia",
@@ -774,7 +856,8 @@
         "latitude": 6.3
       },
       "color": "#5f7f9a",
-      "playable": false
+      "playable": false,
+      "population": 1000
     },
     {
       "id": "country.egypt",
@@ -787,7 +870,8 @@
         "latitude": 30.04
       },
       "color": "#cdb878",
-      "playable": false
+      "playable": false,
+      "population": 15900
     },
     {
       "id": "country.south-africa",
@@ -800,7 +884,8 @@
         "latitude": -25.75
       },
       "color": "#b98a4a",
-      "playable": false
+      "playable": false,
+      "population": 9600
     },
     {
       "id": "country.saudi-arabia",
@@ -813,7 +898,8 @@
         "latitude": 24.71
       },
       "color": "#8fa65a",
-      "playable": false
+      "playable": false,
+      "population": 4000
     },
     {
       "id": "country.yemen",
@@ -826,7 +912,8 @@
         "latitude": 15.35
       },
       "color": "#9c6b4d",
-      "playable": false
+      "playable": false,
+      "population": 3500
     },
     {
       "id": "country.oman",
@@ -839,7 +926,8 @@
         "latitude": 23.59
       },
       "color": "#b07a68",
-      "playable": false
+      "playable": false,
+      "population": 400
     },
     {
       "id": "country.iraq",
@@ -852,7 +940,8 @@
         "latitude": 33.31
       },
       "color": "#a39a6a",
-      "playable": false
+      "playable": false,
+      "population": 3700
     },
     {
       "id": "country.iran",
@@ -865,7 +954,8 @@
         "latitude": 35.69
       },
       "color": "#6b9c8a",
-      "playable": false
+      "playable": false,
+      "population": 14500
     },
     {
       "id": "country.afghanistan",
@@ -878,7 +968,8 @@
         "latitude": 34.53
       },
       "color": "#80a0a0",
-      "playable": false
+      "playable": false,
+      "population": 7000
     },
     {
       "id": "country.nepal",
@@ -891,7 +982,8 @@
         "latitude": 27.72
       },
       "color": "#8f9f4a",
-      "playable": false
+      "playable": false,
+      "population": 5700
     },
     {
       "id": "country.bhutan",
@@ -904,7 +996,8 @@
         "latitude": 27.59
       },
       "color": "#cf9a4f",
-      "playable": false
+      "playable": false,
+      "population": 300
     },
     {
       "id": "country.siam",
@@ -917,7 +1010,9 @@
         "latitude": 13.76
       },
       "color": "#7d8fc0",
-      "playable": false
+      "playable": false,
+      "population": 14500,
+      "navy": 1
     },
     {
       "id": "country.china",
@@ -930,7 +1025,9 @@
         "latitude": 32.06
       },
       "color": "#c9b36b",
-      "playable": false
+      "playable": false,
+      "population": 458000,
+      "navy": 1
     },
     {
       "id": "country.manchukuo",
@@ -943,7 +1040,8 @@
         "latitude": 43.88
       },
       "color": "#c48a58",
-      "playable": false
+      "playable": false,
+      "population": 35300
     },
     {
       "id": "country.tibet",
@@ -956,7 +1054,8 @@
         "latitude": 29.65
       },
       "color": "#9a7f5f",
-      "playable": false
+      "playable": false,
+      "population": 1500
     },
     {
       "id": "country.mongolia",
@@ -969,7 +1068,8 @@
         "latitude": 47.92
       },
       "color": "#9a6b45",
-      "playable": false
+      "playable": false,
+      "population": 740
     },
     {
       "id": "country.tannu-tuva",
@@ -982,7 +1082,8 @@
         "latitude": 51.72
       },
       "color": "#7f5a48",
-      "playable": false
+      "playable": false,
+      "population": 80
     },
     {
       "id": "country.japan",
@@ -996,6 +1097,9 @@
       },
       "color": "#c96a5a",
       "playable": false,
+      "population": 70000,
+      "navy": 70,
+      "economy": "rearmament",
       "aggression": 60,
       "expansionFrom": "1937-07-07"
     },
@@ -1010,7 +1114,9 @@
         "latitude": -35.28
       },
       "color": "#6a9a80",
-      "playable": false
+      "playable": false,
+      "population": 6800,
+      "navy": 5
     },
     {
       "id": "country.new-zealand",
@@ -1023,14 +1129,24 @@
         "latitude": -41.29
       },
       "color": "#5f7fa8",
-      "playable": false
+      "playable": false,
+      "population": 1650
     }
   ],
+  "factory": {"cost": 800, "materials": {"good.steel": 400}},
+  "goods": [
+    {"id": "good.coal", "name": "Kohle", "price": 1, "work": 0, "inputs": {}},
+    {"id": "good.iron", "name": "Eisenerz", "price": 2, "work": 0, "inputs": {}},
+    {"id": "good.oil", "name": "Erdöl", "price": 4, "work": 0, "inputs": {}},
+    {"id": "good.steel", "name": "Stahl", "price": 0, "work": 250, "inputs": {"good.coal": 1, "good.iron": 1}},
+    {"id": "good.weapons", "name": "Waffen", "price": 0, "work": 1750, "inputs": {"good.steel": 1}},
+    {"id": "good.vehicles", "name": "Fahrzeuge", "price": 0, "work": 3500, "inputs": {"good.steel": 2, "good.oil": 1}}
+  ],
   "unitTypes": [
-    {"id": "unit.infantry", "name": "Infanterie", "symbol": "infantry", "kilometresPerDay": 30, "attack": 12, "defense": 20, "cost": 900, "divisionName": "Infanteriedivision", "divisionShortName": "Inf.Div."},
-    {"id": "unit.mountain", "name": "Gebirgsjäger", "symbol": "mountain", "kilometresPerDay": 25, "attack": 14, "defense": 22, "cost": 1100, "divisionName": "Gebirgsdivision", "divisionShortName": "Geb.Div."},
-    {"id": "unit.cavalry", "name": "Kavallerie", "symbol": "cavalry", "kilometresPerDay": 50, "attack": 12, "defense": 14, "cost": 800, "divisionName": "Kavalleriedivision", "divisionShortName": "Kav.Div."},
-    {"id": "unit.armor", "name": "Panzer", "symbol": "armor", "kilometresPerDay": 100, "attack": 32, "defense": 18, "cost": 2400, "divisionName": "Panzerdivision", "divisionShortName": "Pz.Div."}
+    {"id": "unit.infantry", "name": "Infanterie", "symbol": "infantry", "kilometresPerDay": 30, "attack": 12, "defense": 20, "cost": 400, "divisionName": "Infanteriedivision", "divisionShortName": "Inf.Div.", "soldiers": 15000, "equipment": {"good.weapons": 250}, "dailyNeeds": {}},
+    {"id": "unit.mountain", "name": "Gebirgsjäger", "symbol": "mountain", "kilometresPerDay": 25, "attack": 14, "defense": 22, "cost": 500, "divisionName": "Gebirgsdivision", "divisionShortName": "Geb.Div.", "soldiers": 14000, "equipment": {"good.weapons": 300}, "dailyNeeds": {}},
+    {"id": "unit.cavalry", "name": "Kavallerie", "symbol": "cavalry", "kilometresPerDay": 50, "attack": 12, "defense": 14, "cost": 400, "divisionName": "Kavalleriedivision", "divisionShortName": "Kav.Div.", "soldiers": 8000, "equipment": {"good.weapons": 200}, "dailyNeeds": {}},
+    {"id": "unit.armor", "name": "Panzer", "symbol": "armor", "kilometresPerDay": 100, "attack": 32, "defense": 18, "cost": 600, "divisionName": "Panzerdivision", "divisionShortName": "Pz.Div.", "soldiers": 12000, "equipment": {"good.weapons": 100, "good.vehicles": 400}, "dailyNeeds": {"good.oil": 1}}
   ],
   "divisions": [
     {"name": "1. Infanteriedivision", "shortName": "1. Inf.Div.", "type": "unit.infantry", "country": "country.germany", "province": "province.ru-kgd"},
@@ -3619,6 +3735,58 @@
     "province.bra": 4,
     "province.arg": 4,
     "province.zaf": 3
+  },
+  "populations": {
+    "province.ind": 265000, "province.pak": 34000, "province.bgd": 37000, "province.mmr": 15800, "province.lka": 5800, "province.mys": 5000,
+    "province.sgp": 600, "province.hkg": 990, "province.nga": 21000, "province.gha": 3700, "province.ken": 3300, "province.uga": 3700,
+    "province.tza": 5200, "province.sdn": 5000, "province.sds": 1000, "province.zmb": 1370, "province.zwe": 1300, "province.mwi": 1650,
+    "province.sle": 1770, "province.gmb": 200, "province.bwa": 265, "province.lso": 560, "province.swz": 155, "province.sol": 350,
+    "province.aden": 650, "province.are": 80, "province.bhr": 90, "province.kwt": 75, "province.qat": 25, "province.isr": 1000,
+    "province.psx": 350, "province.jor": 300, "province.cyp": 350, "province.mlt": 260, "province.gib": 20, "province.jam": 1150,
+    "province.tto": 430, "province.brb": 190, "province.guy": 330, "province.blz": 55, "province.bhs": 65, "province.ca-nl": 290,
+    "province.fji": 200, "province.mus": 400, "province.ggy": 41, "province.jey": 50, "province.imn": 50, "province.syc": 30,
+    "province.ben": 1300, "province.bfa": 3000, "province.caf": 830, "province.civ": 3900, "province.cmr": 2400, "province.cog": 750,
+    "province.com": 120, "province.dji": 45, "province.dza": 7200, "province.fr-gf": 30, "province.fr-re": 210, "province.fr-yt": 15,
+    "province.french-antilles": 550, "province.gab": 410, "province.gin": 2000, "province.khm": 3050, "province.lao": 1010, "province.lbn": 860,
+    "province.mar": 6250, "province.mdg": 3800, "province.mli": 3600, "province.mrt": 380, "province.ncl": 53, "province.ner": 1750,
+    "province.pyf": 44, "province.sen": 1700, "province.spm": 4, "province.syr": 2400, "province.tcd": 1430, "province.tgo": 740,
+    "province.tr-31": 220, "province.tun": 2600, "province.vnm": 19000, "province.wlf": 6, "province.idn": 67000, "province.sur": 160,
+    "province.abw": 30, "province.cuw": 60, "province.cod": 10200, "province.rwa": 1900, "province.bdi": 1500, "province.ago": 3500,
+    "province.moz": 4100, "province.gnb": 350, "province.cpv": 160, "province.mac": 160, "province.stp": 60, "province.tls": 460,
+    "province.eri": 600, "province.lby": 850, "province.som": 1000, "province.gnq": 130, "province.sah": 30, "province.kor": 15500,
+    "province.prk": 7400, "province.twn": 5450, "province.japan.karafuto": 330, "province.phl": 14700, "province.pri": 1750, "province.png": 1100,
+    "province.nam": 360, "province.kaz": 6000, "province.kab": 100, "province.uzb": 6200, "province.tkm": 1250, "province.tjk": 1450,
+    "province.kgz": 1450, "province.aze": 3200, "province.cn-xj": 2570, "province.grl": 17, "province.usg": 2, "province.ru-sa": 400,
+    "province.ru-chu": 20, "province.ru-mag": 60, "province.ru-kam": 60, "province.ru-yan": 30, "province.ru-khm": 80, "province.ru-sak": 60,
+    "province.ru-kha": 700, "province.ru-kya": 1900, "province.ru-ko": 320, "province.ru-mur": 290, "province.chechnya-ingushetia": 700, "province.arkhangelsk": 1100,
+    "province.no-21": 2, "province.wsm": 55
+  },
+  "deposits": {
+    "good.coal": {
+      "province.usa": 60, "province.gbr.yorkshire-and-the-humber": 9, "province.gbr.north-east": 6, "province.gbr.west-wales-and-the-valleys": 6, "province.gbr.east-midlands": 4, "province.gbr.south-western": 4,
+      "province.gbr.north-west": 2, "province.ind": 4, "province.de-nw": 16, "province.de-sl": 2, "province.de-sn": 3, "province.de-st": 3,
+      "province.de-bb": 2, "province.germany.gleiwitz": 3, "province.pl-ds": 1, "province.ua-14": 10, "province.ua-09": 4, "province.ru-kem": 4,
+      "province.kaz": 1, "province.ru-tul": 1, "province.fra.hauts-de-france": 5, "province.fra.grand-est": 2, "province.pl-sl": 6, "province.be-wht": 3,
+      "province.be-wlg": 1, "province.cz-mo": 3, "province.cz-us": 2, "province.nl-li": 2, "province.jpn": 6, "province.prk": 1,
+      "province.manchuria": 2, "province.chn": 3, "province.zaf": 2, "province.aus": 2, "province.can": 2, "province.esp.asturias": 1,
+      "province.hun.northern-hungary": 1, "province.tr-67": 1, "province.ro-hd": 1, "province.bg-14": 1, "province.srb": 1, "province.vnm": 1,
+      "province.at-6": 1, "province.ru-irk": 1
+    },
+    "good.iron": {
+      "province.usa": 30, "province.fra.grand-est": 14, "province.ua-12": 8, "province.ru-che": 4, "province.ru-sve": 2, "province.ru-tul": 1,
+      "province.se-bd": 8, "province.se-w": 3, "province.de-nw": 2, "province.de-ni": 2, "province.de-he": 1, "province.gbr.east-midlands": 4,
+      "province.gbr.north-east": 2, "province.lux": 4, "province.esp.pa-s-vasco": 2, "province.at-6": 1, "province.cz-st": 1, "province.pl-sk": 1,
+      "province.no-18": 1, "province.dza": 2, "province.ind": 2, "province.chl": 1, "province.bra": 1, "province.ca-nl": 1,
+      "province.aus": 2, "province.manchuria": 2, "province.chn": 1, "province.mys": 2, "province.phl": 1, "province.ita.toscana": 1,
+      "province.bih.federacija-bosna-i-hercegovina": 1, "province.tr-58": 1, "province.prk": 1, "province.jpn": 1, "province.can": 1, "province.tun": 1,
+      "province.mar": 1, "province.ro-hd": 1, "province.sle": 1
+    },
+    "good.oil": {
+      "province.usa": 120, "province.aze": 20, "province.chechnya-ingushetia": 3, "province.ru-ba": 1, "province.ven": 18, "province.ro-ph": 8,
+      "province.irn": 7, "province.idn": 6, "province.mex": 5, "province.irq": 4, "province.tto": 2, "province.per": 2,
+      "province.col": 2, "province.arg": 2, "province.mmr": 1, "province.brn": 1, "province.bhr": 1, "province.de-ni": 1,
+      "province.ua-26": 1
+    }
   },
   "names": {
     "GBR/Greater London": "Groß-London",

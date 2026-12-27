@@ -12,6 +12,7 @@ public sealed class ProvinceGraph
 
     private readonly Link[][] _links;
     private readonly bool[] _coastal;
+    private readonly (double Longitude, double Latitude)[] _centres;
 
     /// <summary>Builds the graph. Neighbours share at least one edge, which the map build guarantees.</summary>
     /// <param name="geometries">One shape per province, sorted by ID.</param>
@@ -41,8 +42,8 @@ public sealed class ProvinceGraph
             _coastal[province] |= !shared.Contains(edge);
         }
 
-        var centres = geometries.Select(geometry => Centre(geometry.Polygons[0].Shell)).ToArray();
-        _links = [.. neighbours.Select((set, i) => set.Select(j => new Link(j, Distance(centres[i], centres[j]))).ToArray())];
+        _centres = [.. geometries.Select(geometry => Centre(geometry.Polygons[0].Shell))];
+        _links = [.. neighbours.Select((set, i) => set.Select(j => new Link(j, Distance(_centres[i], _centres[j]))).ToArray())];
 
         void AddEdges(IReadOnlyList<GeoPoint> ring, int province)
         {
@@ -125,6 +126,9 @@ public sealed class ProvinceGraph
             ? _links[from][index].Kilometres
             : throw new ArgumentException($"Provinces {from} and {to} do not touch.", nameof(to));
     }
+
+    /// <summary>Distance between the centres of any two provinces as the crow flies. Good up to some thousand kilometres.</summary>
+    public int GetDirectDistance(int from, int to) => Distance(_centres[from], _centres[to]);
 
     /// <summary>Finds the shortest way through provinces that may be entered. Equal ways are decided by province number.</summary>
     /// <returns>The provinces after the start, the target last, or null if there is no way.</returns>

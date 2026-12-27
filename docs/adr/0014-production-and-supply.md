@@ -1,6 +1,6 @@
 # 0014: Produktion und Versorgung
 
-Status: Angenommen, 27.12.2026
+Status: Angenommen, 27.12.2026. Produktion und Güter ersetzt durch [ADR 0017](0017-economy.md), die Versorgung gilt weiter.
 
 ## Entscheidung
 

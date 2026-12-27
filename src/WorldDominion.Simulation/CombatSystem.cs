@@ -15,7 +15,7 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     private const int ExtraWidthPerDirection = 3;
 
     /// <summary>Loss of organisation per hour that one point of fighting power causes.</summary>
-    private const int LossPerPower = 5;
+    private const int LossPerPower = 3;
 
     /// <summary>An attack causes this many times more loss of organisation than of strength.</summary>
     private const int OrganisationPerStrength = 6;
@@ -94,7 +94,11 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
     /// <summary>Fighting power that counts in a battle. Even troops without supplies fight, but poorly.</summary>
     public long EffectivePower(Division division, int power) =>
-        (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 100;
+        (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 100 / (LacksFuel(division) ? 2 : 1);
+
+    /// <summary>Whether a division needs goods every day that its country does not have.</summary>
+    private bool LacksFuel(Division division) =>
+        division.Type.DailyNeeds.Count > 0 && state.Economies[state.World.IndexOf(division.Owner)].LacksFuel;
 
     /// <summary>
     /// Whether an attack is promising. Each side loses organisation in proportion to the other side's power on the front,

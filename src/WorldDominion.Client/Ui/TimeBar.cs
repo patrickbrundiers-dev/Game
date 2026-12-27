@@ -32,7 +32,7 @@ public partial class TimeBar : PanelContainer
         row.AddThemeConstantOverride("separation", 8);
         AddChild(row);
 
-        Texts.AddButton(row, "Produktion und Heer", () => CountryToggled?.Invoke(), "Taste P");
+        Texts.AddButton(row, "Wirtschaft und Heer", () => CountryToggled?.Invoke(), "Taste P");
         _country = new Label
         {
             SizeFlagsHorizontal = SizeFlags.ExpandFill,

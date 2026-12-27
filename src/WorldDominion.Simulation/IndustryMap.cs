@@ -1,0 +1,65 @@
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Simulation;
+
+/// <summary>What the provinces of a country yield.</summary>
+/// <param name="Industry">Factories.</param>
+/// <param name="Output">Work per day in thousandths of a factory day.</param>
+/// <param name="Extraction">Raw materials per day in thousandths.</param>
+/// <param name="Population">Thousands of inhabitants, without occupied provinces.</param>
+/// <param name="HasCoast">Whether it can trade over sea.</param>
+/// <param name="Neighbours">Countries with a common border, by number.</param>
+internal sealed record CountryIndustry(
+    int Industry, long Output, long[] Extraction, long Population, bool HasCoast, bool[] Neighbours);
+
+/// <summary>Adds up all provinces by the country that holds them. The result follows from the map and is therefore not saved.</summary>
+internal sealed class IndustryMap(WorldState world, ProvinceGraph graph, Catalog catalog)
+{
+    /// <summary>Factories and mines in an occupied province yield less.</summary>
+    private const int OccupiedPercent = 40;
+
+    private readonly long[]?[] _deposits = [.. world.Provinces.Select(
+        province => province.Deposits.Count == 0 ? null : catalog.ToAmounts(province.Deposits))];
+
+    private CountryIndustry[]? _countries;
+
+    public CountryIndustry this[int country] => (_countries ??= Calculate())[country];
+
+    /// <summary>Must be called when a province changes hands or gets a factory.</summary>
+    public void Forget() => _countries = null;
+
+    private CountryIndustry[] Calculate()
+    {
+        var countries = world.Countries.Count;
+        var (industry, output, population) = (new int[countries], new long[countries], new long[countries]);
+        var coast = new bool[countries];
+        var extraction = world.Countries.Select(_ => new long[catalog.Goods.Count]).ToArray();
+        var neighbours = world.Countries.Select(_ => new bool[countries]).ToArray();
+        for (var province = 0; province < world.Provinces.Count; province++)
+        {
+            var holder = world.GetControllerIndex(province);
+            var isOwn = world.GetOwnerIndex(province) == holder;
+            var percent = isOwn ? 100 : OccupiedPercent;
+            var factories = world.GetIndustry(province);
+            industry[holder] += factories;
+            output[holder] += (long)factories * Catalog.Unit * percent / 100;
+            population[holder] += isOwn ? world.Provinces[province].Population : 0;
+            coast[holder] |= graph.IsCoastal(province);
+            if (_deposits[province] is { } deposits)
+            {
+                for (var good = 0; good < deposits.Length; good++)
+                {
+                    extraction[holder][good] += deposits[good] * percent / 100;
+                }
+            }
+
+            foreach (var link in graph.GetNeighbours(province))
+            {
+                neighbours[holder][world.GetControllerIndex(link.Province)] = true;
+            }
+        }
+
+        return [.. Enumerable.Range(0, countries).Select(i =>
+            new CountryIndustry(industry[i], output[i], extraction[i], population[i], coast[i], neighbours[i]))];
+    }
+}

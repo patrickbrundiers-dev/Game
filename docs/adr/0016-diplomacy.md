@@ -1,6 +1,6 @@
 # 0016: Bündnisse, Verträge, Frieden und Kriegsziele
 
-Status: Vorgeschlagen, 27.12.2026
+Status: Angenommen, 27.12.2026
 
 ## Entscheidung
 

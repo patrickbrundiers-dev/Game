@@ -7,10 +7,14 @@ namespace WorldDominion.Simulation;
 /// </summary>
 public sealed class WorldState
 {
+    /// <summary>Factories that fit into a province that had none at the start.</summary>
+    private const int EmptyProvinceRoom = 2;
+
     private readonly Dictionary<ProvinceId, int> _provinceIndex;
     private readonly Dictionary<CountryId, int> _countryIndex;
     private readonly int[] _ownerIndex;
     private readonly int[] _controllerIndex;
+    private readonly int[] _industry;
 
     /// <summary>Creates the world at the start of a scenario.</summary>
     /// <exception cref="ArgumentException">A province has no owner at the start, or its owner is unknown.</exception>
@@ -30,6 +34,7 @@ public sealed class WorldState
         _countryIndex = Countries.Select((country, index) => (country.Id, index)).ToDictionary(x => x.Id, x => x.index);
         _provinceIndex = Provinces.Select((province, index) => (province.Id, index)).ToDictionary(x => x.Id, x => x.index);
 
+        _industry = [.. Provinces.Select(province => province.Industry)];
         _ownerIndex = new int[Provinces.Count];
         _controllerIndex = new int[Provinces.Count];
         Array.Fill(_ownerIndex, -1);
@@ -85,6 +90,14 @@ public sealed class WorldState
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public CountryId GetController(ProvinceId id) => GetController(IndexOf(id));
 
+    /// <summary>The number of factories in a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public int GetIndustry(ProvinceId id) => GetIndustry(IndexOf(id));
+
+    /// <summary>The number of factories a province has room for.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public int GetMaxIndustry(ProvinceId id) => GetMaxIndustry(IndexOf(id));
+
     /// <summary>The provinces a country owns now, sorted by ID.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public IEnumerable<ProvinceDefinition> GetProvincesOf(CountryId id)
@@ -103,6 +116,15 @@ public sealed class WorldState
 
     /// <summary>The number of the country that holds a province. Countries are numbered in the order of their IDs.</summary>
     internal int GetControllerIndex(int province) => _controllerIndex[province];
+
+    internal int GetOwnerIndex(int province) => _ownerIndex[province];
+
+    internal int GetIndustry(int province) => _industry[province];
+
+    /// <summary>Industry grows best where there is some already.</summary>
+    internal int GetMaxIndustry(int province) => (Provinces[province].Industry * 2) + EmptyProvinceRoom;
+
+    internal void SetIndustry(int province, int factories) => _industry[province] = factories;
 
     internal int IndexOf(CountryId country) => _countryIndex[country];
 

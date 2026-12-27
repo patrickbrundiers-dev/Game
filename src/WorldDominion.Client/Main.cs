@@ -169,8 +169,7 @@ public partial class Main : Node
         _timeBar.SpeedChosen += SetSpeed;
         _timeBar.MenuOpened += ToggleMenu;
         _timeBar.CountryToggled += ToggleCountryPanel;
-        _country.ProductionRequested += type => Execute(new ProduceDivision(_session!.Player, type));
-        _country.ProductionCancelled += index => Execute(new CancelProduction(_session!.Player, index));
+        _country.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
         _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null);
         _info.ActionChosen += Execute;
@@ -312,6 +311,12 @@ public partial class Main : Node
                     break;
                 case DivisionFormed formed when FindOwn(formed.Division) is { } division:
                     ShowMessage($"{division.Name} steht in {Province(formed.Province)} bereit.");
+                    break;
+                case FactoryBuilt built when built.Country == session.Player:
+                    ShowMessage($"In {Province(built.Province)} arbeitet eine neue Fabrik.");
+                    break;
+                case WarEconomyEnded ended when ended.Country == session.Player:
+                    ShowMessage("Der Krieg ist vorbei. Die Kriegswirtschaft endet.");
                     break;
                 case AttackFailed failed when FindOwn(failed.Division) is { } division:
                     ShowMessage($"{division.Name} bricht den Angriff auf {Province(failed.Province)} ab.");
@@ -534,6 +539,8 @@ public partial class Main : Node
         var neighbour = _session.GetNeighbours(_session.Player)[0];
         Execute(new DeclareWar(_session.Player, neighbour));
         Execute(new ProduceDivision(_session.Player, _session.UnitTypes[0].Id));
+        Execute(new SetEconomyMode(_session.Player, EconomyMode.War));
+        Execute(new BuildFactory(_session.Player, _session.GetCountry(_session.Player).Definition.CapitalProvince));
         _session.Clock.SetPaused(false);
         _session.Update(TimeSpan.FromSeconds(8));
         var time = _session.CurrentTime;

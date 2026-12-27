@@ -26,8 +26,10 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":4", "\"formatVersion\":3")]
+    [InlineData("\"formatVersion\":5", "\"formatVersion\":4")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
+    [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
+    [InlineData("\"good.coal\":2", "\"coal\":2")]
     [InlineData("#ff0000", "red")]
     [InlineData("\"symbol\":\"armor\"", "\"symbol\":\"dragon\"")]
     [InlineData("\"id\":\"province.a\"", "\"id\":\"A\"")]
@@ -50,8 +52,10 @@ public class WorldDataFileTests
         var broken = world with
         {
             Countries = [world.Countries[0] with { CapitalProvince = TestWorld.A, Ai = new(101, GameTime.Start) }],
-            Provinces = [.. world.Provinces, world.Provinces[0], new(new("province.x"), "X", 1, -1)],
+            Provinces = [.. world.Provinces, world.Provinces[0], new(new("province.x"), "X", 1, -1, 0, [new(TestWorld.Steel, 1)])],
             Geometries = [.. world.Geometries.Skip(1), new(new("province.y"), [])],
+            Factory = new(0, [new(new("good.x"), 1)]),
+            Goods = [world.Goods[2], .. world.Goods.Take(2)],
             Treaties =
             [
                 new(TreatyKind.Alliance, TestWorld.Blue, TestWorld.Blue, new(48), new(24)),
@@ -71,6 +75,10 @@ public class WorldDataFileTests
         Assert.Contains("Duplicate province province.a", message, StringComparison.Ordinal);
         Assert.Contains("province.x has no owner at the start", message, StringComparison.Ordinal);
         Assert.Contains("province.x has negative industry", message, StringComparison.Ordinal);
+        Assert.Contains("ground of province.x cannot contain 1 of good.steel", message, StringComparison.Ordinal);
+        Assert.Contains("recipe of good.steel cannot contain 1 of good.coal", message, StringComparison.Ordinal);
+        Assert.Contains("factory cannot contain 1 of good.x", message, StringComparison.Ordinal);
+        Assert.Contains("factory needs a positive cost", message, StringComparison.Ordinal);
         Assert.Contains("province.a has no geometry", message, StringComparison.Ordinal);
         Assert.Contains("Geometry for unknown province province.y", message, StringComparison.Ordinal);
         Assert.Contains("province.y has an empty or degenerate shape", message, StringComparison.Ordinal);

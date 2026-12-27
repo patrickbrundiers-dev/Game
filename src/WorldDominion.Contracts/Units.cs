@@ -23,9 +23,12 @@ public enum UnitSymbol
 /// <param name="KilometresPerDay">Marching distance per day.</param>
 /// <param name="Attack">Fighting power when attacking.</param>
 /// <param name="Defense">Fighting power when defending.</param>
-/// <param name="Cost">Days of work for one factory to raise a division.</param>
+/// <param name="Cost">Days of work for one factory to raise a division, without the work in its equipment.</param>
 /// <param name="DivisionName">What a new division is called after its number, for example "Infanteriedivision".</param>
 /// <param name="DivisionShortName">The same for the map, for example "Inf.Div.".</param>
+/// <param name="Soldiers">Soldiers of a complete division.</param>
+/// <param name="Equipment">Goods for a complete division.</param>
+/// <param name="DailyNeeds">Goods that a division uses up every day.</param>
 public sealed record UnitTypeDefinition(
     UnitTypeId Id,
     string Name,
@@ -35,7 +38,10 @@ public sealed record UnitTypeDefinition(
     int Defense,
     int Cost,
     string DivisionName,
-    string DivisionShortName);
+    string DivisionShortName,
+    int Soldiers,
+    IReadOnlyList<GoodAmount> Equipment,
+    IReadOnlyList<GoodAmount> DailyNeeds);
 
 /// <summary>A division as the scenario places it.</summary>
 /// <param name="Id">Its number.</param>

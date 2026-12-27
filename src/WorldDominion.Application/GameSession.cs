@@ -78,6 +78,20 @@ public sealed class GameSession
     /// <summary>All unit types, sorted by ID.</summary>
     public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
 
+    /// <summary>All work in a division and its equipment, in thousandths of a factory day.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
+    public long GetWork(UnitTypeId type) => _simulation.GetWork(type);
+
+    /// <summary>All work in a factory and its materials, in thousandths of a factory day.</summary>
+    public long FactoryWork => _simulation.FactoryWork;
+
+    /// <summary>Days of work for a factory without its materials.</summary>
+    public int FactoryCost => _scenario.Factory.Cost;
+
+    /// <summary>Whether the player can order another factory in a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public bool CanBuildFactory(ProvinceId id) => _simulation.CanBuildFactory(id);
+
     /// <summary>Begins a new game in the same scenario.</summary>
     /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
     public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable
@@ -128,7 +142,11 @@ public sealed class GameSession
     /// <summary>Current facts about a province.</summary>
     /// <exception cref="ArgumentException">There is no such province.</exception>
     public ProvinceInfo GetProvince(ProvinceId id) => new(
-        _simulation.World.GetProvince(id), _simulation.World.GetOwner(id), _simulation.World.GetController(id));
+        _simulation.World.GetProvince(id),
+        _simulation.World.GetOwner(id),
+        _simulation.World.GetController(id),
+        _simulation.World.GetIndustry(id),
+        _simulation.World.GetMaxIndustry(id));
 
     /// <summary>Current facts about a country.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>

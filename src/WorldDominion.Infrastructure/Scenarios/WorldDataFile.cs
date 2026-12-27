@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 4;
+    public const int FormatVersion = 5;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -32,6 +32,8 @@ public static class WorldDataFile
         IReadOnlyList<CountryModel> Countries,
         IReadOnlyList<ProvinceModel> Provinces,
         IReadOnlyList<IReadOnlyList<int[]>> Lakes,
+        FactoryModel Factory,
+        IReadOnlyList<GoodModel> Goods,
         IReadOnlyList<UnitTypeModel> UnitTypes,
         IReadOnlyList<DivisionModel> Divisions,
         IReadOnlyList<TreatyModel> Treaties,
@@ -47,13 +49,17 @@ public static class WorldDataFile
         bool Playable,
         string CapitalProvince,
         int Aggression,
-        string ExpansionFrom);
+        string ExpansionFrom,
+        EconomyMode Economy,
+        int Navy);
 
     private sealed record ProvinceModel(
         string Id,
         string Name,
         int Area,
         int Industry,
+        int Population,
+        IReadOnlyDictionary<string, int> Deposits,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
 
@@ -66,7 +72,14 @@ public static class WorldDataFile
         int Defense,
         int Cost,
         string DivisionName,
-        string DivisionShortName);
+        string DivisionShortName,
+        int Soldiers,
+        IReadOnlyDictionary<string, int> Equipment,
+        IReadOnlyDictionary<string, int> DailyNeeds);
+
+    private sealed record FactoryModel(int Cost, IReadOnlyDictionary<string, int> Materials);
+
+    private sealed record GoodModel(string Id, string Name, int Price, int Work, IReadOnlyDictionary<string, int> Inputs);
 
     private sealed record DivisionModel(int Id, string Name, string ShortName, string Type, string Country, string Province);
 
@@ -122,6 +135,10 @@ public static class WorldDataFile
         writer.WriteLine(",");
         WriteList(writer, "lakes", world.Lakes.Select(ToModel));
         writer.WriteLine(",");
+        writer.WriteLine($"\"factory\":{Json(new FactoryModel(world.Factory.Cost, ToModel(world.Factory.Materials)))},");
+        WriteList(writer, "goods", world.Goods.Select(good => new GoodModel(
+            good.Id.Value, good.Name, good.Price, good.Work, ToModel(good.Inputs))));
+        writer.WriteLine(",");
         WriteList(writer, "unitTypes", world.UnitTypes.OrderBy(type => type.Id)
             .Select(type => new UnitTypeModel(
                 type.Id.Value,
@@ -132,7 +149,10 @@ public static class WorldDataFile
                 type.Defense,
                 type.Cost,
                 type.DivisionName,
-                type.DivisionShortName)));
+                type.DivisionShortName,
+                type.Soldiers,
+                ToModel(type.Equipment),
+                ToModel(type.DailyNeeds))));
         writer.WriteLine(",");
         WriteList(writer, "divisions", world.Divisions.OrderBy(division => division.Id)
             .Select(division => new DivisionModel(
@@ -171,7 +191,7 @@ public static class WorldDataFile
         ParseDate(file.StartDate),
         [.. file.Countries.Select(ToDefinition).OrderBy(country => country.Id)],
         [.. file.Provinces.Select(province => new ProvinceDefinition(
-                new(province.Id), province.Name, province.Area, province.Industry))
+                new(province.Id), province.Name, province.Area, province.Industry, province.Population, ToAmounts(province.Deposits)))
             .OrderBy(province => province.Id)],
         [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
                 new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
@@ -181,6 +201,8 @@ public static class WorldDataFile
                 [.. province.Polygons.Select(ToPolygon)]))
             .OrderBy(geometry => geometry.Province)],
         [.. file.Lakes.Select(ToPolygon)],
+        new FactoryDefinition(file.Factory.Cost, ToAmounts(file.Factory.Materials)),
+        [.. file.Goods.Select(good => new GoodDefinition(new(good.Id), good.Name, good.Price, good.Work, ToAmounts(good.Inputs)))],
         [.. file.UnitTypes.Select(type => new UnitTypeDefinition(
                 new(type.Id),
                 type.Name,
@@ -190,7 +212,10 @@ public static class WorldDataFile
                 type.Defense,
                 type.Cost,
                 type.DivisionName,
-                type.DivisionShortName))
+                type.DivisionShortName,
+                type.Soldiers,
+                ToAmounts(type.Equipment),
+                ToAmounts(type.DailyNeeds)))
             .OrderBy(type => type.Id)],
         [.. file.Divisions.Select(division => new DivisionDefinition(
                 new(division.Id),
@@ -219,7 +244,15 @@ public static class WorldDataFile
             : throw new FormatException($"'{country.Color}' is not a colour of the form #rrggbb."),
         country.Playable,
         new(country.CapitalProvince),
-        new AiProfile(country.Aggression, ParseDate(country.ExpansionFrom)));
+        new AiProfile(country.Aggression, ParseDate(country.ExpansionFrom)),
+        country.Economy,
+        country.Navy);
+
+    private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
+        [.. goods.Select(entry => new GoodAmount(new(entry.Key), entry.Value)).OrderBy(entry => entry.Good)];
+
+    private static SortedDictionary<string, int> ToModel(IReadOnlyList<GoodAmount> goods) =>
+        new(goods.ToDictionary(entry => entry.Good.Value, entry => entry.Amount), StringComparer.Ordinal);
 
     private static CountryModel ToModel(CountryDefinition country) => new(
         country.Id.Value,
@@ -231,7 +264,9 @@ public static class WorldDataFile
         country.Playable,
         country.CapitalProvince.Value,
         country.Ai.Aggression,
-        FormatDate(country.Ai.ExpansionFrom));
+        FormatDate(country.Ai.ExpansionFrom),
+        country.Economy,
+        country.Navy);
 
     private static ProvinceModel ToModel(
         ProvinceDefinition province,
@@ -241,6 +276,8 @@ public static class WorldDataFile
         province.Name,
         province.AreaSquareKilometres,
         province.Industry,
+        province.Population,
+        ToModel(province.Deposits),
         [.. owners.OrderBy(entry => entry.ValidFrom)
             .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],
         [.. geometry.Polygons.Select(ToModel)]);

@@ -48,15 +48,24 @@ internal static class SnapshotReader
                 $"Army group {saved.Id}");
         }
 
-        foreach (var saved in snapshot.Production)
+        foreach (var saved in snapshot.Factories)
         {
-            var production = new Production { FormedDivisions = saved.FormedDivisions };
-            production.Queue.AddRange(saved.Queue);
-            Check(
-                state.World.Exists(saved.Country)
-                && saved.Queue.All(item => state.UnitTypes.ContainsKey(item.Type) && item.Progress >= 0)
-                && state.Production.TryAdd(saved.Country, production),
-                $"Production of {saved.Country}");
+            Check(saved.Count >= 0 && state.World.TryGetIndex(saved.Province, out var province), $"Industry of {saved.Province}");
+            state.SetIndustry(state.World.IndexOf(saved.Province), saved.Count);
+        }
+
+        var economies = snapshot.Economies.ToLookup(saved => saved.Country);
+        Check(economies.All(group => state.World.Exists(group.Key) && group.Count() == 1), "The list of economies");
+        for (var country = 0; country < state.World.Countries.Count; country++)
+        {
+            if (economies[state.World.Countries[country].Id].SingleOrDefault() is { } saved)
+            {
+                Restore(state, state.Economies[country], saved);
+            }
+            else
+            {
+                EconomySystem.Begin(state, country);
+            }
         }
 
         foreach (var division in snapshot.Divisions)
@@ -65,9 +74,41 @@ internal static class SnapshotReader
         }
     }
 
+    private static void Restore(GameState state, CountryEconomy economy, EconomySnapshot saved)
+    {
+        Check(
+            Enum.IsDefined(saved.Mode)
+            && saved.FormedDivisions >= 0 && saved.Money >= 0 && saved.Fallen >= 0
+            && saved.ConstructionPercent is >= 0 and <= 100
+            && saved.Queue.All(item => state.Catalog.UnitTypes.ContainsKey(item.Type)
+                && item.Progress >= 0 && item.Progress <= state.Catalog.DivisionOf(item.Type).Size)
+            && saved.Construction.All(item => state.World.TryGetIndex(item.Province, out _)
+                && item.Progress >= 0 && item.Progress <= state.Catalog.Factory.Size),
+            $"Economy of {saved.Country}");
+        economy.FormedDivisions = saved.FormedDivisions;
+        economy.Mode = saved.Mode;
+        economy.ModeSince = saved.ModeSince;
+        economy.ConstructionPercent = saved.ConstructionPercent;
+        economy.Money = saved.Money;
+        economy.Fallen = saved.Fallen;
+        economy.LacksFuel = saved.LacksFuel;
+        economy.Queue.AddRange(saved.Queue);
+        economy.Construction.AddRange(saved.Construction);
+        foreach (var entry in saved.Goods)
+        {
+            Check(
+                state.Catalog.TryGetIndex(entry.Good, out var good) && entry.Stock >= 0 && entry.Usage >= 0,
+                $"{entry.Good} of {saved.Country}");
+            economy.Stock[good] = entry.Stock;
+            economy.Usage[good] = entry.Usage;
+            economy.MayImport[good] = entry.MayImport;
+            economy.MayExport[good] = entry.MayExport;
+        }
+    }
+
     private static void Restore(GameState state, DivisionSnapshot saved)
     {
-        if (!state.UnitTypes.TryGetValue(saved.Type, out var type))
+        if (!state.Catalog.UnitTypes.TryGetValue(saved.Type, out var type))
         {
             throw new ArgumentException($"Division {saved.Id} has unknown type {saved.Type}.", nameof(saved));
         }

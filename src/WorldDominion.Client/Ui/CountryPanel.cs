@@ -4,25 +4,39 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Client.Ui;
 
-/// <summary>The player's country: industry, production queue and army groups.</summary>
+/// <summary>The player's country: economy, production and army groups, each on a page of its own.</summary>
 public partial class CountryPanel : PanelContainer
 {
+    private static readonly (EconomyMode Mode, string Name, string Help)[] Modes =
+    [
+        (EconomyMode.Peace, "Frieden", "25 % der Fabriken arbeiten für den Staat, die übrigen bringen Geld"),
+        (EconomyMode.Rearmament, "Aufrüstung", "50 % der Fabriken arbeiten für den Staat, mehr Rekruten"),
+        (EconomyMode.War, "Kriegswirtschaft", "80 % der Fabriken arbeiten für den Staat. Nur im Krieg möglich"),
+    ];
+
     private readonly List<(Label Text, HBoxContainer Row)> _queue = [];
+    private readonly List<(Label Text, HBoxContainer Row)> _construction = [];
     private readonly List<Button> _groups = [];
+    private readonly List<Button> _modes = [];
+    private readonly List<GoodRow> _goods = [];
     private ArmyGroupId[] _groupIds = [];
     private Label _economy = null!;
+    private Label _warning = null!;
+    private GridContainer _goodTable = null!;
+    private Label _work = null!;
+    private Label _share = null!;
     private VBoxContainer _queueList = null!;
+    private VBoxContainer _constructionList = null!;
     private VBoxContainer _groupList = null!;
     private GridContainer _types = null!;
     private Label _emptyQueue = null!;
+    private Label _emptyConstruction = null!;
     private Label _emptyGroups = null!;
     private Button _free = null!;
+    private int _percent;
 
-    /// <summary>Raised when the player adds a division to the queue.</summary>
-    public event Action<UnitTypeId>? ProductionRequested;
-
-    /// <summary>Raised when the player removes an entry from the queue.</summary>
-    public event Action<int>? ProductionCancelled;
+    /// <summary>Raised with every economic decision of the player.</summary>
+    public event Action<Func<CountryId, GameCommand>>? CommandChosen;
 
     /// <summary>Raised when the player wants to select all divisions without an army group.</summary>
     public event Action? FreeDivisionsChosen;
@@ -32,31 +46,12 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(400, 0) };
-        column.AddThemeConstantOverride("separation", 8);
-        AddChild(column);
-        AddTitle(column, "Industrie");
-        _economy = new Label();
-        column.AddChild(_economy);
-        AddTitle(column, "Produktion");
-        _types = new GridContainer { Columns = 2 };
-        column.AddChild(_types);
-        _emptyQueue = new Label { Text = "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste." };
-        column.AddChild(_emptyQueue);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 170) };
-        column.AddChild(scroll);
-        _queueList = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        scroll.AddChild(_queueList);
-        AddTitle(column, "Heeresgruppen");
-        _emptyGroups = new Label
-        {
-            Text = "Keine. Wähle Divisionen mit Umschalt und Klick oder alle freien und bilde eine Heeresgruppe.",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        };
-        column.AddChild(_emptyGroups);
-        _groupList = new VBoxContainer();
-        column.AddChild(_groupList);
-        _free = Texts.AddButton(column, string.Empty, () => FreeDivisionsChosen?.Invoke());
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(540, 560) };
+        pages.GetTabBar().FocusMode = FocusModeEnum.None;
+        AddChild(pages);
+        CreateEconomyPage(AddPage(pages, "Wirtschaft"));
+        CreateProductionPage(AddPage(pages, "Produktion"));
+        CreateArmyPage(AddPage(pages, "Heeresgruppen"));
     }
 
     /// <summary>Shows the current numbers. Rows are reused, so that a click is never lost while time runs.</summary>
@@ -68,57 +63,187 @@ public partial class CountryPanel : PanelContainer
         }
 
         var economy = session.GetCountry(session.Player).Economy;
-        var free = Math.Max(0, economy.DailyOutput - economy.DailyUpkeep);
+        RefreshEconomy(session, economy);
+        RefreshProduction(session, economy);
+        RefreshGroups(session);
+    }
+
+    private void CreateEconomyPage(VBoxContainer page)
+    {
+        _economy = new Label();
+        page.AddChild(_economy);
+        AddTitle(page, "Ausrichtung");
+        var row = new HBoxContainer();
+        page.AddChild(row);
+        foreach (var (mode, name, help) in Modes)
+        {
+            var button = Texts.AddButton(row, name, () => CommandChosen?.Invoke(player => new SetEconomyMode(player, mode)), help);
+            button.ToggleMode = true;
+            _modes.Add(button);
+        }
+
+        AddTitle(page, "Rohstoffe und Güter");
+        _goodTable = new GridContainer { Columns = 7 };
+        _goodTable.AddThemeConstantOverride("h_separation", 14);
+        page.AddChild(_goodTable);
+        foreach (var title in new[] { string.Empty, "Lager", "Förderung", "Bedarf", "Handel", "Einkauf", "Verkauf" })
+        {
+            _goodTable.AddChild(new Label { Text = title, Modulate = new Color(1, 1, 1, 0.65f) });
+        }
+
+        _warning = new Label
+        {
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Modulate = new Color(0.95f, 0.55f, 0.45f),
+        };
+        page.AddChild(_warning);
+    }
+
+    private void CreateProductionPage(VBoxContainer page)
+    {
+        _work = new Label();
+        page.AddChild(_work);
+        AddTitle(page, "Neue Divisionen");
+        _types = new GridContainer { Columns = 2 };
+        page.AddChild(_types);
+        (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 130);
+        AddTitle(page, "Neue Fabriken");
+        (_emptyConstruction, _constructionList) = AddList(page, "Keine im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“.", 100);
+        var row = new HBoxContainer();
+        page.AddChild(row);
+        Texts.AddButton(row, "−", () => ChangeShare(-10), "Mehr Arbeit für Divisionen");
+        _share = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Center };
+        row.AddChild(_share);
+        Texts.AddButton(row, "+", () => ChangeShare(10), "Mehr Arbeit für Fabriken");
+    }
+
+    private void CreateArmyPage(VBoxContainer page)
+    {
+        _emptyGroups = new Label
+        {
+            Text = "Keine. Wähle Divisionen mit Umschalt und Klick oder alle freien und bilde eine Heeresgruppe.",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        page.AddChild(_emptyGroups);
+        _groupList = new VBoxContainer();
+        page.AddChild(_groupList);
+        _free = Texts.AddButton(page, string.Empty, () => FreeDivisionsChosen?.Invoke());
+    }
+
+    private void ChangeShare(int change) =>
+        CommandChosen?.Invoke(player => new SetConstructionShare(player, Math.Clamp(_percent + change, 0, 100)));
+
+    private void RefreshEconomy(GameSession session, EconomyInfo economy)
+    {
+        var budget = economy.Budget;
         _economy.Text = $"""
-            Fabriken: {economy.Industry}
-            Leistung am Tag: {Texts.Work(economy.DailyOutput)}
-            Unterhalt der Truppen: {Texts.Work(economy.DailyUpkeep)}
-            Für Ersatz und neue Divisionen: {Texts.Work(free)}
+            Einwohner: {Texts.Whole(economy.Population / 1000.0)} Mio., Rekruten: {Texts.Whole(economy.Recruits)}
+            Fabriken: {economy.Industry}, davon {Texts.Work(economy.DailyOutput)} für den Staat
+            Kasse: {Texts.Thousandths(economy.Money)}
+            Einnahmen am Tag: {Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf
+            Ausgaben am Tag: {Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf
+            """;
+        for (var i = 0; i < Modes.Length; i++)
+        {
+            var mode = Modes[i].Mode;
+            _modes[i].SetPressedNoSignal(economy.Mode == mode);
+            _modes[i].MouseFilter = economy.Mode == mode ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+            _modes[i].Disabled = economy.Mode != mode
+                && (mode == EconomyMode.War
+                    ? session.GetCountry(session.Player).Enemies.Count == 0
+                    : session.CurrentTime < economy.NextModeChange);
+        }
+
+        while (_goods.Count < economy.Goods.Count)
+        {
+            _goods.Add(new GoodRow(_goodTable, economy.Goods[_goods.Count].Definition, command => CommandChosen?.Invoke(command)));
+        }
+
+        for (var i = 0; i < _goods.Count; i++)
+        {
+            _goods[i].Refresh(economy.Goods[i]);
+        }
+
+        var shortage = economy.Goods.FirstOrDefault(good => good.Definition.Id == economy.Shortage)?.Definition.Name;
+        _warning.Text = string.Join('\n', new[]
+        {
+            shortage is null ? null : $"Es fehlt {shortage}. Fabriken stehen still.",
+            economy.LacksFuel ? "Treibstoff fehlt. Panzer kämpfen nur mit halber Kraft." : null,
+        }.OfType<string>());
+        _warning.Visible = _warning.Text.Length > 0;
+    }
+
+    private void RefreshProduction(GameSession session, EconomyInfo economy)
+    {
+        var free = Math.Max(0, economy.DailyOutput - economy.DailyUpkeep);
+        _work.Text = $"""
+            Leistung für den Staat: {Texts.Work(economy.DailyOutput)} Fabriktage am Tag
+            Davon Unterhalt der Truppen: {Texts.Work(economy.DailyUpkeep)}
             """;
         if (_types.GetChildCount() == 0)
         {
             foreach (var type in session.UnitTypes)
             {
+                var goods = string.Join(", ", type.Equipment.Select(entry =>
+                    $"{entry.Amount} {economy.Goods.First(good => good.Definition.Id == entry.Good).Definition.Name}"));
                 Texts.AddButton(
                     _types,
-                    $"+ {type.Name} ({type.Cost})",
-                    () => ProductionRequested?.Invoke(type.Id),
-                    $"{type.Cost} Fabriktage, Angriff {type.Attack}, Verteidigung {type.Defense}, {type.KilometresPerDay} km am Tag")
+                    $"+ {type.Name} ({Texts.Whole(session.GetWork(type.Id) / 1000.0)})",
+                    () => CommandChosen?.Invoke(player => new ProduceDivision(player, type.Id)),
+                    $"{Texts.Whole(session.GetWork(type.Id) / 1000.0)} Fabriktage mit Ausrüstung ({goods}), {Texts.Whole(type.Soldiers)} Soldaten\n"
+                        + $"Angriff {type.Attack}, Verteidigung {type.Defense}, {type.KilometresPerDay} km am Tag")
                     .SizeFlagsHorizontal = SizeFlags.ExpandFill;
             }
         }
 
-        RefreshQueue(session, economy, free);
-        RefreshGroups(session);
+        _percent = economy.ConstructionPercent;
+        _share.Text = $"Anteil für Fabriken, wenn beides ansteht: {_percent} %";
+        var forFactories = economy.Construction.Count == 0 ? 0 : economy.Queue.Count == 0 ? free : free * _percent / 100;
+        RefreshList(_queue, _queueList, economy.Queue.Count, index => new CancelProduction(session.Player, index), i =>
+        {
+            var type = session.UnitTypes.First(type => type.Id == economy.Queue[i].Type);
+            return $"{type.DivisionName}: {Describe(economy.Queue[i].Progress, type.Cost, session.GetWork(type.Id), i == 0 ? free - forFactories : 0)}";
+        });
+        RefreshList(_construction, _constructionList, economy.Construction.Count, index => new CancelConstruction(session.Player, index), i =>
+        {
+            var item = economy.Construction[i];
+            var name = session.GetProvince(item.Province).Definition.Name;
+            return $"{name}: {Describe(item.Progress, session.FactoryCost, session.FactoryWork, i == 0 ? forFactories : 0)}";
+        });
+        _emptyQueue.Visible = economy.Queue.Count == 0;
+        _emptyConstruction.Visible = economy.Construction.Count == 0;
     }
 
-    private void RefreshQueue(GameSession session, EconomyInfo economy, long free)
+    /// <summary>Progress in percent and, if work goes into it, the days left. Shortages can make it take longer.</summary>
+    private static string Describe(long progress, int cost, long fullWork, long daily)
     {
-        while (_queue.Count < economy.Queue.Count)
+        var total = cost * 1000L;
+        var left = fullWork * (total - progress) / total;
+        return $"{progress * 100 / total} %{(daily > 0 ? $", noch etwa {(left + daily - 1) / daily} Tage" : string.Empty)}";
+    }
+
+    private void RefreshList(
+        List<(Label Text, HBoxContainer Row)> rows, VBoxContainer list, int count, Func<int, GameCommand> cancel, Func<int, string> describe)
+    {
+        while (rows.Count < count)
         {
-            var index = _queue.Count;
+            var index = rows.Count;
             var row = new HBoxContainer();
-            _queueList.AddChild(row);
+            list.AddChild(row);
             var text = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             row.AddChild(text);
-            Texts.AddButton(row, "×", () => ProductionCancelled?.Invoke(index), "Aus der Warteschlange nehmen");
-            _queue.Add((text, row));
+            Texts.AddButton(row, "×", () => CommandChosen?.Invoke(_ => cancel(index)), "Aus der Warteschlange nehmen");
+            rows.Add((text, row));
         }
 
-        for (var i = 0; i < _queue.Count; i++)
+        for (var i = 0; i < rows.Count; i++)
         {
-            _queue[i].Row.Visible = i < economy.Queue.Count;
-            if (i < economy.Queue.Count)
+            rows[i].Row.Visible = i < count;
+            if (i < count)
             {
-                var item = economy.Queue[i];
-                var type = session.UnitTypes.First(type => type.Id == item.Type);
-                var cost = type.Cost * 1000L;
-                var days = i == 0 && free > 0 ? $", noch etwa {(cost - item.Progress + free - 1) / free} Tage" : string.Empty;
-                _queue[i].Text.Text = $"{type.DivisionName}: {item.Progress * 100 / cost} %{days}";
+                rows[i].Text.Text = describe(i);
             }
         }
-
-        _emptyQueue.Visible = economy.Queue.Count == 0;
     }
 
     private void RefreshGroups(GameSession session)
@@ -159,10 +284,84 @@ public partial class CountryPanel : PanelContainer
         };
     }
 
+    private static VBoxContainer AddPage(TabContainer pages, string title)
+    {
+        var margin = new MarginContainer { Name = title };
+        foreach (var side in new[] { "margin_top", "margin_left", "margin_right" })
+        {
+            margin.AddThemeConstantOverride(side, 10);
+        }
+
+        pages.AddChild(margin);
+        var page = new VBoxContainer();
+        page.AddThemeConstantOverride("separation", 8);
+        margin.AddChild(page);
+        return page;
+    }
+
+    private static (Label Empty, VBoxContainer List) AddList(VBoxContainer page, string empty, int height)
+    {
+        var label = new Label { Text = empty, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        page.AddChild(label);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, height) };
+        page.AddChild(scroll);
+        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        scroll.AddChild(list);
+        return (label, list);
+    }
+
     private static void AddTitle(VBoxContainer column, string text)
     {
         var title = new Label { Text = text };
         title.AddThemeFontSizeOverride("font_size", 20);
         column.AddChild(title);
+    }
+
+    /// <summary>One line of the table of goods.</summary>
+    private sealed class GoodRow
+    {
+        private readonly Label[] _cells = new Label[4];
+        private readonly CheckBox? _import;
+        private readonly CheckBox? _export;
+
+        public GoodRow(GridContainer table, GoodDefinition good, Action<Func<CountryId, GameCommand>> choose)
+        {
+            table.AddChild(new Label { Text = good.Name });
+            for (var i = 0; i < _cells.Length; i++)
+            {
+                _cells[i] = new Label { HorizontalAlignment = HorizontalAlignment.Right };
+                table.AddChild(_cells[i]);
+            }
+
+            if (good.Price == 0)
+            {
+                table.AddChild(new Control());
+                table.AddChild(new Control());
+                return;
+            }
+
+            _import = AddBox($"Bei Bedarf im Ausland kaufen, Preis {good.Price}");
+            _export = AddBox($"Überschüsse ins Ausland verkaufen, Preis {good.Price}");
+
+            CheckBox AddBox(string help)
+            {
+                var box = new CheckBox { FocusMode = FocusModeEnum.None, TooltipText = help };
+                box.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+                box.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty());
+                box.Pressed += () => choose(player => new SetTrade(player, good.Id, _import!.ButtonPressed, _export!.ButtonPressed));
+                table.AddChild(box);
+                return box;
+            }
+        }
+
+        public void Refresh(GoodInfo good)
+        {
+            _cells[0].Text = Texts.Thousandths(good.Stock);
+            _cells[1].Text = good.Definition.IsRaw ? Texts.Work(good.Extraction) : "–";
+            _cells[2].Text = Texts.Work(good.Usage);
+            _cells[3].Text = good.Definition.Price == 0 ? "–" : (good.Trade > 0 ? "+" : string.Empty) + Texts.Work(good.Trade);
+            _import?.SetPressedNoSignal(good.MayImport);
+            _export?.SetPressedNoSignal(good.MayExport);
+        }
     }
 }

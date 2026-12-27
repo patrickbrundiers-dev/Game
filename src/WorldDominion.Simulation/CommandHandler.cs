@@ -16,6 +16,11 @@ internal static class CommandHandler
         CancelTreaty cancel => DiplomacyRules.Cancel(state, cancel),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),
+        SetEconomyMode mode => SetMode(state, mode),
+        BuildFactory build => Build(state, build),
+        CancelConstruction cancel => Cancel(state, cancel),
+        SetConstructionShare share => SetShare(state, share),
+        SetTrade trade => Trade(state, trade),
         CreateArmyGroup create => Create(state, create),
         AssignToArmyGroup assign => Assign(state, assign),
         SetArmyGroupOrder order => SetOrder(state, order),
@@ -63,38 +68,124 @@ internal static class CommandHandler
 
     private static CommandResult Produce(GameState state, ProduceDivision command)
     {
-        if (!state.UnitTypes.ContainsKey(command.Type))
+        if (!state.Catalog.UnitTypes.ContainsKey(command.Type))
         {
             return CommandResult.UnknownUnitType;
         }
 
-        if (!state.Production.TryGetValue(command.Issuer, out var production))
-        {
-            production = new Production();
-            state.Production.Add(command.Issuer, production);
-        }
-
-        if (production.Queue.Count >= EconomySystem.QueueLimit)
+        var queue = EconomyOf(state, command).Queue;
+        if (queue.Count >= EconomySystem.QueueLimit)
         {
             return CommandResult.QueueFull;
         }
 
-        production.Queue.Add(new ProductionItem(command.Type, 0));
+        queue.Add(new ProductionItem(command.Type, 0));
         return CommandResult.Accepted;
     }
 
-    private static CommandResult Cancel(GameState state, CancelProduction command)
+    private static CommandResult Cancel(GameState state, CancelProduction command) =>
+        Remove(EconomyOf(state, command).Queue, command.Index);
+
+    private static CommandResult Cancel(GameState state, CancelConstruction command) =>
+        Remove(EconomyOf(state, command).Construction, command.Index);
+
+    private static CommandResult Remove<T>(List<T> queue, int index)
     {
-        if (!state.Production.TryGetValue(command.Issuer, out var production)
-            || command.Index < 0
-            || command.Index >= production.Queue.Count)
+        if (index < 0 || index >= queue.Count)
         {
             return CommandResult.NotInQueue;
         }
 
-        production.Queue.RemoveAt(command.Index);
+        queue.RemoveAt(index);
         return CommandResult.Accepted;
     }
+
+    private static CommandResult SetMode(GameState state, SetEconomyMode command)
+    {
+        var economy = EconomyOf(state, command);
+        if (!Enum.IsDefined(command.Mode) || command.Mode == economy.Mode)
+        {
+            return CommandResult.InvalidValue;
+        }
+
+        if (command.Mode == EconomyMode.War)
+        {
+            // Nobody has to wait while enemies attack.
+            if (!state.EnemiesOf(command.Issuer).Any())
+            {
+                return CommandResult.NotAtWar;
+            }
+        }
+        else if (economy.ModeSince is { } since && state.Now.HoursSinceStart - since.HoursSinceStart < EconomySystem.ModeDays * 24)
+        {
+            return CommandResult.ChangedRecently;
+        }
+
+        (economy.Mode, economy.ModeSince) = (command.Mode, state.Now);
+        return CommandResult.Accepted;
+    }
+
+    private static CommandResult Build(GameState state, BuildFactory command)
+    {
+        if (!state.World.TryGetIndex(command.Province, out var province))
+        {
+            return CommandResult.UnknownProvince;
+        }
+
+        var check = CheckSite(state, command.Issuer, province);
+        if (check == CommandResult.Accepted)
+        {
+            EconomyOf(state, command).Construction.Add(new ConstructionItem(command.Province, 0));
+        }
+
+        return check;
+    }
+
+    /// <summary>Whether a country can order another factory in a province. Those in the queue need room as well.</summary>
+    public static CommandResult CheckSite(GameState state, CountryId country, int province)
+    {
+        if (state.World.GetOwner(province) != country || state.World.GetController(province) != country)
+        {
+            return CommandResult.NotYourProvince;
+        }
+
+        var queue = state.Economies[state.World.IndexOf(country)].Construction;
+        if (queue.Count >= EconomySystem.QueueLimit)
+        {
+            return CommandResult.QueueFull;
+        }
+
+        var id = state.World.Provinces[province].Id;
+        return state.World.GetIndustry(province) + queue.Count(item => item.Province == id) < state.World.GetMaxIndustry(province)
+            ? CommandResult.Accepted
+            : CommandResult.NoRoom;
+    }
+
+    private static CommandResult SetShare(GameState state, SetConstructionShare command)
+    {
+        if (command.Percent is < 0 or > 100)
+        {
+            return CommandResult.InvalidValue;
+        }
+
+        EconomyOf(state, command).ConstructionPercent = command.Percent;
+        return CommandResult.Accepted;
+    }
+
+    private static CommandResult Trade(GameState state, SetTrade command)
+    {
+        if (!state.Catalog.TryGetIndex(command.Good, out var good) || state.Catalog.Goods[good].Price == 0)
+        {
+            return CommandResult.UnknownGood;
+        }
+
+        var economy = EconomyOf(state, command);
+        (economy.MayImport[good], economy.MayExport[good]) = (command.MayImport, command.MayExport);
+        return CommandResult.Accepted;
+    }
+
+    private static CountryEconomy EconomyOf(GameState state, GameCommand command) =>
+        state.Economies[state.World.IndexOf(command.Issuer)];
 
     private static CommandResult Create(GameState state, CreateArmyGroup command)
     {

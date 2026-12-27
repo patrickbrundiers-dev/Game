@@ -162,14 +162,45 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
-            "INSERT INTO production (country_id, formed_divisions) VALUES ($0, $1);",
-            snapshot.Production.Select(entry => new object[] { entry.Country.Value, entry.FormedDivisions }));
+            """
+            INSERT INTO economy (
+                country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7);
+            """,
+            snapshot.Economies.Select(entry => new object[]
+            {
+                entry.Country.Value, entry.FormedDivisions, entry.Mode.ToString(),
+                entry.ModeSince is { } since ? since.HoursSinceStart : DBNull.Value,
+                entry.ConstructionPercent, entry.Money, entry.Fallen, entry.LacksFuel ? 1 : 0,
+            }));
         Execute(
             connection,
             transaction,
-            "INSERT INTO production_queue (country_id, position, unit_type_id, progress) VALUES ($0, $1, $2, $3);",
-            snapshot.Production.SelectMany(entry => entry.Queue.Select(
+            """
+            INSERT INTO economy_good (country_id, good_id, stock, usage, may_import, may_export)
+            VALUES ($0, $1, $2, $3, $4, $5);
+            """,
+            snapshot.Economies.SelectMany(entry => entry.Goods.Select(good => new object[]
+            {
+                entry.Country.Value, good.Good.Value, good.Stock, good.Usage, good.MayImport ? 1 : 0, good.MayExport ? 1 : 0,
+            })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO division_queue (country_id, position, unit_type_id, progress) VALUES ($0, $1, $2, $3);",
+            snapshot.Economies.SelectMany(entry => entry.Queue.Select(
                 (item, position) => new object[] { entry.Country.Value, position, item.Type.Value, item.Progress })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO construction_queue (country_id, position, province_id, progress) VALUES ($0, $1, $2, $3);",
+            snapshot.Economies.SelectMany(entry => entry.Construction.Select(
+                (item, position) => new object[] { entry.Country.Value, position, item.Province.Value, item.Progress })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_factories (province_id, count) VALUES ($0, $1);",
+            snapshot.Factories.Select(entry => new object[] { entry.Province.Value, entry.Count }));
         Execute(
             connection,
             transaction,
@@ -257,13 +288,42 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.IsDBNull(4) ? null : new CountryId(row.GetString(4))));
         var queues = Query(
                 connection,
-                "SELECT country_id, unit_type_id, progress FROM production_queue ORDER BY country_id, position;",
+                "SELECT country_id, unit_type_id, progress FROM division_queue ORDER BY country_id, position;",
                 row => (Country: row.GetString(0), Item: new ProductionItem(new(row.GetString(1)), row.GetInt64(2))))
             .ToLookup(row => row.Country, row => row.Item);
-        var production = Query(
+        var construction = Query(
+                connection,
+                "SELECT country_id, province_id, progress FROM construction_queue ORDER BY country_id, position;",
+                row => (Country: row.GetString(0), Item: new ConstructionItem(new(row.GetString(1)), row.GetInt64(2))))
+            .ToLookup(row => row.Country, row => row.Item);
+        var goods = Query(
+                connection,
+                "SELECT country_id, good_id, stock, usage, may_import, may_export FROM economy_good ORDER BY country_id, good_id;",
+                row => (Country: row.GetString(0), Good: new GoodSnapshot(
+                    new(row.GetString(1)), row.GetInt64(2), row.GetInt64(3), row.GetBoolean(4), row.GetBoolean(5))))
+            .ToLookup(row => row.Country, row => row.Good);
+        var economies = Query(
             connection,
-            "SELECT country_id, formed_divisions FROM production ORDER BY country_id;",
-            row => new ProductionSnapshot(new(row.GetString(0)), row.GetInt32(1), [.. queues[row.GetString(0)]]));
+            """
+            SELECT country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel
+            FROM economy ORDER BY country_id;
+            """,
+            row => new EconomySnapshot(
+                new(row.GetString(0)),
+                row.GetInt32(1),
+                Enum.Parse<EconomyMode>(row.GetString(2)),
+                row.IsDBNull(3) ? null : new GameTime(row.GetInt64(3)),
+                row.GetInt32(4),
+                row.GetInt64(5),
+                row.GetInt64(6),
+                row.GetBoolean(7),
+                [.. queues[row.GetString(0)]],
+                [.. construction[row.GetString(0)]],
+                [.. goods[row.GetString(0)]]));
+        var factories = Query(
+            connection,
+            "SELECT province_id, count FROM province_factories ORDER BY province_id;",
+            row => new ProvinceFactories(new(row.GetString(0)), row.GetInt32(1)));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id FROM game;",
@@ -277,9 +337,10 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     wars,
                     groups,
                     new(row.GetInt32(4)),
-                    production,
+                    economies,
                     [.. treaties.OrderBy(treaty => treaty.First).ThenBy(treaty => treaty.Second).ThenBy(treaty => treaty.Kind)],
-                    [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)]))
+                    [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)],
+                    factories))
             .Single();
     }
 

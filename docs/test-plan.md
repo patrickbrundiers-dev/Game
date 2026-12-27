@@ -23,10 +23,10 @@ und wird über den Smoke-Test geprüft.
 | Provinz- und Länderzuordnung | M1 | Besitz ausgewählter Städte, Hauptstädte, gemeinsame Grenzen in der ausgelieferten Karte |
 | Einheitenbewegung | M2 | Marschdauer, Wegsuche, Hindernisse, Datumsgrenze, abgelehnte Befehle, gesperrte Provinzen |
 | Krieg und Kämpfe | M3 | Kriegserklärung, Frontbreite, Rückzug, Vernichtung, Besatzung, Befreiung, Kapitulation |
-| Wirtschaft | M3 | Unterhalt, Auffrischung, Warteschlange, besetzte Fabriken, Versorgung nach Entfernung, Einkesselung |
+| Wirtschaft | M3, erweitert in M5 | Unterhalt, Auffrischung, Warteschlange, besetzte Fabriken, Güterketten, Mangel, Handel, Blockade, Fabrikbau, Haushalt, Rekruten, KI, Versorgung nach Entfernung, Einkesselung |
 | Diplomatie | M4 | Kriegseintritt, Bindung an beide Seiten, Kündigung, Frieden, Durchmarsch, Befreiung, Verträge und Ziele des Szenarios, September 1939 auf der echten Karte |
 | Armeegruppen und KI | M3 | Aufträge, Verteilung an der Front, Kriegsentscheidung nach Szenariodaten, gleicher Verlauf mit der echten Karte |
-| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 und 2, unsichere Namen |
+| Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 3, unsichere Namen |
 
 ## Regeln
 

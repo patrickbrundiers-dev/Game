@@ -9,7 +9,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M1 | Weltkarte 1936, Europa im Detail: anzeigen, zoomen, Länder und Provinzen auswählen | Freigegeben, [Bericht](docs/reports/M1.md) |
 | M2 | Echtzeit mit Pause, Divisionen bewegen, speichern und laden | Freigegeben, [Bericht](docs/reports/M2.md) |
 | M3 | Erster Prototyp: einfacher Krieg, Armeegruppen, einfache KI, erste Produktion und Versorgung | Freigegeben, [Bericht](docs/reports/M3.md) |
-| M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Wartet auf Freigabe, [Bericht](docs/reports/M4.md) |
+| M4 | Bündnisse, Garantien, Verträge, Frieden und Kriegsziele | Freigegeben, [Bericht](docs/reports/M4.md) |
+| M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Wartet auf Freigabe, [Bericht](docs/reports/M5.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -76,6 +77,15 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 - [x] Verträge und Kriegsziele stehen im Szenario
 - [x] Angriff auf Polen im September 1939 führt zum Kriegseintritt Frankreichs und Großbritanniens
 - [x] Spielstände aus M2 und M3 lassen sich weiter laden
+
+## Abnahmekriterien M5
+
+- [x] Güter, Rohstoffe, Einwohner und Kosten stehen im Szenario
+- [x] Divisionen und Fabriken brauchen Arbeit und Material, Mangel bremst die Produktion
+- [x] Haushalt, Handel und Seeblockade
+- [x] Spieler und KI bauen Fabriken, handeln und stellen die Wirtschaft um, mit denselben Befehlen
+- [x] Aufrüstung und Eroberungen laufen langsamer als in M4
+- [x] Spielstände aus M2 bis M4 lassen sich weiter laden
 
 ## Danach
 

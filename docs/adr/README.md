@@ -1,6 +1,6 @@
 # Architekturentscheidungen
 
-Die ADRs 0001 bis 0015 sind angenommen. 0016 gilt mit der Freigabe von M4.
+Die ADRs 0001 bis 0016 sind angenommen. 0017 gilt mit der Freigabe von M5.
 Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 
 | Nr. | Entscheidung |
@@ -21,3 +21,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0014](0014-production-and-supply.md) | Produktion und Versorgung |
 | [0015](0015-army-groups-and-ai.md) | Armeegruppen und Computergegner |
 | [0016](0016-diplomacy.md) | Bündnisse, Verträge, Frieden und Kriegsziele |
+| [0017](0017-economy.md) | Wirtschaft mit Gütern, Handel und Fabrikbau |

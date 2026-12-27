@@ -14,6 +14,9 @@ internal static class TestWorld
     public static readonly ProvinceId C = new("province.c");
     public static readonly ProvinceId D = new("province.d");
 
+    public static readonly GoodId Coal = new("good.coal");
+    public static readonly GoodId Iron = new("good.iron");
+    public static readonly GoodId Steel = new("good.steel");
     public static readonly UnitTypeId Foot = new("unit.foot");
     public static readonly UnitTypeId Tank = new("unit.tank");
 
@@ -21,8 +24,13 @@ internal static class TestWorld
         "scenario.test",
         "Testwelt",
         GameTime.Start,
-        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A)],
-        [new(A, "A", 100, 3), new(B, "B", 200, 0), new(C, "C", 10, 1), new(D, "D", 1000, 0)],
+        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament, Navy = 7 }],
+        [
+            new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)]),
+            new(B, "B", 200, 0, 40, []),
+            new(C, "C", 10, 1, 0, []),
+            new(D, "D", 1000, 0, 1, [new(Iron, 1)]),
+        ],
         [Owner(A, Red), Owner(B, Red), Owner(C, Blue), Owner(D, Blue)],
         [
             new(A, [new(Square(0, 0, 20_000), [Square(5_000, 5_000, 5_000)])]),
@@ -31,9 +39,15 @@ internal static class TestWorld
             new(D, [new(Square(-1_800_000, -50_000, 30_000), [])]),
         ],
         [new(Square(12_000, 12_000, 2_000), [])],
+        new FactoryDefinition(50, [new(Steel, 4)]),
         [
-            new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div."),
-            new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 60, "Panzerdivision", "Pz.Div."),
+            new(Iron, "Eisen", 2, 0, []),
+            new(Coal, "Kohle", 1, 0, []),
+            new(Steel, "Stahl", 0, 500, [new(Coal, 1), new(Iron, 2)]),
+        ],
+        [
+            new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 30, "Fußdivision", "Fuß.Div.", 1000, [new(Steel, 3)], []),
+            new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 60, "Panzerdivision", "Pz.Div.", 500, [new(Steel, 9)], [new(Coal, 1)]),
         ],
         [
             new(new(1), "1. Division", "1. Div.", Foot, Red, A),
