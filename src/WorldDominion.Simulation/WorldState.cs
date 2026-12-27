@@ -14,8 +14,16 @@ public sealed class WorldState
     /// <summary>Creates the world at the start of a scenario.</summary>
     /// <exception cref="ArgumentException">A province has no owner at the start, or its owner is unknown.</exception>
     public WorldState(WorldData data)
+        : this(data, GetOwnersAtStart(data))
+    {
+    }
+
+    /// <summary>Creates the world with the given owners.</summary>
+    /// <exception cref="ArgumentException">A province has no owner, or its owner is unknown.</exception>
+    public WorldState(WorldData data, IEnumerable<ProvinceOwner> owners)
     {
         ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(owners);
         Countries = [.. data.Countries.OrderBy(country => country.Id)];
         Provinces = [.. data.Provinces.OrderBy(province => province.Id)];
         _countryIndex = Countries.Select((country, index) => (country.Id, index)).ToDictionary(x => x.Id, x => x.index);
@@ -23,18 +31,28 @@ public sealed class WorldState
 
         _ownerIndex = new int[Provinces.Count];
         Array.Fill(_ownerIndex, -1);
-        foreach (var entry in data.Ownerships.Where(entry => entry.ValidFrom <= data.StartTime).OrderBy(entry => entry.ValidFrom))
+        foreach (var entry in owners)
         {
             _ownerIndex[IndexOf(entry.Province)] = _countryIndex.TryGetValue(entry.Country, out var owner)
                 ? owner
-                : throw new ArgumentException($"{entry.Province} belongs to unknown country {entry.Country}.", nameof(data));
+                : throw new ArgumentException($"{entry.Province} belongs to unknown country {entry.Country}.", nameof(owners));
         }
 
         var ownerless = Array.IndexOf(_ownerIndex, -1);
         if (ownerless >= 0)
         {
-            throw new ArgumentException($"{Provinces[ownerless].Id} has no owner at the start.", nameof(data));
+            throw new ArgumentException($"{Provinces[ownerless].Id} has no owner.", nameof(owners));
         }
+    }
+
+    /// <summary>The owner of every province when the scenario begins, sorted by province.</summary>
+    public static IReadOnlyList<ProvinceOwner> GetOwnersAtStart(WorldData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return [.. data.Ownerships.Where(entry => entry.ValidFrom <= data.StartTime)
+            .GroupBy(entry => entry.Province)
+            .OrderBy(group => group.Key)
+            .Select(group => new ProvinceOwner(group.Key, group.MaxBy(entry => entry.ValidFrom)!.Country))];
     }
 
     /// <summary>All countries, sorted by ID.</summary>
@@ -67,7 +85,15 @@ public sealed class WorldState
         return Provinces.Where((_, province) => _ownerIndex[province] == owner);
     }
 
-    private int IndexOf(ProvinceId id) => _provinceIndex.TryGetValue(id, out var index)
+    /// <summary>The current owner of the province with this number.</summary>
+    internal CountryId GetOwner(int province) => Countries[_ownerIndex[province]].Id;
+
+    /// <summary>Provinces are numbered in the order of their IDs.</summary>
+    internal bool TryGetIndex(ProvinceId id, out int index) => _provinceIndex.TryGetValue(id, out index);
+
+    /// <summary>The number of a province.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    internal int IndexOf(ProvinceId id) => _provinceIndex.TryGetValue(id, out var index)
         ? index
         : throw new ArgumentException($"Unknown province {id}.", nameof(id));
 }
