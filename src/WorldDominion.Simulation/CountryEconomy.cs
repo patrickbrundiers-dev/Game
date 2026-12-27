@@ -5,6 +5,8 @@ namespace WorldDominion.Simulation;
 /// <summary>The economy of a country in the running simulation. Goods are numbered as in <see cref="Catalog"/>.</summary>
 internal sealed class CountryEconomy(int goods)
 {
+    public const int DefaultModernisation = 15;
+
     public int FormedDivisions { get; set; }
 
     public EconomyMode Mode { get; set; }
@@ -19,6 +21,11 @@ internal sealed class CountryEconomy(int goods)
     public long Fallen { get; set; }
 
     public bool LacksFuel { get; set; }
+
+    public int ModernisationPercent { get; set; } = DefaultModernisation;
+
+    /// <summary>What is done for the next division that gets new equipment, in the steps of its new type.</summary>
+    public long ModernisationWork { get; set; }
 
     public List<ProductionItem> Queue { get; } = [];
 

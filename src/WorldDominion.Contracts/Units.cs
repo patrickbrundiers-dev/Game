@@ -17,6 +17,40 @@ public enum UnitSymbol
 
     /// <summary>Warships. They live in sea zones instead of provinces.</summary>
     Ship,
+
+    /// <summary>Warships that carry aircraft or drones.</summary>
+    Carrier,
+
+    /// <summary>Soldiers in trucks or armoured carriers.</summary>
+    Motorized,
+
+    /// <summary>Launchers for missiles.</summary>
+    Missile,
+
+    /// <summary>Unmanned aircraft and swarms.</summary>
+    Drone,
+
+    /// <summary>Beam weapons.</summary>
+    Laser,
+
+    /// <summary>Machines on legs.</summary>
+    Walker,
+}
+
+/// <summary>Unit types that profit from the same technologies.</summary>
+public enum UnitClass
+{
+    /// <summary>Soldiers, on foot or not.</summary>
+    Infantry,
+
+    /// <summary>Fighting vehicles.</summary>
+    Armor,
+
+    /// <summary>Missiles, drones and beam weapons.</summary>
+    Artillery,
+
+    /// <summary>Warships.</summary>
+    Navy,
 }
 
 /// <summary>Unchanging facts about a kind of division. A squadron of warships counts as a division as well.</summary>
@@ -32,6 +66,9 @@ public enum UnitSymbol
 /// <param name="Soldiers">Soldiers of a complete division.</param>
 /// <param name="Equipment">Goods for a complete division.</param>
 /// <param name="DailyNeeds">Goods that a division uses up every day.</param>
+/// <param name="Protection">How well it withstands enemy power, in percent of a division of 1933.</param>
+/// <param name="Requires">The technology that a country needs to raise it, or null if everyone can.</param>
+/// <param name="Successor">The type that replaces it as soon as a country can raise that one.</param>
 public sealed record UnitTypeDefinition(
     UnitTypeId Id,
     string Name,
@@ -44,10 +81,22 @@ public sealed record UnitTypeDefinition(
     string DivisionShortName,
     int Soldiers,
     IReadOnlyList<GoodAmount> Equipment,
-    IReadOnlyList<GoodAmount> DailyNeeds)
+    IReadOnlyList<GoodAmount> DailyNeeds,
+    int Protection = 100,
+    TechnologyId? Requires = null,
+    UnitTypeId? Successor = null)
 {
     /// <summary>Whether it is a squadron of warships.</summary>
-    public bool IsNaval => Symbol == UnitSymbol.Ship;
+    public bool IsNaval => Class == UnitClass.Navy;
+
+    /// <summary>Which technologies improve it.</summary>
+    public UnitClass Class => Symbol switch
+    {
+        UnitSymbol.Armor or UnitSymbol.Walker => UnitClass.Armor,
+        UnitSymbol.Missile or UnitSymbol.Drone or UnitSymbol.Laser => UnitClass.Artillery,
+        UnitSymbol.Ship or UnitSymbol.Carrier => UnitClass.Navy,
+        _ => UnitClass.Infantry,
+    };
 }
 
 /// <summary>A division as the scenario places it.</summary>
@@ -82,6 +131,9 @@ public sealed record DivisionDefinition(
 /// <param name="IsFighting">Whether it attacks or defends right now.</param>
 /// <param name="IsRetreating">Whether it is retreating. It takes no orders then.</param>
 /// <param name="ArmyGroup">The army group that leads it, if any.</param>
+/// <param name="Attack">Fighting power when attacking, with the technologies of its country.</param>
+/// <param name="Defense">Fighting power when defending, with the technologies of its country.</param>
+/// <param name="KilometresPerDay">Marching distance per day, with the technologies of its country.</param>
 public sealed record DivisionInfo(
     DivisionId Id,
     string Name,
@@ -98,7 +150,10 @@ public sealed record DivisionInfo(
     int SupplyPercent,
     bool IsFighting,
     bool IsRetreating,
-    ArmyGroupId? ArmyGroup);
+    ArmyGroupId? ArmyGroup,
+    int Attack,
+    int Defense,
+    int KilometresPerDay);
 
 /// <summary>Scale for strength and organisation. Whole numbers keep the simulation exact.</summary>
 public static class DivisionCondition

@@ -164,15 +164,39 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             """
             INSERT INTO economy (
-                country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7);
+                country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
+                modernisation_percent, modernisation_work)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
             """,
             snapshot.Economies.Select(entry => new object[]
             {
                 entry.Country.Value, entry.FormedDivisions, entry.Mode.ToString(),
                 entry.ModeSince is { } since ? since.HoursSinceStart : DBNull.Value,
                 entry.ConstructionPercent, entry.Money, entry.Fallen, entry.LacksFuel ? 1 : 0,
+                entry.ModernisationPercent, entry.ModernisationWork,
             }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO research (country_id, is_automatic) VALUES ($0, $1);",
+            snapshot.Research.Select(entry => new object[] { entry.Country.Value, entry.IsAutomatic ? 1 : 0 }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO research_known (country_id, technology_id) VALUES ($0, $1);",
+            snapshot.Research.SelectMany(entry => entry.Known.Select(technology => new object[] { entry.Country.Value, technology.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO research_progress (country_id, technology_id, points) VALUES ($0, $1, $2);",
+            snapshot.Research.SelectMany(entry => entry.Progress.Select(
+                item => new object[] { entry.Country.Value, item.Technology.Value, item.Points })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO research_queue (country_id, position, technology_id) VALUES ($0, $1, $2);",
+            snapshot.Research.SelectMany(entry => entry.Queue.Select(
+                (technology, position) => new object[] { entry.Country.Value, position, technology.Value })));
         Execute(
             connection,
             transaction,
@@ -305,7 +329,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         var economies = Query(
             connection,
             """
-            SELECT country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel
+            SELECT country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
+                modernisation_percent, modernisation_work
             FROM economy ORDER BY country_id;
             """,
             row => new EconomySnapshot(
@@ -317,6 +342,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.GetInt64(5),
                 row.GetInt64(6),
                 row.GetBoolean(7),
+                row.GetInt32(8),
+                row.GetInt64(9),
                 [.. queues[row.GetString(0)]],
                 [.. construction[row.GetString(0)]],
                 [.. goods[row.GetString(0)]]));
@@ -324,6 +351,30 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT province_id, count FROM province_factories ORDER BY province_id;",
             row => new ProvinceFactories(new(row.GetString(0)), row.GetInt32(1)));
+        var known = Query(
+                connection,
+                "SELECT country_id, technology_id FROM research_known ORDER BY country_id, technology_id;",
+                row => (Country: row.GetString(0), Technology: new TechnologyId(row.GetString(1))))
+            .ToLookup(row => row.Country, row => row.Technology);
+        var progress = Query(
+                connection,
+                "SELECT country_id, technology_id, points FROM research_progress ORDER BY country_id, technology_id;",
+                row => (Country: row.GetString(0), Item: new TechnologyProgress(new(row.GetString(1)), row.GetInt64(2))))
+            .ToLookup(row => row.Country, row => row.Item);
+        var plans = Query(
+                connection,
+                "SELECT country_id, technology_id FROM research_queue ORDER BY country_id, position;",
+                row => (Country: row.GetString(0), Technology: new TechnologyId(row.GetString(1))))
+            .ToLookup(row => row.Country, row => row.Technology);
+        var research = Query(
+            connection,
+            "SELECT country_id, is_automatic FROM research ORDER BY country_id;",
+            row => new ResearchSnapshot(
+                new(row.GetString(0)),
+                row.GetBoolean(1),
+                [.. known[row.GetString(0)]],
+                [.. progress[row.GetString(0)]],
+                [.. plans[row.GetString(0)]]));
         return Query(
                 connection,
                 "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets FROM game;",
@@ -341,6 +392,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     [.. treaties.OrderBy(treaty => treaty.First).ThenBy(treaty => treaty.Second).ThenBy(treaty => treaty.Kind)],
                     [.. offers.OrderBy(offer => offer.From).ThenBy(offer => offer.To).ThenBy(offer => offer.Kind)],
                     factories,
+                    research,
                     row.GetBoolean(5)))
             .Single();
     }

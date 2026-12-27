@@ -3,15 +3,15 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Simulation;
 
 /// <summary>A division in the running simulation. Places are numbered as in <see cref="ProvinceGraph"/>.</summary>
-internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location)
+internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location, CountryResearch research)
 {
     public DivisionId Id { get; } = id;
 
-    public string Name { get; } = name;
+    public string Name { get; private set; } = name;
 
-    public string ShortName { get; } = shortName;
+    public string ShortName { get; private set; } = shortName;
 
-    public UnitTypeDefinition Type { get; } = type;
+    public UnitTypeDefinition Type { get; private set; } = type;
 
     public CountryId Owner { get; } = owner;
 
@@ -36,10 +36,33 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
 
     public ArmyGroupId? ArmyGroup { get; set; }
 
+    /// <summary>Fighting power when attacking with the technologies of its country, in hundredths.</summary>
+    public int Attack => Type.Attack * research.GetPercent(ResearchEffectKind.Attack, Type.Class);
+
+    /// <summary>Fighting power when defending with the technologies of its country, in hundredths.</summary>
+    public int Defense => Type.Defense * research.GetPercent(ResearchEffectKind.Defense, Type.Class);
+
+    /// <summary>How well it withstands enemy power, in percent of a division of 1933.</summary>
+    public int Protection => Type.Protection * research.GetPercent(ResearchEffectKind.Defense, Type.Class) / 100;
+
+    /// <summary>Marching distance per day with the technologies of its country.</summary>
+    public int KilometresPerDay => Type.KilometresPerDay * research.GetPercent(ResearchEffectKind.Speed, Type.Class) / 100;
+
     /// <summary>Fighting power of the whole army is compared with this value. Condition counts, supply does not.</summary>
-    public long Power => (long)(Type.Attack + Type.Defense) * Strength / DivisionCondition.Full;
+    public long Power => (long)(Attack + Defense) * Strength / DivisionCondition.Full / 100;
 
     /// <summary>Hours this division needs for a distance.</summary>
     public int HoursFor(int kilometres) =>
-        Math.Max(1, ((kilometres * 24) + Type.KilometresPerDay - 1) / Type.KilometresPerDay);
+        Math.Max(1, ((kilometres * 24) + KilometresPerDay - 1) / KilometresPerDay);
+
+    /// <summary>Gives the division the equipment of another type. Its name follows if it contains the old type.</summary>
+    public void Equip(UnitTypeDefinition type)
+    {
+        Name = Rename(Name, Type.DivisionName, type.DivisionName);
+        ShortName = Rename(ShortName, Type.DivisionShortName, type.DivisionShortName);
+        Type = type;
+    }
+
+    private static string Rename(string name, string from, string to) =>
+        name.EndsWith(from, StringComparison.Ordinal) ? name[..^from.Length] + to : name;
 }

@@ -198,7 +198,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]") => $$"""
-        {"formatVersion":7,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":8,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -210,7 +210,11 @@ public sealed class BuildMapTests : IDisposable
         {"id":"sea.north","name":"Nordmeer","centre":[1,3],"links":["sea.south"],"rings":[[[-9,1],[9,1],[9,9],[-9,9]]]},
         {"id":"sea.south","name":"Südmeer","centre":[1,-1],"links":["sea.north"],"rings":[[[-9,-9],[3.9,-9],[3.9,9],[-9,9]]]}],
         "straits":[{"first":"sea.south","second":"sea.north","guards":["province.aa-w"]}],
-        "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30,"attack":12,"defense":20,"cost":900,"divisionName":"Division","divisionShortName":"Div.","soldiers":15000,"equipment":{"good.steel":3},"dailyNeeds":{} }],
+        "unitTypes":[{"id":"unit.foot","name":"Infanterie","symbol":"infantry","kilometresPerDay":30,"attack":12,"defense":20,"cost":900,"divisionName":"Division","divisionShortName":"Div.","soldiers":15000,"equipment":{"good.steel":3},"dailyNeeds":{},"requires":"tech.rifle" }],
+        "technologies":[
+            {"id":"tech.laser","name":"Laser","text":"Licht.","branch":"weapons","year":1961,"cost":900,"requires":["tech.rifle"],
+             "effects":[{"kind":"attack","units":"infantry","percent":10},{"kind":"research","percent":5}]},
+            {"id":"tech.rifle","name":"Gewehr","text":"Standard.","branch":"infantry","year":1898,"cost":100,"requires":[],"effects":[]}],
         "divisions":[{"name":"1. Division","shortName":"1. Div.","type":"unit.foot","country":"country.a","province":"{{province}}"}],
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],

@@ -13,8 +13,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M5 | Wirtschaft: Rohstoffe, Güter, Haushalt, Handel und Fabrikbau | Freigegeben, [Bericht](docs/reports/M5.md) |
 | M6 | Seegebiete, Flotten, Truppentransport, Landungen und Seeblockade | Freigegeben, [Bericht](docs/reports/M6.md) |
 | M7 | Neue Optik: Geländekarte, Truppenmarken, Oberfläche | Freigegeben, [Bericht](docs/reports/M7.md) |
-| M8 | Start am 1. Februar 1933 statt 1936, kein festes Enddatum | Wartet auf Freigabe, [Bericht](docs/reports/M8.md) |
-| M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Geplant, beginnt nach der Freigabe von M8 |
+| M8 | Start am 1. Februar 1933 statt 1936, kein festes Enddatum | Freigegeben, [Bericht](docs/reports/M8.md) |
+| M9 | Forschungsbaum für jedes Land, bis ins Jahr 2200 mit Zukunftswaffen wie Lasern | Wartet auf Freigabe, [Bericht](docs/reports/M9.md) |
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -123,4 +123,14 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Bis Herbst 1939 verläuft die Welt ohne Eingriff des Spielers nah an der Geschichte, geprüft in drei Durchläufen
 - [x] Das Spiel hat kein festes Enddatum mehr
 - [x] Spielstände mit Start 1936 werden mit einer verständlichen Meldung abgelehnt
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M9
+
+- [x] Jedes Land erforscht seinen Technologiebaum selbst, vom Computer geführte Länder ebenso
+- [x] Der Baum reicht ohne große Lücken bis ins Jahr 2200, mit Lasern, Kampfläufern, Fusion und Energieschilden
+- [x] Länder haben eigene Entwicklungen nach geschichtlichem Vorbild, mit Quellenliste
+- [x] Technologien wirken auf Truppen, Industrie, Förderung und Bau und schalten neue Truppentypen frei
+- [x] Ältere Spielstände mit Start 1933 laufen weiter
+- [x] Bis Herbst 1939 bleibt der Verlauf ohne Eingriff nah an der Geschichte, geprüft in drei Durchläufen
 - [x] Exportierte Windows-Version startet in der CI

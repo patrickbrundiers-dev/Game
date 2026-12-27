@@ -1,0 +1,142 @@
+namespace WorldDominion.Contracts;
+
+/// <summary>A field of research. Each one is a part of the technology tree.</summary>
+public enum ResearchBranch
+{
+    /// <summary>Factories and construction.</summary>
+    Industry,
+
+    /// <summary>Raw materials and energy.</summary>
+    Resources,
+
+    /// <summary>Computers, communication and research itself.</summary>
+    Electronics,
+
+    /// <summary>Soldiers and their weapons.</summary>
+    Infantry,
+
+    /// <summary>Tanks and other fighting vehicles.</summary>
+    Armor,
+
+    /// <summary>Artillery, missiles and beam weapons.</summary>
+    Weapons,
+
+    /// <summary>Warships.</summary>
+    Navy,
+}
+
+/// <summary>What a technology improves.</summary>
+public enum ResearchEffectKind
+{
+    /// <summary>Fighting power when attacking.</summary>
+    Attack,
+
+    /// <summary>Fighting power when defending, and protection against losses.</summary>
+    Defense,
+
+    /// <summary>Marching distance per day.</summary>
+    Speed,
+
+    /// <summary>Work of the factories.</summary>
+    Industry,
+
+    /// <summary>Yield of the deposits.</summary>
+    Extraction,
+
+    /// <summary>What factories cost. With 100 percent they cost half.</summary>
+    Construction,
+
+    /// <summary>Speed of research.</summary>
+    Research,
+}
+
+/// <summary>An improvement. All improvements of the same kind are added up.</summary>
+/// <param name="Kind">What improves.</param>
+/// <param name="Units">Which units improve, or null for all of them.</param>
+/// <param name="Percent">By how much, compared with the value without any technology.</param>
+public sealed record ResearchEffect(ResearchEffectKind Kind, UnitClass? Units, int Percent);
+
+/// <summary>Unchanging facts about a technology.</summary>
+/// <param name="Id">Stable ID.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="Text">One sentence about it.</param>
+/// <param name="Branch">The part of the tree it belongs to.</param>
+/// <param name="Year">When its time comes. Whoever is earlier pays more.</param>
+/// <param name="Cost">Research points it takes.</param>
+/// <param name="Requires">Technologies that a country has to know before.</param>
+/// <param name="Effects">What it improves. It can open the way to new unit types as well.</param>
+/// <param name="Origins">The countries that developed it. It is cheaper for them, and their time may come earlier.</param>
+/// <param name="IsNational">Whether only the countries that developed it can research it.</param>
+public sealed record TechnologyDefinition(
+    TechnologyId Id,
+    string Name,
+    string Text,
+    ResearchBranch Branch,
+    int Year,
+    int Cost,
+    IReadOnlyList<TechnologyId> Requires,
+    IReadOnlyList<ResearchEffect> Effects,
+    IReadOnlyList<TechnologyOrigin> Origins,
+    bool IsNational = false);
+
+/// <summary>A country that developed a technology on its own.</summary>
+/// <param name="Country">The country.</param>
+/// <param name="Year">When it had the technology.</param>
+public readonly record struct TechnologyOrigin(CountryId Country, int Year);
+
+/// <summary>What a country is able to do at the start, and where it is strong.</summary>
+/// <param name="KnownUntil">It knows all technologies up to this year.</param>
+/// <param name="Strengths">Branches in which it is faster than others.</param>
+public sealed record ResearchProfile(int KnownUntil, IReadOnlyList<ResearchBranch> Strengths);
+
+/// <summary>Research of a country, ready for display.</summary>
+/// <param name="Output">Research points per day, in thousandths.</param>
+/// <param name="IsAutomatic">Whether it chooses the next technology on its own when the queue is empty.</param>
+/// <param name="Queue">What it works on, the current technology first.</param>
+/// <param name="Technologies">All technologies in the order of the scenario.</param>
+/// <param name="Bonuses">The sum of all improvements it has.</param>
+public sealed record ResearchInfo(
+    long Output,
+    bool IsAutomatic,
+    IReadOnlyList<TechnologyId> Queue,
+    IReadOnlyList<TechnologyInfo> Technologies,
+    IReadOnlyList<ResearchEffect> Bonuses);
+
+/// <summary>What a country has of a technology.</summary>
+/// <param name="Id">The technology.</param>
+/// <param name="IsAvailable">Whether the country can research it at all. National technologies of others are closed.</param>
+/// <param name="Year">When its time comes for this country.</param>
+/// <param name="IsKnown">Whether it is finished.</param>
+/// <param name="IsOpen">Whether everything it requires is known.</param>
+/// <param name="ProgressPercent">How much is done, from 0 to 100.</param>
+/// <param name="Price">Points that it takes in total for this country today, in thousandths.</param>
+/// <param name="DaysLeft">Days until it is finished if all points went into it from now on.</param>
+/// <param name="KnownBy">How many countries know it. The more there are, the cheaper it is.</param>
+public sealed record TechnologyInfo(
+    TechnologyId Id,
+    bool IsAvailable,
+    int Year,
+    bool IsKnown,
+    bool IsOpen,
+    int ProgressPercent,
+    long Price,
+    int DaysLeft,
+    int KnownBy);
+
+/// <summary>The research of a country in the middle of a game.</summary>
+/// <param name="Country">The country.</param>
+/// <param name="IsAutomatic">See <see cref="ResearchInfo"/>.</param>
+/// <param name="Known">All technologies it knows, sorted by ID.</param>
+/// <param name="Progress">Technologies it has begun, sorted by ID.</param>
+/// <param name="Queue">What it works on, the current technology first.</param>
+public sealed record ResearchSnapshot(
+    CountryId Country,
+    bool IsAutomatic,
+    IReadOnlyList<TechnologyId> Known,
+    IReadOnlyList<TechnologyProgress> Progress,
+    IReadOnlyList<TechnologyId> Queue);
+
+/// <summary>A technology that is not finished.</summary>
+/// <param name="Technology">The technology.</param>
+/// <param name="Points">Thousandths of its cost that are done.</param>
+public readonly record struct TechnologyProgress(TechnologyId Technology, long Points);

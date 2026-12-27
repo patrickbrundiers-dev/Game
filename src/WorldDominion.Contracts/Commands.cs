@@ -57,6 +57,18 @@ public sealed record CancelConstruction(CountryId Issuer, int Index) : GameComma
 /// <summary>Sets the share of construction, from 0 to 100, when divisions are waiting as well.</summary>
 public sealed record SetConstructionShare(CountryId Issuer, int Percent) : GameCommand(Issuer);
 
+/// <summary>Sets the share of the work, from 0 to 100, that goes into new equipment for old divisions.</summary>
+public sealed record SetModernisationShare(CountryId Issuer, int Percent) : GameCommand(Issuer);
+
+/// <summary>Adds a technology to the end of the research queue, after everything it requires.</summary>
+public sealed record QueueResearch(CountryId Issuer, TechnologyId Technology) : GameCommand(Issuer);
+
+/// <summary>Removes a technology from the research queue, and those that require it. What is done already is kept.</summary>
+public sealed record CancelResearch(CountryId Issuer, TechnologyId Technology) : GameCommand(Issuer);
+
+/// <summary>Decides whether the country chooses technologies on its own when the queue is empty.</summary>
+public sealed record SetAutomaticResearch(CountryId Issuer, bool IsAutomatic) : GameCommand(Issuer);
+
 /// <summary>Decides whether a good may be bought and sold abroad.</summary>
 public sealed record SetTrade(CountryId Issuer, GoodId Good, bool MayImport, bool MayExport) : GameCommand(Issuer);
 
@@ -128,6 +140,18 @@ public enum CommandResult
     /// <summary>There is no such unit type.</summary>
     UnknownUnitType,
 
+    /// <summary>The country lacks the technology.</summary>
+    NotResearched,
+
+    /// <summary>There is no such technology.</summary>
+    UnknownTechnology,
+
+    /// <summary>The technology was developed by other countries, and only they can research it.</summary>
+    ForeignTechnology,
+
+    /// <summary>The country knows the technology already or works on it.</summary>
+    AlreadyResearched,
+
     /// <summary>The queue is full.</summary>
     QueueFull,
 
@@ -177,6 +201,16 @@ public sealed record DivisionFormed(GameTime Time, DivisionId Division, PlaceId 
 
 /// <summary>A new factory is ready.</summary>
 public sealed record FactoryBuilt(GameTime Time, ProvinceId Province, CountryId Country) : GameEvent(Time);
+
+/// <summary>A country knows a new technology.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="Technology">The technology.</param>
+/// <param name="IsFirst">Whether no other country knew it before.</param>
+public sealed record TechnologyLearned(GameTime Time, CountryId Country, TechnologyId Technology, bool IsFirst) : GameEvent(Time);
+
+/// <summary>A division got the equipment of a newer unit type.</summary>
+public sealed record DivisionModernised(GameTime Time, DivisionId Division, UnitTypeId Type) : GameEvent(Time);
 
 /// <summary>The last war of a country is over, so its industry returns to <see cref="EconomyMode.Rearmament"/>.</summary>
 public sealed record WarEconomyEnded(GameTime Time, CountryId Country) : GameEvent(Time);

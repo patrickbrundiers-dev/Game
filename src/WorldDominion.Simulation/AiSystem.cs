@@ -46,6 +46,9 @@ internal sealed class AiSystem(
     private const int EliteEvery = 5;
     private const int EliteIndustry = 25;
 
+    /// <summary>Types with this share of the strongest attack belong to the elite.</summary>
+    private const int EliteAttackPercent = 70;
+
     /// <summary>A naval power builds one squadron for this many divisions.</summary>
     private const int SquadronEvery = 6;
 
@@ -173,23 +176,41 @@ internal sealed class AiSystem(
             return;
         }
 
-        var types = state.Catalog.UnitTypes.Values.Where(type => !type.IsNaval).OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
+        // Whatever has a successor that the country can raise is out of date.
+        var types = state.Catalog.UnitTypes.Values
+            .Where(type => state.CanRaise(country, type)
+                && !(type.Successor is { } next && state.CanRaise(country, state.Catalog.UnitTypes[next])))
+            .OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
+        var troops = types.Where(type => !type.IsNaval).ToArray();
         var number = own.FormedDivisions + own.Queue.Count + 1;
         var elite = budget.Industry >= EliteIndustry && number % EliteEvery == 0 && !own.LacksFuel;
 
         // The usual division is the one that holds best for its price.
-        var type = elite ? types[^1] : types.MaxBy(type => type.Defense * Precision / CostOf(type))!;
+        var type = elite
+            ? ChooseElite(troops, number / EliteEvery)
+            : troops.MaxBy(type => type.Defense * type.Protection * Precision / CostOf(type));
         if (number % SquadronEvery == 0
             && state.FleetOf(country).Count() >= LeastSquadrons
             && state.FindShipyard(country) is not null
-            && state.Catalog.UnitTypes.Values.FirstOrDefault(type => type.IsNaval) is { } ship)
+            && types.FirstOrDefault(type => type.IsNaval) is { } ship)
         {
             type = ship;
         }
 
-        execute(new ProduceDivision(country, type.Id));
+        if (type is not null)
+        {
+            execute(new ProduceDivision(country, type.Id));
+        }
 
         long CostOf(UnitTypeDefinition type) => state.Catalog.FullWorkOf(state.Catalog.DivisionOf(type.Id));
+    }
+
+    /// <summary>Takes turns between the types that attack almost as well as the best one.</summary>
+    private static UnitTypeDefinition? ChooseElite(UnitTypeDefinition[] types, int turn)
+    {
+        var best = types.Select(type => type.Attack).DefaultIfEmpty().Max();
+        var elite = types.Where(type => type.Attack * 100 >= best * EliteAttackPercent).ToArray();
+        return elite.Length == 0 ? null : elite[turn % elite.Length];
     }
 
     /// <summary>Whether a country has less than this share of its strongest neighbour's power.</summary>
@@ -272,13 +293,15 @@ internal sealed class AiSystem(
         var members = army.ToLookup(division => division.ArmyGroup);
         var free = members[null].ToList();
         var missing = new List<(CountryId Front, int Count)>();
+        List<Division>[] present = [.. fronts.Select(front =>
+            groups.Find(group => group.Target == front) is { } group ? members[group.Id].ToList() : [])];
+        var needsHelp = fronts.Where((front, i) => present[i].Count < wanted[i] && state.IsAtWar(country, front)).Any();
         for (var i = 0; i < fronts.Length; i++)
         {
-            var there = groups.Find(group => group.Target == fronts[i]) is { } group ? members[group.Id].ToList() : [];
-
             // Only clear surpluses are moved, otherwise the divisions would travel between the fronts all the time.
-            var surplus = there.Count - wanted[i];
-            if (surplus > Math.Max(1, wanted[i] / 4))
+            // A war cannot wait, so then a quiet border gives away all it does not need.
+            var (there, surplus) = (present[i], present[i].Count - wanted[i]);
+            if (surplus > (needsHelp && !state.IsAtWar(country, fronts[i]) ? 0 : Math.Max(1, wanted[i] / 4)))
             {
                 free.AddRange(there.Where(division => !division.IsFighting && !division.IsRetreating).Take(surplus));
             }

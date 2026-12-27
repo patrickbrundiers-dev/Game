@@ -142,7 +142,7 @@ internal sealed class SeaMap(GameState state)
     }
 
     /// <summary>Fighting power of a squadron in its present state.</summary>
-    public static long PowerOf(Division ship) => (long)ship.Type.Attack * ship.Strength / DivisionCondition.Full;
+    public static long PowerOf(Division ship) => (long)ship.Attack * ship.Strength / DivisionCondition.Full / 100;
 
     private void CountPowers()
     {

@@ -201,6 +201,35 @@ public readonly record struct GoodId : IComparable<GoodId>
     public override string ToString() => Value;
 }
 
+/// <summary>Stable ID of a technology, for example <c>tech.laser</c>.</summary>
+public readonly record struct TechnologyId : IComparable<TechnologyId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid technology ID.</exception>
+    public TechnologyId(string value) => Value = EntityIdFormat.Validate(value, "tech.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(TechnologyId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(TechnologyId left, TechnologyId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(TechnologyId left, TechnologyId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(TechnologyId left, TechnologyId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(TechnologyId left, TechnologyId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}
+
 /// <summary>Number of a division. Numbers are given out in ascending order and never reused.</summary>
 /// <param name="Value">The stored number, starting at 1.</param>
 public readonly record struct DivisionId(int Value) : IComparable<DivisionId>

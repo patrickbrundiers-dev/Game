@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Forschung für jedes Land: 147 allgemeine Technologien bis ins Jahr 2200 und 61 Entwicklungen, die nur ihrem Ursprungsland offenstehen
+- 17 neue Truppentypen, zum Beispiel motorisierte Infanterie, Flugzeugträger, Drohnen, Laserpanzer, Kampfläufer und Fusionskreuzer
+- Modernisierung alter Divisionen, Seite mit den Technologiebäumen aller Länder
 - Start am 1. Februar 1933: Regierungen, Truppen, Fabriken, Einwohner und Verträge dieser Zeit
 - Saargebiet, das 1935 zu Deutschland kommt, geplante Besitzwechsel im Szenario
 - Krieg Italiens gegen Äthiopien ab 1935

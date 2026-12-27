@@ -24,7 +24,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 
 | Abschnitt | Bedeutung |
 | --- | --- |
-| `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, Einwohnern in Tausend (ohne die unter `populations` genannten Provinzen), und Ausrichtung der Wirtschaft (`economy`), dazu `aggression` und `expansionFrom` für die KI |
+| `countries` | Länder mit ID, Namen, Regierungsform, Hauptstadt, Farbe, Einwohnern in Tausend (ohne die unter `populations` genannten Provinzen), und Ausrichtung der Wirtschaft (`economy`), dazu `aggression` und `expansionFrom` für die KI, bekanntes Wissen zu Beginn (`knownUntil`) und starke Zweige der Forschung (`strengths`) |
 | `treaties` | Verträge: `alliance`, `guarantee` (der erste garantiert den zweiten) oder `nonAggression`, mit `from` und `until`. Ohne `from` gelten sie von Beginn an. |
 | `transfers` | Provinzen, die an einem Tag im Frieden den Besitzer wechseln. Es geschieht nur, wenn der bisherige Besitzer sie dann noch hält. |
 | `goals` | Wen die KI eines Landes ab wann erobern will |
@@ -33,7 +33,8 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `goods` | Güter mit Preis (nur Rohstoffe), Arbeit und Vorprodukten |
 | `deposits` | Förderung je Tag, nach Rohstoff und Provinz |
 | `factory` | Arbeit und Material für eine neue Fabrik |
-| `unitTypes` | Arten von Divisionen mit Symbol, Tagesleistung, Angriff, Verteidigung, Aufstellung in Fabriktagen, Soldaten, Ausrüstung und Tagesbedarf |
+| `unitTypes` | Arten von Divisionen mit Symbol, Tagesleistung, Angriff, Verteidigung, Aufstellung in Fabriktagen, Soldaten, Ausrüstung und Tagesbedarf, dazu Schutz (`protection`), nötige Technologie (`requires`) und Nachfolger (`successor`) |
+| `technologies` | Technologien mit Zweig, Jahr, Preis, Voraussetzungen (`requires`), Wirkungen (`effects`) und Ursprungsländern (`origins`). Mit `national` stehen sie nur diesen offen. Siehe [Herkunft](technologies.md). |
 | `divisions` | Aufstellung zu Beginn, Geschwader in Seegebieten. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
 | `seas` | Seegebiete mit Name, Mittelpunkt (`centre`), Nachbarn (`links`) und Umrissen (`rings`). Land wird beim Bau ausgeschnitten, Häfen ergeben sich aus der Küste. |
 | `straits` | Meerengen zwischen zwei Seegebieten und die Provinzen, die sie bewachen (`guards`) |

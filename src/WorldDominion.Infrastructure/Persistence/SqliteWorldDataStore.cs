@@ -45,7 +45,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
+        foreach (var table in new[] { "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -83,6 +83,29 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 "SELECT zone_id, province_id FROM sea_coast ORDER BY zone_id, province_id;",
                 row => (Zone: row.GetString(0), Coast: new ProvinceId(row.GetString(1))))
             .ToLookup(row => row.Zone, row => row.Coast);
+        var strengths = Query(
+                connection,
+                "SELECT country_id, branch FROM country_strength ORDER BY country_id, position;",
+                row => (Country: row.GetString(0), Branch: Enum.Parse<ResearchBranch>(row.GetString(1))))
+            .ToLookup(row => row.Country, row => row.Branch);
+        var requirements = Query(
+                connection,
+                "SELECT technology_id, required_id FROM technology_requirement ORDER BY technology_id, position;",
+                row => (Technology: row.GetString(0), Required: new TechnologyId(row.GetString(1))))
+            .ToLookup(row => row.Technology, row => row.Required);
+        var effects = Query(
+                connection,
+                "SELECT technology_id, kind, units, percent FROM technology_effect ORDER BY technology_id, position;",
+                row => (Technology: row.GetString(0), Effect: new ResearchEffect(
+                    Enum.Parse<ResearchEffectKind>(row.GetString(1)),
+                    row.IsDBNull(2) ? null : Enum.Parse<UnitClass>(row.GetString(2)),
+                    row.GetInt32(3))))
+            .ToLookup(row => row.Technology, row => row.Effect);
+        var origins = Query(
+                connection,
+                "SELECT technology_id, country_id, year FROM technology_origin ORDER BY technology_id, position;",
+                row => (Technology: row.GetString(0), Origin: new TechnologyOrigin(new(row.GetString(1)), row.GetInt32(2))))
+            .ToLookup(row => row.Technology, row => row.Origin);
         return new WorldData(
             id,
             ReadMetadata(connection, NameKey)!,
@@ -91,7 +114,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 connection,
                 """
                 SELECT id, name, official_name, government, capital_name, capital_longitude, capital_latitude, color_rgb, playable,
-                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy
+                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy, known_until
                 FROM country ORDER BY id;
                 """,
                 row => new CountryDefinition(
@@ -104,6 +127,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetBoolean(8),
                     new(row.GetString(9)),
                     new AiProfile(row.GetInt32(10), new GameTime(row.GetInt64(11))),
+                    new ResearchProfile(row.GetInt32(13), [.. strengths[row.GetString(0)]]),
                     Enum.Parse<EconomyMode>(row.GetString(12)))),
             Query(
                 connection,
@@ -151,7 +175,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             Query(
                 connection,
                 """
-                SELECT id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers
+                SELECT id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers,
+                    protection, technology_id, successor_id
                 FROM unit_type ORDER BY id;
                 """,
                 row => new UnitTypeDefinition(
@@ -166,7 +191,10 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.GetString(8),
                     row.GetInt32(9),
                     Amounts(Equipment, row.GetString(0)),
-                    Amounts(DailyNeed, row.GetString(0)))),
+                    Amounts(DailyNeed, row.GetString(0)),
+                    row.GetInt32(10),
+                    row.IsDBNull(11) ? null : new TechnologyId(row.GetString(11)),
+                    row.IsDBNull(12) ? null : new UnitTypeId(row.GetString(12)))),
             Query(
                 connection,
                 "SELECT id, name, short_name, unit_type_id, country_id, place_id FROM division_start ORDER BY id;",
@@ -189,7 +217,21 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             Query(
                 connection,
                 "SELECT country_id, target_id, from_hour FROM war_goal ORDER BY position;",
-                row => new WarGoal(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)))));
+                row => new WarGoal(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)))),
+            Query(
+                connection,
+                "SELECT id, name, text, branch, year, cost, is_national FROM technology ORDER BY position;",
+                row => new TechnologyDefinition(
+                    new(row.GetString(0)),
+                    row.GetString(1),
+                    row.GetString(2),
+                    Enum.Parse<ResearchBranch>(row.GetString(3)),
+                    row.GetInt32(4),
+                    row.GetInt32(5),
+                    [.. requirements[row.GetString(0)]],
+                    [.. effects[row.GetString(0)]],
+                    [.. origins[row.GetString(0)]],
+                    row.GetBoolean(6))));
     }
 
     private static void InsertAll(
@@ -198,15 +240,21 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);",
+            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);",
             world.Countries.Select(country => new object[]
             {
                 country.Id.Value, country.Name, country.OfficialName, country.Government,
                 country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
                 country.ColorRgb, country.Playable ? 1 : 0,
                 country.CapitalProvince.Value, country.Ai.Aggression, country.Ai.ExpansionFrom.HoursSinceStart,
-                country.Economy.ToString(),
+                country.Economy.ToString(), country.Research.KnownUntil,
             }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO country_strength (country_id, position, branch) VALUES ($0, $1, $2);",
+            world.Countries.SelectMany(country => country.Research.Strengths.Select(
+                (branch, i) => new object[] { country.Id.Value, i, branch.ToString() })));
         Execute(
             connection,
             transaction,
@@ -280,13 +328,18 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             connection,
             transaction,
             """
-            INSERT INTO unit_type (id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
+            INSERT INTO unit_type (
+                id, name, symbol, km_per_day, attack, defense, cost, division_name, division_short_name, soldiers,
+                protection, technology_id, successor_id)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
             """,
             world.UnitTypes.Select(type => new object[]
             {
                 type.Id.Value, type.Name, type.Symbol.ToString(), type.KilometresPerDay,
                 type.Attack, type.Defense, type.Cost, type.DivisionName, type.DivisionShortName, type.Soldiers,
+                type.Protection,
+                type.Requires is { } requires ? requires.Value : DBNull.Value,
+                type.Successor is { } successor ? successor.Value : DBNull.Value,
             }));
         Execute(
             connection,
@@ -317,6 +370,36 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             transaction,
             "INSERT INTO war_goal (position, country_id, target_id, from_hour) VALUES ($0, $1, $2, $3);",
             world.Goals.Select((goal, i) => new object[] { i, goal.Country.Value, goal.Target.Value, goal.From.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO technology (position, id, name, text, branch, year, cost, is_national) VALUES ($0, $1, $2, $3, $4, $5, $6, $7);",
+            world.Technologies.Select((technology, i) => new object[]
+            {
+                i, technology.Id.Value, technology.Name, technology.Text, technology.Branch.ToString(), technology.Year, technology.Cost,
+                technology.IsNational,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO technology_requirement (technology_id, position, required_id) VALUES ($0, $1, $2);",
+            world.Technologies.SelectMany(technology => technology.Requires.Select(
+                (required, i) => new object[] { technology.Id.Value, i, required.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO technology_origin (technology_id, position, country_id, year) VALUES ($0, $1, $2, $3);",
+            world.Technologies.SelectMany(technology => technology.Origins.Select(
+                (origin, i) => new object[] { technology.Id.Value, i, origin.Country.Value, origin.Year })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO technology_effect (technology_id, position, kind, units, percent) VALUES ($0, $1, $2, $3, $4);",
+            world.Technologies.SelectMany(technology => technology.Effects.Select((effect, i) => new object[]
+            {
+                technology.Id.Value, i, effect.Kind.ToString(),
+                effect.Units is { } units ? units.ToString() : DBNull.Value, effect.Percent,
+            })));
     }
 
     private static IEnumerable<object[]> ToRows(string purpose, string owner, IReadOnlyList<GoodAmount> goods) =>

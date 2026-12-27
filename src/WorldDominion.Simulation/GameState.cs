@@ -21,7 +21,7 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
 internal sealed class GameState(
-    WorldState world, ProvinceGraph graph, Diplomacy relations, Catalog catalog)
+    WorldState world, ProvinceGraph graph, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research)
 {
     private const int SupplyNearHarbour = 75;
     private const int SupplyOnOpenSea = 50;
@@ -57,7 +57,10 @@ internal sealed class GameState(
     public Catalog Catalog { get; } = catalog;
 
     /// <summary>What the provinces of every country yield, by the number of the country.</summary>
-    public IndustryMap Industry { get; } = new(world, graph, catalog);
+    public IndustryMap Industry { get; } = new(world, graph, catalog, research);
+
+    /// <summary>What every country knows, by the number of the country.</summary>
+    public IReadOnlyList<CountryResearch> Research { get; } = research;
 
     /// <summary>The economy of every country, by the number of the country.</summary>
     public IReadOnlyList<CountryEconomy> Economies { get; } = [.. world.Countries.Select(_ => new CountryEconomy(catalog.Goods.Count))];
@@ -66,6 +69,16 @@ internal sealed class GameState(
     public IReadOnlyList<Division> Divisions => _divisions;
 
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
+
+    /// <summary>A new factory for a country. Better machines make it cheaper.</summary>
+    public Bill FactoryBillOf(CountryResearch research)
+    {
+        var (bill, percent) = (Catalog.Factory, research.GetPercent(ResearchEffectKind.Construction));
+        return percent == 100 ? bill : new Bill(bill.Size, bill.Work * 100 / percent, [.. bill.Goods.Select(amount => amount * 100 / percent)]);
+    }
+
+    /// <summary>Whether a country can raise a unit type.</summary>
+    public bool CanRaise(CountryId country, UnitTypeDefinition type) => Research[World.IndexOf(country)].Knows(type.Requires);
 
     public DivisionId NextDivision { get; set; }
 

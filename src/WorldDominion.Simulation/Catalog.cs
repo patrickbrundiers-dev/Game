@@ -36,6 +36,7 @@ internal sealed class Catalog
         _replacements = scenario.UnitTypes.ToDictionary(
             type => type.Id, type => ToBill(type.Cost, type.Equipment, DivisionCondition.Full));
         _needs = scenario.UnitTypes.ToDictionary(type => type.Id, type => ToAmounts(type.DailyNeeds));
+        Technologies = new TechnologyTree(scenario.Technologies);
         Factory = ToBill(scenario.Factory.Cost, scenario.Factory.Materials, null);
     }
 
@@ -45,6 +46,8 @@ internal sealed class Catalog
     public (int Good, long Amount)[][] Inputs { get; }
 
     public IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> UnitTypes { get; }
+
+    public TechnologyTree Technologies { get; }
 
     /// <summary>A new factory, in thousandths of a factory day.</summary>
     public Bill Factory { get; }

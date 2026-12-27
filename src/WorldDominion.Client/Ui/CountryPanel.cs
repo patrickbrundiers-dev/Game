@@ -36,7 +36,10 @@ public partial class CountryPanel : PanelContainer
     private Label _emptyConstruction = null!;
     private Label _emptyGroups = null!;
     private Button _free = null!;
+    private Label _modernisation = null!;
+    private UnitTypeId[] _typeIds = [];
     private int _percent;
+    private int _modernisationPercent;
 
     /// <summary>Raised with every economic decision of the player.</summary>
     public event Action<Func<CountryId, GameCommand>>? CommandChosen;
@@ -111,15 +114,23 @@ public partial class CountryPanel : PanelContainer
         AddTitle(page, "Neue Divisionen und Schiffe");
         _types = new GridContainer { Columns = 2 };
         page.AddChild(_types);
+        _modernisation = AddShare(
+            page, "Weniger Arbeit für neue Ausrüstung", "Alte Divisionen bekommen schneller neue Ausrüstung", ChangeModernisation);
         (_emptyQueue, _queueList) = AddList(page, "Nichts in Arbeit. Die Fabriken ersetzen nur Verluste.", 78);
         AddTitle(page, "Neue Fabriken");
         (_emptyConstruction, _constructionList) = AddList(page, "Keine im Bau. Wähle eine eigene Provinz und dort „Fabrik bauen“.", 52);
+        _share = AddShare(page, "Mehr Arbeit für Divisionen", "Mehr Arbeit für Fabriken", ChangeShare);
+    }
+
+    private static Label AddShare(VBoxContainer page, string lessHelp, string moreHelp, Action<int> change)
+    {
         var row = new HBoxContainer();
         page.AddChild(row);
-        Texts.AddButton(row, "−", () => ChangeShare(-10), "Mehr Arbeit für Divisionen");
-        _share = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Center };
-        row.AddChild(_share);
-        Texts.AddButton(row, "+", () => ChangeShare(10), "Mehr Arbeit für Fabriken");
+        Texts.AddButton(row, "−", () => change(-1), lessHelp);
+        var label = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Center };
+        row.AddChild(label);
+        Texts.AddButton(row, "+", () => change(1), moreHelp);
+        return label;
     }
 
     private void CreateArmyPage(VBoxContainer page)
@@ -135,8 +146,11 @@ public partial class CountryPanel : PanelContainer
         _free = Texts.AddButton(page, string.Empty, () => FreeDivisionsChosen?.Invoke());
     }
 
-    private void ChangeShare(int change) =>
-        CommandChosen?.Invoke(player => new SetConstructionShare(player, Math.Clamp(_percent + change, 0, 100)));
+    private void ChangeShare(int steps) =>
+        CommandChosen?.Invoke(player => new SetConstructionShare(player, Math.Clamp(_percent + (steps * 10), 0, 100)));
+
+    private void ChangeModernisation(int steps) =>
+        CommandChosen?.Invoke(player => new SetModernisationShare(player, Math.Clamp(_modernisationPercent + (steps * 5), 0, 100)));
 
     private void RefreshEconomy(GameSession session, EconomyInfo economy)
     {
@@ -189,9 +203,20 @@ public partial class CountryPanel : PanelContainer
             new(LineKind.Row, "Davon Unterhalt der Truppen", Texts.Work(economy.DailyUpkeep)),
             new(LineKind.Row, "Transporter", $"für {country.Transports} Divisionen, davon frei: {country.FreeTransports}"),
         ]);
-        if (_types.GetChildCount() == 0)
+
+        // Whatever has a successor that the country can raise is out of date.
+        UnitTypeDefinition[] types = [.. session.UnitTypes.Where(type =>
+            session.CanRaise(type.Id) && !(type.Successor is { } next && session.CanRaise(next)))];
+        if (!types.Select(type => type.Id).SequenceEqual(_typeIds))
         {
-            foreach (var type in session.UnitTypes)
+            _typeIds = [.. types.Select(type => type.Id)];
+            foreach (var button in _types.GetChildren())
+            {
+                _types.RemoveChild(button);
+                button.QueueFree();
+            }
+
+            foreach (var type in types)
             {
                 var goods = string.Join(", ", type.Equipment.Select(entry =>
                     $"{entry.Amount} {economy.Goods.First(good => good.Definition.Id == entry.Good).Definition.Name}"));
@@ -205,6 +230,9 @@ public partial class CountryPanel : PanelContainer
             }
         }
 
+        _modernisationPercent = economy.ModernisationPercent;
+        _modernisation.Text = $"Anteil für neue Ausrüstung: {_modernisationPercent} %"
+            + (economy.Outdated == 0 ? ", alles auf dem Stand" : $", veraltet: {economy.Outdated}");
         _percent = economy.ConstructionPercent;
         _share.Text = $"Anteil für Fabriken, wenn beides ansteht: {_percent} %";
         var forFactories = economy.Construction.Count == 0 ? 0 : economy.Queue.Count == 0 ? free : free * _percent / 100;

@@ -133,8 +133,10 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             && attackers.Exists(attacker => state.IsAtWar(attacker.Owner, division.Owner)))];
 
     /// <summary>Fighting power that counts in a battle. Even troops without supplies fight, but poorly.</summary>
+    /// <param name="division">The division.</param>
+    /// <param name="power">Its power in hundredths.</param>
     public long EffectivePower(Division division, int power) =>
-        (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 100 / (LacksFuel(division) ? 2 : 1);
+        (long)power * division.Strength * Math.Max(LeastSupplyPercent, state.GetSupply(division)) / 10_000 / (LacksFuel(division) ? 2 : 1);
 
     /// <summary>Whether a division needs goods every day that its country does not have.</summary>
     private bool LacksFuel(Division division) =>
@@ -151,11 +153,12 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     {
         var defenders = DefendersOf(province, attackers);
         var width = WidthFor(attackers);
-        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Type.Attack))
+        var attack = Front(attackers, width).Sum(division => EffectivePower(division, division.Attack))
             * (isLanding ? LandingPercent : 100) / 100 / DivisionCondition.Full;
-        var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Type.Defense)) / DivisionCondition.Full;
-        return attack * attackers.Sum(division => (long)division.Organisation) * 100
-            >= defense * defenders.Sum(division => (long)division.Organisation) * SafeAdvantagePercent;
+        var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Defense)) / DivisionCondition.Full;
+        return attack * attackers.Sum(Endurance) * 100 >= defense * defenders.Sum(Endurance) * SafeAdvantagePercent;
+
+        static long Endurance(Division division) => (long)division.Organisation * division.Protection / 100;
     }
 
     /// <summary>How many divisions of each side can fight at once.</summary>
@@ -173,8 +176,8 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
         }
 
         var attack = front.Sum(division =>
-            EffectivePower(division, division.Type.Attack) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
-        var defense = defenders.Sum(division => EffectivePower(division, division.Type.Defense));
+            EffectivePower(division, division.Attack) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
+        var defense = defenders.Sum(division => EffectivePower(division, division.Defense));
         Hurt(defenders, attack);
         Hurt(front, defense);
         foreach (var division in defenders)
@@ -230,9 +233,10 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
 
     private static void Hurt(List<Division> divisions, long power)
     {
-        var loss = (int)(power * LossPerPower / DivisionCondition.Full / divisions.Count);
         foreach (var division in divisions)
         {
+            var loss = (int)Math.Min(
+                DivisionCondition.Full, power * LossPerPower / DivisionCondition.Full / divisions.Count * 100 / division.Protection);
             division.Organisation = Math.Max(0, division.Organisation - loss);
             division.Strength = Math.Max(0, division.Strength - (loss / OrganisationPerStrength));
         }
