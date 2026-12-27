@@ -16,20 +16,12 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
     public CountryId? Target { get; set; }
 }
 
-/// <summary>What a country produces.</summary>
-internal sealed class Production
-{
-    public int FormedDivisions { get; set; }
-
-    public List<ProductionItem> Queue { get; } = [];
-}
-
 /// <summary>
 /// The state that all systems share. Everything that several of them do, such as taking a province, happens here,
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
 internal sealed class GameState(
-    WorldState world, ProvinceGraph graph, Diplomacy relations, IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> unitTypes)
+    WorldState world, ProvinceGraph graph, Diplomacy relations, Catalog catalog)
 {
     private readonly List<Division>[] _byProvince = [.. world.Provinces.Select(_ => new List<Division>())];
     private readonly Dictionary<CountryId, List<Division>> _byOwner = world.Countries.ToDictionary(country => country.Id, _ => new List<Division>());
@@ -45,14 +37,19 @@ internal sealed class GameState(
     /// <summary>Who is at war, allied or bound by a treaty. Changes that need consequences go through <see cref="DiplomacyRules"/>.</summary>
     public Diplomacy Relations { get; } = relations;
 
-    public IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> UnitTypes { get; } = unitTypes;
+    /// <summary>Goods and unit types.</summary>
+    public Catalog Catalog { get; } = catalog;
+
+    /// <summary>What the provinces of every country yield, by the number of the country.</summary>
+    public IndustryMap Industry { get; } = new(world, graph, catalog);
+
+    /// <summary>The economy of every country, by the number of the country.</summary>
+    public IReadOnlyList<CountryEconomy> Economies { get; } = [.. world.Countries.Select(_ => new CountryEconomy(catalog.Goods.Count))];
 
     /// <summary>All divisions, sorted by number.</summary>
     public IReadOnlyList<Division> Divisions => _divisions;
 
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
-
-    public SortedDictionary<CountryId, Production> Production { get; } = [];
 
     public DivisionId NextDivision { get; set; }
 
@@ -167,6 +164,7 @@ internal sealed class GameState(
         ForgetSupply(World.GetController(province));
         ForgetSupply(country);
         World.SetController(province, country);
+        Industry.Forget();
     }
 
     public void SetOwner(int province, CountryId country)
@@ -174,7 +172,26 @@ internal sealed class GameState(
         ForgetSupply(World.GetOwner(province));
         ForgetSupply(country);
         World.SetOwner(province, country);
+        Industry.Forget();
     }
+
+    /// <summary>Changes the number of factories in a province.</summary>
+    public void SetIndustry(int province, int factories)
+    {
+        // Industry is a source of supplies as well.
+        ForgetSupply(World.GetController(province));
+        World.SetIndustry(province, factories);
+        Industry.Forget();
+    }
+
+    /// <summary>A country builds only where it is at home and nobody else is in control.</summary>
+    public bool CanBuildIn(CountryId country, int province) =>
+        World.GetOwner(province) == country && World.GetController(province) == country
+        && World.GetIndustry(province) < World.GetMaxIndustry(province);
+
+    /// <summary>Kilometres between the capitals of two countries, given by number.</summary>
+    public int GetCapitalDistance(int a, int b) => Graph.GetDirectDistance(
+        World.IndexOf(World.Countries[a].CapitalProvince), World.IndexOf(World.Countries[b].CapitalProvince));
 
     /// <summary>Must be called when an alliance begins or ends.</summary>
     public void ForgetAllSupply() => _supply.Clear();
@@ -250,6 +267,7 @@ internal sealed class GameState(
 
     public void Destroy(Division division)
     {
+        Economies[World.IndexOf(division.Owner)].Fallen += division.Type.Soldiers;
         Remove(division);
         Report(new DivisionDestroyed(Now, division.Name, division.Owner, World.Provinces[division.Location].Id));
     }

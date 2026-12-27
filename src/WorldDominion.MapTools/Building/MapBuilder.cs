@@ -67,10 +67,11 @@ public static class MapBuilder
         cancellationToken.ThrowIfCancellationRequested();
 
         var ids = parts.Keys.ToArray();
-        var unknown = source.Industry.Keys.Except(ids.Select(id => id.Value)).ToArray();
+        var unknown = source.Industry.Keys.Concat(source.Populations.Keys).Concat(source.Deposits.Values.SelectMany(places => places.Keys))
+            .Except(ids.Select(id => id.Value)).ToArray();
         if (unknown.Length > 0)
         {
-            throw new MapBuildException($"Industry in unknown provinces: {string.Join(", ", unknown)}.");
+            throw new MapBuildException($"Industry, population or deposits in unknown provinces: {string.Join(", ", unknown)}.");
         }
 
         var rough = ids.Select(id => UnaryUnionNG.Union(parts[id].Shapes, Factory, Grid)).ToArray();
@@ -95,6 +96,7 @@ public static class MapBuilder
         }
 
         var start = ParseDate(source.StartDate);
+        var population = Populate(source, [.. ids.Select((id, i) => (id.Value, parts[id].Country.Value, AreaOf(clean[i])))]);
         var geometries = ids.Select((id, i) => new ProvinceGeometry(id, ToPolygons(simple[i]))).ToArray();
         log.WriteLine($"{geometries.Sum(CountPoints)} points after simplification.");
         return new WorldData(
@@ -104,10 +106,14 @@ public static class MapBuilder
             [.. source.Countries.Select(country => ToDefinition(country, start, FindCapitalProvince(country)))
                 .OrderBy(country => country.Id)],
             [.. ids.Select((id, i) => new ProvinceDefinition(
-                id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value)))],
+                id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value), population[id.Value],
+                [.. source.Deposits.Where(deposit => deposit.Value.ContainsKey(id.Value))
+                    .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)]))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))],
             geometries,
             lakePolygons,
+            new FactoryDefinition(source.Factory.Cost, ToAmounts(source.Factory.Materials)),
+            [.. source.Goods.Select(good => new GoodDefinition(new(good.Id), good.Name, good.Price, good.Work, ToAmounts(good.Inputs)))],
             [.. source.UnitTypes.Select(type => new UnitTypeDefinition(
                     new(type.Id),
                     type.Name,
@@ -117,7 +123,10 @@ public static class MapBuilder
                     type.Defense,
                     type.Cost,
                     type.DivisionName,
-                    type.DivisionShortName))
+                    type.DivisionShortName,
+                    type.Soldiers,
+                    ToAmounts(type.Equipment),
+                    ToAmounts(type.DailyNeeds)))
                 .OrderBy(type => type.Id)],
             [.. source.Divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))],
@@ -374,7 +383,37 @@ public static class MapBuilder
         int.Parse(country.Color.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture),
         country.Playable,
         capital,
-        new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)));
+        new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)),
+        country.Economy,
+        country.Navy);
+
+    private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
+        [.. goods.Select(entry => new GoodAmount(new(entry.Key), entry.Value)).OrderBy(entry => entry.Good)];
+
+    /// <summary>
+    /// Spreads the population of a country over the provinces without a number of their own. Large areas and above all
+    /// industry attract people, but wide empty lands do not.
+    /// </summary>
+    private static Dictionary<string, int> Populate(ScenarioSource source, (string Id, string Country, int Area)[] provinces)
+    {
+        const int UsefulArea = 40_000;
+        const int AreaPerFactory = 8_000;
+        var result = new Dictionary<string, int>(source.Populations);
+        foreach (var country in source.Countries)
+        {
+            var rest = provinces.Where(province => province.Country == country.Id && !result.ContainsKey(province.Id))
+                .Select(province => (province.Id, Weight: Math.Min(province.Area, UsefulArea) + 1L
+                    + (source.Industry.GetValueOrDefault(province.Id) * AreaPerFactory)))
+                .ToArray();
+            var total = rest.Sum(province => province.Weight);
+            foreach (var (id, weight) in rest)
+            {
+                result.Add(id, (int)(country.Population * weight / total));
+            }
+        }
+
+        return result;
+    }
 
     private static GameTime ParseDate(string text) =>
         GameTime.FromDateTime(DateTime.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));

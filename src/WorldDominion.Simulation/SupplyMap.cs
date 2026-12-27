@@ -42,7 +42,7 @@ internal sealed class SupplyMap(WorldState world, ProvinceGraph graph, Diplomacy
         {
             if (world.GetOwner(province) == world.GetController(province) && IsFriendly(province))
             {
-                if (world.Provinces[province].Industry > 0 || province == capital)
+                if (world.GetIndustry(province) > 0 || province == capital)
                 {
                     sources.Add((province, 0));
                 }

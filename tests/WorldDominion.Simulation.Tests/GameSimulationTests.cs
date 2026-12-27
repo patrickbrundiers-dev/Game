@@ -131,12 +131,25 @@ public class GameSimulationTests
             good with { Offers = [new(OfferKind.Alliance, TestWorld.Red, new("country.x"), GameTime.End, null)] },
             good with { ArmyGroups = [new(new(1), TestWorld.Red, 1, ArmyGroupOrder.None, null)] },
             good with { NextArmyGroup = new(2), ArmyGroups = [new(new(1), TestWorld.Red, 1, ArmyGroupOrder.Hold, null)] },
-            good with { Production = [new(TestWorld.Red, 0, [new(new("unit.x"), 0)])] },
+            good with { Economies = [good.Economies[0], good.Economies[0]] },
+            WithEconomy(economy => economy with { Country = new("country.x") }),
+            WithEconomy(economy => economy with { Queue = [new(new("unit.x"), 0)] }),
+            WithEconomy(economy => economy with { Queue = [new(TestWorld.Foot, 30_001)] }),
+            WithEconomy(economy => economy with { Construction = [new(new("province.x"), 0)] }),
+            WithEconomy(economy => economy with { Construction = [new(TestWorld.A, -1)] }),
+            WithEconomy(economy => economy with { ConstructionPercent = 101 }),
+            WithEconomy(economy => economy with { Money = -1 }),
+            WithEconomy(economy => economy with { Goods = [new(new("good.x"), 0, 0)] }),
+            WithEconomy(economy => economy with { Goods = [new(TestWorld.Iron, -1, 0)] }),
+            good with { Factories = [new(new("province.x"), 1)] },
+            good with { Factories = [new(TestWorld.A, -1)] },
         ];
 
         Assert.All(broken, snapshot =>
             Assert.Throws<ArgumentException>(() => new GameSimulation(TestWorld.Create(), snapshot)));
         Assert.Equivalent(good, new GameSimulation(TestWorld.Create(), good).CreateSnapshot(), strict: true);
+
+        GameSnapshot WithEconomy(Func<EconomySnapshot, EconomySnapshot> change) => good with { Economies = [change(good.Economies[1])] };
     }
 
     [Fact]

@@ -35,14 +35,16 @@ internal static class LineWorld
             [.. map.Distinct().Order().Select(letter => new CountryDefinition(
                 Country(letter), $"{letter}", $"{letter}", "Republik", new CapitalDefinition("Stadt", 0, 0), 0, true,
                 Province(map.IndexOf(letter, StringComparison.Ordinal)), ai ?? new AiProfile(0, GameTime.Start)))],
-            [.. provinces.Select(i => new ProvinceDefinition(Province(i), $"P{i}", 1, industry?.Invoke(i) ?? 0))],
+            [.. provinces.Select(i => new ProvinceDefinition(Province(i), $"P{i}", 1, industry?.Invoke(i) ?? 0, 100, []))],
             [.. provinces.Select(i => new ProvinceOwnership(Province(i), Country(map[i]), GameTime.Start))],
             [.. provinces.Select(i => new ProvinceGeometry(
                 Province(i), [new MapPolygon(TestWorld.Square(i * GeoPoint.UnitsPerDegree, 0, GeoPoint.UnitsPerDegree), [])]))],
             [],
+            new FactoryDefinition(50, []),
+            [],
             [
-                new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 100, "Fußdivision", "Fuß.Div."),
-                new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 300, "Panzerdivision", "Pz.Div."),
+                new(Foot, "Fußvolk", UnitSymbol.Infantry, 24, 10, 20, 100, "Fußdivision", "Fuß.Div.", 0, [], []),
+                new(Tank, "Panzer", UnitSymbol.Armor, 240, 30, 15, 300, "Panzerdivision", "Pz.Div.", 0, [], []),
             ],
             [.. divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), $"{i + 1}. Division", $"{i + 1}. Div.", division.Type, Country(map[division.Province]), Province(division.Province)))],

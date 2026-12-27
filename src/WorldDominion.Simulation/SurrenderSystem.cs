@@ -57,7 +57,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         return (int)Math.Min(100, ((ProvincesWeight * lost / total) + (capitalLost ? CapitalWeight : 0)) * 100 / Limit);
     }
 
-    private int Weight(int province) => 1 + (state.World.Provinces[province].Industry * FactoryWeight);
+    private int Weight(int province) => 1 + (state.World.GetIndustry(province) * FactoryWeight);
 
     private void Surrender(CountryId loser)
     {
@@ -80,7 +80,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
 
         state.Relations.Forget(loser);
         state.ForgetAllSupply();
-        state.Production.Remove(loser);
+        SeizeStores(loser, victor);
         foreach (var division in state.ArmyOf(loser).ToArray())
         {
             state.Remove(division);
@@ -100,6 +100,23 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
 
         Settlement.Settle(state);
         state.HasNewConquests = true;
+    }
+
+    /// <summary>Goods and money go to the victor, and everything begun is lost.</summary>
+    private void SeizeStores(CountryId loser, CountryId victor)
+    {
+        var (from, to) = (state.Economies[state.World.IndexOf(loser)], state.Economies[state.World.IndexOf(victor)]);
+        for (var good = 0; good < from.Stock.Length; good++)
+        {
+            to.Stock[good] += from.Stock[good];
+        }
+
+        to.Money += from.Money;
+        from.Money = 0;
+        Array.Clear(from.Stock);
+        Array.Clear(from.Usage);
+        from.Queue.Clear();
+        from.Construction.Clear();
     }
 
     /// <summary>The enemy that holds the most of the country. Equal shares are decided by ID.</summary>

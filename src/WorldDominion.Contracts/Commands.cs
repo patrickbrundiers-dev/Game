@@ -42,6 +42,23 @@ public sealed record ProduceDivision(CountryId Issuer, UnitTypeId Type) : GameCo
 /// <param name="Index">Place in the queue, starting at 0.</param>
 public sealed record CancelProduction(CountryId Issuer, int Index) : GameCommand(Issuer);
 
+/// <summary>Changes how much of the industry works for the state. The next change has to wait for a while.</summary>
+public sealed record SetEconomyMode(CountryId Issuer, EconomyMode Mode) : GameCommand(Issuer);
+
+/// <summary>Adds a factory to the end of the construction queue.</summary>
+public sealed record BuildFactory(CountryId Issuer, ProvinceId Province) : GameCommand(Issuer);
+
+/// <summary>Removes an entry from the construction queue. The work already done is lost.</summary>
+/// <param name="Issuer">The country that gives the order.</param>
+/// <param name="Index">Place in the queue, starting at 0.</param>
+public sealed record CancelConstruction(CountryId Issuer, int Index) : GameCommand(Issuer);
+
+/// <summary>Sets the share of construction, from 0 to 100, when divisions are waiting as well.</summary>
+public sealed record SetConstructionShare(CountryId Issuer, int Percent) : GameCommand(Issuer);
+
+/// <summary>Decides whether a good may be bought and sold abroad.</summary>
+public sealed record SetTrade(CountryId Issuer, GoodId Good, bool MayImport, bool MayExport) : GameCommand(Issuer);
+
 /// <summary>Forms a new army group without an order. The divisions leave their old ones.</summary>
 public sealed record CreateArmyGroup(CountryId Issuer, IReadOnlyList<DivisionId> Divisions) : GameCommand(Issuer);
 
@@ -101,10 +118,25 @@ public enum CommandResult
     /// <summary>There is no such unit type.</summary>
     UnknownUnitType,
 
-    /// <summary>The production queue is full.</summary>
+    /// <summary>The queue is full.</summary>
     QueueFull,
 
-    /// <summary>The production queue has no such entry.</summary>
+    /// <summary>The economy was changed only a short time ago.</summary>
+    ChangedRecently,
+
+    /// <summary>The province does not belong to the country, or an enemy holds it.</summary>
+    NotYourProvince,
+
+    /// <summary>The province has no room for another factory.</summary>
+    NoRoom,
+
+    /// <summary>There is no such good, or it is not traded.</summary>
+    UnknownGood,
+
+    /// <summary>The value is not allowed.</summary>
+    InvalidValue,
+
+    /// <summary>The queue has no such entry.</summary>
     NotInQueue,
 
     /// <summary>There is no such army group, or it belongs to another country.</summary>
@@ -132,6 +164,12 @@ public sealed record DivisionDestroyed(GameTime Time, string Name, CountryId Own
 
 /// <summary>A new division is ready.</summary>
 public sealed record DivisionFormed(GameTime Time, DivisionId Division, ProvinceId Province) : GameEvent(Time);
+
+/// <summary>A new factory is ready.</summary>
+public sealed record FactoryBuilt(GameTime Time, ProvinceId Province, CountryId Country) : GameEvent(Time);
+
+/// <summary>The last war of a country is over, so its industry returns to <see cref="EconomyMode.Rearmament"/>.</summary>
+public sealed record WarEconomyEnded(GameTime Time, CountryId Country) : GameEvent(Time);
 
 /// <summary>Troops took a province.</summary>
 public sealed record ProvinceCaptured(GameTime Time, ProvinceId Province, CountryId By, CountryId From) : GameEvent(Time);

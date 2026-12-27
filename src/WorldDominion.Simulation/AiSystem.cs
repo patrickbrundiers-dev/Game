@@ -26,9 +26,21 @@ internal sealed class AiSystem(
     /// <summary>In peace a country without plans for conquest is content with this share of its strongest neighbour's power.</summary>
     private const int DefensivePowerPercent = 150;
 
+    /// <summary>Below this share even a peaceful country puts its economy into the service of defence.</summary>
+    private const int HopelessPowerPercent = 60;
+
     private const int WarUpkeepPercent = 80;
 
     private const int QueueLength = 2;
+
+    /// <summary>Scale for comparing divisions by strength and price.</summary>
+    private const long Precision = 1_000_000_000;
+
+    /// <summary>A country arms this long before the first of its aims.</summary>
+    private const int ArmingDays = 4 * 365;
+
+    /// <summary>Share of construction while divisions are wanted as well.</summary>
+    private const int ConstructionPercent = 20;
 
     /// <summary>One division in this many is of the strongest type, if the industry can afford it.</summary>
     private const int EliteEvery = 5;
@@ -57,7 +69,7 @@ internal sealed class AiSystem(
         diplomacy.Act(country.Id, time, index);
         var army = state.ArmyOf(country.Id);
         var enemies = state.EnemiesOf(country.Id).ToArray();
-        var budget = economy.GetBudget(country.Id, army);
+        var budget = economy.GetBudget(country.Id);
         if (budget.Industry == 0 && army.Count == 0)
         {
             return;
@@ -65,9 +77,13 @@ internal sealed class AiSystem(
 
         var theaters = Fronts.FindTheaters(state, country.Id);
         CountryId[] borders = [.. theaters.SelectMany(theater => theater.Neighbours).Distinct().Order()];
-        if (enemies.Length > 0 || country.Ai.Aggression > 0 || IsThreatened(country.Id, borders))
+        var ownGoals = goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
+        var hasPlans = country.Ai.Aggression > 0
+            || ownGoals.Any(goal => goal.From.HoursSinceStart - time.HoursSinceStart < ArmingDays * HoursPerDay);
+        LeadEconomy(country.Id, index, hasPlans || IsWeakerThan(country.Id, borders, HopelessPowerPercent), enemies.Length > 0);
+        if (hasPlans || enemies.Length > 0 || IsWeakerThan(country.Id, borders, DefensivePowerPercent))
         {
-            Produce(country.Id, budget, enemies.Length > 0);
+            Produce(country.Id, index, budget, enemies.Length > 0);
         }
 
         if (army.Count == 0)
@@ -76,7 +92,6 @@ internal sealed class AiSystem(
         }
 
         // Whoever has aims does not look for other victims until they are reached.
-        var ownGoals = goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
         PursueGoals(country.Id, ownGoals, borders, time);
 
         // An enemy that cannot be reached over land does not stop further plans.
@@ -98,26 +113,64 @@ internal sealed class AiSystem(
         SetOrders(country.Id);
     }
 
-    private void Produce(CountryId country, (int Industry, long Output, long Upkeep) budget, bool atWar)
+    /// <summary>Chooses the mode of the economy and builds factories where industry is strongest. During a war everything goes to the troops.</summary>
+    private void LeadEconomy(CountryId country, int index, bool arms, bool atWar)
     {
-        var production = state.Production.GetValueOrDefault(country);
-        var limit = budget.Output * (atWar ? WarUpkeepPercent : PeaceUpkeepPercent) / 100;
-        if (production is { Queue.Count: >= QueueLength } || budget.Upkeep >= limit)
+        var own = state.Economies[index];
+        var mode = atWar ? EconomyMode.War : arms ? EconomyMode.Rearmament : EconomyMode.Peace;
+        if (own.Mode != mode)
+        {
+            execute(new SetEconomyMode(country, mode));
+        }
+
+        if (own.ConstructionPercent != ConstructionPercent)
+        {
+            execute(new SetConstructionShare(country, ConstructionPercent));
+        }
+
+        if (atWar || own.Construction.Count > 0)
         {
             return;
         }
 
-        var types = state.UnitTypes.Values.OrderBy(type => type.Cost).ThenBy(type => type.Id).ToArray();
-        var number = (production?.FormedDivisions ?? 0) + (production?.Queue.Count ?? 0) + 1;
-        var elite = budget.Industry >= EliteIndustry && number % EliteEvery == 0;
+        int? best = null;
+        for (var province = 0; province < state.World.Provinces.Count; province++)
+        {
+            if (state.World.GetIndustry(province) > (best is { } other ? state.World.GetIndustry(other) : 0) && state.CanBuildIn(country, province))
+            {
+                best = province;
+            }
+        }
 
-        // The usual division is the one that holds best for its price.
-        var type = elite ? types[^1] : types.MaxBy(type => type.Defense * 1000 / type.Cost)!;
-        execute(new ProduceDivision(country, type.Id));
+        if (best is { } site)
+        {
+            execute(new BuildFactory(country, state.World.Provinces[site].Id));
+        }
     }
 
-    private bool IsThreatened(CountryId country, CountryId[] borders) =>
-        borders.Length > 0 && state.PowerOf(country) * 100 < borders.Max(state.PowerOf) * DefensivePowerPercent;
+    private void Produce(CountryId country, int index, (int Industry, long Output, long Upkeep) budget, bool atWar)
+    {
+        var own = state.Economies[index];
+        var limit = budget.Output * (atWar ? WarUpkeepPercent : PeaceUpkeepPercent) / 100;
+        if (own.Queue.Count >= QueueLength || budget.Upkeep >= limit)
+        {
+            return;
+        }
+
+        var types = state.Catalog.UnitTypes.Values.OrderBy(CostOf).ThenBy(type => type.Id).ToArray();
+        var number = own.FormedDivisions + own.Queue.Count + 1;
+        var elite = budget.Industry >= EliteIndustry && number % EliteEvery == 0 && !own.LacksFuel;
+
+        // The usual division is the one that holds best for its price.
+        var type = elite ? types[^1] : types.MaxBy(type => type.Defense * Precision / CostOf(type))!;
+        execute(new ProduceDivision(country, type.Id));
+
+        long CostOf(UnitTypeDefinition type) => state.Catalog.FullWorkOf(state.Catalog.DivisionOf(type.Id));
+    }
+
+    /// <summary>Whether a country has less than this share of its strongest neighbour's power.</summary>
+    private bool IsWeakerThan(CountryId country, CountryId[] borders, int percent) =>
+        borders.Length > 0 && state.PowerOf(country) * 100 < borders.Max(state.PowerOf) * percent;
 
     /// <summary>Attacks the targets of the scenario when their time has come. Who might help them does not deter it.</summary>
     private void PursueGoals(CountryId country, WarGoal[] ownGoals, CountryId[] borders, GameTime time)
@@ -142,7 +195,7 @@ internal sealed class AiSystem(
             .Where(other => !state.IsAtWar(country.Id, other) && !state.Relations.IsBound(country.Id, other))
             .Where(other => SideAgainst(country.Id, other) * 100
                 >= SideOf(other, country.Id) * (CautiousAdvantage - country.Ai.Aggression))
-            .Select(other => (Country: other, economy.GetBudget(other, []).Industry))
+            .Select(other => (Country: other, economy.GetBudget(other).Industry))
             .OrderByDescending(other => other.Industry).ThenBy(other => other.Country)
             .Select(other => (CountryId?)other.Country)
             .FirstOrDefault();

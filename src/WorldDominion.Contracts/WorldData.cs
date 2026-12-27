@@ -16,6 +16,8 @@ public sealed record CapitalDefinition(string Name, double Longitude, double Lat
 /// <param name="Playable">Whether the player can choose it.</param>
 /// <param name="CapitalProvince">The province of the capital. New divisions appear there.</param>
 /// <param name="Ai">How the computer leads it.</param>
+/// <param name="Economy">How its industry works at the start.</param>
+/// <param name="Navy">Strength of its fleet compared with others. It decides who can trade over sea during a war.</param>
 public sealed record CountryDefinition(
     CountryId Id,
     string Name,
@@ -25,7 +27,9 @@ public sealed record CountryDefinition(
     int ColorRgb,
     bool Playable,
     ProvinceId CapitalProvince,
-    AiProfile Ai);
+    AiProfile Ai,
+    EconomyMode Economy = EconomyMode.Peace,
+    int Navy = 0);
 
 /// <summary>How the computer leads a country.</summary>
 /// <param name="Aggression">0 never begins a war. The higher up to 100, the smaller the advantage it waits for.</param>
@@ -38,12 +42,20 @@ public sealed record AiProfile(int Aggression, GameTime ExpansionFrom);
 /// <param name="From">It does not begin before this time.</param>
 public sealed record WarGoal(CountryId Country, CountryId Target, GameTime From);
 
+/// <summary>What a new factory costs.</summary>
+/// <param name="Cost">Days of work for one factory, without the work in the material.</param>
+/// <param name="Materials">Goods that are built in.</param>
+public sealed record FactoryDefinition(int Cost, IReadOnlyList<GoodAmount> Materials);
+
 /// <summary>Unchanging facts about a province. The owner is not part of it, because it changes over time.</summary>
 /// <param name="Id">Stable ID.</param>
 /// <param name="Name">Display name.</param>
 /// <param name="AreaSquareKilometres">Land area, rounded.</param>
-/// <param name="Industry">Number of factories.</param>
-public sealed record ProvinceDefinition(ProvinceId Id, string Name, int AreaSquareKilometres, int Industry);
+/// <param name="Industry">Number of factories at the start.</param>
+/// <param name="Population">Inhabitants in thousands.</param>
+/// <param name="Deposits">Raw materials and what they give per day.</param>
+public sealed record ProvinceDefinition(
+    ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits);
 
 /// <summary>From <paramref name="ValidFrom"/> on, the province belongs to the country, until a later entry replaces it.</summary>
 /// <param name="Province">The province.</param>
@@ -79,6 +91,8 @@ public sealed record ProvinceGeometry(ProvinceId Province, IReadOnlyList<MapPoly
 /// <param name="Ownerships">Who owns which province from when.</param>
 /// <param name="Geometries">One shape per province.</param>
 /// <param name="Lakes">Large lakes, for display only. They lie on top of the provinces.</param>
+/// <param name="Factory">What a new factory costs.</param>
+/// <param name="Goods">All goods. Whatever a good is made of comes before it.</param>
 /// <param name="UnitTypes">All unit types.</param>
 /// <param name="Divisions">The divisions that exist at the start.</param>
 /// <param name="Treaties">The treaties of the time, sorted by their beginning.</param>
@@ -92,6 +106,8 @@ public sealed record WorldData(
     IReadOnlyList<ProvinceOwnership> Ownerships,
     IReadOnlyList<ProvinceGeometry> Geometries,
     IReadOnlyList<MapPolygon> Lakes,
+    FactoryDefinition Factory,
+    IReadOnlyList<GoodDefinition> Goods,
     IReadOnlyList<UnitTypeDefinition> UnitTypes,
     IReadOnlyList<DivisionDefinition> Divisions,
     IReadOnlyList<TreatyDefinition> Treaties,

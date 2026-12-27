@@ -37,8 +37,8 @@ public static class WorldDataValidator
             }
         }
 
-        problems.AddRange(world.Provinces.Where(province => province.Industry < 0)
-            .Select(province => $"{province.Id} has negative industry."));
+        problems.AddRange(world.Provinces.Where(province => province.Industry < 0 || province.Population < 0)
+            .Select(province => $"{province.Id} has negative industry or population."));
         var owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
             .GroupBy(entry => entry.Province)
             .ToDictionary(group => group.Key, group => group.MaxBy(entry => entry.ValidFrom)!.Country);
@@ -55,6 +55,9 @@ public static class WorldDataValidator
             }
         }
 
+        problems.AddRange(world.Countries.Where(country => country.Navy < 0 || country.Economy == EconomyMode.War)
+            .Select(country => $"{country.Id} has a negative navy or begins with a war economy."));
+        CheckGoods(world, problems);
         CheckDivisions(world, owners, problems);
         CheckTreaties(world, countries, problems);
         problems.AddRange(world.Goals
@@ -66,13 +69,53 @@ public static class WorldDataValidator
         }
     }
 
+    private static void CheckGoods(WorldData world, List<string> problems)
+    {
+        var goods = Unique(world.Goods.Select(good => good.Id), "good", problems);
+        var known = new HashSet<GoodId>();
+        foreach (var good in world.Goods)
+        {
+            Check($"The recipe of {good.Id}", good.Inputs, known);
+            known.Add(good.Id);
+            if (good.Price < 0 || good.Work < 0 || (good.IsRaw && good.Work > 0) || (!good.IsRaw && good.Work == 0))
+            {
+                problems.Add($"{good.Id} needs a price of at least 0, and work only if it is made in factories.");
+            }
+        }
+
+        var raw = world.Goods.Where(good => good.IsRaw).Select(good => good.Id).ToHashSet();
+        foreach (var province in world.Provinces)
+        {
+            Check($"The ground of {province.Id}", province.Deposits, raw);
+        }
+
+        foreach (var type in world.UnitTypes)
+        {
+            Check($"The equipment of {type.Id}", type.Equipment, goods);
+            Check($"The daily need of {type.Id}", type.DailyNeeds, goods);
+        }
+
+        Check("A factory", world.Factory.Materials, goods);
+        if (world.Factory.Cost <= 0)
+        {
+            problems.Add("A factory needs a positive cost.");
+        }
+
+        void Check(string what, IReadOnlyList<GoodAmount> amounts, HashSet<GoodId> allowed)
+        {
+            problems.AddRange(amounts.Where(entry => !allowed.Contains(entry.Good) || entry.Amount <= 0)
+                .Select(entry => $"{what} cannot contain {entry.Amount} of {entry.Good}."));
+            Unique(amounts.Select(entry => entry.Good), $"good in {what}:", problems);
+        }
+    }
+
     private static void CheckDivisions(
         WorldData world, Dictionary<ProvinceId, CountryId> owners, List<string> problems)
     {
         var types = Unique(world.UnitTypes.Select(type => type.Id), "unit type", problems);
         problems.AddRange(world.UnitTypes
-            .Where(type => type.KilometresPerDay <= 0 || type.Attack <= 0 || type.Defense <= 0 || type.Cost <= 0)
-            .Select(type => $"{type.Id} needs a positive speed, attack, defense and cost."));
+            .Where(type => type.KilometresPerDay <= 0 || type.Attack <= 0 || type.Defense <= 0 || type.Cost <= 0 || type.Soldiers < 0)
+            .Select(type => $"{type.Id} needs a positive speed, attack, defense and cost, and no negative soldiers."));
         Unique(world.Divisions.Select(division => division.Id), "division", problems);
         foreach (var division in world.Divisions)
         {

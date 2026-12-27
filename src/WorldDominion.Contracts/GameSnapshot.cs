@@ -10,9 +10,10 @@ namespace WorldDominion.Contracts;
 /// <param name="Wars">All wars, sorted.</param>
 /// <param name="ArmyGroups">All army groups, sorted by number.</param>
 /// <param name="NextArmyGroup">The number of the next army group to be created.</param>
-/// <param name="Production">What each country produces, sorted by country. Countries without any production are left out.</param>
+/// <param name="Economies">The economy of every country, sorted by country. Those left out begin as at the start of the scenario.</param>
 /// <param name="Treaties">All treaties in force, sorted.</param>
 /// <param name="Offers">All proposals without an answer, sorted.</param>
+/// <param name="Factories">Provinces whose number of factories has changed since the start, sorted by province.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -23,9 +24,13 @@ public sealed record GameSnapshot(
     IReadOnlyList<War> Wars,
     IReadOnlyList<ArmyGroupSnapshot> ArmyGroups,
     ArmyGroupId NextArmyGroup,
-    IReadOnlyList<ProductionSnapshot> Production,
+    IReadOnlyList<EconomySnapshot> Economies,
     IReadOnlyList<Treaty> Treaties,
-    IReadOnlyList<DiplomaticOffer> Offers);
+    IReadOnlyList<DiplomaticOffer> Offers,
+    IReadOnlyList<ProvinceFactories> Factories);
+
+/// <summary>The number of factories in a province now.</summary>
+public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
 
 /// <summary>Who owns a province now, and whose troops hold it.</summary>
 /// <param name="Province">The province.</param>
@@ -55,15 +60,42 @@ public readonly record struct War(CountryId First, CountryId Second, GameTime Si
 public sealed record ArmyGroupSnapshot(
     ArmyGroupId Id, CountryId Owner, int Number, ArmyGroupOrder Order, CountryId? Target);
 
-/// <summary>What a country produces.</summary>
+/// <summary>The economy of a country in the middle of a game. Money and goods are counted in thousandths.</summary>
 /// <param name="Country">The country.</param>
 /// <param name="FormedDivisions">How many divisions it has raised since the start. It gives the next one its name.</param>
+/// <param name="Mode">How much of the industry works for the state.</param>
+/// <param name="ModeSince">When the mode was last changed, or null if never.</param>
+/// <param name="ConstructionPercent">Share of construction when divisions are waiting as well.</param>
+/// <param name="Money">What the treasury holds.</param>
+/// <param name="Fallen">Soldiers lost since the start.</param>
+/// <param name="LacksFuel">Whether the daily needs of its divisions were not met on the last day.</param>
 /// <param name="Queue">Divisions in production, the current one first.</param>
-public sealed record ProductionSnapshot(CountryId Country, int FormedDivisions, IReadOnlyList<ProductionItem> Queue);
+/// <param name="Construction">Factories being built, the current one first.</param>
+/// <param name="Goods">Its goods. Those left out are neither in store nor needed.</param>
+public sealed record EconomySnapshot(
+    CountryId Country,
+    int FormedDivisions,
+    EconomyMode Mode,
+    GameTime? ModeSince,
+    int ConstructionPercent,
+    long Money,
+    long Fallen,
+    bool LacksFuel,
+    IReadOnlyList<ProductionItem> Queue,
+    IReadOnlyList<ConstructionItem> Construction,
+    IReadOnlyList<GoodSnapshot> Goods);
+
+/// <summary>What a country has of a good. See <see cref="GoodInfo"/>.</summary>
+public readonly record struct GoodSnapshot(GoodId Good, long Stock, long Usage, bool MayImport = true, bool MayExport = true);
+
+/// <summary>A factory being built.</summary>
+/// <param name="Province">Where it will stand.</param>
+/// <param name="Progress">Thousandths of a factory day already spent on it, without the work in its material.</param>
+public readonly record struct ConstructionItem(ProvinceId Province, long Progress);
 
 /// <summary>A division in production.</summary>
 /// <param name="Type">Its unit type.</param>
-/// <param name="Progress">Thousandths of a factory day already spent on it.</param>
+/// <param name="Progress">Thousandths of a factory day already spent on it, without the work in its equipment.</param>
 public readonly record struct ProductionItem(UnitTypeId Type, long Progress);
 
 /// <summary>A division in the middle of a game.</summary>

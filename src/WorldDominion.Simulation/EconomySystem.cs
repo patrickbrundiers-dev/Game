@@ -4,19 +4,14 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Simulation;
 
 /// <summary>
-/// Turns industry into divisions once a day. The army's upkeep comes first, then replacements for losses,
-/// then the production queue. Work that nobody needs is lost.
+/// Runs the economy of every country once a day: mines, foreign trade, taxes and pay, then the work of the factories.
+/// The army's upkeep comes first, then replacements for losses, then new divisions and factories. Whatever the state
+/// does not need works for the population and earns money.
 /// </summary>
 internal sealed class EconomySystem(GameState state) : ISimulationSystem
 {
-    /// <summary>Longest production queue.</summary>
+    /// <summary>Longest queue of divisions or factories.</summary>
     public const int QueueLimit = 20;
-
-    /// <summary>All work is counted in thousandths of a factory day.</summary>
-    public const int WorkPerFactory = 1000;
-
-    /// <summary>A factory in an occupied province produces less.</summary>
-    private const int OccupiedPercent = 40;
 
     /// <summary>Upkeep for this many days costs as much as a new division.</summary>
     private const int UpkeepDays = 6000;
@@ -27,6 +22,44 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
     /// <summary>New divisions are numbered from here, so that they never share a name with those of the scenario.</summary>
     private const int FirstNewNumber = 101;
 
+    /// <summary>Days after which the mode can be changed again.</summary>
+    public const int ModeDays = 90;
+
+    /// <summary>Money for a soldier per day, in millionths.</summary>
+    private const int PayPerSoldier = 10;
+
+    /// <summary>Mines stop when this many days of their yield are in store.</summary>
+    private const int StorageDays = 365;
+
+    /// <summary>Manufactured goods for this many days are kept ready.</summary>
+    private const int ReadyDays = 60;
+
+    /// <summary>The need for goods is averaged over this many days.</summary>
+    private const int UsageDays = 10;
+
+    /// <summary>Stores and treasury at the start.</summary>
+    private const int StartDays = 60;
+    private const int StartUnitsPerFactory = 10;
+
+    private readonly TradeSystem _trade = new(state);
+    private readonly Workshop _workshop = new(state.Catalog);
+
+    /// <summary>Share of the industry that works for the state.</summary>
+    public static int StatePercent(EconomyMode mode) => mode switch
+    {
+        EconomyMode.Peace => 25,
+        EconomyMode.Rearmament => 50,
+        _ => 80,
+    };
+
+    /// <summary>Soldiers per thousand inhabitants that can be called up.</summary>
+    private static int SoldiersPerThousand(EconomyMode mode) => mode switch
+    {
+        EconomyMode.Peace => 15,
+        EconomyMode.Rearmament => 30,
+        _ => 80,
+    };
+
     public void Tick(GameTime time)
     {
         if (time.HoursSinceStart % 24 != 0)
@@ -34,46 +67,158 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             return;
         }
 
-        foreach (var country in state.World.Countries)
+        for (var country = 0; country < state.Economies.Count; country++)
         {
-            var queue = state.Production.GetValueOrDefault(country.Id)?.Queue;
-            var army = state.ArmyOf(country.Id);
-            if (army.Count > 0 || queue is { Count: > 0 })
+            var (stock, extraction) = (state.Economies[country].Stock, state.Industry[country].Extraction);
+            for (var good = 0; good < stock.Length; good++)
             {
-                var (_, output, upkeep) = GetBudget(country.Id, army);
-                var work = Math.Max(0, output - upkeep);
-                work -= Replace(army, queue is { Count: > 0 } ? work / 2 : work);
-                if (queue is not null)
-                {
-                    Produce(country, state.Production[country.Id], work);
-                }
+                stock[good] = Math.Max(stock[good], Math.Min(stock[good] + extraction[good], extraction[good] * StorageDays));
+            }
+        }
+
+        _trade.Trade();
+        for (var country = 0; country < state.Economies.Count; country++)
+        {
+            RunDay(state.World.Countries[country], country);
+        }
+    }
+
+    /// <summary>Fills stores and treasury as they are at the start of the scenario.</summary>
+    public static void Begin(GameState state, int country)
+    {
+        var (economy, industry) = (state.Economies[country], state.Industry[country]);
+        economy.Mode = state.World.Countries[country].Economy;
+        economy.Money = industry.Output * (100 - StatePercent(economy.Mode)) / 100 * StartDays;
+        for (var good = 0; good < economy.Stock.Length; good++)
+        {
+            if (state.Catalog.Goods[good].IsRaw)
+            {
+                economy.Stock[good] = (industry.Extraction[good] * StartDays) + ((long)industry.Industry * StartUnitsPerFactory * Catalog.Unit);
             }
         }
     }
 
-    /// <summary>Factories, work per day and upkeep per day.</summary>
-    public (int Industry, long Output, long Upkeep) GetBudget(CountryId country, IEnumerable<Division> army)
+    /// <summary>Factories, work per day for the state and the part of it that the army's upkeep needs.</summary>
+    public (int Industry, long Output, long Upkeep) GetBudget(CountryId country)
     {
-        var (industry, output) = (0, 0L);
-        for (var province = 0; province < state.World.Provinces.Count; province++)
+        var index = state.World.IndexOf(country);
+        var industry = state.Industry[index];
+        return (
+            industry.Industry,
+            industry.Output * StatePercent(state.Economies[index].Mode) / 100,
+            state.ArmyOf(country).Sum(division => state.Catalog.FullWorkOf(state.Catalog.DivisionOf(division.Type.Id)) / UpkeepDays));
+    }
+
+    /// <summary>Soldiers that can still be called up.</summary>
+    public long GetRecruits(CountryId country)
+    {
+        var index = state.World.IndexOf(country);
+        var economy = state.Economies[index];
+        var serving = state.ArmyOf(country).Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full);
+        return Math.Max(0, (state.Industry[index].Population * SoldiersPerThousand(economy.Mode)) - serving - economy.Fallen);
+    }
+
+    /// <summary>Everything about a country's economy, ready for display.</summary>
+    public EconomyInfo Describe(CountryId country)
+    {
+        var index = state.World.IndexOf(country);
+        var (economy, industry) = (state.Economies[index], state.Industry[index]);
+        var (_, output, upkeep) = GetBudget(country);
+        return new EconomyInfo(
+            industry.Industry,
+            economy.Mode,
+            economy.ModeSince is { } since ? new GameTime(since.HoursSinceStart + (ModeDays * 24)) : GameTime.Start,
+            output,
+            upkeep,
+            economy.ConstructionPercent,
+            economy.Money,
+            economy.Budget,
+            industry.Population,
+            GetRecruits(country),
+            economy.LacksFuel,
+            economy.Shortage is { } shortage ? state.Catalog.Goods[shortage].Id : null,
+            [.. economy.Queue],
+            [.. economy.Construction],
+            [.. state.Catalog.Goods.Select((good, i) => new GoodInfo(
+                good, economy.Stock[i], industry.Extraction[i], economy.Usage[i], economy.Trade[i], economy.MayImport[i], economy.MayExport[i]))]);
+    }
+
+    private void RunDay(CountryDefinition country, int index)
+    {
+        var (economy, output) = (state.Economies[index], state.Industry[index].Output);
+        var army = state.ArmyOf(country.Id);
+        if (output == 0 && army.Count == 0)
         {
-            var factories = state.World.Provinces[province].Industry;
-            if (factories > 0 && state.World.GetController(province) == country)
+            return;
+        }
+
+        // War is the only reason for a war economy.
+        if (economy.Mode == EconomyMode.War && !state.EnemiesOf(country.Id).Any())
+        {
+            economy.Mode = EconomyMode.Rearmament;
+            state.Report(new WarEconomyEnded(state.Now, country.Id));
+        }
+
+        var work = output * StatePercent(economy.Mode) / 100;
+        _workshop.Open(economy.Stock, work);
+        Maintain(economy, army);
+        var recruits = GetRecruits(country.Id);
+        recruits -= Replace(economy, army, recruits, economy.Queue.Count > 0 ? _workshop.Work / 2 : _workshop.Work);
+
+        // Both queues get their share first, and whatever one of them cannot use goes to the other.
+        var isPaid = Pay(economy, army);
+        var forConstruction = economy.Construction.Count == 0 ? 0 : _workshop.Work * economy.ConstructionPercent / 100;
+        if (isPaid)
+        {
+            Produce(country, economy, ref recruits, _workshop.Work - forConstruction);
+        }
+
+        Construct(country, economy);
+        if (isPaid && forConstruction > 0)
+        {
+            Produce(country, economy, ref recruits, _workshop.Work);
+        }
+
+        FillStores(economy, army);
+        var taxes = output - work + _workshop.Work;
+        economy.Money += taxes;
+        economy.Budget = economy.Budget with { Taxes = taxes };
+        economy.Shortage = _workshop.Shortage;
+        for (var good = 0; good < economy.Usage.Length; good++)
+        {
+            economy.Usage[good] += (_workshop.Wanted[good] - economy.Usage[good]) / UsageDays;
+        }
+    }
+
+    private void Maintain(CountryEconomy economy, IReadOnlyList<Division> army)
+    {
+        if (army.Count == 0)
+        {
+            economy.LacksFuel = false;
+            return;
+        }
+
+        var (work, goods, needs) = (0L, new long[economy.Stock.Length], new long[economy.Stock.Length]);
+        foreach (var division in army)
+        {
+            var bill = state.Catalog.DivisionOf(division.Type.Id);
+            var daily = state.Catalog.DailyNeedsOf(division.Type.Id);
+            work += bill.Work;
+            for (var good = 0; good < goods.Length; good++)
             {
-                industry += factories;
-                output += factories * WorkPerFactory * (state.World.GetOwner(province) == country ? 100 : OccupiedPercent) / 100;
+                goods[good] += bill.Goods[good];
+                needs[good] += daily[good];
             }
         }
 
-        return (industry, output, army.Sum(UpkeepOf));
+        economy.LacksFuel = !_workshop.Take(needs);
+        _workshop.Make(new Bill(UpkeepDays * Catalog.Unit, work, goods), 0, Catalog.Unit, _workshop.Work);
     }
 
-    public static long UpkeepOf(Division division) => (long)division.Type.Cost * WorkPerFactory / UpkeepDays;
-
-    /// <returns>The work spent.</returns>
-    private long Replace(IEnumerable<Division> army, long budget)
+    /// <returns>The soldiers called up.</returns>
+    private long Replace(CountryEconomy economy, IReadOnlyList<Division> army, long recruits, long budget)
     {
-        var spent = 0L;
+        var (called, floor) = (0L, _workshop.Work - budget);
         foreach (var division in army)
         {
             if (division.Strength == DivisionCondition.Full || division.IsRetreating || state.GetSupply(division) == 0)
@@ -81,37 +226,56 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
                 continue;
             }
 
-            var fullCost = (long)division.Type.Cost * WorkPerFactory;
+            var soldiers = division.Type.Soldiers;
             var gain = Math.Min(ReplacementPerDay, DivisionCondition.Full - division.Strength);
-            gain = (int)Math.Min(gain, (budget - spent) * DivisionCondition.Full / fullCost);
+            if (soldiers > 0)
+            {
+                gain = (int)Math.Min(gain, (recruits - called) * DivisionCondition.Full / soldiers);
+            }
+
+            gain = (int)_workshop.Make(state.Catalog.ReplacementOf(division.Type.Id), division.Strength, gain, _workshop.Work - floor);
             division.Strength += gain;
-            spent += fullCost * gain / DivisionCondition.Full;
+            called += (long)soldiers * gain / DivisionCondition.Full;
         }
 
-        return spent;
+        // Whoever is replaced has fallen.
+        economy.Fallen += called;
+        return called;
     }
 
-    private void Produce(CountryDefinition country, Production production, long work)
+    /// <returns>Whether the money was enough. Without pay nobody joins new divisions.</returns>
+    private static bool Pay(CountryEconomy economy, IReadOnlyList<Division> army)
     {
-        while (work > 0 && production.Queue.Count > 0)
+        var due = army.Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full) * PayPerSoldier / 1000;
+        var paid = Math.Min(due, economy.Money);
+        economy.Money -= paid;
+        economy.Budget = economy.Budget with { Pay = paid };
+        return paid == due;
+    }
+
+    private void Produce(CountryDefinition country, CountryEconomy economy, ref long recruits, long budget)
+    {
+        var floor = _workshop.Work - budget;
+        while (_workshop.Work > floor && economy.Queue.Count > 0)
         {
-            var item = production.Queue[0];
-            var type = state.UnitTypes[item.Type];
-            var missing = ((long)type.Cost * WorkPerFactory) - item.Progress;
-            if (work < missing)
-            {
-                production.Queue[0] = item with { Progress = item.Progress + work };
-                return;
-            }
-
-            if (FindDepot(country) is not { } depot)
+            var item = economy.Queue[0];
+            var type = state.Catalog.UnitTypes[item.Type];
+            var bill = state.Catalog.DivisionOf(item.Type);
+            if (recruits < type.Soldiers)
             {
                 return;
             }
 
-            work -= missing;
-            production.Queue.RemoveAt(0);
-            var number = (FirstNewNumber + production.FormedDivisions++).ToString(CultureInfo.InvariantCulture);
+            var progress = item.Progress + _workshop.Make(bill, item.Progress, bill.Size - item.Progress, _workshop.Work - floor);
+            if (progress < bill.Size || FindDepot(country) is not { } depot)
+            {
+                economy.Queue[0] = item with { Progress = progress };
+                return;
+            }
+
+            recruits -= type.Soldiers;
+            economy.Queue.RemoveAt(0);
+            var number = (FirstNewNumber + economy.FormedDivisions++).ToString(CultureInfo.InvariantCulture);
             var division = new Division(
                 state.NextDivision,
                 $"{number}. {type.DivisionName}",
@@ -122,6 +286,62 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
             state.NextDivision = new DivisionId(state.NextDivision.Value + 1);
             state.TryAdd(division);
             state.Report(new DivisionFormed(state.Now, division.Id, state.World.Provinces[depot].Id));
+        }
+    }
+
+    private void Construct(CountryDefinition country, CountryEconomy economy)
+    {
+        while (_workshop.Work > 0 && economy.Construction.Count > 0)
+        {
+            var item = economy.Construction[0];
+            var province = state.World.IndexOf(item.Province);
+            if (!state.CanBuildIn(country.Id, province))
+            {
+                economy.Construction.RemoveAt(0);
+                continue;
+            }
+
+            var bill = state.Catalog.Factory;
+            var progress = item.Progress + _workshop.Make(bill, item.Progress, bill.Size - item.Progress, _workshop.Work);
+            if (progress < bill.Size)
+            {
+                economy.Construction[0] = item with { Progress = progress };
+                return;
+            }
+
+            economy.Construction.RemoveAt(0);
+            state.SetIndustry(province, state.World.GetIndustry(province) + 1);
+            state.Report(new FactoryBuilt(state.Now, item.Province, country.Id));
+        }
+    }
+
+    /// <summary>Makes manufactured goods in advance, so that losses can be replaced quickly.</summary>
+    private void FillStores(CountryEconomy economy, IReadOnlyList<Division> army)
+    {
+        for (var good = 0; good < economy.Stock.Length; good++)
+        {
+            if (state.Catalog.Goods[good].IsRaw)
+            {
+                continue;
+            }
+
+            // A tenth of the army's equipment is a sensible reserve.
+            var target = Math.Max(
+                economy.Usage[good] * ReadyDays,
+                army.Sum(division => state.Catalog.DivisionOf(division.Type.Id).Goods[good]) / 10);
+            var missing = target - economy.Stock[good];
+            if (missing <= 0)
+            {
+                continue;
+            }
+
+            var bill = new Bill(Catalog.Unit, state.Catalog.Goods[good].Work, new long[economy.Stock.Length]);
+            foreach (var (input, amount) in state.Catalog.Inputs[good])
+            {
+                bill.Goods[input] = amount * Catalog.Unit;
+            }
+
+            economy.Stock[good] += _workshop.Make(bill, 0, missing, _workshop.Work);
         }
     }
 
@@ -139,7 +359,7 @@ internal sealed class EconomySystem(GameState state) : ISimulationSystem
         {
             if (state.World.GetController(province) == country.Id
                 && state.World.GetOwner(province) == country.Id
-                && (best is null || state.World.Provinces[province].Industry > state.World.Provinces[best.Value].Industry))
+                && (best is null || state.World.GetIndustry(province) > state.World.GetIndustry(best.Value)))
             {
                 best = province;
             }

@@ -15,6 +15,8 @@ internal sealed record ScenarioSource(
     SourceDataset Source,
     SourceDataset Lakes,
     IReadOnlyList<SourceCountry> Countries,
+    SourceFactory Factory,
+    IReadOnlyList<SourceGood> Goods,
     IReadOnlyList<SourceUnitType> UnitTypes,
     IReadOnlyList<SourceDivision> Divisions,
     IReadOnlyList<SourceTreaty> Treaties,
@@ -24,6 +26,8 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceCut> Cuts,
     IReadOnlyDictionary<string, string> Names,
     IReadOnlyDictionary<string, int> Industry,
+    IReadOnlyDictionary<string, int> Populations,
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
     IReadOnlyList<string> Exclude)
 {
     private static readonly JsonSerializerOptions Options = new()
@@ -35,7 +39,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 4;
+    private const int SupportedFormat = 5;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -49,6 +53,7 @@ internal sealed record ScenarioSource(
 
 internal sealed record SourceDataset(string Name, string Url, string Sha256, string License);
 
+/// <summary>A country. The population in thousands covers only provinces that are not listed in populations.</summary>
 internal sealed record SourceCountry(
     string Id,
     string Name,
@@ -57,8 +62,17 @@ internal sealed record SourceCountry(
     CapitalDefinition Capital,
     string Color,
     bool Playable,
+    int Population,
+    int Navy = 0,
+    EconomyMode Economy = EconomyMode.Peace,
     int Aggression = 0,
     string? ExpansionFrom = null);
+
+/// <summary>A raw material without inputs, or something made of goods that come before it in the list.</summary>
+internal sealed record SourceGood(string Id, string Name, int Price, int Work, IReadOnlyDictionary<string, int> Inputs);
+
+/// <summary>What a new factory costs.</summary>
+internal sealed record SourceFactory(int Cost, IReadOnlyDictionary<string, int> Materials);
 
 /// <summary>A kind of division.</summary>
 internal sealed record SourceUnitType(
@@ -70,7 +84,10 @@ internal sealed record SourceUnitType(
     int Defense,
     int Cost,
     string DivisionName,
-    string DivisionShortName);
+    string DivisionShortName,
+    int Soldiers,
+    IReadOnlyDictionary<string, int> Equipment,
+    IReadOnlyDictionary<string, int> DailyNeeds);
 
 /// <summary>A division at the start. Its number follows from its place in the list, so new ones are added at the end.</summary>
 internal sealed record SourceDivision(string Name, string ShortName, string Type, string Country, string Province);

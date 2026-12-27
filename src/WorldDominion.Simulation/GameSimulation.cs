@@ -44,7 +44,7 @@ public sealed class GameSimulation
             World,
             new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)]),
             new Diplomacy(World),
-            scenario.UnitTypes.ToDictionary(type => type.Id));
+            new Catalog(scenario));
         SnapshotReader.Restore(_state, snapshot);
 
         _combat = new CombatSystem(_state);
@@ -133,6 +133,18 @@ public sealed class GameSimulation
     /// <summary>All proposals that wait for an answer of the player.</summary>
     public IEnumerable<DiplomaticOffer> OffersToPlayer => _state.Relations.Offers.Where(offer => offer.To == Player);
 
+    /// <summary>All work in a division and its equipment, in thousandths of a factory day.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such unit type.</exception>
+    public long GetWork(UnitTypeId type) => _state.Catalog.FullWorkOf(_state.Catalog.DivisionOf(type));
+
+    /// <summary>All work in a factory and its materials, in thousandths of a factory day.</summary>
+    public long FactoryWork => _state.Catalog.FullWorkOf(_state.Catalog.Factory);
+
+    /// <summary>Whether the player can order another factory in a province now.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public bool CanBuildFactory(ProvinceId id) =>
+        CommandHandler.CheckSite(_state, Player, World.IndexOf(id)) == CommandResult.Accepted;
+
     /// <summary>Whether two countries are at war.</summary>
     public bool IsAtWar(CountryId a, CountryId b) => _state.IsAtWar(a, b);
 
@@ -147,7 +159,6 @@ public sealed class GameSimulation
     {
         var provinces = World.GetProvincesOf(id).ToArray();
         var army = _state.ArmyOf(id);
-        var (industry, output, upkeep) = _economy.GetBudget(id, army);
         return new CountryInfo(
             World.GetCountry(id),
             provinces.Length,
@@ -155,7 +166,7 @@ public sealed class GameSimulation
             army.Count,
             [.. _state.EnemiesOf(id)],
             _surrender.GetPercent(id),
-            new EconomyInfo(industry, output, upkeep, [.. _state.Production.GetValueOrDefault(id)?.Queue ?? []]),
+            _economy.Describe(id),
             [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)]);
     }
 
@@ -184,10 +195,26 @@ public sealed class GameSimulation
         [.. _state.ArmyGroups.Values.Select(group =>
             new ArmyGroupSnapshot(group.Id, group.Owner, group.Number, group.Order, group.Target))],
         _state.NextArmyGroup,
-        [.. _state.Production.Select(entry =>
-            new ProductionSnapshot(entry.Key, entry.Value.FormedDivisions, [.. entry.Value.Queue]))],
+        [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Economies[index]))],
         [.. _state.Relations.Treaties],
-        [.. _state.Relations.Offers]);
+        [.. _state.Relations.Offers],
+        [.. World.Provinces.Select((province, index) => (Province: province, Count: World.GetIndustry(index)))
+            .Where(entry => entry.Count != entry.Province.Industry)
+            .Select(entry => new ProvinceFactories(entry.Province.Id, entry.Count))]);
+
+    private EconomySnapshot ToSnapshot(CountryId country, CountryEconomy economy) => new(
+        country,
+        economy.FormedDivisions,
+        economy.Mode,
+        economy.ModeSince,
+        economy.ConstructionPercent,
+        economy.Money,
+        economy.Fallen,
+        economy.LacksFuel,
+        [.. economy.Queue],
+        [.. economy.Construction],
+        [.. _state.Catalog.Goods.Select((good, i) => new GoodSnapshot(
+            good.Id, economy.Stock[i], economy.Usage[i], economy.MayImport[i], economy.MayExport[i]))]);
 
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
     {
@@ -207,6 +234,7 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
             []);
     }
 
