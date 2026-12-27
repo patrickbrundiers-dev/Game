@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  test:
+    name: Build und Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build -c Release
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet test -c Release --no-build
+
+  windows-export:
+    name: Windows-Build mit Godot
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GODOT_VERSION: 4.8-stable
+      GODOT_SHA512: 949d5e8cb5c6e59d6c62ba925e41eb944500a11f5bf3f1959bfc6adf7b416b61229814de9a9ab6f834f40db6324c7a7dd76c16bdd631a7829d1e128c234fca79
+      TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+      CLIENT: src/WorldDominion.Client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Godot aus dem Cache laden
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            godot
+            ~/AppData/Roaming/Godot/export_templates/4.8.stable.mono
+          key: godot-mono-win64-${{ env.GODOT_VERSION }}
+
+      - name: Godot herunterladen und Pruefsummen pruefen
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_VERSION"
+          function Get-Verified($name, $hash, $target) {
+            curl.exe -fsSL --retry 3 -o $target "$base/$name"
+            if ($LASTEXITCODE -ne 0) { throw "Download failed: $name" }
+            if ((Get-FileHash $target -Algorithm SHA512).Hash -ne $hash) { throw "Checksum mismatch: $name" }
+          }
+          Get-Verified "Godot_v$($env:GODOT_VERSION)_mono_win64.zip" $env:GODOT_SHA512 "$env:RUNNER_TEMP/godot.zip"
+          Get-Verified "Godot_v$($env:GODOT_VERSION)_mono_export_templates.tpz" $env:TEMPLATES_SHA512 "$env:RUNNER_TEMP/templates.zip"
+          Expand-Archive "$env:RUNNER_TEMP/godot.zip" godot
+          7z x "$env:RUNNER_TEMP/templates.zip" "-o$env:RUNNER_TEMP/tpl" "templates/version.txt" "templates/windows_*_x86_64*" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Could not unpack the export templates" }
+          $target = "$env:APPDATA/Godot/export_templates/4.8.stable.mono"
+          New-Item -ItemType Directory -Force $target | Out-Null
+          Move-Item "$env:RUNNER_TEMP/tpl/templates/*" $target
+
+      - name: Projekt importieren und im Editor-Build starten
+        run: |
+          $godot = (Get-ChildItem godot -Recurse -Filter '*_console.exe')[0].FullName
+          "GODOT=$godot" >> $env:GITHUB_ENV
+          dotnet build "$env:CLIENT/WorldDominion.Client.csproj"
+          if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+          & $godot --headless --path $env:CLIENT --import
+          if ($LASTEXITCODE -ne 0) { throw "Import failed" }
+          ./build/smoke-test.ps1 -Command $godot -Arguments '--headless', '--path', $env:CLIENT
+
+      - name: Windows-Version exportieren
+        run: |
+          New-Item -ItemType Directory -Force artifacts/windows-x64 | Out-Null
+          & $env:GODOT --headless --path $env:CLIENT --export-release "Windows x64" ../../artifacts/windows-x64/WorldDominion.exe
+          if ($LASTEXITCODE -ne 0) { throw "Export failed" }
+
+      # Godot returns 0 even when the .NET part of an export failed, so only starting the result proves anything.
+      - name: Exportiertes Spiel starten
+        run: ./build/smoke-test.ps1 -Command artifacts/windows-x64/WorldDominion.console.exe -Arguments '--headless'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WorldDominion-windows-x64
+          path: artifacts/windows-x64
+          retention-days: 14
+          if-no-files-found: error
