@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://Main.cs" id="1"]
 [ext_resource type="Script" path="res://Map/MapView.cs" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Ui/UnitPanel.cs" id="10"]
 [ext_resource type="Script" path="res://Ui/GameMenu.cs" id="11"]
 [ext_resource type="Script" path="res://Ui/CountryPanel.cs" id="12"]
+[ext_resource type="Script" path="res://Ui/OfferPanel.cs" id="14"]
 
 [sub_resource type="StyleBoxFlat" id="6"]
 content_margin_left = 12.0
@@ -116,6 +117,19 @@ grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("7")
 script = ExtResource("10")
+
+[node name="Offer" type="PanelContainer" parent="Hud"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -376.0
+offset_top = 62.0
+offset_right = -16.0
+offset_bottom = 62.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("7")
+script = ExtResource("14")
 
 [node name="Message" type="Label" parent="Hud"]
 anchors_preset = 5

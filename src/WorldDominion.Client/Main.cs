@@ -36,6 +36,7 @@ public partial class Main : Node
     private TimeBar _timeBar = null!;
     private UnitPanel _unitPanel = null!;
     private CountryPanel _country = null!;
+    private OfferPanel _offer = null!;
     private GameMenu _menu = null!;
     private Label _message = null!;
 
@@ -50,6 +51,7 @@ public partial class Main : Node
         _timeBar = GetNode<TimeBar>("Hud/TopBar");
         _unitPanel = GetNode<UnitPanel>("Hud/Selection");
         _country = GetNode<CountryPanel>("Hud/Country");
+        _offer = GetNode<OfferPanel>("Hud/Offer");
         _menu = GetNode<GameMenu>("Hud/Menu");
         _message = GetNode<Label>("Hud/Message");
         _saves = new SqliteSaveGameStore(
@@ -171,7 +173,8 @@ public partial class Main : Node
         _country.ProductionCancelled += index => Execute(new CancelProduction(_session!.Player, index));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
         _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null);
-        _info.WarDeclared += target => Execute(new DeclareWar(_session!.Player, target));
+        _info.ActionChosen += Execute;
+        _offer.Answered += (offer, accept) => Execute(new AnswerOffer(offer.To, offer.From, offer.Kind, accept));
         _unitPanel.GroupRequested += FormGroup;
         _unitPanel.GroupDissolved += group => Execute(new AssignToArmyGroup(
             _session!.Player, null, [.. _session.Divisions.Where(division => division.ArmyGroup == group).Select(division => division.Id)]));
@@ -217,6 +220,7 @@ public partial class Main : Node
         _timeBar.Refresh(_session!);
         _unitPanel.Refresh(_session!, selected);
         _country.Refresh(_session!);
+        _offer.Refresh(_session!);
         if (_province is { } province)
         {
             _info.ShowProvince(_session!, province);
@@ -242,6 +246,43 @@ public partial class Main : Node
                         session.Clock.SetPaused(true);
                     }
 
+                    break;
+                case WarJoined joined:
+                    LogWarJoined(_logger, joined.Time, joined.Country, joined.Supported, joined.Enemy);
+                    ShowMessage($"{Country(joined.Country)} tritt für {Country(joined.Supported)} in den Krieg gegen {Country(joined.Enemy)} ein.");
+                    if (joined.Country == session.Player || joined.Enemy == session.Player)
+                    {
+                        session.Clock.SetPaused(true);
+                    }
+
+                    break;
+                case PeaceMade peace:
+                    LogPeaceMade(_logger, peace.Time, peace.First, peace.Second, peace.Terms);
+                    (hasNewControllers, hasNewOwners) = (true, true);
+                    ShowMessage($"{Country(peace.First)} und {Country(peace.Second)} schließen Frieden.");
+                    break;
+                case TreatySigned { Treaty: var treaty }:
+                    ShowMessage(treaty.Kind switch
+                    {
+                        TreatyKind.Alliance => $"{Country(treaty.First)} und {Country(treaty.Second)} sind jetzt verbündet.",
+                        TreatyKind.Guarantee => $"{Country(treaty.First)} garantiert die Unabhängigkeit von {Country(treaty.Second)}.",
+                        _ => $"{Country(treaty.First)} und {Country(treaty.Second)} schließen einen Nichtangriffspakt.",
+                    });
+                    break;
+                case TreatyCancelled cancelled when cancelled.By == session.Player || cancelled.Partner == session.Player:
+                    ShowMessage($"{Country(cancelled.By)} kündigt einen Vertrag mit {Country(cancelled.Partner)}.");
+                    break;
+                case TreatyExpired { Treaty: var treaty } when treaty.First == session.Player || treaty.Second == session.Player:
+                    ShowMessage($"Ein Vertrag zwischen {Country(treaty.First)} und {Country(treaty.Second)} läuft aus.");
+                    break;
+                case OfferMade { Offer: var offer } when offer.To == session.Player:
+                    session.Clock.SetPaused(true);
+                    break;
+                case OfferMade { Offer: var offer } when offer.From == session.Player:
+                    ShowMessage($"{Country(offer.To)} prüft dein Angebot.");
+                    break;
+                case OfferDeclined { Offer: var offer } when offer.From == session.Player:
+                    ShowMessage($"{Country(offer.To)} lehnt dein Angebot ab.");
                     break;
                 case CountrySurrendered surrender:
                     LogSurrendered(_logger, surrender.Time, surrender.Country, surrender.Victor);
@@ -515,6 +556,14 @@ public partial class Main : Node
     [LoggerMessage(EventId = 3004, Level = LogLevel.Information,
         Message = "Country surrendered. Time={Time} Country={Country} Victor={Victor}")]
     private static partial void LogSurrendered(ILogger logger, GameTime time, CountryId country, CountryId victor);
+
+    [LoggerMessage(EventId = 3005, Level = LogLevel.Information,
+        Message = "War joined. Time={Time} Country={Country} Supported={Supported} Enemy={Enemy}")]
+    private static partial void LogWarJoined(ILogger logger, GameTime time, CountryId country, CountryId supported, CountryId enemy);
+
+    [LoggerMessage(EventId = 3006, Level = LogLevel.Information,
+        Message = "Peace made. Time={Time} First={First} Second={Second} Terms={Terms}")]
+    private static partial void LogPeaceMade(ILogger logger, GameTime time, CountryId first, CountryId second, OfferKind terms);
 
     [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Saving failed.")]
     private static partial void LogSaveFailed(ILogger logger, Exception exception);

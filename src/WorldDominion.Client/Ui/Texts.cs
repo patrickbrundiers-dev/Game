@@ -20,13 +20,44 @@ internal static class Texts
     public static string Refusal(CommandResult result) => result switch
     {
         CommandResult.NotYourDivision => "Diese Division gehört dir nicht.",
-        CommandResult.NoAccess => "Deine Truppen dürfen diese Provinz nicht betreten. Dafür müsstest du dem Land den Krieg erklären.",
+        CommandResult.NoAccess => "Deine Truppen dürfen diese Provinz nicht betreten. Dafür brauchst du ein Bündnis oder einen Krieg.",
         CommandResult.NoPath => "Dorthin führt kein Weg über Land.",
         CommandResult.Retreating => "Diese Division zieht sich zurück und nimmt keine Befehle an.",
         CommandResult.QueueFull => "Die Warteschlange ist voll.",
         CommandResult.AlreadyAtWar => "Ihr seid schon im Krieg.",
+        CommandResult.TreatyInForce => "Ein Vertrag zwischen euch steht dem entgegen.",
+        CommandResult.PartnerAtWar => "Ein Bündnis lässt sich im Krieg nicht kündigen.",
+        CommandResult.AlreadyOffered => "Dein Angebot liegt schon vor.",
+        CommandResult.NoSuchOffer => "Das Angebot gilt nicht mehr.",
         _ => "Der Befehl ist nicht möglich.",
     };
+
+    /// <summary>What a diplomatic step is called on its button.</summary>
+    public static string Action(GameCommand command) => command switch
+    {
+        DeclareWar => "Krieg erklären",
+        GiveGuarantee => "Unabhängigkeit garantieren",
+        MakeOffer { Kind: OfferKind.Alliance } => "Bündnis anbieten",
+        MakeOffer { Kind: OfferKind.NonAggression } => "Nichtangriffspakt anbieten",
+        MakeOffer { Kind: OfferKind.StatusQuoPeace } => "Frieden: besetzte Gebiete zurück",
+        MakeOffer { Kind: OfferKind.ConquestPeace } => "Frieden: jeder behält Besetztes",
+        CancelTreaty { Kind: TreatyKind.Alliance } => "Bündnis kündigen",
+        CancelTreaty { Kind: TreatyKind.Guarantee } => "Garantie zurückziehen",
+        CancelTreaty { Kind: TreatyKind.NonAggression } => "Nichtangriffspakt kündigen",
+        _ => throw new ArgumentException($"{command} has no button.", nameof(command)),
+    };
+
+    /// <summary>What a country proposes, after "bietet dir".</summary>
+    public static string Proposal(OfferKind kind) => kind switch
+    {
+        OfferKind.Alliance => "ein Bündnis an",
+        OfferKind.NonAggression => "einen Nichtangriffspakt an",
+        OfferKind.StatusQuoPeace => "Frieden an. Beide geben besetzte Gebiete zurück",
+        _ => "Frieden an. Beide behalten, was sie besetzt haben, nur Hauptstädte kehren zurück",
+    };
+
+    /// <summary>A date such as 01.09.1939.</summary>
+    public static string Date(GameTime time) => time.ToDateTime().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>Adds a button that never takes the keyboard focus, so that the space bar keeps working as pause key.</summary>
     public static Button AddButton(Container parent, string text, Action pressed, string tooltip = "")
