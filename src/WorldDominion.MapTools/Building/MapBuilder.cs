@@ -98,6 +98,8 @@ public static class MapBuilder
 
         var start = ParseDate(source.StartDate);
         var population = Populate(source, [.. ids.Select((id, i) => (id.Value, parts[id].Country.Value, AreaOf(clean[i])))]);
+        var regions = source.PopulationRegions.SelectMany(region => region.Areas.Select(area => (area, region.Id)))
+            .ToDictionary(entry => entry.area, entry => new PopulationRegionId(entry.Id));
         var geometries = ids.Select((id, i) => new ProvinceGeometry(id, ToPolygons(simple[i]))).ToArray();
         log.WriteLine($"{geometries.Sum(CountPoints)} points after simplification.");
         return new WorldData(
@@ -109,7 +111,8 @@ public static class MapBuilder
             [.. ids.Select((id, i) => new ProvinceDefinition(
                 id, parts[id].Name, AreaOf(clean[i]), source.Industry.GetValueOrDefault(id.Value), population[id.Value],
                 [.. source.Deposits.Where(deposit => deposit.Value.ContainsKey(id.Value))
-                    .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)]))],
+                    .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)],
+                FindRegion(id)))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))
                 .Concat(source.Transfers.Select(transfer =>
                     new ProvinceOwnership(new(transfer.Province), new(transfer.Country), ParseDate(transfer.From))))
@@ -162,9 +165,15 @@ public static class MapBuilder
                 [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
                 [.. (technology.Origins ?? new Dictionary<string, int>()).Select(origin => new TechnologyOrigin(new(origin.Key), origin.Value))],
                 technology.National))],
+            [.. source.PopulationRegions.OrderBy(region => region.Id, StringComparer.Ordinal).Select(region => new PopulationRegion(
+                new(region.Id), region.Name, [.. region.Growth.Select(growth => new GrowthRate(growth[0], growth[1]))]))],
             source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null);
 
         // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
+        PopulationRegionId FindRegion(ProvinceId id) => regions.TryGetValue(parts[id].Area, out var region)
+            ? region
+            : throw new MapBuildException($"No population region for areas of '{parts[id].Area}'.");
+
         ProvinceId FindCapitalProvince(SourceCountry country)
         {
             var capital = Factory.CreatePoint(new Coordinate(country.Capital.Longitude, country.Capital.Latitude));
@@ -177,7 +186,7 @@ public static class MapBuilder
 
     private sealed record Area(string Iso, string Country, string Region, string? Name, Geometry Shape);
 
-    private sealed record Part(CountryId Country, string Name, List<Geometry> Shapes);
+    private sealed record Part(CountryId Country, string Name, string Area, List<Geometry> Shapes);
 
     private static List<Area> ReadAreas(Stream stream, string expectedSha256) =>
         [.. ReadFeatures(stream, expectedSha256).Select(feature =>
@@ -228,7 +237,7 @@ public static class MapBuilder
         var parts = new SortedDictionary<ProvinceId, Part>();
         var used = new HashSet<string>();
 
-        void Add(string id, string country, string name, Geometry shape)
+        void Add(string id, string country, string name, string area, Geometry shape)
         {
             if (shape.IsEmpty)
             {
@@ -244,7 +253,7 @@ public static class MapBuilder
             var key = new ProvinceId(id);
             if (!parts.TryGetValue(key, out var part))
             {
-                parts.Add(key, part = new Part(countryId, name, []));
+                parts.Add(key, part = new Part(countryId, name, area, []));
             }
             else if (part.Country != countryId || part.Name != name)
             {
@@ -262,7 +271,7 @@ public static class MapBuilder
                 used.Add(cut.Id);
                 var ring = Factory.CreatePolygon(
                     [.. cut.Ring.Append(cut.Ring[0]).Select(point => new Coordinate(point[0], point[1]))]);
-                Add(cut.Id, cut.Country, cut.Name, OverlayNGRobust.Overlay(rest, ring, SpatialFunction.Intersection));
+                Add(cut.Id, cut.Country, cut.Name, area.Country, OverlayNGRobust.Overlay(rest, ring, SpatialFunction.Intersection));
                 rest = OverlayNGRobust.Overlay(rest, ring, SpatialFunction.Difference);
             }
 
@@ -270,7 +279,7 @@ public static class MapBuilder
             if (byUnit.TryGetValue(area.Iso, out var entry) || byRegion.TryGetValue(regionKey, out entry))
             {
                 used.Add(entry.Id);
-                Add(entry.Id, entry.Country, entry.Name, rest);
+                Add(entry.Id, entry.Country, entry.Name, area.Country, rest);
                 continue;
             }
 
@@ -292,7 +301,7 @@ public static class MapBuilder
             }
 
             // Several source areas can share one code. They become one province under the first name.
-            Add(id, rule.Country, parts.TryGetValue(new ProvinceId(id), out var known) ? known.Name : name, rest);
+            Add(id, rule.Country, parts.TryGetValue(new ProvinceId(id), out var known) ? known.Name : name, area.Country, rest);
         }
 
         var unused = source.Overrides.Select(o => o.Id).Concat(source.Cuts.Select(c => c.Id)).Except(used).ToArray();

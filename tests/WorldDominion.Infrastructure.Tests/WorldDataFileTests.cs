@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":9", "\"formatVersion\":8")]
+    [InlineData("\"formatVersion\":10", "\"formatVersion\":9")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -159,6 +159,29 @@ public class WorldDataFileTests
         Assert.Contains("unit.beam requires unknown technology tech.laser", message, StringComparison.Ordinal);
         Assert.Contains("unit.beam needs a positive protection", message, StringComparison.Ordinal);
         Assert.Contains("unit.foot cannot be replaced by unit.foot", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Mistakes_in_the_growth_of_the_population_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var broken = world with
+        {
+            Provinces = [.. world.Provinces.Select(province => province with { Region = new("population.x") })],
+            PopulationRegions =
+            [
+                new(TestWorld.North, "Norden", [new(1950, 10), new(1950, 20)]),
+                new(TestWorld.South, "Süden", [new(1950, 10_001)]),
+                new(TestWorld.South, "Süden", []),
+            ],
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("province.a is in unknown population region population.x", message, StringComparison.Ordinal);
+        Assert.Contains("population.north needs a growth of at most", message, StringComparison.Ordinal);
+        Assert.Contains("population.south needs a growth of at most", message, StringComparison.Ordinal);
+        Assert.Contains("population region", message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -5,6 +5,9 @@ namespace WorldDominion.Infrastructure.Scenarios;
 /// <summary>Checks that a scenario is complete and free of contradictions.</summary>
 public static class WorldDataValidator
 {
+    /// <summary>New or missing inhabitants for 100,000 per year.</summary>
+    private const int MostGrowth = 10_000;
+
     /// <summary>The simulation keeps sets of sea zones and straits as the bits of a number.</summary>
     private const int MaxSeaZones = 64;
 
@@ -60,6 +63,7 @@ public static class WorldDataValidator
 
         problems.AddRange(world.Countries.Where(country => country.Economy == EconomyMode.War)
             .Select(country => $"{country.Id} begins with a war economy."));
+        CheckPopulation(world, problems);
         CheckSeas(world, provinces, problems);
         CheckGoods(world, problems);
         CheckDivisions(world, owners, problems);
@@ -76,6 +80,22 @@ public static class WorldDataValidator
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    private static void CheckPopulation(WorldData world, List<string> problems)
+    {
+        var regions = Unique(world.PopulationRegions.Select(region => region.Id), "population region", problems);
+        problems.AddRange(world.Provinces.Where(province => province.Region is { } region && !regions.Contains(region))
+            .Select(province => $"{province.Id} is in unknown population region {province.Region}."));
+        foreach (var region in world.PopulationRegions)
+        {
+            if (region.Growth.Count == 0
+                || region.Growth.Any(growth => growth.Rate is < -MostGrowth or > MostGrowth)
+                || region.Growth.Zip(region.Growth.Skip(1)).Any(pair => pair.First.Year >= pair.Second.Year))
+            {
+                problems.Add($"{region.Id} needs a growth of at most {MostGrowth} per 100,000 for years in ascending order.");
+            }
         }
     }
 

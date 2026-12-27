@@ -87,7 +87,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
             if (state.World.GetHomeIndex(province) == country && state.World.GetOwner(province) == occupier)
             {
                 hasHomeland = true;
-                people += state.World.Provinces[province].Population;
+                people += state.World.GetPopulation(province) / 1000 / Catalog.Unit;
             }
         }
 

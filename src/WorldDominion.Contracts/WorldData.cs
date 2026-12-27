@@ -52,10 +52,23 @@ public sealed record FactoryDefinition(int Cost, IReadOnlyList<GoodAmount> Mater
 /// <param name="Name">Display name.</param>
 /// <param name="AreaSquareKilometres">Land area, rounded.</param>
 /// <param name="Industry">Number of factories at the start.</param>
-/// <param name="Population">Inhabitants in thousands.</param>
+/// <param name="Population">Inhabitants at the start, in thousands.</param>
 /// <param name="Deposits">Raw materials and what they give per day.</param>
+/// <param name="Region">Tells how its population grows. Without one it stays as it is.</param>
 public sealed record ProvinceDefinition(
-    ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits);
+    ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits,
+    PopulationRegionId? Region = null);
+
+/// <summary>Provinces whose population grows alike.</summary>
+/// <param name="Id">Stable ID.</param>
+/// <param name="Name">Display name.</param>
+/// <param name="Growth">The growth in some years, sorted. In between it changes evenly, before and after them not at all.</param>
+public sealed record PopulationRegion(PopulationRegionId Id, string Name, IReadOnlyList<GrowthRate> Growth);
+
+/// <summary>How a population grows at the beginning of a year.</summary>
+/// <param name="Year">The year.</param>
+/// <param name="Rate">New inhabitants for 100,000 per year. Negative if they become fewer.</param>
+public readonly record struct GrowthRate(int Year, int Rate);
 
 /// <summary>
 /// From <paramref name="ValidFrom"/> on, the province belongs to the country, until a later entry replaces it. Entries after the
@@ -127,6 +140,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="Treaties">The treaties of the time, sorted by their beginning.</param>
 /// <param name="Goals">What the computer's countries want to conquer, sorted by time.</param>
 /// <param name="Technologies">The technology tree, sorted by year. Whatever a technology requires comes before it.</param>
+/// <param name="PopulationRegions">How the population grows in peace, sorted by ID.</param>
 /// <param name="Order">How countries deal with each other after these plans, or null if they have nothing but them.</param>
 public sealed record WorldData(
     string ScenarioId,
@@ -146,4 +160,5 @@ public sealed record WorldData(
     IReadOnlyList<TreatyDefinition> Treaties,
     IReadOnlyList<WarGoal> Goals,
     IReadOnlyList<TechnologyDefinition> Technologies,
+    IReadOnlyList<PopulationRegion> PopulationRegions,
     WorldOrder? Order = null);

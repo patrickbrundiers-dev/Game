@@ -13,6 +13,7 @@ public sealed class GameSimulation
     private readonly SimulationEngine _engine;
     private readonly CombatSystem _combat;
     private readonly AirSystem _air;
+    private readonly PopulationSystem _population;
     private readonly EconomySystem _economy;
     private readonly SurrenderSystem _surrender;
     private readonly ResearchSystem _research;
@@ -58,11 +59,18 @@ public sealed class GameSimulation
             AddAirForces(scenario);
         }
 
+        _population = new PopulationSystem(_state, scenario);
+        _state.Now = snapshot.Time;
+        if (snapshot.Populations.Count == 0)
+        {
+            _population.Begin(scenario.StartTime);
+        }
+
         _state.UpdateSeas();
 
         _combat = new CombatSystem(_state);
         _air = new AirSystem(_state, _combat);
-        _economy = new EconomySystem(_state);
+        _economy = new EconomySystem(_state, _population);
         _surrender = new SurrenderSystem(_state);
         _research = new ResearchSystem(_state);
         _order = scenario.Order;
@@ -81,6 +89,7 @@ public sealed class GameSimulation
                 new MovementSystem(_state),
                 _surrender,
                 _unrest,
+                _population,
                 _economy,
                 _research,
                 new ArmyGroupSystem(_state, _combat),
@@ -264,6 +273,8 @@ public sealed class GameSimulation
             World.Provinces[province],
             World.GetOwner(province),
             World.GetController(province),
+            World.GetPopulation(province) / Catalog.Unit,
+            _population.GetGrowth(province),
             World.GetIndustry(province),
             World.GetMaxIndustry(province),
             World.GetDamage(province) / 10,
@@ -322,7 +333,8 @@ public sealed class GameSimulation
         [.. World.Countries.Select((country, index) => ToSnapshot(country.Id, _state.Research[index]))],
         [.. _state.Memories.All],
         [.. World.Countries.Select((country, index) => new Unrest(country.Id, _state.Unrest[index])).Where(entry => entry.Points > 0)],
-        [.. World.Provinces.Select((province, index) => new ProvinceDamage(province.Id, World.GetDamage(index))).Where(entry => entry.Permille > 0)]);
+        [.. World.Provinces.Select((province, index) => new ProvinceDamage(province.Id, World.GetDamage(index))).Where(entry => entry.Permille > 0)],
+        [.. World.Provinces.Select((province, index) => new ProvincePopulation(province.Id, World.GetPopulation(index)))]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -398,7 +410,9 @@ public sealed class GameSimulation
         [.. economy.Queue],
         [.. economy.Construction],
         [.. _state.Catalog.Goods.Select((good, i) => new GoodSnapshot(
-            good.Id, economy.Stock[i], economy.Usage[i], economy.MayImport[i], economy.MayExport[i]))]);
+            good.Id, economy.Stock[i], economy.Usage[i], economy.MayImport[i], economy.MayExport[i]))],
+        economy.Spending,
+        economy.Mourned);
 
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
     {
@@ -419,6 +433,7 @@ public sealed class GameSimulation
             [.. scenario.Treaties
                 .Where(treaty => treaty.From <= scenario.StartTime && !(treaty.Until <= scenario.StartTime))
                 .Select(treaty => Diplomacy.Normalize(new Treaty(treaty.Kind, treaty.First, treaty.Second, treaty.Until)))],
+            [],
             [],
             [],
             [],

@@ -18,6 +18,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Memories">What the countries remember about each other, sorted.</param>
 /// <param name="Unrest">How restive conquered countries are, sorted by country. Those left out are calm.</param>
 /// <param name="Damage">Provinces whose factories are damaged, sorted by province.</param>
+/// <param name="Populations">The inhabitants of every province, sorted by province, or nothing if they are as many as usual at this time.</param>
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 /// <param name="LacksAirForces">The same for aircraft and everything about them in the technology tree.</param>
 public sealed record GameSnapshot(
@@ -38,11 +39,15 @@ public sealed record GameSnapshot(
     IReadOnlyList<Memory> Memories,
     IReadOnlyList<Unrest> Unrest,
     IReadOnlyList<ProvinceDamage> Damage,
+    IReadOnlyList<ProvincePopulation> Populations,
     bool LacksFleets = false,
     bool LacksAirForces = false);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
+
+/// <summary>The inhabitants of a province now, in thousandths of a person, so that small provinces grow as well.</summary>
+public readonly record struct ProvincePopulation(ProvinceId Province, long Count);
 
 /// <summary>How much of the factories in a province stands still after attacks from the air.</summary>
 /// <param name="Province">The province.</param>
@@ -91,6 +96,8 @@ public sealed record ArmyGroupSnapshot(
 /// <param name="ModernisationPercent">Share of the work that goes into new equipment for old divisions.</param>
 /// <param name="ModernisationWork">What is done for the next division, in the steps of its new type.</param>
 /// <param name="Goods">Its goods. Those left out are neither in store nor needed.</param>
+/// <param name="Spending">Its voluntary expenses.</param>
+/// <param name="Mourned">Soldiers who have fallen since the inhabitants were last counted.</param>
 public sealed record EconomySnapshot(
     CountryId Country,
     int FormedDivisions,
@@ -104,7 +111,16 @@ public sealed record EconomySnapshot(
     long ModernisationWork,
     IReadOnlyList<ProductionItem> Queue,
     IReadOnlyList<ConstructionItem> Construction,
-    IReadOnlyList<GoodSnapshot> Goods);
+    IReadOnlyList<GoodSnapshot> Goods,
+    Spending Spending = default,
+    long Mourned = 0);
+
+/// <summary>What a country spends on its people and on science.</summary>
+/// <param name="Social">Percent of the income for the people.</param>
+/// <param name="Science">Percent of the income for science.</param>
+/// <param name="SocialLevel">What has come of it, in thousandths of a percent.</param>
+/// <param name="ScienceLevel">The same for science.</param>
+public readonly record struct Spending(int Social, int Science, int SocialLevel, int ScienceLevel);
 
 /// <summary>What a country has of a good. See <see cref="GoodInfo"/>.</summary>
 public readonly record struct GoodSnapshot(GoodId Good, long Stock, long Usage, bool MayImport = true, bool MayExport = true);

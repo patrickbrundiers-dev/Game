@@ -73,10 +73,17 @@ internal sealed class ResearchSystem(GameState state) : ISimulationSystem
         }
     }
 
+    /// <summary>What the best equipped science adds, in percent.</summary>
+    private const int MostScienceBonus = 40;
+
+    /// <summary>What money for science adds to the points, in percent, for a level in thousandths of a percent.</summary>
+    public static int GetScienceBonus(int level) => (int)((long)MostScienceBonus * level / CountryEconomy.FullLevel);
+
     /// <summary>Points per day, in thousandths.</summary>
     public long GetOutput(int country) =>
         (BaseOutput + SquareRoot(state.Industry[country].Industry * 1_000_000L))
-        * state.Research[country].GetPercent(ResearchEffectKind.Research) / 100;
+        * state.Research[country].GetPercent(ResearchEffectKind.Research) / 100
+        * (100 + GetScienceBonus(state.Economies[country].Spending.ScienceLevel)) / 100;
 
     /// <summary>What a technology costs a country today, in thousandths of a point.</summary>
     public long GetPrice(int country, int technology)

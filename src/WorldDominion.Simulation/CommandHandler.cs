@@ -22,6 +22,7 @@ internal static class CommandHandler
         CancelConstruction cancel => Cancel(state, cancel),
         SetConstructionShare share => SetShare(state, share),
         SetModernisationShare share => SetShare(state, share),
+        SetSpending spending => SetSpending(state, spending),
         QueueResearch queue => Queue(state, queue),
         CancelResearch cancel => Cancel(state, cancel),
         SetAutomaticResearch automatic => SetAutomatic(state, automatic),
@@ -217,6 +218,18 @@ internal static class CommandHandler
         }
 
         EconomyOf(state, command).ModernisationPercent = command.Percent;
+        return CommandResult.Accepted;
+    }
+
+    private static CommandResult SetSpending(GameState state, SetSpending command)
+    {
+        if (command.Social is < 0 or > 100 || command.Science is < 0 or > 100)
+        {
+            return CommandResult.InvalidValue;
+        }
+
+        var economy = EconomyOf(state, command);
+        economy.Spending = economy.Spending with { Social = command.Social, Science = command.Science };
         return CommandResult.Accepted;
     }
 
