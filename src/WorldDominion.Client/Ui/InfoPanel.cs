@@ -59,7 +59,7 @@ public partial class InfoPanel : PanelContainer
             new(LineKind.Row, "Provinzen", Texts.Whole(country.ProvinceCount)),
             new(LineKind.Row, "Fabriken", Texts.Whole(country.Economy.Industry)),
             new(LineKind.Row, "Divisionen", Texts.Whole(country.DivisionCount)),
-            new(LineKind.Row, "Geschwader", Texts.Whole(country.SquadronCount)),
+            new(LineKind.Row, "Geschwader", $"{Texts.Whole(country.SquadronCount)} zur See, {Texts.Whole(country.WingCount)} in der Luft"),
         ];
         SheetLine[] relations = [.. DescribeTreaties(country, Name, session.CurrentTime)];
         SheetLine[] attitude = [.. DescribeAttitude(session, definition.Id, Name)];
@@ -85,6 +85,12 @@ public partial class InfoPanel : PanelContainer
         lines.Add(new(LineKind.Row, "Einwohner", $"{Texts.Whole(province.Definition.Population)} Tsd."));
         lines.Add(new(LineKind.Row, "Fläche", $"{Texts.Whole(province.Definition.AreaSquareKilometres)} km²"));
         lines.Add(new(LineKind.Row, "Fabriken", $"{province.Industry} von höchstens {province.MaxIndustry}"));
+        if (province.DamagePercent > 0)
+        {
+            lines.Add(new(LineKind.Meter, "Durch Bomben ausgefallen", $"{province.DamagePercent} %", Sheet.Bad, province.DamagePercent));
+        }
+
+        lines.Add(new(LineKind.Row, "Flugplätze", $"{province.WingCount} von {province.MaxWings} Geschwadern"));
         if (province.Definition.Deposits.Count > 0)
         {
             lines.Add(new(LineKind.Row, "Förderung am Tag", DescribeDeposits(country, province.Definition)));

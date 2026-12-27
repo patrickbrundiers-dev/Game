@@ -183,7 +183,7 @@ public partial class Main : Node
         _research.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
-        _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null && !division.Type.IsNaval);
+        _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null && division.Type.IsLand);
         _info.ActionChosen += Execute;
         _offer.Answered += (offer, accept) => Execute(new AnswerOffer(offer.To, offer.From, offer.Kind, accept));
         _unitPanel.GroupRequested += FormGroup;
@@ -192,6 +192,12 @@ public partial class Main : Node
         _unitPanel.GroupOrdered += (group, order, target) =>
             Execute(new SetArmyGroupOrder(_session!.Player, group, order, target));
         _unitPanel.StopPressed += () => Order(division => new StopDivision(_session!.Player, division));
+        _unitPanel.KindChosen += symbol =>
+        {
+            _selected.IntersectWith(_session!.Divisions.Where(division => division.Type.Symbol == symbol).Select(division => division.Id));
+            RefreshGame();
+        };
+        _unitPanel.MissionChosen += mission => Order(division => new SetAirMission(_session!.Player, division, mission));
         _menu.CountryChosen += country =>
         {
             BeginGame(_session!.StartNew(country));
@@ -349,6 +355,12 @@ public partial class Main : Node
                     break;
                 case DivisionFormed formed when FindOwn(formed.Division) is { } division:
                     ShowMessage($"{division.Name} steht bereit ({session.GetName(formed.Place)}).", NewsTone.Good);
+                    break;
+                case FactoriesBombed bombed when bombed.By == session.Player:
+                    ShowMessage($"Unsere Bomben legen in {Province(bombed.Province)} {bombed.Percent} % der Fabriken still.", NewsTone.Good);
+                    break;
+                case FactoriesBombed bombed when session.GetProvince(bombed.Province).Controller == session.Player:
+                    ShowMessage($"{Country(bombed.By)} bombardiert {Province(bombed.Province)}. {bombed.Percent} % der Fabriken stehen still.", NewsTone.Bad);
                     break;
                 case FactoryBuilt built when built.Country == session.Player:
                     ShowMessage($"In {Province(built.Province)} arbeitet eine neue Fabrik.", NewsTone.Good);

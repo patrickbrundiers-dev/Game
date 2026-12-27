@@ -118,7 +118,7 @@ public partial class CountryPanel : PanelContainer
     {
         _work = new Sheet(PageWidth);
         page.AddChild(_work);
-        AddTitle(page, "Neue Divisionen und Schiffe");
+        AddTitle(page, "Neue Divisionen, Schiffe und Flugzeuge");
         _types = new GridContainer { Columns = 2 };
         page.AddChild(_types);
         _modernisation = AddShare(
@@ -195,7 +195,7 @@ public partial class CountryPanel : PanelContainer
         _warning.Text = string.Join('\n', new[]
         {
             shortage is null ? null : $"Es fehlt {shortage}. Fabriken stehen still.",
-            economy.LacksFuel ? "Treibstoff fehlt. Panzer und Schiffe kämpfen nur mit halber Kraft." : null,
+            economy.LacksFuel ? "Treibstoff fehlt. Panzer, Schiffe und Flugzeuge kämpfen nur mit halber Kraft." : null,
         }.OfType<string>());
         _warning.Visible = _warning.Text.Length > 0;
     }
@@ -232,7 +232,9 @@ public partial class CountryPanel : PanelContainer
                     $"+ {type.Name} ({Texts.Whole(session.GetWork(type.Id) / 1000.0)})",
                     () => CommandChosen?.Invoke(player => new ProduceDivision(player, type.Id)),
                     $"{Texts.Whole(session.GetWork(type.Id) / 1000.0)} Fabriktage mit Ausrüstung ({goods}), {Texts.Whole(type.Soldiers)} Soldaten\n"
-                        + $"Angriff {type.Attack}, Verteidigung {type.Defense}, {type.KilometresPerDay} km am Tag")
+                        + (type.IsAir
+                            ? $"Bomben {type.Attack}, Luftkampf {type.Defense}, Reichweite {Texts.Whole(type.Range)} km"
+                            : $"Angriff {type.Attack}, Verteidigung {type.Defense}, {type.KilometresPerDay} km am Tag"))
                     .SizeFlagsHorizontal = SizeFlags.ExpandFill;
             }
         }
@@ -312,7 +314,7 @@ public partial class CountryPanel : PanelContainer
 
         _emptyGroups.Visible = groups.Length == 0;
         var free = session.Divisions.Count(division =>
-            division.Owner == session.Player && division.ArmyGroup is null && !division.Type.IsNaval);
+            division.Owner == session.Player && division.ArmyGroup is null && division.Type.IsLand);
         _free.Text = $"Alle freien Divisionen auswählen ({free})";
         _free.Visible = free > 0;
     }

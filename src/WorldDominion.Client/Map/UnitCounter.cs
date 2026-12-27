@@ -17,7 +17,7 @@ internal enum CounterFrame
 }
 
 /// <summary>
-/// Draws unit counters: a metal frame with a size mark, a symbol, flag and name. The field is green on land and blue at sea.
+/// Draws unit counters: a metal frame with a size mark, a symbol, flag and name. The field is green on land, blue at sea and red for aircraft.
 /// The pictures are made by build/art/bake_ui.js.
 /// </summary>
 internal sealed class UnitCounter
@@ -36,11 +36,12 @@ internal sealed class UnitCounter
     private static readonly Color OrganisationColor = new("7cc25c");
     private static readonly Color StrengthColor = new("e89a35");
 
-    private readonly Dictionary<(bool Sea, CounterFrame Frame, bool Full), Texture2D> _frames = [];
+    private readonly Dictionary<(string Field, CounterFrame Frame, bool Full), Texture2D> _frames = [];
     private readonly Dictionary<UnitSymbol, Texture2D> _symbols = LoadSymbols(string.Empty);
     private readonly Dictionary<UnitSymbol, Texture2D> _smallSymbols = LoadSymbols("_small");
     private readonly Texture2D _division = GD.Load<Texture2D>("res://Art/units/mark_division.png");
     private readonly Texture2D _squadron = GD.Load<Texture2D>("res://Art/units/mark_squadron.png");
+    private readonly Texture2D _wing = GD.Load<Texture2D>("res://Art/units/mark_wing.png");
     private readonly Texture2D _count = GD.Load<Texture2D>("res://Art/units/count.png");
     private readonly Font _font = GD.Load<Font>("res://Art/fonts/BarlowCondensed-SemiBold.ttf");
 
@@ -48,11 +49,11 @@ internal sealed class UnitCounter
     {
         foreach (var (frame, name) in new[] { (CounterFrame.Own, "own"), (CounterFrame.Foe, "foe"), (CounterFrame.Selected, "selected") })
         {
-            foreach (var sea in new[] { false, true })
+            foreach (var field in new[] { "land", "sea", "air" })
             {
-                var path = $"res://Art/units/{(sea ? "sea" : "land")}_{name}";
-                _frames.Add((sea, frame, true), GD.Load<Texture2D>($"{path}.png"));
-                _frames.Add((sea, frame, false), GD.Load<Texture2D>($"{path}_small.png"));
+                var path = $"res://Art/units/{field}_{name}";
+                _frames.Add((field, frame, true), GD.Load<Texture2D>($"{path}.png"));
+                _frames.Add((field, frame, false), GD.Load<Texture2D>($"{path}_small.png"));
             }
         }
     }
@@ -69,18 +70,19 @@ internal sealed class UnitCounter
     {
         var size = full ? FullSize : SmallSize;
         var box = new Rect2(center - (size / 2), size);
-        var (isAtSea, type) = (divisions[0].Location.IsSea, divisions[0].Type);
-        canvas.DrawTextureRect(_frames[(isAtSea, frame, full)], new Rect2(box.Position - Margin, box.Size + (2 * Margin)), false);
+        var type = divisions[0].Type;
+        var field = type.IsAir ? "air" : divisions[0].Location.IsSea ? "sea" : "land";
+        canvas.DrawTextureRect(_frames[(field, frame, full)], new Rect2(box.Position - Margin, box.Size + (2 * Margin)), false);
 
         var symbol = (full ? _symbols : _smallSymbols)[type.Symbol];
-        var height = size.Y * (type.IsNaval ? 0.92f : full ? 0.76f : 0.84f);
+        var height = size.Y * (type.IsNaval ? 0.92f : type.IsAir ? 0.84f : full ? 0.76f : 0.84f);
         var picture = new Vector2(height * symbol.GetWidth() / symbol.GetHeight(), height);
-        var top = full ? box.Position.Y + (type.IsNaval ? -5 : 2) : center.Y - (height / 2) - 1;
+        var top = full ? box.Position.Y + (type.IsNaval ? -5 : type.IsAir ? -7 : 2) : center.Y - (height / 2) - 1;
         canvas.DrawTextureRect(symbol, new Rect2(center.X - (picture.X / 2), top, picture), false);
 
         if (full)
         {
-            var mark = type.IsNaval ? _squadron : _division;
+            var mark = type.IsAir ? _wing : type.IsNaval ? _squadron : _division;
             canvas.DrawTextureRect(mark, new Rect2(center.X - 13, box.Position.Y - 6, 26, 14), false);
             DrawName(canvas, new Vector2(center.X, box.End.Y - 6), divisions[0].ShortName, flag);
         }
