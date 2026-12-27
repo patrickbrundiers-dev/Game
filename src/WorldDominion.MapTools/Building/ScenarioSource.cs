@@ -20,6 +20,7 @@ internal sealed record ScenarioSource(
     IReadOnlyList<SourceSea> Seas,
     IReadOnlyList<SourceStrait> Straits,
     IReadOnlyList<SourceUnitType> UnitTypes,
+    IReadOnlyList<SourceTechnology> Technologies,
     IReadOnlyList<SourceDivision> Divisions,
     IReadOnlyList<SourceTreaty> Treaties,
     IReadOnlyList<SourceGoal> Goals,
@@ -42,7 +43,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 7;
+    private const int SupportedFormat = 8;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -68,7 +69,13 @@ internal sealed record SourceCountry(
     int Population,
     EconomyMode Economy = EconomyMode.Peace,
     int Aggression = 0,
-    string? ExpansionFrom = null);
+    string? ExpansionFrom = null,
+    int KnownUntil = SourceCountry.UsualKnowledge,
+    IReadOnlyList<ResearchBranch>? Strengths = null)
+{
+    /// <summary>What a country without much industry knows at the start.</summary>
+    public const int UsualKnowledge = 1920;
+}
 
 /// <summary>A raw material without inputs, or something made of goods that come before it in the list.</summary>
 internal sealed record SourceGood(string Id, string Name, int Price, int Work, IReadOnlyDictionary<string, int> Inputs);
@@ -96,7 +103,26 @@ internal sealed record SourceUnitType(
     string DivisionShortName,
     int Soldiers,
     IReadOnlyDictionary<string, int> Equipment,
-    IReadOnlyDictionary<string, int> DailyNeeds);
+    IReadOnlyDictionary<string, int> DailyNeeds,
+    int Protection = 100,
+    string? Requires = null,
+    string? Successor = null);
+
+/// <summary>A technology. The order in the file does not matter.</summary>
+internal sealed record SourceTechnology(
+    string Id,
+    string Name,
+    string Text,
+    ResearchBranch Branch,
+    int Year,
+    int Cost,
+    IReadOnlyList<string> Requires,
+    IReadOnlyList<SourceEffect> Effects,
+    IReadOnlyDictionary<string, int>? Origins = null,
+    bool National = false);
+
+/// <summary>What a technology improves, for one class of units or for all.</summary>
+internal sealed record SourceEffect(ResearchEffectKind Kind, int Percent, UnitClass? Units = null);
 
 /// <summary>A division at the start. The province of warships is a sea zone. The number follows from its place in the list, so new ones are added at the end.</summary>
 internal sealed record SourceDivision(string Name, string ShortName, string Type, string Country, string Province);

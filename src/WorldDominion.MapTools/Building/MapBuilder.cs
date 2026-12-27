@@ -134,7 +134,10 @@ public static class MapBuilder
                     type.DivisionShortName,
                     type.Soldiers,
                     ToAmounts(type.Equipment),
-                    ToAmounts(type.DailyNeeds)))
+                    ToAmounts(type.DailyNeeds),
+                    type.Protection,
+                    type.Requires is { } requires ? new TechnologyId(requires) : null,
+                    type.Successor is { } successor ? new UnitTypeId(successor) : null))
                 .OrderBy(type => type.Id)],
             [.. source.Divisions.Select((division, i) => new DivisionDefinition(
                 new(i + 1), division.Name, division.ShortName, new(division.Type), new(division.Country), new(division.Province)))],
@@ -146,7 +149,18 @@ public static class MapBuilder
                     treaty.Until is null ? null : ParseDate(treaty.Until)))
                 .OrderBy(treaty => treaty.From)],
             [.. source.Goals.Select(goal => new WarGoal(new(goal.Country), new(goal.Target), ParseDate(goal.From)))
-                .OrderBy(goal => goal.From)]);
+                .OrderBy(goal => goal.From)],
+            [.. source.Technologies.OrderBy(technology => technology.Year).Select(technology => new TechnologyDefinition(
+                new(technology.Id),
+                technology.Name,
+                technology.Text,
+                technology.Branch,
+                technology.Year,
+                technology.Cost,
+                [.. technology.Requires.Select(required => new TechnologyId(required))],
+                [.. technology.Effects.Select(effect => new ResearchEffect(effect.Kind, effect.Units, effect.Percent))],
+                [.. (technology.Origins ?? new Dictionary<string, int>()).Select(origin => new TechnologyOrigin(new(origin.Key), origin.Value))],
+                technology.National))]);
 
         // Coastlines are simplified, so a harbour city can lie a little outside. The nearest province of the country is right.
         ProvinceId FindCapitalProvince(SourceCountry country)
@@ -392,6 +406,7 @@ public static class MapBuilder
         country.Playable,
         capital,
         new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)),
+        new ResearchProfile(country.KnownUntil, country.Strengths ?? []),
         country.Economy);
 
     private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
