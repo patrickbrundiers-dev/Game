@@ -26,6 +26,15 @@ public readonly record struct GameTime : IComparable<GameTime>
         HoursSinceStart = hoursSinceStart;
     }
 
+    /// <summary>Converts a calendar date and hour. Minutes and smaller units are not allowed.</summary>
+    public static GameTime FromDateTime(DateTime value)
+    {
+        var hours = value - Epoch;
+        return hours.Ticks % TimeSpan.TicksPerHour == 0
+            ? new GameTime(hours.Ticks / TimeSpan.TicksPerHour)
+            : throw new ArgumentException("Game time has a resolution of one hour.", nameof(value));
+    }
+
     /// <summary>Hours since 1936-01-01 00:00.</summary>
     public long HoursSinceStart { get; }
 

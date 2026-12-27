@@ -1,0 +1,39 @@
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Testing;
+
+/// <summary>
+/// A tiny world: provinces a (0-2° E, with a hole) and b (2-4° E) side by side, c inside the hole of a, d far away.
+/// </summary>
+internal static class TestWorld
+{
+    public static readonly CountryId Red = new("country.red");
+    public static readonly CountryId Blue = new("country.blue");
+    public static readonly ProvinceId A = new("province.a");
+    public static readonly ProvinceId B = new("province.b");
+    public static readonly ProvinceId C = new("province.c");
+    public static readonly ProvinceId D = new("province.d");
+
+    public static WorldData Create() => new(
+        "scenario.test",
+        "Testwelt",
+        GameTime.Start,
+        [Country(Blue, 0x0000FF), Country(Red, 0xFF0000)],
+        [new(A, "A", 100), new(B, "B", 200), new(C, "C", 10), new(D, "D", 1000)],
+        [Owner(A, Red), Owner(B, Red), Owner(C, Blue), Owner(D, Blue)],
+        [
+            new(A, [new(Square(0, 0, 20_000), [Square(5_000, 5_000, 5_000)])]),
+            new(B, [new(Square(20_000, 0, 20_000), [])]),
+            new(C, [new(Square(5_000, 5_000, 5_000), [])]),
+            new(D, [new(Square(-1_800_000, -50_000, 30_000), [])]),
+        ],
+        [new(Square(12_000, 12_000, 2_000), [])]);
+
+    public static GeoPoint[] Square(int west, int south, int size) =>
+        [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];
+
+    private static CountryDefinition Country(CountryId id, int color) =>
+        new(id, id.Value, "Amtlicher Name", "Republik", new CapitalDefinition("Hauptstadt", 1.5, 1.25), color, true);
+
+    private static ProvinceOwnership Owner(ProvinceId province, CountryId country) => new(province, country, GameTime.Start);
+}
