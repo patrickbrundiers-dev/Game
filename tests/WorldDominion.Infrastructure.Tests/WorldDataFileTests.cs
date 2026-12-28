@@ -172,7 +172,7 @@ public class WorldDataFileTests
             Technologies =
             [
                 steam with { Requires = [TestWorld.Laser] },
-                world.Technologies[1] with { Cost = 0, Effects = [new(ResearchEffectKind.Industry, UnitClass.Armor, 10)] },
+                world.Technologies[1] with { Cost = 0, Effects = [new(ResearchEffectKind.Pack, UnitClass.Navy, 10)] },
                 steam,
             ],
             UnitTypes = [.. world.UnitTypes.Select(type => type.Id == TestWorld.Beam
@@ -291,6 +291,7 @@ public class WorldDataFileTests
                     [
                         new("Zahlen", "Bezahlt.", 1, [new(EventEffectKind.Money, -1), new(EventEffectKind.Event, Next: new("event.x"))]),
                         new("Laufen", "Schneller.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Speed), new(EventEffectKind.Gift, 1)]),
+                        new("Lehren", "Klüger.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Outnumbered)]),
                     ],
                 },
                 good with { Id = new("event.d") },

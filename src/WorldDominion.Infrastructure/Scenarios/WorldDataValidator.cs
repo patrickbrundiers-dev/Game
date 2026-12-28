@@ -137,7 +137,7 @@ public static class WorldDataValidator
         problems.AddRange(rules.Parties
             .Where(party => party.Name.Length == 0 || party.UsualSupport is < 0 or > Politics.Full || party.Aggression is < 0 or > 100
                 || party.Form == GovernmentForm.Monarchy || (party.IsRadical && party.Form == GovernmentForm.Democracy)
-                || party.Effects.Any(effect => effect.Percent is 0 or < -50 or > 50 || effect.Kind == ResearchEffectKind.Speed)
+                || party.Effects.Any(effect => effect.Percent is 0 or < -50 or > 50 || effect.Kind == ResearchEffectKind.Speed || effect.Kind.IsTactic())
                 || party.Trend.Any(trend => trend.Percent is < 0 or > 1000)
                 || party.Trend.Zip(party.Trend.Skip(1)).Any(pair => pair.First.Year >= pair.Second.Year))
             .Select(party => $"{party.Id} has impossible values."));
@@ -271,7 +271,7 @@ public static class WorldDataValidator
                     effect.Kind switch
                     {
                         // Marches under way would not fit a changed speed.
-                        EventEffectKind.Improvement => effect.Days > 0 && effect.Amount is > -80 and <= 100 && effect.Improves is not (null or ResearchEffectKind.Speed),
+                        EventEffectKind.Improvement => effect.Days > 0 && effect.Amount is > -80 and <= 100 && effect.Improves is { } kind and not ResearchEffectKind.Speed && !kind.IsTactic(),
                         EventEffectKind.Event => effect.Days >= 0 && effect.Next is { } next && definitions.Contains(next) && followers.ContainsKey(next),
                         EventEffectKind.Gift or EventEffectKind.Damage => effect.Amount > 0,
                         EventEffectKind.Population => effect.Amount is > -1000 and <= 1000,
@@ -496,7 +496,7 @@ public static class WorldDataValidator
             problems.AddRange(technology.Requires.Where(required => !known.Contains(required))
                 .Select(required => $"{technology.Id} requires {required}, which does not come before it."));
             problems.AddRange(technology.Effects
-                .Where(effect => effect.Percent <= 0 || (effect.Units is not null && effect.Kind > ResearchEffectKind.Speed))
+                .Where(effect => effect.Percent <= 0 || (effect.Units is not null && !effect.Kind.IsAboutUnits()))
                 .Select(effect => $"{technology.Id} cannot have the effect {effect}."));
 
             // Whoever can research a technology must be able to research everything that leads to it.

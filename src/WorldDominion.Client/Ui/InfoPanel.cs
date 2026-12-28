@@ -125,6 +125,7 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Meter, "Durch Bomben ausgefallen", $"{province.DamagePercent} %", Sheet.Bad, province.DamagePercent));
         }
 
+        lines.AddRange(DescribeBattle(session, new(id), Name));
         if (province.Terrain is { } terrain)
         {
             lines.Add(new(LineKind.Row, "Gelände", $"{terrain.Name}, {Texts.Ground(province.Ground)}", province.Weather is null ? null : Sheet.Warning));
@@ -175,6 +176,7 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Row, "Für dich gesperrt", string.Join(", ", zone.ClosedLinks.Select(link => session.GetName(link))), Sheet.Warning));
         }
 
+        lines.AddRange(DescribeBattle(session, new(id), other => session.GetCountry(other).Definition.Name));
         lines.AddRange(
         [
             new(LineKind.Section, "Geschwader"),
@@ -188,6 +190,26 @@ public partial class InfoPanel : PanelContainer
         _country = null;
         ShowActions([]);
         Show();
+    }
+
+    /// <summary>Who fights here, how it stands and what tactics add.</summary>
+    private static IEnumerable<SheetLine> DescribeBattle(GameSession session, PlaceId place, Func<CountryId, string> name)
+    {
+        foreach (var battle in session.Battles.Where(battle => battle.Place == place))
+        {
+            yield return new(LineKind.Row, "Schlacht", $"{battle.AttackerCount} gegen {battle.DefenderCount} Verbände", Sheet.Warning);
+            yield return new(
+                LineKind.Meter, $"Aussicht für {name(battle.Attacker)}", $"{battle.AttackerSharePercent} %", Sheet.Warning, battle.AttackerSharePercent);
+            if (battle.AttackerTactics > 0)
+            {
+                yield return new(LineKind.Row, $"Taktik von {name(battle.Attacker)}", $"+{battle.AttackerTactics} % Angriff");
+            }
+
+            if (battle.DefenderTactics > 0)
+            {
+                yield return new(LineKind.Row, $"Taktik von {name(battle.Defender)}", $"+{battle.DefenderTactics} % Abwehr");
+            }
+        }
     }
 
     private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) =>

@@ -205,6 +205,8 @@ public partial class ResearchPanel : PanelContainer
             .. technology.Origins.Select(origin => new SheetLine(
                 LineKind.Row, "Entwickelt von", $"{_session.GetCountry(origin.Country).Definition.Name}, {origin.Year}")),
             .. technology.Effects.Select(effect => new SheetLine(LineKind.Row, Texts.EffectName(effect), $"+{effect.Percent} %", Sheet.Good)),
+            .. technology.Effects.Select(effect => Texts.Situation(effect.Kind)).OfType<string>()
+                .Select(text => new SheetLine(LineKind.Text, text, string.Empty, Sheet.Muted)),
             .. _session.UnitTypes.Where(type => type.Requires == id).SelectMany(type => new SheetLine[]
             {
                 new(LineKind.Row, "Neue Truppe", type.Name, Sheet.Good),
