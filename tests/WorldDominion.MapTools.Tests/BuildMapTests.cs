@@ -108,6 +108,15 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Debts_and_crises_reach_the_scenario()
+    {
+        var finance = BuildAndRead(Source()).Finance!;
+
+        Assert.Equal((30, 40, 30, 120, 150, 30, 15), (finance.BaseInterest, finance.DebtInterest, finance.CrisisInterest, finance.CreditPercent, finance.BankruptcyPercent, finance.CrisisLoss, finance.CrisisChance));
+        Assert.Equal([new FinanceStart(new("country.a"), 0, 0), new(new("country.b"), 50, 400)], finance.Starts);
+    }
+
+    [Fact]
     public void Events_and_forms_of_names_reach_the_scenario()
     {
         var world = BuildAndRead(Source());
@@ -246,7 +255,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
-        {"formatVersion":13,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":14,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -267,6 +276,8 @@ public sealed class BuildMapTests : IDisposable
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],"order":{"from":"1946-01-01","greatPowers":3},
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
+        "finance":{"baseInterest":30,"debtInterest":40,"crisisInterest":30,"creditPercent":120,"bankruptcyPercent":150,"crisisLoss":30,"crisisChance":15,
+         "starts":[{"country":"country.b","debt":50,"crisis":400},{"country":"country.a"}]},
         "events":{"dailyChance":7,"decisionDays":20,"all":[
             {"id":"event.visit","title":"Besuch","text":"{partner} ist da.","trigger":"date","country":"country.a","partner":"named","partnerCountry":"country.b","from":"1936-05-01",
              "choices":[{"label":"Ja","news":"Ja.","weight":2,"effects":[{"kind":"improvement","amount":5,"days":30,"improves":"research"}]}]},

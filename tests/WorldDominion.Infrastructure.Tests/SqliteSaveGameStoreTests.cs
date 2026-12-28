@@ -35,7 +35,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
                 [new(TestWorld.Tank, 5_000_000_000), new(TestWorld.Foot, 0)],
                 [new(TestWorld.A, 12), new(TestWorld.B, 0, IsFortification: true)],
                 [new(TestWorld.Coal, 7_000_000_000, 17, false, true), new(TestWorld.Iron, 0, 0, true, false)],
-                new Spending(10, 20, 30_000, 40_000), 8_000_000_000),
+                new Spending(10, 20, 30_000, 40_000), 8_000_000_000,
+                new Finances(7_000_000_000, true, new(5000), 450, 600, CrisisPolicy.Savings, new(90))),
             new(TestWorld.Red, 1, EconomyMode.Peace, null, 50, 0, 0, false, 0, 0, [], [], []),
         ],
         [
@@ -339,7 +340,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
 
         Assert.Empty(game.Populations);
         var economy = Assert.Single(game.Economies);
-        Assert.Equal((12, 34, 0, default(Spending)), (economy.Money, economy.Fallen, economy.Mourned, economy.Spending));
+        Assert.Equal((12, 34, 0, default(Spending), default(Finances)),
+            (economy.Money, economy.Fallen, economy.Mourned, economy.Spending, economy.Finances));
     }
 
     [Fact]

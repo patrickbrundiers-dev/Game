@@ -46,7 +46,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
+        foreach (var table in new[] { "finance_start", "finance_rules", "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -276,7 +276,19 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             Query(
                 connection,
                 "SELECT daily_chance, decision_days FROM event_rules;",
-                row => new EventRules(row.GetInt32(0), row.GetInt32(1), LoadEvents(connection))).SingleOrDefault());
+                row => new EventRules(row.GetInt32(0), row.GetInt32(1), LoadEvents(connection))).SingleOrDefault(),
+            Query(
+                connection,
+                """
+                SELECT base_interest, debt_interest, crisis_interest, credit_percent, bankruptcy_percent, crisis_loss, crisis_chance
+                FROM finance_rules;
+                """,
+                row => new FinanceRules(
+                    row.GetInt32(0), row.GetInt32(1), row.GetInt32(2), row.GetInt32(3), row.GetInt32(4), row.GetInt32(5), row.GetInt32(6),
+                    Query(
+                        connection,
+                        "SELECT country_id, debt_percent, crisis FROM finance_start ORDER BY country_id;",
+                        entry => new FinanceStart(new(entry.GetString(0)), entry.GetInt32(1), entry.GetInt32(2))))).SingleOrDefault());
     }
 
     private static List<WorldEventDefinition> LoadEvents(SqliteConnection connection)
@@ -611,6 +623,27 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         if (world.Events is { } events)
         {
             InsertEvents(connection, transaction, events);
+        }
+
+        if (world.Finance is { } finance)
+        {
+            Execute(
+                connection,
+                transaction,
+                """
+                INSERT INTO finance_rules (
+                    id, base_interest, debt_interest, crisis_interest, credit_percent, bankruptcy_percent, crisis_loss, crisis_chance)
+                VALUES (1, $0, $1, $2, $3, $4, $5, $6);
+                """,
+                [
+                    finance.BaseInterest, finance.DebtInterest, finance.CrisisInterest, finance.CreditPercent,
+                    finance.BankruptcyPercent, finance.CrisisLoss, finance.CrisisChance,
+                ]);
+            Execute(
+                connection,
+                transaction,
+                "INSERT INTO finance_start (country_id, debt_percent, crisis) VALUES ($0, $1, $2);",
+                finance.Starts.Select(start => new object[] { start.Country.Value, start.DebtPercent, start.Crisis }));
         }
     }
 

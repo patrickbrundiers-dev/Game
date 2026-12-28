@@ -184,8 +184,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             """
             INSERT INTO economy (
                 country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
-                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);
+                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned,
+                debt, borrows_when_short, no_credit_until_hour, crisis, crisis_peak, crisis_policy, last_crisis_hour)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21);
             """,
             snapshot.Economies.Select(entry => new object[]
             {
@@ -194,6 +195,10 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 entry.ConstructionPercent, entry.Money, entry.Fallen, entry.LacksFuel ? 1 : 0,
                 entry.ModernisationPercent, entry.ModernisationWork,
                 entry.Spending.Social, entry.Spending.Science, entry.Spending.SocialLevel, entry.Spending.ScienceLevel, entry.Mourned,
+                entry.Finances.Debt, entry.Finances.BorrowsWhenShort ? 1 : 0,
+                entry.Finances.NoCreditUntil is { } until ? until.HoursSinceStart : DBNull.Value,
+                entry.Finances.Crisis, entry.Finances.CrisisPeak, entry.Finances.Policy.ToString(),
+                entry.Finances.LastCrisis is { } last ? last.HoursSinceStart : DBNull.Value,
             }));
         Execute(
             connection,
@@ -392,7 +397,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             """
             SELECT country_id, formed_divisions, mode, mode_since_hour, construction_percent, money, fallen, lacks_fuel,
-                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned
+                modernisation_percent, modernisation_work, social, science, social_level, science_level, mourned,
+                debt, borrows_when_short, no_credit_until_hour, crisis, crisis_peak, crisis_policy, last_crisis_hour
             FROM economy ORDER BY country_id;
             """,
             row => new EconomySnapshot(
@@ -410,7 +416,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 [.. construction[row.GetString(0)]],
                 [.. goods[row.GetString(0)]],
                 new Spending(row.GetInt32(10), row.GetInt32(11), row.GetInt32(12), row.GetInt32(13)),
-                row.GetInt64(14)));
+                row.GetInt64(14),
+                new Finances(
+                    row.GetInt64(15),
+                    row.GetBoolean(16),
+                    row.IsDBNull(17) ? null : new GameTime(row.GetInt64(17)),
+                    row.GetInt32(18),
+                    row.GetInt32(19),
+                    Enum.Parse<CrisisPolicy>(row.GetString(20)),
+                    row.IsDBNull(21) ? null : new GameTime(row.GetInt64(21)))));
         var factories = Query(
             connection,
             "SELECT province_id, count FROM province_factories ORDER BY province_id;",
