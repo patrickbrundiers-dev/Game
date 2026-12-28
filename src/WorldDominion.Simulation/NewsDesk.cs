@@ -38,6 +38,9 @@ internal static class NewsDesk
                 happened.Time, NewsKind.Dependence, 56, dependency.Subject, dependency.Overlord)),
             DependencyEnded { Dependency: var dependency, Reason: not DependencyEnd.Fallen } ended => Weigh(state, new(
                 ended.Time, NewsKind.Release, 52, dependency.Subject, dependency.Overlord, Number: (int)ended.Reason)),
+            SupportRevealed support => Weigh(state, new(support.Time, NewsKind.Support, 46, support.Supporter, support.Against, support.Recipient.Value)),
+            SupportEscalated support => Weigh(state, new(
+                support.Time, NewsKind.SupportThreat, 62, support.Supporter, support.Against, support.Recipient.Value)),
             CountryRestored restored => new(restored.Time, NewsKind.Independence, 75, restored.Country, restored.From),
             ProvinceTransferred transfer => new(transfer.Time, NewsKind.Transfer, 60, transfer.To, transfer.From, transfer.Province.Value),
             TechnologyLearned { IsFirst: true } learned => new(learned.Time, NewsKind.Technology, 42, learned.Country, null, learned.Technology.Value),

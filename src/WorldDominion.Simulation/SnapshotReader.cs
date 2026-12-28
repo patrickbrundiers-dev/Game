@@ -62,6 +62,18 @@ internal static class SnapshotReader
             state.Relations.Set(dependency);
         }
 
+        foreach (var support in snapshot.Supports ?? [])
+        {
+            Check(
+                state.World.Exists(support.Supporter) && state.World.Exists(support.Recipient) && support.Supporter != support.Recipient
+                && support.Since <= snapshot.Time && support.Money >= 0 && support.Arms >= 0
+                && support.MoneyPercent is >= 0 and <= ForeignSupport.MostPercent && support.ArmsPercent is >= 0 and <= ForeignSupport.MostPercent
+                && support.Tension is >= 0 and <= ForeignSupport.Full
+                && state.Relations.FindSupport(support.Supporter, support.Recipient) is null,
+                $"{support}");
+            state.Relations.Set(support);
+        }
+
         foreach (var founded in snapshot.Founded ?? [])
         {
             Check(
@@ -361,8 +373,12 @@ internal static class SnapshotReader
         }
 
         state.World.GetCountry(saved.Owner);
+        Check(
+            saved.Origin is not { } origin || (state.World.Exists(origin) && state.Relations.FindSupport(origin, saved.Owner) is not null),
+            $"Division {saved.Id}");
         var division = new Division(
-            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location), state.Research[state.World.IndexOf(saved.Owner)])
+            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location), 
+            state.Research[state.World.IndexOf(saved.Origin ?? saved.Owner)], saved.Origin)
         {
             Path = new Queue<int>(saved.Path.Select(state.IndexOf)),
             StageHoursLeft = saved.StageHoursLeft,

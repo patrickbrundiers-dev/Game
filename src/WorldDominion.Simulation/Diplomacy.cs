@@ -14,6 +14,8 @@ internal sealed class Diplomacy(WorldState world)
     /// <summary>By the dependent country, because nobody serves two masters.</summary>
     private readonly SortedDictionary<CountryId, Dependency> _dependencies = [];
 
+    private readonly SortedDictionary<(CountryId Supporter, CountryId Recipient), ForeignSupport> _supports = [];
+
     // Asked for every step of every search for a way, therefore tables by the numbers of the countries.
     private readonly bool[] _allied = new bool[world.Countries.Count * world.Countries.Count];
     private readonly bool[] _atWar = new bool[world.Countries.Count * world.Countries.Count];
@@ -36,6 +38,9 @@ internal sealed class Diplomacy(WorldState world)
 
     /// <summary>Countries that depend on others, sorted by country.</summary>
     public IEnumerable<Dependency> Dependencies => _dependencies.Values;
+
+    /// <summary>Who helps whom without fighting, sorted by supporter and recipient.</summary>
+    public IReadOnlyCollection<ForeignSupport> Supports => _supports.Values;
 
     public bool HasWars => _wars.Count > 0;
 
@@ -145,6 +150,14 @@ internal sealed class Diplomacy(WorldState world)
     public void Set(Dependency dependency) => _dependencies[dependency.Subject] = dependency;
 
     public void Remove(Dependency dependency) => _dependencies.Remove(dependency.Subject);
+
+    public ForeignSupport? FindSupport(CountryId supporter, CountryId recipient) =>
+        _supports.TryGetValue((supporter, recipient), out var support) ? support : null;
+
+    /// <summary>Adds a support or replaces the one between the same two.</summary>
+    public void Set(ForeignSupport support) => _supports[(support.Supporter, support.Recipient)] = support;
+
+    public void Remove(ForeignSupport support) => _supports.Remove((support.Supporter, support.Recipient));
 
     /// <summary>In mutual treaties the order of the partners means nothing, so there is only one of them.</summary>
     public static (CountryId First, CountryId Second) Pair(CountryId a, CountryId b) => a < b ? (a, b) : (b, a);

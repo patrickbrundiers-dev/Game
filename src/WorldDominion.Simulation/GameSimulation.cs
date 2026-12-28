@@ -106,6 +106,7 @@ public sealed class GameSimulation
                 _surrender,
                 _unrest,
                 new DependencySystem(_state, _order),
+                new SupportSystem(_state),
                 _population,
                 _economy,
                 _politics,
@@ -121,6 +122,7 @@ public sealed class GameSimulation
                     scenario.Goals,
                     _order,
                     new AiEmpires(_state, _surrender, _order, Execute),
+                    new AiSupport(_state, _order, Execute),
                     Player,
                     Execute),
                 new ActionSystem(_state.UpdateSeas),
@@ -211,7 +213,7 @@ public sealed class GameSimulation
     {
         var result = CommandHandler.Execute(_state, command, _order);
         if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace or DecideEvent
-            or ReleaseCountry or ReleaseSubject or BreakFree)
+            or ReleaseCountry or ReleaseSubject or BreakFree or SendVolunteers or RecallVolunteers)
         {
             _state.UpdateSeas();
         }
@@ -374,6 +376,18 @@ public sealed class GameSimulation
     /// <exception cref="ArgumentException">It is another command.</exception>
     public CommandResult CheckDependency(GameCommand command) => DependencyRules.Check(_state, command);
 
+    /// <summary>Who helps whom in a war or a movement, sorted by supporter and recipient.</summary>
+    public IEnumerable<SupportInfo> Supports => _state.Relations.Supports.Select(support => SupportRules.Describe(_state, support));
+
+    /// <summary>Whether a step that begins, changes or ends support would be accepted now.</summary>
+    /// <param name="command">A <see cref="SetSupport"/>, <see cref="SendVolunteers"/> or <see cref="RecallVolunteers"/>.</param>
+    /// <exception cref="ArgumentException">It is another command.</exception>
+    public CommandResult CheckSupport(GameCommand command) => SupportRules.Check(_state, command, _order);
+
+    /// <summary>How many more divisions a country can send as volunteers.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public int GetFreeVolunteers(CountryId id) => SupportRules.GetFreeVolunteers(_state, World.GetCountry(id).Id);
+
     /// <summary>Whether a country has never existed until now.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public bool IsColony(CountryId id) => World.IsColony(World.IndexOf(World.GetCountry(id).Id));
@@ -467,7 +481,8 @@ public sealed class GameSimulation
             division.Organisation,
             division.IsRetreating,
             division.ArmyGroup,
-            division.Mission))],
+            division.Mission,
+            division.Origin))],
         _state.NextDivision,
         [.. _state.Relations.Wars],
         [.. _state.ArmyGroups.Values.Select(group =>
@@ -499,7 +514,8 @@ public sealed class GameSimulation
         Politics: _state.Catalog.Politics is null ? null : [.. World.Countries.Select((_, i) => PoliticsSystem.ToSnapshot(_state, i)!)],
         Founded: [.. World.Countries.Select((country, i) => (country.Id, Since: World.GetFounded(i))).Where(entry => entry.Since is not null)
             .Select(entry => new FoundedCountry(entry.Id, entry.Since!.Value))],
-        Dependencies: [.. _state.Relations.Dependencies]);
+        Dependencies: [.. _state.Relations.Dependencies],
+        Supports: [.. _state.Relations.Supports]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -655,7 +671,8 @@ public sealed class GameSimulation
             division.Attack / 100,
             division.Defense / 100,
             division.KilometresPerDay,
-            division.Mission);
+            division.Mission,
+            division.Origin);
     }
 
     /// <summary>Runs last, so that a loaded game sees the same sea as the running one.</summary>

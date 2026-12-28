@@ -70,6 +70,12 @@ internal static class Texts
         CommandResult.NotInDemocracy => "Eine Demokratie tut das nicht.",
         CommandResult.NoSupport => "Dafür stehen zu wenige Menschen hinter der Regierung.",
         CommandResult.NotInWar => "Im Krieg wird nicht gewählt.",
+        CommandResult.TooMuchSupport => $"So viel kann dein Land nicht abgeben. Alle zusammen bekommen höchstens {ForeignSupport.MostTotalPercent} %.",
+        CommandResult.OwnWar => "Dein Land führt selbst Krieg und braucht alle Truppen.",
+        CommandResult.TooManyVolunteers => "Mehr Freiwillige kannst du nicht schicken. Es geht ein Verband je acht Divisionen, höchstens sechs.",
+        CommandResult.NotReady => "Dafür steht kein Verband bereit. Er muss in deinem Land stehen, halbwegs vollzählig sein und zu keiner Heeresgruppe gehören.",
+        CommandResult.NoSuchSupport => "Diese Hilfe gibt es nicht mehr.",
+        CommandResult.NotAtWar => "Dort ist kein Krieg und kein Aufstand mehr.",
         CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
         _ => "Der Befehl ist nicht möglich.",
     };
@@ -163,6 +169,7 @@ internal static class Texts
         RelationReasonKind.CommonEnemy => "gemeinsamer Feind",
         RelationReasonKind.CommonRival => "gemeinsamer Rivale",
         RelationReasonKind.Favoured => "frühere Freundlichkeit",
+        RelationReasonKind.Meddled => "Hilfe für Gegner",
         RelationReasonKind.Offended => "früherer Streit",
         _ => "Hilfe im Krieg",
     };

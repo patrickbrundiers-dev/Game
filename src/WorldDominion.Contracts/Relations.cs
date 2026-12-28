@@ -31,6 +31,9 @@ public enum MemoryKind
 
     /// <summary>The other one offended it in an event.</summary>
     Offended,
+
+    /// <summary>The other one supported its enemies or a movement against it. See <see cref="ForeignSupport"/>.</summary>
+    Meddled,
 }
 
 /// <summary>Something that a country remembers. It fades over the years.</summary>
@@ -108,6 +111,9 @@ public enum RelationReasonKind
 
     /// <summary>Their governments want the same, or the opposite.</summary>
     Ideology,
+
+    /// <summary>See <see cref="MemoryKind.Meddled"/>.</summary>
+    Meddled,
 }
 
 /// <summary>One reason and what it adds to the relation.</summary>

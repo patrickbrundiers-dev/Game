@@ -81,6 +81,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
 
             var growth = LeastGrowth + (board.GetForeignPercent(occupier) / PercentPerPoint);
             growth -= (growth + Calming) * Math.Min(garrison, needed) / needed;
+            growth += SupportRules.GetUnrest(state, country, needed);
             state.Unrest[country] = Math.Clamp(state.Unrest[country] + growth, 0, Unrest.Full);
             if (state.Unrest[country] == Unrest.Full)
             {
@@ -111,7 +112,8 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
         var month = (YieldPoints * passed / hours) - (YieldPoints * Math.Max(0, passed - (Days * HoursPerDay)) / hours);
         var before = state.Unrest[country];
         var most = time < order!.From ? Unrest.Full - 1 : Unrest.Full;
-        state.Unrest[country] = (int)Math.Clamp(before + ((month * percent) + 99) / 100, before, most);
+        state.Unrest[country] = (int)Math.Clamp(
+            before + (((month * percent) + 99) / 100) + SupportRules.GetUnrest(state, country, needed), before, most);
         if (before < DemandPoints && state.Unrest[country] >= DemandPoints)
         {
             state.Report(new IndependenceDemanded(state.Now, state.World.Countries[country].Id, ruler));
@@ -139,6 +141,13 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
     /// <summary>Who owns the capital of a conquered country, and how many divisions it has there and would need.</summary>
     private (CountryId Occupier, int Garrison, int Needed) GetGarrison(int country)
     {
+        var (occupier, needed) = GetNeeded(state, country);
+        return (occupier, state.TroopsOf(occupier).Count(division => state.World.IsHomeOf(division.Location, country)), needed);
+    }
+
+    /// <summary>Who owns the capital of a conquered country or a colony, and how many divisions a full garrison has. Without a homeland there it is 0.</summary>
+    public static (CountryId Occupier, int Needed) GetNeeded(GameState state, int country)
+    {
         var occupier = state.World.GetOwner(state.World.IndexOf(state.World.Countries[country].CapitalProvince));
         var (hasHomeland, people) = (false, 0L);
         for (var province = 0; province < state.World.Provinces.Count; province++)
@@ -150,10 +159,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
             }
         }
 
-        return (
-            occupier,
-            state.TroopsOf(occupier).Count(division => state.World.IsHomeOf(division.Location, country)),
-            hasHomeland ? 1 + (int)(people / PeoplePerDivision) : 0);
+        return (occupier, hasHomeland ? 1 + (int)(people / PeoplePerDivision) : 0);
     }
 
     private void Restore(int country, CountryId occupier)

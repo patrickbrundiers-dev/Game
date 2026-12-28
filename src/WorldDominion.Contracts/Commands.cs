@@ -57,6 +57,22 @@ public sealed record SettlePeace(
 /// <param name="AsSubject">Whether it still depends on the issuer. See <see cref="Dependency"/>.</param>
 public sealed record ReleaseCountry(CountryId Issuer, CountryId Country, bool AsSubject) : GameCommand(Issuer);
 
+/// <summary>Helps a country in its war, or a movement for independence, with money and arms.</summary>
+/// <param name="Issuer">Who helps.</param>
+/// <param name="Recipient">A country at war, or a colony or conquered country that does not exist now.</param>
+/// <param name="MoneyPercent">Share of the taxes, up to <see cref="ForeignSupport.MostPercent"/>.</param>
+/// <param name="ArmsPercent">Share of the work for the state. If both are 0, the help ends.</param>
+public sealed record SetSupport(CountryId Issuer, CountryId Recipient, int MoneyPercent, int ArmsPercent) : GameCommand(Issuer);
+
+/// <summary>Sends a division as volunteers into a war of another country, which leads it from then on.</summary>
+/// <param name="Issuer">To whom the division belongs.</param>
+/// <param name="Division">Troops on land or a wing of aircraft that stand in their own country.</param>
+/// <param name="Recipient">A country at war.</param>
+public sealed record SendVolunteers(CountryId Issuer, DivisionId Division, CountryId Recipient) : GameCommand(Issuer);
+
+/// <summary>Calls all volunteers in a country home.</summary>
+public sealed record RecallVolunteers(CountryId Issuer, CountryId Recipient) : GameCommand(Issuer);
+
 /// <summary>Lets a dependent country go.</summary>
 public sealed record ReleaseSubject(CountryId Issuer, CountryId Subject) : GameCommand(Issuer);
 
@@ -292,6 +308,21 @@ public enum CommandResult
 
     /// <summary>Nobody holds elections during a war.</summary>
     NotInWar,
+
+    /// <summary>The country cannot give away so much of its money or work.</summary>
+    TooMuchSupport,
+
+    /// <summary>Whoever fights a war needs all its troops itself.</summary>
+    OwnWar,
+
+    /// <summary>The country has sent as many volunteers as it can.</summary>
+    TooManyVolunteers,
+
+    /// <summary>Volunteers must stand ready on land in their own country, with at least half their strength.</summary>
+    NotReady,
+
+    /// <summary>The country supports nobody there.</summary>
+    NoSuchSupport,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -437,6 +468,26 @@ public sealed record DependencyBegan(GameTime Time, Dependency Dependency) : Gam
 
 /// <summary>A country does not depend on another one any more.</summary>
 public sealed record DependencyEnded(GameTime Time, Dependency Dependency, DependencyEnd Reason) : GameEvent(Time);
+
+/// <summary>The world has found out that a country supports one side in a war or a movement.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Supporter">Who helps.</param>
+/// <param name="Recipient">Who gets the help.</param>
+/// <param name="Against">Its strongest enemy or its ruler.</param>
+public sealed record SupportRevealed(GameTime Time, CountryId Supporter, CountryId Recipient, CountryId Against) : GameEvent(Time);
+
+/// <summary>The other side does not accept the support any longer. No treaty protects the supporter from it now.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Supporter">Who helps.</param>
+/// <param name="Recipient">Who gets the help.</param>
+/// <param name="Against">Its strongest enemy or its ruler.</param>
+public sealed record SupportEscalated(GameTime Time, CountryId Supporter, CountryId Recipient, CountryId Against) : GameEvent(Time);
+
+/// <summary>The support is over, because the war is, because one of the two gave up or because the supporter fights itself.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Support">What it was at last.</param>
+/// <param name="Volunteers">Divisions that came home.</param>
+public sealed record SupportEnded(GameTime Time, ForeignSupport Support, int Volunteers) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

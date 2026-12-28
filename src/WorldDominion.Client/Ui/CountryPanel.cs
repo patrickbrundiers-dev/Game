@@ -44,6 +44,7 @@ public partial class CountryPanel : PanelContainer
     private FinancePage _finance = null!;
     private PoliticsPage _politics = null!;
     private EmpirePage _empire = null!;
+    private SupportPage _support = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -77,9 +78,16 @@ public partial class CountryPanel : PanelContainer
         _relations = new Sheet(PageWidth);
         AddPage(pages, "Diplomatie").AddChild(_relations);
         _empire = new EmpirePage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        AddScroll(pages, "Reich", _empire);
+        _support = new SupportPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        AddScroll(pages, "Fremde Kriege", _support);
+    }
+
+    private static void AddScroll(TabContainer pages, string title, Control page)
+    {
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
-        AddPage(pages, "Reich").AddChild(scroll);
-        scroll.AddChild(_empire);
+        AddPage(pages, title).AddChild(scroll);
+        scroll.AddChild(page);
     }
 
     /// <summary>Shows the current numbers. Rows are reused, so that a click is never lost while time runs.</summary>
@@ -99,6 +107,7 @@ public partial class CountryPanel : PanelContainer
         RefreshGroups(session);
         RefreshRelations(session);
         _empire.Refresh(session);
+        _support.Refresh(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)
@@ -207,6 +216,9 @@ public partial class CountryPanel : PanelContainer
             .. budget.Reparations == 0
                 ? Array.Empty<SheetLine>()
                 : [new(LineKind.Row, "Zahlungen besiegter und abhängiger Länder", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],
+            .. budget.Support == 0
+                ? Array.Empty<SheetLine>()
+                : [new(LineKind.Row, "Geldhilfe für Kriege am Tag", Texts.Work(budget.Support), budget.Support > 0 ? Sheet.Good : Sheet.Bad)],
             .. session.GetTemporaryImprovements(session.Player).Select(entry => new SheetLine(
                 LineKind.Row,
                 $"{EventTexts.Improvement(entry.Kind)} bis {Texts.Date(entry.Until)}",
