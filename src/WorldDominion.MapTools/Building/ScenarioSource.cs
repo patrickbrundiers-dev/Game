@@ -38,6 +38,8 @@ internal sealed record ScenarioSource(
     EventRulesModel? Events,
     FinanceRulesModel? Finance,
     PoliticsRulesModel? Politics,
+    IReadOnlyList<ColonyModel>? Colonies,
+    IReadOnlyList<DependencyModel>? Dependencies,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
     IReadOnlyList<string> Exclude)
 {
@@ -50,7 +52,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 15;
+    private const int SupportedFormat = 16;
 
     public static ScenarioSource Read(Stream stream)
     {

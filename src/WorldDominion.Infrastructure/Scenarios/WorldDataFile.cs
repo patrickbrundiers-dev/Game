@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 14;
+    public const int FormatVersion = 15;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -46,7 +46,9 @@ public static class WorldDataFile
         LandModel? Land,
         EventRulesModel? Events,
         FinanceRulesModel? Finance,
-        PoliticsRulesModel? Politics);
+        PoliticsRulesModel? Politics,
+        IReadOnlyList<ColonyModel>? Colonies,
+        IReadOnlyList<DependencyModel>? Dependencies);
 
     private sealed record LandModel(
         IReadOnlyList<TerrainModel> Terrains,
@@ -268,7 +270,9 @@ public static class WorldDataFile
         writer.WriteLine($"\"land\":{Json(world.Land is { } land ? ToModel(land) : null)},");
         writer.WriteLine($"\"events\":{Json(world.Events is { } events ? EventRulesModel.From(events) : null)},");
         writer.WriteLine($"\"finance\":{Json(world.Finance is { } finance ? FinanceRulesModel.From(finance) : null)},");
-        writer.WriteLine($"\"politics\":{Json(world.Politics is { } politics ? PoliticsRulesModel.From(politics) : null)}");
+        writer.WriteLine($"\"politics\":{Json(world.Politics is { } politics ? PoliticsRulesModel.From(politics) : null)},");
+        writer.WriteLine($"\"colonies\":{Json(world.Colonies?.Select(ColonyModel.Create).ToArray())},");
+        writer.WriteLine($"\"dependencies\":{Json(world.Dependencies?.Select(entry => new DependencyModel(entry.Subject.Value, entry.Overlord.Value, entry.Autonomy)).ToArray())}");
         writer.WriteLine("}");
     }
 
@@ -365,7 +369,9 @@ public static class WorldDataFile
         file.Land is { } land ? ToDefinition(land) : null,
         file.Events?.ToRules(),
         file.Finance?.ToRules(),
-        file.Politics?.ToRules());
+        file.Politics?.ToRules(),
+        file.Colonies?.Select(colony => colony.ToDefinition()).OrderBy(colony => colony.Country).ToArray(),
+        file.Dependencies?.Select(dependency => dependency.ToDefinition()).OrderBy(dependency => dependency.Subject).ToArray());
 
     private static LandDefinition ToDefinition(LandModel land) => new(
         [.. land.Terrains.Select(terrain => new TerrainDefinition(
@@ -471,9 +477,9 @@ public static class WorldDataFile
     private static int[] Flatten(IReadOnlyList<GeoPoint> ring) =>
         [.. ring.SelectMany(point => new[] { point.Longitude, point.Latitude })];
 
-    private static GameTime ParseDate(string text) => GameTime.FromDateTime(
+    internal static GameTime ParseDate(string text) => GameTime.FromDateTime(
         DateTime.ParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture));
 
-    private static string FormatDate(GameTime time) =>
+    internal static string FormatDate(GameTime time) =>
         time.ToDateTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

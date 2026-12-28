@@ -48,8 +48,14 @@ public static class WorldDataValidator
         var owners = world.Ownerships.Where(entry => entry.ValidFrom <= world.StartTime)
             .GroupBy(entry => entry.Province)
             .ToDictionary(group => group.Key, group => group.MaxBy(entry => entry.ValidFrom)!.Country);
+        var colonies = (world.Colonies ?? []).Select(colony => colony.Country).ToHashSet();
         foreach (var country in world.Countries)
         {
+            if (colonies.Contains(country.Id))
+            {
+                continue;
+            }
+
             if (!owners.TryGetValue(country.CapitalProvince, out var owner) || owner != country.Id)
             {
                 problems.Add($"The capital province {country.CapitalProvince} does not belong to {country.Id}.");
@@ -73,6 +79,8 @@ public static class WorldDataValidator
         CheckEvents(world, countries, problems);
         CheckFinance(world, countries, problems);
         CheckPolitics(world, problems);
+        CheckColonies(world, countries, owners, problems);
+        CheckDependencies(world, owners, problems);
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
@@ -145,6 +153,49 @@ public static class WorldDataValidator
                 || start.Support.Sum(entry => entry.Permille) > Politics.Full
                 || start.Names.Any(entry => !parties.Contains(entry.Party) || entry.Name.Length == 0))
             .Select(start => $"The domestic politics of {start.Country} contradict themselves."));
+    }
+
+    private static void CheckColonies(
+        WorldData world, HashSet<CountryId> countries, Dictionary<ProvinceId, CountryId> owners, List<string> problems)
+    {
+        var colonies = world.Colonies ?? [];
+        Unique(colonies.Select(colony => colony.Country), "colony", problems);
+        Unique(colonies.SelectMany(colony => colony.Provinces), "province of a colony", problems);
+        foreach (var colony in colonies)
+        {
+            if (!countries.Contains(colony.Country))
+            {
+                problems.Add($"The colony {colony.Country} is no known country.");
+                continue;
+            }
+
+            var country = world.Countries.First(country => country.Id == colony.Country);
+            if (!colony.Provinces.Contains(country.CapitalProvince) || colony.Provinces.Any(province => !owners.ContainsKey(province)))
+            {
+                problems.Add($"{colony.Country} needs known provinces with its capital {country.CapitalProvince} among them.");
+            }
+
+            if (owners.ContainsValue(colony.Country) || country.Playable)
+            {
+                problems.Add($"{colony.Country} is a colony, so it can neither own provinces nor be played at the start.");
+            }
+
+            if (colony.From < world.StartTime || colony.Until <= colony.From)
+            {
+                problems.Add($"The movement of {colony.Country} has to begin after the scenario and before it succeeds.");
+            }
+        }
+    }
+
+    private static void CheckDependencies(WorldData world, Dictionary<ProvinceId, CountryId> owners, List<string> problems)
+    {
+        var dependencies = world.Dependencies ?? [];
+        var subjects = Unique(dependencies.Select(entry => entry.Subject), "dependent country", problems);
+        problems.AddRange(dependencies
+            .Where(entry => entry.Subject == entry.Overlord || subjects.Contains(entry.Overlord)
+                || !owners.ContainsValue(entry.Subject) || !owners.ContainsValue(entry.Overlord)
+                || entry.Autonomy is < 0 or >= Dependency.Full)
+            .Select(entry => $"{entry} needs two countries of the start, of which the second one depends on nobody, and a possible autonomy."));
     }
 
     private static void CheckEvents(WorldData world, HashSet<CountryId> countries, List<string> problems)

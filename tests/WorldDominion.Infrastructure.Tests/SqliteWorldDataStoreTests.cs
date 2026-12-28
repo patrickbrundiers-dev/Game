@@ -31,6 +31,18 @@ public sealed class SqliteWorldDataStoreTests : IDisposable
     }
 
     [Fact]
+    public void Colonies_and_dependent_countries_load_unchanged()
+    {
+        Import(TestWorld.CreateWithColony());
+
+        Assert.Equivalent(TestWorld.CreateWithColony(), _store.Load(), strict: true);
+
+        // Another scenario leaves nothing of them behind.
+        Import(TestWorld.Create());
+        Assert.Null(_store.Load()!.Colonies);
+    }
+
+    [Fact]
     public void Aircraft_keep_their_range()
     {
         var world = TestWorld.Create();
