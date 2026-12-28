@@ -29,5 +29,5 @@ Status: Angenommen, 27.12.2026. Ergänzt [ADR 0015](0015-army-groups-and-ai.md) 
 ## Folgen
 
 - Die Weltkarte ändert sich nach 1946 in jedem Durchlauf anders.
-- Neue Länder entstehen nicht. Nur wer es 1933 gab, kann zurückkehren. Kolonien werden deshalb nicht unabhängig.
+- Neue Länder entstehen nur aus Kolonien, die im Szenario stehen, siehe [ADR 0030](0030-colonies-and-dependent-states.md) (bis M17 gar nicht).
 - Weltanschauung und Regierungsform zählen noch nicht zum Verhältnis.

@@ -22,13 +22,14 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Freigegeben, [Bericht](docs/reports/M14.md) |
 | M15 | Ereignisse mit Auswahl und Weltzeitung | Freigegeben, [Bericht](docs/reports/M15.md) |
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Freigegeben, [Bericht](docs/reports/M16.md) |
-| M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Wartet auf Freigabe, [Bericht](docs/reports/M17.md) |
-| M18 | Kolonien werden unabhängig, abhängige Staaten | Geplant, eher groß |
-| M19 | Stellvertreterkriege, braucht M17 | Geplant |
-| M20 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
-| M21 | Absprachen mit Verbündeten | Geplant |
+| M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Freigegeben, [Bericht](docs/reports/M17.md) |
+| M18 | Kolonien werden unabhängig, abhängige Staaten | Wartet auf Freigabe, [Bericht](docs/reports/M18.md) |
+| M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Geplant |
+| M20 | Stellvertreterkriege, braucht M17 | Geplant |
+| M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
+| M22 | Absprachen mit Verbündeten | Geplant |
 
-M13 bis M21 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
+M19 geht auf den Wunsch vom 28.12.2026 zurück. M13 bis M18 und M20 bis M22 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
 Ideen, umgesetzt mit eigenem Code, eigenen Texten und eigenen Bildern. Jeder Meilenstein wird einzeln freigegeben.
 
 ## Ziel des ersten Prototyps (Ende M3)
@@ -228,3 +229,13 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Die Lage von 1933 steht für alle 78 Länder im Szenario
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M18
+
+- [x] Kolonien können eigene Länder mit Regierung, Parteien und Flagge werden, zu einer Zeit, die zur Geschichte passt
+- [x] Der Spieler sieht, wie stark der Ruf nach Unabhängigkeit ist, und kann Kolonien freigeben oder den Ruf mit Truppen bremsen
+- [x] Abhängige Staaten zahlen Abgaben, folgen in Kriege und werden mit der Zeit selbstständig
+- [x] Ein Verlierer kann auf der Friedenskonferenz zum abhängigen Staat werden
+- [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
+- [x] Alles wird gespeichert, ältere Spielstände laufen weiter
+- [ ] Exportierte Windows-Version startet in der CI

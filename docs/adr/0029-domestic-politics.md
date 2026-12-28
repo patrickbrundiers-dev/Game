@@ -1,6 +1,6 @@
 # 0029: Innenpolitik mit Parteien, Wahlen und Umstürzen
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0022](0022-world-order.md), [ADR 0027](0027-events-and-news.md) und [ADR 0028](0028-debts-and-crises.md).
+Status: Angenommen mit M17, 28.12.2026. Ergänzt [ADR 0022](0022-world-order.md), [ADR 0027](0027-events-and-news.md) und [ADR 0028](0028-debts-and-crises.md).
 
 ## Entscheidung
 

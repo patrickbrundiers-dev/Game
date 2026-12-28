@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- 73 Kolonien, von Indien bis Namibia, können eigene Länder mit Flagge, Regierung und Parteien werden
+- Abhängige Staaten zahlen Abgaben, folgen in Kriege und werden mit der Zeit selbstständig. 1933 gibt es sechs, etwa Mandschukuo und Ägypten.
+- Seite „Reich“, auf der man Kolonien freigibt, abhängige Staaten bildet oder sich selbst lossagt, und eine neue Bedingung auf der Friedenskonferenz
 - Innenpolitik: Zufriedenheit mit ihren Gründen, sieben Bewegungen mit eigenen Namen je Land, Wahlen, Machtwechsel und Umstürze
 - Seite „Innenpolitik“ mit Reformen, Propaganda, Unterdrückung, Neuwahlen und Wechsel der Regierungsform
 - Zwölf neue Ereignisse, etwa das Ermächtigungsgesetz und der Staatsstreich in Griechenland, dazu Nachrichten über Wahlen und Umstürze in der Weltzeitung
