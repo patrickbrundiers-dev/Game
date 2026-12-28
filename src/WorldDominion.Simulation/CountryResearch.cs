@@ -15,6 +15,12 @@ internal sealed class CountryResearch
     /// <summary>Percent of every kind for every class of units. Effects that are not about units stand in the first column.</summary>
     private readonly int[] _percent = [.. Enumerable.Repeat(100, Kinds * Classes)];
 
+    /// <summary>What events add for some time, by the kind.</summary>
+    private readonly int[] _temporary = new int[Kinds];
+
+    /// <summary>Even the worst events leave this much.</summary>
+    private const int LeastPercent = 20;
+
     public CountryResearch(TechnologyTree tree, CountryId country)
     {
         _tree = tree;
@@ -54,16 +60,20 @@ internal sealed class CountryResearch
     public bool IsOpen(int technology) => IsAvailable[technology] && Array.TrueForAll(_tree.Requires[technology], Knows);
 
     /// <summary>What an improvable value amounts to, in percent of the value without technologies.</summary>
-    public int GetPercent(ResearchEffectKind kind, UnitClass units = default) => _percent[((int)kind * Classes) + (int)units];
+    public int GetPercent(ResearchEffectKind kind, UnitClass units = default) =>
+        Math.Max(LeastPercent, _percent[((int)kind * Classes) + (int)units] + _temporary[(int)kind]);
 
-    /// <summary>All improvements that differ from zero.</summary>
+    /// <summary>Changes a value for some time. The caller has to take it back.</summary>
+    public void Adjust(ResearchEffectKind kind, int percent) => _temporary[(int)kind] += percent;
+
+    /// <summary>All improvements by technologies that differ from zero.</summary>
     public IEnumerable<ResearchEffect> GetBonuses()
     {
         foreach (var kind in Enum.GetValues<ResearchEffectKind>())
         {
             foreach (var units in Enum.GetValues<UnitClass>())
             {
-                var bonus = GetPercent(kind, units) - 100;
+                var bonus = _percent[((int)kind * Classes) + (int)units] - 100;
                 if (kind > ResearchEffectKind.Speed)
                 {
                     if (bonus != 0)

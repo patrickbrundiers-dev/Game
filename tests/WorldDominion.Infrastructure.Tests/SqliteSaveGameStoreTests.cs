@@ -65,7 +65,21 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(new("country.c"), TestWorld.Red, new(1500), [TestWorld.Blue, new("country.d")], [TestWorld.A, TestWorld.B]),
             new(new("country.d"), TestWorld.Blue, new(1400), [], []),
         ],
-        [new(TestWorld.Blue, TestWorld.Red, 25, true, new(90_000)), new(TestWorld.Red, new("country.c"), 0, false, new(80_000))]);
+        [new(TestWorld.Blue, TestWorld.Red, 25, true, new(90_000)), new(TestWorld.Red, new("country.c"), 0, false, new(80_000))],
+        new EventSnapshot(
+            -5_000_000_000_000,
+            [new(TestWorld.Visit, TestWorld.Red, TestWorld.Blue, TestWorld.A, new(1700)), new(TestWorld.Reply, TestWorld.Blue, null, null, new(1800))],
+            [new(TestWorld.Reply, TestWorld.Red, TestWorld.Blue, new(1600)), new(TestWorld.Reply, TestWorld.Blue, TestWorld.Red, new(1500))],
+            [new(TestWorld.Reply, TestWorld.Red, new(900)), new(TestWorld.Visit, TestWorld.Blue, new(800))],
+            [
+                new(TestWorld.Red, ResearchEffectKind.Industry, -5, new(5000), TestWorld.Visit),
+                new(TestWorld.Red, ResearchEffectKind.Industry, -5, new(5000), TestWorld.Visit),
+            ],
+            [
+                new(new(700), NewsKind.Event, 60, TestWorld.Red, TestWorld.Blue, "event.visit", 1, TestWorld.A),
+                new(new(700), NewsKind.Conquest, 23, TestWorld.Blue, TestWorld.Red, Number: 4),
+                new(new(600), NewsKind.Technology, 42, TestWorld.Red, null, "tech.optics"),
+            ]));
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -353,6 +367,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         var game = Load("Alt");
 
         Assert.Empty(game.Fortifications);
+        Assert.Null(game.Events);
         Assert.Equal(new ConstructionItem(TestWorld.A, 5), Assert.Single(Assert.Single(game.Economies).Construction));
     }
 

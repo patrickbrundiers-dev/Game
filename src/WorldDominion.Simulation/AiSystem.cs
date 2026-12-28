@@ -9,6 +9,7 @@ namespace WorldDominion.Simulation;
 internal sealed class AiSystem(
     GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
+    private readonly AiEvents _events = new(state, player, execute);
     private const int HoursPerDay = 24;
 
     private readonly AiPeace _peace = new(state, goals, player, execute);
@@ -96,6 +97,7 @@ internal sealed class AiSystem(
     {
         strategy.Begin();
         _peace.Act();
+        _events.Act();
         for (var i = (int)(time.HoursSinceStart % HoursPerDay); i < state.World.Countries.Count; i += HoursPerDay)
         {
             var country = state.World.Countries[i];

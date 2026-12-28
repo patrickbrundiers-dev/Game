@@ -70,6 +70,7 @@ public static class WorldDataValidator
         CheckDivisions(world, owners, problems);
         CheckTreaties(world, countries, problems);
         CheckTechnologies(world, countries, problems);
+        CheckEvents(world, countries, problems);
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
@@ -81,6 +82,98 @@ public static class WorldDataValidator
         if (problems.Count > 0)
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    private static void CheckEvents(WorldData world, HashSet<CountryId> countries, List<string> problems)
+    {
+        if (world.Events is not { } rules)
+        {
+            return;
+        }
+
+        if (rules.DailyChance is < 0 or > 10_000 || rules.DecisionDays < 1)
+        {
+            problems.Add("The rules for events need a chance between 0 and 10000 and at least one day for decisions.");
+        }
+
+        var technologies = world.Technologies.Select(technology => technology.Id).ToHashSet();
+        var definitions = Unique(rules.All.Select(entry => entry.Id), "event", problems);
+        var followers = rules.All.Where(entry => entry.Trigger == EventTrigger.Decision).ToDictionary(entry => entry.Id);
+        foreach (var entry in rules.All)
+        {
+            CheckEvent(entry);
+        }
+
+        void CheckEvent(WorldEventDefinition entry)
+        {
+            void Require(bool isTrue, string problem)
+            {
+                if (!isTrue)
+                {
+                    problems.Add($"{entry.Id} {problem}");
+                }
+            }
+
+            Require(entry.Title.Length > 0 && entry.Text.Length > 0, "has no texts.");
+            Require(entry.Importance is >= 0 and <= 100 && entry.PauseYears >= 0, "has impossible numbers.");
+            Require(entry.Country is not { } own || countries.Contains(own), "happens in an unknown country.");
+            Require(entry.PartnerCountry is not { } other || (countries.Contains(other) && entry.Partner == EventPartner.Named), "names a wrong other country.");
+            Require(entry.Trigger != EventTrigger.Date || (entry.Country is not null && entry.From is not null), "needs a country and a date.");
+            Require(entry.Trigger != EventTrigger.Chance || entry.Weight > 0, "can never happen.");
+            Require(entry.Partner != EventPartner.Named || entry.PartnerCountry is not null || entry.Trigger == EventTrigger.Decision, "names no other country.");
+            Require(!(entry.Until <= entry.From), "ends before it begins.");
+            Require(
+                entry.Conditions.All(condition => (condition.Kind == EventConditionKind.Knows) == (condition.Technology is not null)
+                    && (condition.Technology is not { } technology || technologies.Contains(technology))),
+                "needs a known technology for a condition.");
+            CheckPlaceholders(entry.Title);
+            CheckPlaceholders(entry.Text);
+
+            // Without this, a poor country could not decide at all.
+            Require(
+                entry.Choices.Count == 0 || entry.Choices.Any(choice => choice.Weight > 0 && !choice.Effects.Any(effect =>
+                    effect.Kind is EventEffectKind.War or EventEffectKind.Gift || (effect.Kind == EventEffectKind.Money && effect.Amount < 0))),
+                "has no choice that is always possible.");
+            foreach (var choice in entry.Choices)
+            {
+                Require(choice.Label.Length > 0 && choice.News.Length > 0 && choice.Weight >= 0, "has an incomplete choice.");
+                CheckPlaceholders(choice.News);
+                foreach (var effect in choice.Effects)
+                {
+                    CheckEffect(effect);
+                }
+            }
+
+            void CheckPlaceholders(string text)
+            {
+                Require(entry.Partner != EventPartner.None || !text.Contains("{partner", StringComparison.Ordinal), "speaks of another country without having one.");
+                Require(entry.Place != EventPlace.None || !text.Contains("{province}", StringComparison.Ordinal), "speaks of a province without having one.");
+            }
+
+            void CheckEffect(EventEffect effect)
+            {
+                Require(effect.Country is not { } target || (countries.Contains(target) && target != entry.Country), $"has an effect on a wrong country: {effect.Kind}.");
+                Require(
+                    effect.Kind switch
+                    {
+                        // Marches under way would not fit a changed speed.
+                        EventEffectKind.Improvement => effect.Days > 0 && effect.Amount is > -80 and <= 100 && effect.Improves is not (null or ResearchEffectKind.Speed),
+                        EventEffectKind.Event => effect.Days >= 0 && effect.Next is { } next && definitions.Contains(next) && followers.ContainsKey(next),
+                        EventEffectKind.Gift or EventEffectKind.Damage => effect.Amount > 0,
+                        EventEffectKind.Population => effect.Amount is > -1000 and <= 1000,
+                        EventEffectKind.Guarantee or EventEffectKind.War => true,
+                        _ => effect.Amount != 0,
+                    },
+                    $"has an impossible effect: {effect.Kind}.");
+                Require(
+                    effect.Kind is not (EventEffectKind.Gift or EventEffectKind.Relation or EventEffectKind.Guarantee or EventEffectKind.War or EventEffectKind.Event)
+                        || effect.Country is not null || entry.Partner != EventPartner.None,
+                    $"has an effect on another country without naming one: {effect.Kind}.");
+                Require(
+                    effect.Kind is not (EventEffectKind.Population or EventEffectKind.Factories or EventEffectKind.Damage) || entry.Place != EventPlace.None,
+                    $"has an effect on a province without having one: {effect.Kind}.");
+            }
         }
     }
 

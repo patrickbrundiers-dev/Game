@@ -39,6 +39,9 @@ internal static class DiplomacyRules
         return all.Where(command => Check(state, command) == CommandResult.Accepted);
     }
 
+    /// <summary>Whether a country could declare war on another one now.</summary>
+    public static CommandResult CheckWar(GameState state, CountryId attacker, CountryId target) => Check(state, new DeclareWar(attacker, target));
+
     public static CommandResult Declare(GameState state, DeclareWar command, WorldOrder? order)
     {
         var (attacker, target) = (command.Issuer, command.Target);

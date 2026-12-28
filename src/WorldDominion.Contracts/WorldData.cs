@@ -18,6 +18,7 @@ public sealed record CapitalDefinition(string Name, double Longitude, double Lat
 /// <param name="Ai">How the computer leads it.</param>
 /// <param name="Research">What it knows at the start.</param>
 /// <param name="Economy">How its industry works at the start.</param>
+/// <param name="Form">How its name behaves in a sentence.</param>
 public sealed record CountryDefinition(
     CountryId Id,
     string Name,
@@ -29,7 +30,27 @@ public sealed record CountryDefinition(
     ProvinceId CapitalProvince,
     AiProfile Ai,
     ResearchProfile Research,
-    EconomyMode Economy = EconomyMode.Peace);
+    EconomyMode Economy = EconomyMode.Peace,
+    NameForm Form = NameForm.Plain);
+
+/// <summary>Which article the name of a country has in German. Most have none.</summary>
+public enum NameForm
+{
+    /// <summary>None, for example "Schweden".</summary>
+    Plain,
+
+    /// <summary>"Der", for example "der Irak".</summary>
+    Masculine,
+
+    /// <summary>"Die", for example "die Schweiz".</summary>
+    Feminine,
+
+    /// <summary>"Das", for example "das Saargebiet".</summary>
+    Neuter,
+
+    /// <summary>"Die", for more than one, for example "die Niederlande".</summary>
+    Plural,
+}
 
 /// <summary>How the computer leads a country.</summary>
 /// <param name="Aggression">0 never begins a war. The higher up to 100, the smaller the advantage it waits for.</param>
@@ -146,6 +167,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="PopulationRegions">How the population grows in peace, sorted by ID.</param>
 /// <param name="Order">How countries deal with each other after these plans, or null if they have nothing but them.</param>
 /// <param name="Land">What the land does to troops, or null if it makes no difference.</param>
+/// <param name="Events">What can happen in the countries, or null if nothing does.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -166,4 +188,5 @@ public sealed record WorldData(
     IReadOnlyList<TechnologyDefinition> Technologies,
     IReadOnlyList<PopulationRegion> PopulationRegions,
     WorldOrder? Order = null,
-    LandDefinition? Land = null);
+    LandDefinition? Land = null,
+    EventRules? Events = null);

@@ -93,7 +93,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     {
         var (economy, industry) = (state.Economies[country], state.Industry[country]);
         economy.Mode = state.World.Countries[country].Economy;
-        economy.Money = industry.Output * (100 - StatePercent(economy.Mode)) / 100 * StartDays;
+        economy.Money = GetIncome(industry.Output, economy.Mode) * StartDays;
         for (var good = 0; good < economy.Stock.Length; good++)
         {
             if (state.Catalog.Goods[good].IsRaw)
@@ -102,6 +102,9 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
             }
         }
     }
+
+    /// <summary>What the factories that work for the population bring the treasury per day.</summary>
+    public static long GetIncome(long output, EconomyMode mode) => output * (100 - StatePercent(mode)) / 100;
 
     /// <summary>Factories, work per day for the state and the part of it that the army's upkeep needs.</summary>
     public (int Industry, long Output, long Upkeep) GetBudget(CountryId country)

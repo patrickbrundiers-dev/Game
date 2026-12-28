@@ -175,6 +175,8 @@ internal sealed class RelationBoard
                     MemoryKind.Conquered => (RelationReasonKind.Conquered, -70),
                     MemoryKind.Helped => (RelationReasonKind.Helped, 45),
                     MemoryKind.BrokenTreaty => (RelationReasonKind.BrokenTreaty, -30),
+                    MemoryKind.Favoured => (RelationReasonKind.Favoured, 20),
+                    MemoryKind.Offended => (RelationReasonKind.Offended, -20),
                     _ => (RelationReasonKind.Fought, -15),
                 };
                 var points = (int)(most * MemoryBook.GetFreshness(kind, since, _state.Now) / 1000);

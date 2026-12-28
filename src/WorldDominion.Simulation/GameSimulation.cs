@@ -23,9 +23,10 @@ public sealed class GameSimulation
     /// <summary>Creates the world at the start of a scenario or continues a saved game.</summary>
     /// <param name="scenario">The scenario.</param>
     /// <param name="player">The country of the player. The computer leads all others.</param>
+    /// <param name="seed">Decides about everything that chance brings. The same number gives the same game.</param>
     /// <exception cref="ArgumentException">The country does not exist.</exception>
-    public GameSimulation(WorldData scenario, CountryId player)
-        : this(scenario, CreateStart(scenario, player))
+    public GameSimulation(WorldData scenario, CountryId player, long seed = 0)
+        : this(scenario, CreateStart(scenario, player, seed))
     {
     }
 
@@ -53,7 +54,8 @@ public sealed class GameSimulation
             land,
             new Diplomacy(World),
             catalog,
-            [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))]);
+            [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))],
+            new EventBook(scenario.Events));
         snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
         SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
         if (snapshot.LacksAirForces)
@@ -84,6 +86,7 @@ public sealed class GameSimulation
                 new ClockSystem(_state),
                 new DiplomacySystem(_state),
                 new TransferSystem(_state, scenario),
+                new EventSystem(_state, _order),
                 new SeaSystem(_state),
                 _combat,
                 _air,
@@ -172,7 +175,7 @@ public sealed class GameSimulation
     public CommandResult Execute(GameCommand command)
     {
         var result = CommandHandler.Execute(_state, command, _order);
-        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace)
+        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace or DecideEvent)
         {
             _state.UpdateSeas();
         }
@@ -188,6 +191,27 @@ public sealed class GameSimulation
 
     /// <summary>All proposals that wait for an answer of the player.</summary>
     public IEnumerable<DiplomaticOffer> OffersToPlayer => _state.Relations.Offers.Where(offer => offer.To == Player);
+
+    /// <summary>All events about which the player has to decide, the most urgent first.</summary>
+    public IEnumerable<EventInfo> EventsOfPlayer => _state.Events.Open.Values.Where(open => open.Country == Player)
+        .OrderBy(open => open.Ends).ThenBy(open => open.Event)
+        .Select(open =>
+        {
+            var definition = _state.Events.Get(open.Event);
+            return new EventInfo(
+                open,
+                definition,
+                [.. definition.Choices.Select((_, i) => EventRulebook.Check(_state, new DecideEvent(Player, open.Event, i)))],
+                EventRulebook.GetDefault(_state, open),
+                EventRulebook.GetIncome(_state, Player));
+        });
+
+    /// <summary>What events improve in a country for some time, in the order in which it began.</summary>
+    public IEnumerable<TemporaryImprovement> GetTemporaryImprovements(CountryId country) =>
+        _state.Events.Improvements.Where(improvement => improvement.Country == country);
+
+    /// <summary>All news that is not forgotten, oldest first.</summary>
+    public IReadOnlyList<NewsItem> News => _state.Events.News;
 
     /// <summary>All conquered countries about whose provinces the player has to decide, sorted by loser.</summary>
     public IEnumerable<PeaceConference> ConferencesOfPlayer => _state.Conferences.Values.Where(conference => conference.Victor == Player);
@@ -412,7 +436,14 @@ public sealed class GameSimulation
             .Where(entry => entry.Level != entry.Province.Fortification)
             .Select(entry => new ProvinceFortification(entry.Province.Id, entry.Level))],
         [.. _state.Conferences.Values],
-        [.. _state.Relations.Duties]);
+        [.. _state.Relations.Duties],
+        new EventSnapshot(
+            _state.Events.Random,
+            [.. _state.Events.Open.Values],
+            [.. _state.Events.Planned],
+            [.. _state.Events.Past.Select(entry => new PastEvent(entry.Key.Event, entry.Key.Country, entry.Value))],
+            [.. _state.Events.Improvements],
+            [.. _state.Events.News]));
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -492,7 +523,7 @@ public sealed class GameSimulation
         economy.Spending,
         economy.Mourned);
 
-    private static GameSnapshot CreateStart(WorldData scenario, CountryId player)
+    private static GameSnapshot CreateStart(WorldData scenario, CountryId player, long seed)
     {
         ArgumentNullException.ThrowIfNull(scenario);
         var missions = scenario.UnitTypes.ToDictionary(type => type.Id, type => type.UsualMission);
@@ -520,7 +551,8 @@ public sealed class GameSimulation
             [],
             [],
             [],
-            []);
+            [],
+            new EventSnapshot(seed, [], [], [], [], []));
     }
 
     private DivisionInfo ToInfo(Division division)

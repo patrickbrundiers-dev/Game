@@ -10,6 +10,10 @@ internal static class Texts
     /// <summary>The game runs with invariant globalization, so the German separators are set here.</summary>
     public static readonly CultureInfo Numbers = CreateNumberFormat();
 
+    /// <summary>Names of the months, January first.</summary>
+    public static readonly string[] Months =
+        ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
     /// <summary>Strength or organisation as a number from 0 to 100.</summary>
     public static int Percent(int condition) => condition * 100 / DivisionCondition.Full;
 
@@ -54,6 +58,8 @@ internal static class Texts
         CommandResult.CapitalNeeded => "Ein erobertes Land besteht nur weiter, wenn es seine Hauptstadt zurückbekommt.",
         CommandResult.Disarmed => "Der Friedensvertrag verbietet das. Dein Land darf nur wenige Divisionen zu Fuß haben und keinen Krieg beginnen.",
         CommandResult.NoSuchOffer => "Das Angebot gilt nicht mehr.",
+        CommandResult.NoSuchEvent => "Darüber ist schon entschieden.",
+        CommandResult.TooExpensive => "Dafür fehlt deinem Land das Geld.",
         _ => "Der Befehl ist nicht möglich.",
     };
 
@@ -113,6 +119,8 @@ internal static class Texts
         RelationReasonKind.Treaty => "Vertrag",
         RelationReasonKind.CommonEnemy => "gemeinsamer Feind",
         RelationReasonKind.CommonRival => "gemeinsamer Rivale",
+        RelationReasonKind.Favoured => "frühere Freundlichkeit",
+        RelationReasonKind.Offended => "früherer Streit",
         _ => "Hilfe im Krieg",
     };
 

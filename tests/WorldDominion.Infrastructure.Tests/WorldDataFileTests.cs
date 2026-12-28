@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":11", "\"formatVersion\":10")]
+    [InlineData("\"formatVersion\":12", "\"formatVersion\":11")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -239,6 +239,47 @@ public class WorldDataFileTests
         Assert.Contains("tech.optics cannot come from country.x in 1930", message, StringComparison.Ordinal);
         Assert.Contains("tech.optics cannot come from country.red in 1934", message, StringComparison.Ordinal);
         Assert.Contains("tech.optics requires tech.steam, which is closed to some countries", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Mistakes_in_the_events_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var good = world.Events!.All.Single(entry => entry.Id == TestWorld.Visit);
+        var broken = world with
+        {
+            Events = new EventRules(10_001, 0,
+            [
+                good with { Id = new("event.a"), Title = "", Text = "{partner} kommt.", Country = new("country.x"), Partner = EventPartner.None, PartnerCountry = null },
+                good with { Id = new("event.b"), Until = good.From, Importance = 101, Conditions = [new(EventConditionKind.Knows)] },
+                good with { Id = new("event.c"), Trigger = EventTrigger.Chance, Weight = 0, Place = EventPlace.None },
+                good with
+                {
+                    Id = new("event.d"),
+                    From = null,
+                    Choices =
+                    [
+                        new("Zahlen", "Bezahlt.", 1, [new(EventEffectKind.Money, -1), new(EventEffectKind.Event, Next: new("event.x"))]),
+                        new("Laufen", "Schneller.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Speed), new(EventEffectKind.Gift, 1)]),
+                    ],
+                },
+                good with { Id = new("event.d") },
+            ]),
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        foreach (var problem in new[]
+        {
+            "The rules for events need a chance", "event.a has no texts", "event.a happens in an unknown country",
+            "event.a speaks of another country without having one", "event.b ends before it begins", "event.b has impossible numbers",
+            "event.b needs a known technology for a condition", "event.c can never happen", "event.c speaks of a province without having one",
+            "event.d needs a country and a date", "event.d has no choice that is always possible", "event.d has an impossible effect: Event",
+            "event.d has an impossible effect: Improvement",
+        })
+        {
+            Assert.Contains(problem, message, StringComparison.Ordinal);
+        }
     }
 
     private static byte[] Write(WorldData world)

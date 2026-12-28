@@ -1,5 +1,6 @@
 using System.Text.Json;
 using WorldDominion.Contracts;
+using WorldDominion.Infrastructure.Scenarios;
 
 namespace WorldDominion.MapTools.Building;
 
@@ -34,6 +35,7 @@ internal sealed record ScenarioSource(
     IReadOnlyDictionary<string, int> Populations,
     IReadOnlyList<SourcePopulationRegion> PopulationRegions,
     SourceLand? Land,
+    EventRulesModel? Events,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Deposits,
     IReadOnlyList<string> Exclude)
 {
@@ -46,7 +48,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 12;
+    private const int SupportedFormat = 13;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -74,7 +76,8 @@ internal sealed record SourceCountry(
     int Aggression = 0,
     string? ExpansionFrom = null,
     int KnownUntil = SourceCountry.UsualKnowledge,
-    IReadOnlyList<ResearchBranch>? Strengths = null)
+    IReadOnlyList<ResearchBranch>? Strengths = null,
+    NameForm Form = NameForm.Plain)
 {
     /// <summary>What a country without much industry knows at the start.</summary>
     public const int UsualKnowledge = 1920;

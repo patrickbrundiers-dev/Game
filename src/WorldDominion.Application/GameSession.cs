@@ -96,6 +96,18 @@ public sealed class GameSession
     /// <summary>See <see cref="GameSimulation.ConferencesOfPlayer"/>.</summary>
     public IEnumerable<PeaceConference> ConferencesOfPlayer => _simulation.ConferencesOfPlayer;
 
+    /// <summary>See <see cref="GameSimulation.EventsOfPlayer"/>.</summary>
+    public IEnumerable<EventInfo> EventsOfPlayer => _simulation.EventsOfPlayer;
+
+    /// <summary>All events of the scenario.</summary>
+    public IReadOnlyList<WorldEventDefinition> Events => _scenario.Events?.All ?? [];
+
+    /// <summary>See <see cref="GameSimulation.GetTemporaryImprovements"/>.</summary>
+    public IEnumerable<TemporaryImprovement> GetTemporaryImprovements(CountryId country) => _simulation.GetTemporaryImprovements(country);
+
+    /// <summary>See <see cref="GameSimulation.News"/>.</summary>
+    public IReadOnlyList<NewsItem> News => _simulation.News;
+
     /// <summary>See <see cref="GameSimulation.CheckPeace"/>.</summary>
     public CommandResult CheckPeace(SettlePeace command) => _simulation.CheckPeace(command);
 
@@ -153,9 +165,11 @@ public sealed class GameSession
     public bool CanFortify(ProvinceId id) => _simulation.CanFortify(id);
 
     /// <summary>Begins a new game in the same scenario.</summary>
+    /// <param name="player">The country of the player.</param>
+    /// <param name="seed">Decides about everything that chance brings, or null for a game that nobody has seen before.</param>
     /// <exception cref="ArgumentException">The country does not exist or is not playable.</exception>
-    public GameSession StartNew(CountryId player) => _simulation.World.GetCountry(player).Playable
-        ? new GameSession(SchemaVersion, _scenario, _locator, _borders, new GameSimulation(_scenario, player))
+    public GameSession StartNew(CountryId player, long? seed = null) => _simulation.World.GetCountry(player).Playable
+        ? new GameSession(SchemaVersion, _scenario, _locator, _borders, new GameSimulation(_scenario, player, seed ?? Random.Shared.NextInt64()))
         : throw new ArgumentException($"{player} is not playable.", nameof(player));
 
     /// <summary>Continues a saved game.</summary>

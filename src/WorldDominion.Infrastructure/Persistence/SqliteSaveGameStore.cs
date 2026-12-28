@@ -128,6 +128,11 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             "INSERT INTO province_owner (province_id, country_id, controller_id) VALUES ($0, $1, $2);",
             snapshot.Owners.Select(owner => new object[] { owner.Province.Value, owner.Country.Value, owner.Controller.Value }));
+        if (snapshot.Events is { } events)
+        {
+            WriteEvents(connection, transaction, events);
+        }
+
         Execute(
             connection,
             transaction,
@@ -504,9 +509,98 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     fortifications,
                     [.. conferences.OrderBy(entry => entry.Loser).ThenBy(entry => entry.Victor)],
                     [.. duties.OrderBy(duty => duty.Country).ThenBy(duty => duty.To)],
+                    ReadEvents(connection),
                     row.GetBoolean(5),
                     row.GetBoolean(6)))
             .Single();
+    }
+
+    private static EventSnapshot? ReadEvents(SqliteConnection connection) => Query(
+        connection,
+        "SELECT random FROM event_state;",
+        state => new EventSnapshot(
+            state.GetInt64(0),
+            Query(
+                connection,
+                "SELECT event_id, country_id, partner_id, province_id, ends_hour FROM open_event ORDER BY country_id, event_id;",
+                row => new OpenEvent(
+                    new(row.GetString(0)),
+                    new(row.GetString(1)),
+                    row.IsDBNull(2) ? null : new CountryId(row.GetString(2)),
+                    row.IsDBNull(3) ? null : new ProvinceId(row.GetString(3)),
+                    new GameTime(row.GetInt64(4)))),
+            Query(
+                connection,
+                "SELECT event_id, country_id, partner_id, due_hour FROM planned_event ORDER BY position;",
+                row => new PlannedEvent(new(row.GetString(0)), new(row.GetString(1)), new(row.GetString(2)), new GameTime(row.GetInt64(3)))),
+            Query(
+                connection,
+                "SELECT event_id, country_id, hour FROM past_event ORDER BY event_id, country_id;",
+                row => new PastEvent(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)))),
+            Query(
+                connection,
+                "SELECT country_id, kind, percent, until_hour, event_id FROM temporary_improvement ORDER BY position;",
+                row => new TemporaryImprovement(
+                    new(row.GetString(0)), Enum.Parse<ResearchEffectKind>(row.GetString(1)), row.GetInt32(2), new GameTime(row.GetInt64(3)), new(row.GetString(4)))),
+            Query(
+                connection,
+                "SELECT hour, kind, importance, first_id, second_id, subject, number, province_id FROM news ORDER BY position;",
+                row => new NewsItem(
+                    new GameTime(row.GetInt64(0)),
+                    Enum.Parse<NewsKind>(row.GetString(1)),
+                    row.GetInt32(2),
+                    new(row.GetString(3)),
+                    row.IsDBNull(4) ? null : new CountryId(row.GetString(4)),
+                    row.IsDBNull(5) ? null : row.GetString(5),
+                    row.GetInt32(6),
+                    row.IsDBNull(7) ? null : new ProvinceId(row.GetString(7)))))).SingleOrDefault();
+
+    private static void WriteEvents(SqliteConnection connection, SqliteTransaction transaction, EventSnapshot events)
+    {
+        Execute(connection, transaction, "INSERT INTO event_state (id, random) VALUES (1, $0);", [events.Random]);
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO open_event (event_id, country_id, partner_id, province_id, ends_hour) VALUES ($0, $1, $2, $3, $4);",
+            events.Open.Select(open => new object[]
+            {
+                open.Event.Value, open.Country.Value, open.Partner is { } partner ? partner.Value : DBNull.Value,
+                open.Province is { } province ? province.Value : DBNull.Value, open.Ends.HoursSinceStart,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO planned_event (position, event_id, country_id, partner_id, due_hour) VALUES ($0, $1, $2, $3, $4);",
+            events.Planned.Select((planned, i) => new object[]
+            {
+                i, planned.Event.Value, planned.Country.Value, planned.Partner.Value, planned.Due.HoursSinceStart,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO past_event (event_id, country_id, hour) VALUES ($0, $1, $2);",
+            events.Past.Select(past => new object[] { past.Event.Value, past.Country.Value, past.Time.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO temporary_improvement (position, country_id, kind, percent, until_hour, event_id) VALUES ($0, $1, $2, $3, $4, $5);",
+            events.Improvements.Select((improvement, i) => new object[]
+            {
+                i, improvement.Country.Value, improvement.Kind.ToString(), improvement.Percent, improvement.Until.HoursSinceStart, improvement.Source.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO news (position, hour, kind, importance, first_id, second_id, subject, number, province_id)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            """,
+            events.News.Select((item, i) => new object[]
+            {
+                i, item.Time.HoursSinceStart, item.Kind.ToString(), item.Importance, item.First.Value,
+                item.Second is { } second ? second.Value : DBNull.Value, item.Subject is { } subject ? subject : DBNull.Value, item.Number,
+                item.Province is { } province ? province.Value : DBNull.Value,
+            }));
     }
 
     [LoggerMessage(EventId = 2003, Level = LogLevel.Information, Message = "Game saved. Name={Name} GameTime={GameTime}")]
