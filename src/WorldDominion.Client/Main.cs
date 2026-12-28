@@ -632,7 +632,7 @@ public partial class Main : Node
         var (by, against) = (session.GetCountry(strike.By).Definition.Name, session.GetCountry(strike.Against).Definition.Name);
         var places = Texts.Names(strike.Provinces.Select(province => session.GetProvince(province).Definition.Name), 3);
         return $"{(strike.IsRetaliation ? "Atomarer Gegenschlag" : "Atomschlag")} von {by} gegen {against}: {places}. "
-            + (strike.Arrived == 0 ? "Kein Sprengkopf kam durch." : $"Rund {Texts.Whole(strike.Dead / 1000)} Tausend Menschen sind tot.");
+            + (strike.Arrived == 0 ? "Kein Sprengkopf kam durch." : $"Rund {Texts.People(strike.Dead)} Menschen sind tot.");
     }
 
     private void Execute(GameCommand command)

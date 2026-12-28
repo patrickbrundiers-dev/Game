@@ -28,6 +28,9 @@ internal static class NuclearRules
     private const int FalloutPerWarhead = 150;
     private const int SootPerWarhead = 2000;
 
+    /// <summary>In a province with more inhabitants than this, in thousandths of a person, a warhead reaches only a part of the factories and of the soil.</summary>
+    private const long PeopleInReach = 2_000_000L * Catalog.Unit;
+
     /// <summary>Strength and order that troops in the province keep.</summary>
     private const int SurvivingTroopsPercent = 60;
     private const int LowestStrength = DivisionCondition.Full / 20;
@@ -257,7 +260,7 @@ internal static class NuclearRules
     }
 
     /// <summary>
-    /// The provinces of an enemy that would be struck first: those with the most industry and inhabitants. Occupied provinces of others are spared.
+    /// The provinces of an enemy that are worth a strike, the best first: those with the most industry and inhabitants. Occupied provinces of others are spared.
     /// </summary>
     public static IEnumerable<int> FindTargets(GameState state, CountryId country, CountryId enemy) =>
         Enumerable.Range(0, state.World.Provinces.Count)
@@ -279,13 +282,33 @@ internal static class NuclearRules
             return;
         }
 
-        int[] targets = [.. FindTargets(state, victim, command.Issuer).Take(answer)];
-        if (targets.Length > 0)
+        var targets = ChooseTargets(state, victim, command.Issuer, answer);
+        if (targets.Count > 0)
         {
-            Strike(
-                state, victim, command.Issuer,
-                [.. targets.Select((province, i) => (province, (answer / targets.Length) + (i < answer % targets.Length ? 1 : 0)))], order, isRetaliation: true);
+            Strike(state, victim, command.Issuer, targets, order, isRetaliation: true);
         }
+    }
+
+    /// <summary>Spreads warheads over an enemy, so that each goes where the most factories are left for it.</summary>
+    /// <returns>Provinces with their number of warheads. There are none if no target is within reach.</returns>
+    public static IReadOnlyList<(int Province, int Warheads)> ChooseTargets(GameState state, CountryId country, CountryId enemy, int warheads)
+    {
+        int[] targets = [.. FindTargets(state, country, enemy)];
+        var sent = new int[targets.Length];
+        for (var i = 0; i < warheads && targets.Length > 0; i++)
+        {
+            var best = 0;
+            for (var other = 1; other < targets.Length; other++)
+            {
+                best = Worth(other) > Worth(best) ? other : best;
+            }
+
+            sent[best]++;
+        }
+
+        return [.. targets.Select((province, i) => (province, sent[i])).Where(target => target.Item2 > 0)];
+
+        long Worth(int target) => (1L + state.World.GetIndustry(targets[target])) * Catalog.Unit / (1 + sent[target]);
     }
 
     private static void Strike(
@@ -368,12 +391,14 @@ internal static class NuclearRules
             return 0;
         }
 
+        // Of half a continent, one city is only a small part.
+        var force = (long)warheads * yield * Math.Min(before, PeopleInReach) / Math.Max(1, before);
         state.World.SetPopulation(province, people);
         state.SetIndustry(province, factories);
-        state.SetDamage(province, (int)Math.Max(state.World.GetDamage(province), Math.Min(MostDamage, state.World.GetDamage(province) + ((long)DamagePerWarhead * warheads * yield / 100))));
+        state.SetDamage(province, (int)Math.Max(state.World.GetDamage(province), Math.Min(MostDamage, state.World.GetDamage(province) + (DamagePerWarhead * force / 100))));
         state.World.SetFortification(province, Math.Max(0, state.World.GetFortification(province) - warheads));
         state.Nuclear.Fallout[province] =
-            (int)Math.Min(ProvinceFallout.Full, state.Nuclear.Fallout[province] + ((long)FalloutPerWarhead * warheads * yield / 100));
+            (int)Math.Min(ProvinceFallout.Full, state.Nuclear.Fallout[province] + (FalloutPerWarhead * force / 100));
         foreach (var division in state.DivisionsIn(province).ToArray())
         {
             for (var i = 0; i < warheads; i++)

@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **16**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **18**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -126,6 +126,8 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `dependency` | `subject_id`, `overlord_id`, `since_hour`, `autonomy` | Abhängige Staaten |
 | `founded_country` | `country_id`, `since_hour` | Länder, die im Spiel entstanden sind |
 | `foreign_support` | `supporter_id`, `recipient_id`, `since_hour`, `money_percent`, `arms_percent`, `tension`, `money`, `arms` | Hilfe für Kriegsparteien und Bewegungen, Spannung von 0 bis 1000 |
+| `nuclear_force` | `country_id`, `percent`, `has_plants`, `work`, `warheads`, `retaliates`, `is_known`, `shock` | Atomprogramme und Sprengköpfe |
+| `province_fallout` | `province_id`, `permille` | Verstrahlung in Tausendsteln |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -146,3 +148,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 15 | `0015_politics` | Innenpolitik. Ältere Spiele beginnen mit der Lage, die die geschichtlichen Machtwechsel bis zu ihrem Datum gebracht hätten. |
 | 16 | `0016_dependencies` | Gegründete Länder und abhängige Staaten. Ältere Spiele bekommen die abhängigen Staaten des Szenarios, soweit beide Länder in Frieden leben. |
 | 17 | `0017_foreign_support` | Hilfe in fremden Kriegen und Herkunftsland der Freiwilligen. Ältere Spiele beginnen ohne Hilfen. |
+| 18 | `0018_nuclear_weapons` | Atomwaffen, Verstrahlung und `soot` (Ruß am Himmel) in `game`. Ältere Spiele beginnen ohne all das. |

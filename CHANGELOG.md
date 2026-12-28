@@ -6,6 +6,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Atomwaffen: Programm mit Werken, Sprengköpfen und Unterhalt, Einsatz mit Bombern oder Raketen, sofortiger Gegenschlag
+- Folgen eines Einsatzes: Tote, zerstörte Fabriken, Verstrahlung über Jahre, Ächtung durch andere Länder und bei vielen Einsätzen ein nuklearer Winter
+- Abschreckung: Der Computer greift niemanden an, der zurückschlagen kann. Bei jedem Land steht, womit bei einem Krieg zu rechnen ist.
+- Sieben Technologien von der Atombombe bis zum Schutzschild für Städte, Seite „Atomwaffen“, Nachrichten in der Weltzeitung
 - Hilfe in fremden Kriegen: Geld, Waffen und Freiwillige für eine Seite, ohne selbst Krieg zu führen, und Hilfe für Aufstände in Kolonien und besetzten Ländern
 - Spannung mit der Gegenseite, die mit der Hilfe steigt und Verträge und Frieden kosten kann
 - Seite „Fremde Kriege“, Nachrichten über aufgeflogene Hilfe, Computer, der ebenfalls Kriege und Aufstände unterstützt

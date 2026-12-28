@@ -40,7 +40,6 @@ internal sealed class AiNuclear(GameState state, SurrenderSystem surrender, Worl
 
     private const int WarheadsPerMonth = 2;
     private const int DesperateWarheads = 20;
-    private const int WarheadsPerTarget = 2;
 
     public void Act(CountryId country, int index)
     {
@@ -124,15 +123,9 @@ internal sealed class AiNuclear(GameState state, SurrenderSystem surrender, Worl
             }
 
             var ready = Math.Min(state.Nuclear.Forces[index].Warheads, isAnswer || isDesperate ? DesperateWarheads : WarheadsPerMonth);
-            var perTarget = isAnswer || isDesperate ? WarheadsPerTarget : 1;
-            foreach (var target in NuclearRules.FindTargets(state, country, enemy).Take((ready + perTarget - 1) / perTarget).ToArray())
+            foreach (var (target, warheads) in NuclearRules.ChooseTargets(state, country, enemy, ready))
             {
-                var warheads = Math.Min(perTarget, state.Nuclear.Forces[index].Warheads);
-                if (warheads == 0 || !state.IsAtWar(country, enemy))
-                {
-                    return;
-                }
-
+                // The answer to the first strikes can leave too few warheads for the rest. Such an order is refused.
                 execute(new LaunchNuclearStrike(country, state.World.Provinces[target].Id, warheads));
             }
 

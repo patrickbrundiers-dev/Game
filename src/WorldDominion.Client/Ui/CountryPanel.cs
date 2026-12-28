@@ -14,7 +14,7 @@ public partial class CountryPanel : PanelContainer
         (EconomyMode.War, "Kriegswirtschaft", "80 % der Fabriken arbeiten für den Staat. Nur im Krieg möglich"),
     ];
 
-    private const float PageWidth = 580;
+    private const float PageWidth = 700;
     private const int MostOpponents = 6;
     private const int MostFriends = 5;
     private const int MostRestive = 5;
@@ -65,7 +65,7 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(716, 540) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(840, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);

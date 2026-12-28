@@ -2,9 +2,9 @@
 
 Entscheidung: [ADR 0021](adr/0021-research.md). Die Daten stehen unter `technologies` in `data/scenarios/world-1933.source.json`.
 
-- **194 allgemeine Technologien** von 1898 bis 2200 in neun Zweigen. Jedes Land kann sie erforschen.
+- **201 allgemeine Technologien** von 1898 bis 2200 in neun Zweigen. Jedes Land kann sie erforschen.
 - **106 Landesentwicklungen** aus 28 Ländern. Nur das genannte Land kann sie erforschen.
-- **49 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
+- **54 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
 
 Jahre bis heute folgen der Geschichte. Wirkungen und Preise sind eigene Schätzungen für das Spiel, alles nach heute ist erfunden.
 Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. Abruf: 27.12.2026, Taktiken und deutsche
@@ -180,7 +180,7 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Schützenpanzer | 1943 | Deutschland 1939 |
 | Sturmgewehr | 1944 | Deutschland 1943 |
 | Röhrenrechner | 1944 | Großbritannien 1943 |
-| Kernspaltung | 1945 | Vereinigte Staaten 1945 |
+| Kernspaltung | 1945 | Vereinigte Staaten 1942 ([erster Reaktor in Chicago](https://news.uchicago.edu/explainer/first-nuclear-reactor-explained)) |
 | Strahljäger | 1947 | Deutschland 1944 ([Me 262](https://en.wikipedia.org/wiki/Messerschmitt_Me_262)) |
 | Ölförderung auf See | 1948 | Vereinigte Staaten 1947 |
 | Transistor | 1948 | Vereinigte Staaten 1947 |
@@ -211,6 +211,20 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Vernetzte Fabrik | 2020 | Deutschland 2011 |
 | Kampfdrohnen | 2023 | Türkei 2014 |
 | Laserabwehr | 2032 | Vereinigte Staaten 2014 |
+
+## Atomwaffen
+
+Abruf: 28.12.2026. Regeln: [ADR 0033](adr/0033-nuclear-weapons.md).
+
+| Technologie | Üblich ab | Zuerst | Quelle |
+| --- | --- | --- | --- |
+| Atombombe | 1952 | Vereinigte Staaten 1945, Sowjetunion 1949, Großbritannien 1952 | [Wikipedia](https://en.wikipedia.org/wiki/Historical_nuclear_weapons_stockpiles_and_nuclear_tests_by_country) |
+| Wasserstoffbombe | 1956 | Vereinigte Staaten 1952, Sowjetunion 1953 | [Nuclear Museum](https://ahf.nuclearmuseum.org/ahf/history/soviet-hydrogen-bomb-program/) |
+| Interkontinentalrakete | 1960 | Sowjetunion 1957, Vereinigte Staaten 1959 | [historycentral.com](https://historycentral.com/postwar/ICBM.html), [US Air Force](https://www.afgsc.af.mil/News/Commentaries/Display/Article/2006393/the-icbm-turns-60/) |
+| U-Boot mit Atomraketen | 1965 | Vereinigte Staaten 1960 | [US Navy](https://www.cpf.navy.mil/Newsroom/News/Article/2758576/navy-commemorates-50th-anniversary-of-first-ssbn-deterrent-patrol/) |
+| Raketenabwehr | 1975 | Sowjetunion 1972 | [Wikipedia](https://en.wikipedia.org/wiki/A-35_anti-ballistic_missile_system) |
+| Laserabwehr im Weltraum | 2062 | erfunden | |
+| Schutzschild für Städte | 2122 | erfunden | |
 
 ## Bekannte Vereinfachungen
 

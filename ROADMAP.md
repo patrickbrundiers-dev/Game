@@ -25,8 +25,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Freigegeben, [Bericht](docs/reports/M17.md) |
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Freigegeben, [Bericht](docs/reports/M18.md) |
 | M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M19.md) |
-| M20 | Stellvertreterkriege: Geld, Waffen und Freiwillige für fremde Kriege und Aufstände | Wartet auf Freigabe, [Bericht](docs/reports/M20.md) |
-| M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
+| M20 | Stellvertreterkriege: Geld, Waffen und Freiwillige für fremde Kriege und Aufstände | Freigegeben, [Bericht](docs/reports/M20.md) |
+| M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Wartet auf Freigabe, [Bericht](docs/reports/M21.md) |
 | M22 | Absprachen mit Verbündeten | Geplant |
 
 M19 geht auf den Wunsch vom 28.12.2026 zurück. M13 bis M18 und M20 bis M22 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
@@ -258,5 +258,16 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Freiwillige kehren zurück, wenn der Krieg oder die Hilfe endet
 - [x] Der Spieler sieht Kosten, Spannung und Wirkung seiner Hilfe
 - [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
+- [x] Alles wird gespeichert, ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M21
+
+- [x] Atomwaffen brauchen Forschung, Werke, Arbeit und Unterhalt
+- [x] Ein Einsatz braucht Krieg und Träger in Reichweite, und der Spieler muss ihn bestätigen
+- [x] Tote, zerstörte Fabriken, Verstrahlung und Schock treffen das Ziel, Ruß trifft bei vielen Einsätzen die ganze Welt
+- [x] Angegriffene schlagen zurück, und der Spieler sieht vorher, womit er rechnen muss
+- [x] Der Computer rüstet nur bei Bedarf und greift niemanden an, dessen Gegenschlag er fürchten muss
+- [x] Keine Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

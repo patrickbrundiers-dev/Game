@@ -37,3 +37,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0030](0030-colonies-and-dependent-states.md) | Kolonien als Länder, die es noch nicht gibt, Unabhängigkeit, abhängige Staaten |
 | [0031](0031-tactics.md) | Taktiken als eigener Zweig der Forschung, die nur in ihrer Lage wirken |
 | [0032](0032-proxy-wars.md) | Hilfe in fremden Kriegen: Geld, Waffen, Freiwillige, Aufstände, Spannung mit der Gegenseite |
+| [0033](0033-nuclear-weapons.md) | Atomwaffen: Bau, Einsatz, Gegenschlag, Abschreckung, Verstrahlung, nuklearer Winter |

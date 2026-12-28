@@ -122,6 +122,33 @@ public class NuclearTests
     }
 
     [Fact]
+    public void In_a_very_large_province_one_warhead_reaches_only_a_part()
+    {
+        var world = World("RB", [], (Red, Bomb), (Red, Rocket));
+        world = world with { Provinces = [.. world.Provinces.Select(province => province with { Population = 20_000 })] };
+        var game = Start(world, Red, (Red, 5));
+        game.Execute(new DeclareWar(Red, Blue));
+
+        Strike(game, 1, 5);
+
+        var struck = game.GetProvince(Province(1));
+        Assert.Equal((19_500_000, 15, 10, 7), (struck.Population, struck.Industry, struck.DamagePercent, struck.FalloutPercent));
+    }
+
+    [Fact]
+    public void The_answer_goes_where_most_factories_are()
+    {
+        var world = World("RRB", [], (Red, Bomb), (Red, Rocket), (Blue, Bomb), (Blue, Rocket));
+        world = world with { Provinces = [.. world.Provinces.Select((province, i) => i == 0 ? province with { Industry = 80 } : province)] };
+        var game = Start(world, Red, (Red, 2), (Blue, 20));
+        game.Execute(new DeclareWar(Red, Blue));
+
+        Strike(game, 2, 2);
+
+        Assert.Equal((80 - 3, 20 - 1), (game.GetProvince(Province(0)).Industry, game.GetProvince(Province(1)).Industry));
+    }
+
+    [Fact]
     public void Contaminated_ruins_cannot_be_repaired_for_years()
     {
         var game = Start(World("RBB", [], (Red, Bomb), (Red, Rocket)), Red, (Red, 5));

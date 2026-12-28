@@ -33,6 +33,11 @@ internal static class Texts
         return string.Join(", ", all.Take(most)) + (all.Length > most ? $" und {all.Length - most} weitere" : string.Empty);
     }
 
+    /// <summary>A rough number of people.</summary>
+    public static string People(long people) => people >= 1_000_000
+        ? $"{(people / 1_000_000.0).ToString("0.#", Numbers)} Millionen"
+        : Whole(people / 1000 * 1000);
+
     /// <summary>Why a command was refused.</summary>
     public static string Refusal(CommandResult result) => result switch
     {

@@ -35,6 +35,7 @@ internal sealed partial class NuclearPage : VBoxContainer
         _scrap = Texts.AddButton(_controls, "Sprengkopf abrüsten", () => _choose(country => new ScrapWarheads(country, 1)));
         _scrap.TooltipText = "Zerlegt einen Sprengkopf für immer und spart seinen Unterhalt";
         _retaliation = new CheckBox { Text = "Bei einem Atomschlag gegen dein Land sofort zurückschlagen", FocusMode = FocusModeEnum.None };
+        Texts.Lighten(_retaliation);
         _retaliation.Pressed += () =>
         {
             var wanted = _retaliation.ButtonPressed;
