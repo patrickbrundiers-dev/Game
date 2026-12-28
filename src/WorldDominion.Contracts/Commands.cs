@@ -102,6 +102,17 @@ public sealed record SetCrisisPolicy(CountryId Issuer, CrisisPolicy Policy) : Ga
 /// <summary>The country pays none of its debts any more. That brings a crisis, and for years nobody lends it money.</summary>
 public sealed record DeclareBankruptcy(CountryId Issuer) : GameCommand(Issuer);
 
+/// <summary>Decides what the government does to keep its people behind it.</summary>
+public sealed record SetDomesticPolicy(CountryId Issuer, DomesticPolicy Policy) : GameCommand(Issuer);
+
+/// <summary>Brings the next election of a democracy forward.</summary>
+public sealed record CallElection(CountryId Issuer) : GameCommand(Issuer);
+
+/// <summary>Allows free elections, or lets the ruling movement abolish them.</summary>
+/// <param name="Issuer">The country.</param>
+/// <param name="Form">A democracy, or the form in which the ruling movement governs without elections.</param>
+public sealed record ChangeGovernmentForm(CountryId Issuer, GovernmentForm Form) : GameCommand(Issuer);
+
 /// <summary>Adds a technology to the end of the research queue, after everything it requires.</summary>
 public sealed record QueueResearch(CountryId Issuer, TechnologyId Technology) : GameCommand(Issuer);
 
@@ -244,6 +255,18 @@ public enum CommandResult
 
     /// <summary>The country is not in an economic crisis.</summary>
     NoCrisis,
+
+    /// <summary>Only a democracy can do that.</summary>
+    NoDemocracy,
+
+    /// <summary>A democracy does not do that.</summary>
+    NotInDemocracy,
+
+    /// <summary>Too few people stand behind the ruling movement.</summary>
+    NoSupport,
+
+    /// <summary>Nobody holds elections during a war.</summary>
+    NotInWar,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -351,6 +374,25 @@ public sealed record CrisisEnded(GameTime Time, CountryId Country) : GameEvent(T
 
 /// <summary>A country does not pay its debts any more.</summary>
 public sealed record CountryBankrupt(GameTime Time, CountryId Country) : GameEvent(Time);
+
+/// <summary>A country has elected its government.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="Winner">The movement that rules from now on.</param>
+/// <param name="Previous">The movement that ruled until then.</param>
+/// <param name="Percent">Share of the votes for the new government's movement.</param>
+public sealed record ElectionHeld(GameTime Time, CountryId Country, PartyId Winner, PartyId Previous, int Percent) : GameEvent(Time);
+
+/// <summary>A government was overthrown.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="By">The movement that rules from now on.</param>
+/// <param name="Previous">The movement that ruled until then.</param>
+/// <param name="Form">How the country is governed from now on.</param>
+public sealed record GovernmentOverthrown(GameTime Time, CountryId Country, PartyId By, PartyId Previous, GovernmentForm Form) : GameEvent(Time);
+
+/// <summary>A government has allowed free elections or abolished them.</summary>
+public sealed record GovernmentFormChanged(GameTime Time, CountryId Country, PartyId Ruling, GovernmentForm Form) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

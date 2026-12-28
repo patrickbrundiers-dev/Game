@@ -16,7 +16,8 @@ internal sealed record CountryIndustry(
 
 /// <summary>Adds up all provinces by the country that holds them. The result follows from the map and is therefore not saved.</summary>
 internal sealed class IndustryMap(
-    WorldState world, ProvinceGraph graph, Catalog catalog, IReadOnlyList<CountryResearch> research, IReadOnlyList<CountryEconomy> economies)
+    WorldState world, ProvinceGraph graph, Catalog catalog, IReadOnlyList<CountryResearch> research, IReadOnlyList<CountryEconomy> economies,
+    IReadOnlyList<CountryPolitics?> politics)
 {
     /// <summary>Factories and mines in an occupied province yield less.</summary>
     private const int OccupiedPercent = 40;
@@ -31,7 +32,7 @@ internal sealed class IndustryMap(
 
     public CountryIndustry this[int country] => (_countries ??= Calculate())[country];
 
-    /// <summary>Must be called when a province changes hands or gets a factory or damage, when the inhabitants are counted, when a country learns a technology, and when a crisis changes.</summary>
+    /// <summary>Must be called when a province changes hands or gets a factory or damage, when the inhabitants are counted, when a country learns a technology, and when a crisis, the satisfaction or the government changes.</summary>
     public void Forget() => _countries = null;
 
     private CountryIndustry[] Calculate()
@@ -74,7 +75,8 @@ internal sealed class IndustryMap(
         for (var country = 0; country < countries; country++)
         {
             output[country] = output[country] * research[country].GetPercent(ResearchEffectKind.Industry) / 100
-                * FinanceSystem.GetOutput(catalog.Finance, economies[country]) / Catalog.Unit;
+                * FinanceSystem.GetOutput(catalog.Finance, economies[country]) / Catalog.Unit
+                * PoliticsRulebook.GetOutput(catalog.Politics, politics[country]) / Catalog.Unit;
             var yield = research[country].GetPercent(ResearchEffectKind.Extraction);
             for (var good = 0; good < catalog.Goods.Count; good++)
             {

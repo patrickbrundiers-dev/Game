@@ -181,7 +181,12 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         _workshop.Open(economy.Stock, work);
         Maintain(economy, army, state.EnemiesOf(country.Id).Any());
         var recruits = GetRecruits(country.Id);
-        recruits -= Replace(economy, army, recruits, economy.Queue.Count > 0 ? _workshop.Work / 2 : _workshop.Work);
+        var called = Replace(economy, army, recruits, economy.Queue.Count > 0 ? _workshop.Work / 2 : _workshop.Work);
+        recruits -= called;
+        if (state.Politics[index] is { } politics)
+        {
+            politics.NewFallen += called;
+        }
 
         Modernise(economy, army, state.Research[index], _workshop.Work * economy.ModernisationPercent / 100);
 

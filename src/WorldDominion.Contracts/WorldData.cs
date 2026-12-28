@@ -169,6 +169,7 @@ public sealed record StraitDefinition(SeaZoneId First, SeaZoneId Second, IReadOn
 /// <param name="Land">What the land does to troops, or null if it makes no difference.</param>
 /// <param name="Events">What can happen in the countries, or null if nothing does.</param>
 /// <param name="Finance">Rules for debts and economic crises, or null if there are neither.</param>
+/// <param name="Politics">Rules for domestic politics, or null if there are none.</param>
 public sealed record WorldData(
     string ScenarioId,
     string Name,
@@ -191,4 +192,5 @@ public sealed record WorldData(
     WorldOrder? Order = null,
     LandDefinition? Land = null,
     EventRules? Events = null,
-    FinanceRules? Finance = null);
+    FinanceRules? Finance = null,
+    PoliticsRules? Politics = null);

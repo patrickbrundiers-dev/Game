@@ -37,6 +37,7 @@ internal sealed class Catalog
             type => type.Id, type => ToBill(type.Cost, type.Equipment, DivisionCondition.Full));
         _needs = scenario.UnitTypes.ToDictionary(type => type.Id, type => ToAmounts(type.DailyNeeds));
         Finance = scenario.Finance;
+        Politics = scenario.Politics;
         Technologies = new TechnologyTree(scenario.Technologies);
         Factory = ToBill(scenario.Factory.Cost, scenario.Factory.Materials, null);
         Fortification = scenario.Land?.Fortification is { } fortification ? ToBill(fortification.Cost, fortification.Materials, null) : null;
@@ -53,6 +54,9 @@ internal sealed class Catalog
 
     /// <summary>Rules for debts and crises, or null if there are neither.</summary>
     public FinanceRules? Finance { get; }
+
+    /// <summary>Rules for domestic politics, or null if there are none.</summary>
+    public PoliticsRules? Politics { get; }
 
     /// <summary>A new factory, in thousandths of a factory day.</summary>
     public Bill Factory { get; }

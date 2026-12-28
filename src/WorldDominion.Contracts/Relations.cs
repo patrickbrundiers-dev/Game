@@ -104,6 +104,9 @@ public enum RelationReasonKind
 
     /// <summary>See <see cref="MemoryKind.Offended"/>.</summary>
     Offended,
+
+    /// <summary>Their governments want the same, or the opposite.</summary>
+    Ideology,
 }
 
 /// <summary>One reason and what it adds to the relation.</summary>

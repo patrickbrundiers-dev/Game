@@ -110,6 +110,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
         }
 
         Independence.Restore(state, country, occupier, occupier, provinces);
+        PoliticsRulebook.Found(state, country, null);
         state.Memories.Add(new Memory(id, occupier, MemoryKind.Conquered, state.Now));
         state.Report(new CountryRestored(state.Now, id, occupier));
         for (var other = 0; other < state.Unrest.Length; other++)

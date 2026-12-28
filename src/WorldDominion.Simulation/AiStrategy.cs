@@ -160,7 +160,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
 
             var wanted = isJoining
                 ? LeastAdvantage
-                : Math.Max(LeastAdvantage, CautiousAdvantage + board.GetPoints(country.Id, target) - (country.Ai.Aggression / 2));
+                : Math.Max(LeastAdvantage, CautiousAdvantage + board.GetPoints(country.Id, target) - (PoliticsRulebook.GetAggression(state, country) / 2));
             var side = state.PowerOf(country.Id) + allies.Sum(ally => state.IsAtWar(ally, target) ? state.PowerOf(ally)
                 : IsOpponent(board, ally, target) ? state.PowerOf(ally) * LikelyAllyPercent / 100 : 0);
             var helpers = DiplomacyRules.HelpersOf(state, target, country.Id).Sum(state.PowerOf);

@@ -376,3 +376,32 @@ public readonly record struct WorldEventId : IComparable<WorldEventId>
     /// <inheritdoc />
     public override string ToString() => Value;
 }
+
+/// <summary>Stable ID of a political movement, for example <c>party.liberals</c>.</summary>
+public readonly record struct PartyId : IComparable<PartyId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid party ID.</exception>
+    public PartyId(string value) => Value = EntityIdFormat.Validate(value, "party.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(PartyId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(PartyId left, PartyId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(PartyId left, PartyId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(PartyId left, PartyId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(PartyId left, PartyId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}

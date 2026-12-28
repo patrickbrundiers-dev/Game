@@ -18,6 +18,7 @@ public sealed class GameSimulation
     private readonly SurrenderSystem _surrender;
     private readonly ResearchSystem _research;
     private readonly UnrestSystem _unrest;
+    private readonly PoliticsSystem _politics;
     private readonly WorldOrder? _order;
 
     /// <summary>Creates the world at the start of a scenario or continues a saved game.</summary>
@@ -48,14 +49,17 @@ public sealed class GameSimulation
         Player = snapshot.Player;
         var catalog = new Catalog(scenario);
         var land = new LandMap(scenario, World);
+        CountryResearch[] research = [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))];
+        var starts = scenario.Politics?.Starts.ToDictionary(start => start.Country);
         _state = new GameState(
             World,
             new ProvinceGraph([.. scenario.Geometries.OrderBy(geometry => geometry.Province)], scenario.Seas, land.GetEffort),
             land,
             new Diplomacy(World),
             catalog,
-            [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))],
+            research,
             [.. World.Countries.Select(_ => new CountryEconomy(catalog.Goods.Count))],
+            [.. World.Countries.Select((country, i) => starts is null ? null : new CountryPolitics(scenario.Politics!, starts[country.Id], research[i]))],
             new EventBook(scenario.Events));
         snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
         SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
@@ -80,6 +84,7 @@ public sealed class GameSimulation
         _research = new ResearchSystem(_state);
         _order = scenario.Order;
         _unrest = new UnrestSystem(_state, _order);
+        _politics = new PoliticsSystem(_state);
         var strategy = new AiStrategy(_state, _order, Player, Execute);
         _engine = new SimulationEngine(
             snapshot.Time,
@@ -97,6 +102,7 @@ public sealed class GameSimulation
                 _unrest,
                 _population,
                 _economy,
+                _politics,
                 _research,
                 new ArmyGroupSystem(_state, _combat),
                 new AiSystem(
@@ -265,7 +271,8 @@ public sealed class GameSimulation
                     Enumerable.Range(0, _state.Catalog.Technologies.All.Count).Count(_state.Research[entry.Index].Knows),
                     _state.EnemiesOf(entry.Id).Count(),
                     FinanceSystem.GetDebtPercent(_state, entry.Index),
-                    FinanceSystem.GetLoss(_state.Catalog.Finance, _state.Economies[entry.Index]));
+                    FinanceSystem.GetLoss(_state.Catalog.Finance, _state.Economies[entry.Index]),
+                    _state.Politics[entry.Index]?.Satisfaction / 10);
             })];
     }
 
@@ -354,7 +361,8 @@ public sealed class GameSimulation
             _surrender.GetPercent(id),
             _economy.Describe(id),
             [.. _state.Relations.Treaties.Where(treaty => treaty.First == id || treaty.Second == id)],
-            [.. _state.Relations.Duties.Where(duty => duty.Country == id || duty.To == id)]);
+            [.. _state.Relations.Duties.Where(duty => duty.Country == id || duty.To == id)],
+            _politics.Describe(World.IndexOf(id)));
     }
 
     /// <summary>Current facts about a province.</summary>
@@ -446,7 +454,8 @@ public sealed class GameSimulation
             [.. _state.Events.Planned],
             [.. _state.Events.Past.Select(entry => new PastEvent(entry.Key.Event, entry.Key.Country, entry.Value))],
             [.. _state.Events.Improvements],
-            [.. _state.Events.News]));
+            [.. _state.Events.News]),
+        Politics: _state.Catalog.Politics is null ? null : [.. World.Countries.Select((_, i) => PoliticsSystem.ToSnapshot(_state, i)!)]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 

@@ -92,6 +92,12 @@ public enum EventConditionKind
 
     /// <summary>The treasury holds the income of at most this many days.</summary>
     LittleMoney,
+
+    /// <summary>The satisfaction of its people is at most this. It is always true without domestic politics.</summary>
+    Dissatisfied,
+
+    /// <summary>It is a democracy. It is always true without domestic politics.</summary>
+    Democracy,
 }
 
 /// <summary>A condition of an event.</summary>
@@ -133,6 +139,12 @@ public enum EventEffectKind
     /// <summary>The country declares war on the other one.</summary>
     War,
 
+    /// <summary>The people become this many points more satisfied, or less. See <see cref="Politics"/>.</summary>
+    Satisfaction,
+
+    /// <summary>Another movement rules from now on, maybe in another form.</summary>
+    Government,
+
     /// <summary>After some days, another event happens in the other country. There, this country is the other one.</summary>
     Event,
 }
@@ -144,8 +156,11 @@ public enum EventEffectKind
 /// <param name="Improves">What improves, for <see cref="EventEffectKind.Improvement"/>.</param>
 /// <param name="Next">The next event, for <see cref="EventEffectKind.Event"/>.</param>
 /// <param name="Country">Whom it concerns instead of the other country of the event.</param>
+/// <param name="Party">Who rules, for <see cref="EventEffectKind.Government"/>.</param>
+/// <param name="Form">How it rules, or null if that does not change.</param>
 public sealed record EventEffect(
-    EventEffectKind Kind, int Amount = 0, int Days = 0, ResearchEffectKind? Improves = null, WorldEventId? Next = null, CountryId? Country = null);
+    EventEffectKind Kind, int Amount = 0, int Days = 0, ResearchEffectKind? Improves = null, WorldEventId? Next = null, CountryId? Country = null,
+    PartyId? Party = null, GovernmentForm? Form = null);
 
 /// <summary>One of the possible decisions about an event.</summary>
 /// <param name="Label">What stands on the button.</param>
@@ -286,6 +301,21 @@ public enum NewsKind
 
     /// <summary>The first country does not pay its debts any more.</summary>
     Bankruptcy,
+
+    /// <summary>The first country has voted, and its government stays. The subject is the movement, the number its share in percent.</summary>
+    Election,
+
+    /// <summary>The first country has elected a new government. The subject is the movement, the number its share in percent.</summary>
+    NewGovernment,
+
+    /// <summary>The government of the first country was overthrown. The subject is the new movement, the number the <see cref="GovernmentForm"/>.</summary>
+    Coup,
+
+    /// <summary>The first country gets free elections.</summary>
+    Freedom,
+
+    /// <summary>The government of the first country has abolished elections. The subject is the ruling movement.</summary>
+    ElectionsAbolished,
 }
 
 /// <summary>A piece of news for the world's newspaper.</summary>
