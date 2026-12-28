@@ -70,7 +70,7 @@ internal static class NewsTexts
                     : "Messgeräte in aller Welt haben den Versuch bemerkt. Jetzt muss jeder Gegner mit einem Gegenschlag rechnen."),
             NewsKind.NuclearStrike => (
                 $"Atomschlag gegen {Phrases.Accusative(second!)}",
-                $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Rund {Texts.People(item.Number * 1000L)} Menschen sind tot, noch mehr verletzt und verstrahlt. "
+                $"{(item.Subject is { } place ? session.GetProvince(new ProvinceId(place)).Definition.Name : "Mehrere Orte zugleich")}: Rund {Texts.People(item.Number * 1000L)} Menschen sind tot, noch mehr verletzt und verstrahlt. "
                     + $"Den Befehl gab die Regierung von {Phrases.Dative(first)}."),
             NewsKind.NuclearWinter => (
                 "Der Himmel wird dunkel",

@@ -117,7 +117,7 @@ public class NuclearTests
         Assert.Equal((People, 20, 0, 0), (spared.Population, spared.Industry, spared.DamagePercent, spared.FalloutPercent));
         var strike = Assert.Single(game.TakeEvents().OfType<NuclearStrike>());
         Assert.Equal((Red, Blue, 2, 2, 200_000L, false), (strike.By, strike.Against, strike.Launched, strike.Arrived, strike.Dead, strike.IsRetaliation));
-        Assert.Contains(game.News, item => item.Kind == NewsKind.NuclearStrike && item.Number == 200);
+        Assert.Contains(game.News, item => item.Kind == NewsKind.NuclearStrike && item.Number == 200 && item.Subject == Province(1).Value);
         Assert.Equal(0, game.NuclearWinterPercent);
     }
 

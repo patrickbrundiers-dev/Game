@@ -338,7 +338,7 @@ public enum NewsKind
     /// <summary>The first country has nuclear weapons for the first time. The number is 1 if nobody had any before.</summary>
     NuclearPower,
 
-    /// <summary>The first country has struck the second one with nuclear weapons. The number counts thousands of dead, and the subject is the first province.</summary>
+    /// <summary>The first country has struck the second one with nuclear weapons. The number counts thousands of dead, and the subject is the province, or null if several were struck.</summary>
     NuclearStrike,
 
     /// <summary>Soot has darkened the sky after nuclear strikes. The first country made the last one.</summary>
