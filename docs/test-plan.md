@@ -35,6 +35,7 @@ und wird über den Smoke-Test geprüft.
 | Einwohner und Geld | M12 | Wachstum, Übergang zwischen Jahren, Besatzung, Gefallene, Platz für Fabriken, Ausgaben und Wirkung, leere Kasse, KI, gleicher Verlauf nach dem Laden, ältere Spielstände, fehlerhafte Daten |
 | Gelände, Wetter, Festungen | M13 | Abzüge und Deckel, Marschdauer und Wegsuche, Jahresgang, Erholung, Flüsse, Bau, Eroberung, KI, Schwerpunkt, Sold vor Einkauf, fehlender Treibstoff, bekannte Orte der echten Karte, gleicher Verlauf nach dem Laden, fehlerhafte Daten |
 | Friedenskonferenz, Ländervergleich | M14 | Frist, Verteilung, erlaubte Empfänger, Hauptstadt, Befreiung, Zahlungen, Abrüstung, Ende der Pflichten, KI, Entwurf des Spielers, gleicher Verlauf nach dem Laden, fehlerhafte Spielstände, Zahlen der Tabelle |
+| Ereignisse, Weltzeitung | M15 | Datum, Zufall mit gleichem Startwert, Bedingungen, Partner, jede Folge, zu teure Antwort, Frist, KI, Folgeereignis, Ende der Verbesserungen, ältere und fehlerhafte Spielstände, Prüfung der Daten, Auswahl der Zeitung, Grammatik der Ländernamen |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln

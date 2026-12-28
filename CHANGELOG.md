@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- 123 Ereignisse, davon 94 mit Auswahl: geschichtliche mit Datum und solche, die der Zufall bis 2200 bringt
+- Weltzeitung (Taste Z) mit einer Ausgabe je Monat und allen alten Ausgaben
+- Verbesserungen auf Zeit, etwa schnelleres Bauen für zwei Jahre
 - Friedenskonferenz nach einer Kapitulation: Provinzen auf der Karte verteilen, eroberte Länder befreien, Zahlungen und Abrüstung verlangen
 - Tabelle „Länder“ (Taste L), die alle Länder nach Einwohnern, Fabriken, Truppen und Forschung vergleicht
 - Gelände, 179 Flussgrenzen sowie Schlamm und Schnee je Monat, die Angriff, Marsch und Erholung verändern

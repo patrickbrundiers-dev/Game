@@ -1,6 +1,6 @@
 # 0026: Friedenskonferenz und Ländervergleich
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0016](0016-diplomacy.md) und [ADR 0022](0022-world-order.md).
+Status: Angenommen mit M14, 28.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0016](0016-diplomacy.md) und [ADR 0022](0022-world-order.md).
 
 ## Entscheidung
 

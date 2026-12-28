@@ -14,7 +14,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | --- | --- | --- |
 | `schema_migrations` | `version`, `name`, `checksum`, `applied_at_utc` | Angewendete Migrationen, vom Programm selbst angelegt |
 | `metadata` | `key`, `value` | Kennung, Name, Beginn und Prüfsumme des importierten Szenarios |
-| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour`, `economy`, `known_until` | Länder |
+| `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour`, `economy`, `known_until`, `name_form` | Länder |
 | `population_region` | `id`, `name` | Gebiete mit gleichem Wachstum |
 | `population_growth` | `region_id`, `year`, `rate` | Neue Einwohner je 100.000 und Jahr |
 | `province` | `id`, `name`, `area_km2`, `industry`, `population`, `region_id`, `terrain_id`, `climate`, `fortification` | Provinzen, `climate` mit einem Buchstaben je Monat |
@@ -40,6 +40,11 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | `terrain` | `id`, `name`, `attack_penalty`, `vehicle_penalty`, `march_percent` | Geländearten |
 | `weather` | `ground`, `name`, `attack_penalty`, `march_percent`, `recovery_percent` | Wirkung von Schlamm und Schnee |
 | `river` | `first_id`, `second_id` | Grenzen an großen Flüssen |
+| `event_rules` | `id`, `daily_chance`, `decision_days` | Regeln für Ereignisse, höchstens eine Zeile |
+| `world_event` | `id`, `title`, `text`, `trigger_kind`, `country_id`, `partner`, `partner_country_id`, `place`, `from_hour`, `until_hour`, `weight`, `pause_years`, `importance` | Ereignisse |
+| `event_condition` | `event_id`, `position`, `kind`, `value`, `technology_id` | Bedingungen eines Ereignisses |
+| `event_choice` | `event_id`, `position`, `label`, `news`, `weight` | Mögliche Antworten |
+| `event_effect` | `event_id`, `choice`, `position`, `kind`, `amount`, `days`, `improves`, `next_id`, `country_id` | Folgen einer Antwort |
 | `lake` | `id`, `polygons` | Große Seen, nur zur Anzeige |
 
 `PRAGMA application_id` ist `0x57444F4D` („WDOM“).
@@ -61,6 +66,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | 11 | `0011_air_forces` | Reichweite der Flugzeuge. Das Szenario wird neu importiert. |
 | 12 | `0012_population_growth` | Wachstumsregionen. Das Szenario wird neu importiert. |
 | 13 | `0013_land` | Gelände, Wetter, Flüsse und Festungen. Das Szenario wird neu importiert. |
+| 14 | `0014_events` | Ereignisse, `country.name_form`. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -95,6 +101,12 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `peace_conference_partner` | `loser_id`, `victor_id`, `country_id` | Wer ebenfalls gegen den Verlierer kämpfte |
 | `peace_conference_province` | `loser_id`, `victor_id`, `province_id` | Provinzen der Konferenz |
 | `peace_duty` | `country_id`, `to_id`, `percent`, `is_disarmed`, `until_hour` | Zahlungen und Abrüstung nach einem Frieden |
+| `event_state` | `id`, `random` | Zustand des Zufallsgenerators |
+| `open_event` | `event_id`, `country_id`, `partner_id`, `province_id`, `ends_hour` | Ereignisse, über die noch zu entscheiden ist |
+| `planned_event` | `position`, `event_id`, `country_id`, `partner_id`, `due_hour` | Folgeereignisse |
+| `past_event` | `event_id`, `country_id`, `hour` | Letztes Auftreten je Land |
+| `temporary_improvement` | `position`, `country_id`, `kind`, `percent`, `until_hour`, `event_id` | Verbesserungen auf Zeit |
+| `news` | `position`, `hour`, `kind`, `importance`, `first_id`, `second_id`, `subject`, `number`, `province_id` | Nachrichten für die Zeitung |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -110,3 +122,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 10 | `0010_population` | Einwohner je Provinz, Ausgaben für Soziales und Wissenschaft. Ältere Spiele bekommen beim Laden die bis dahin üblichen Einwohner. |
 | 11 | `0011_fortifications` | Festungen und ihr Bau. Ältere Spiele beginnen mit den Festungen des Szenarios. |
 | 12 | `0012_peace` | Friedenskonferenzen und Pflichten. In älteren Spielen gibt es noch keine. |
+| 13 | `0013_events` | Ereignisse und Nachrichten. In älteren Spielen beginnt die Zeitung leer, vergangene Ereignisse werden nicht nachgeholt. |

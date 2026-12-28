@@ -47,6 +47,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Regierungsformen, die sich im Lauf des Spiels ändern
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
+- Ereignisse: Die meisten Daten der 1930er und 1940er Jahre stammen aus allgemeinem Wissen, rund zwanzig sind nachgeschlagen. Die Folgen sind geschätzt.
 
 ## Später
 

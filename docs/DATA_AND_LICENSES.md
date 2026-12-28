@@ -25,7 +25,7 @@ darf nicht in eine Veröffentlichung.
 | .NET 10 Laufzeit, Microsoft.Data.Sqlite, Microsoft.Extensions.Logging | MIT | Lizenztext mitliefern |
 | SQLitePCLRaw | Apache-2.0 | Lizenztext mitliefern |
 | SQLite | Gemeinfrei | keine |
-| Schriften [Oswald](https://github.com/googlefonts/OswaldFont) und [Barlow Condensed](https://github.com/jpt/barlow) | SIL OFL 1.1 | Lizenztext wird mitgeliefert (`Art/fonts`) |
+| Schriften [Oswald](https://github.com/googlefonts/OswaldFont), [Barlow Condensed](https://github.com/jpt/barlow), [Old Standard](https://fonts.google.com/specimen/Old+Standard+TT) und [Playfair Display](https://github.com/googlefonts/Playfair-Display) | SIL OFL 1.1 | Lizenztext wird mitgeliefert (`Art/fonts`) |
 
 Die Lizenztexte der übrigen Bestandteile werden noch nicht mitgeliefert. Das ist vor der ersten Veröffentlichung nachzuholen.
 
