@@ -259,4 +259,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Spieler sieht Kosten, Spannung und Wirkung seiner Hilfe
 - [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
