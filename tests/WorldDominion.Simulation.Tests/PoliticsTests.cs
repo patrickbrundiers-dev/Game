@@ -298,6 +298,25 @@ public class PoliticsTests
         Assert.Contains(new RelationReason(RelationReasonKind.Ideology, 15), game.GetRelation(Red, Blue).Reasons);
     }
 
+    [Theory]
+    [InlineData(1000, false)]
+    [InlineData(1300, true)]
+    public void A_new_aggressive_government_arms_for_three_years_before_it_attacks(int days, bool attacks)
+    {
+        var world = Create("RRBB", [(Foot, 2), (Foot, 2), (Foot, 3)], _ => 10);
+        PoliticsStart[] starts = [.. world.Countries.Select(country => new PoliticsStart(country.Id, GovernmentForm.Monarchy, Centre, 900, 0, null, [], []))];
+        world = world with { Politics = Scenario().Politics! with { Starts = starts } };
+        var snapshot = new GameSimulation(world, Red).CreateSnapshot();
+        var game = new GameSimulation(world, snapshot with
+        {
+            Politics = [.. snapshot.Politics!.Select(politics => politics.Country == Blue ? politics with { Ruling = Force, RulingSince = GameTime.Start } : politics)],
+        });
+
+        Run(game, days * Day);
+
+        Assert.Equal(attacks, game.TakeEvents().OfType<WarDeclared>().Any());
+    }
+
     [Fact]
     public void Events_change_governments_and_ask_for_satisfaction()
     {

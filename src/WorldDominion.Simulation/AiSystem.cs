@@ -145,7 +145,7 @@ internal sealed class AiSystem(
         // Later on, countries follow their own strategy instead of the plans of the scenario. So does a government that wants no conquests.
         var aggression = PoliticsRulebook.GetAggression(state, country);
         var ownGoals = strategy.IsActive || aggression < country.Ai.Aggression - MilderAggression ? [] : goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
-        var hasPlans = (aggression > 0 && IsNear(country.Ai.ExpansionFrom, time)) || ownGoals.Any(goal => IsNear(goal.From, time))
+        var hasPlans = (aggression > 0 && IsNear(PoliticsRulebook.GetExpansionFrom(state, country), time)) || ownGoals.Any(goal => IsNear(goal.From, time))
             || strategy.WantsArms(country.Id);
         LeadEconomy(country.Id, index, hasPlans || IsWeakerThan(country.Id, borders, HopelessPowerPercent), enemies.Length > 0);
         if (hasPlans || enemies.Length > 0 || IsWeakerThan(country.Id, borders, DefensivePowerPercent))
@@ -167,7 +167,7 @@ internal sealed class AiSystem(
             && !enemies.Intersect(borders).Any()
             && aggression > 0
             && !strategy.IsTired(country.Id)
-            && time >= country.Ai.ExpansionFrom
+            && time >= PoliticsRulebook.GetExpansionFrom(state, country)
             && ((time.HoursSinceStart / HoursPerDay) + index) % WarPlanDays == 0)
         {
             ConsiderWar(country);

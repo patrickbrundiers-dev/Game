@@ -16,6 +16,9 @@ internal static class PoliticsRulebook
     /// <summary>Whoever rules without elections does not depend on what the rest of the world thinks, in percent of the start.</summary>
     private const int LeastTrendOfRulers = 80;
 
+    /// <summary>A new government needs three years to arm before it attacks others.</summary>
+    private const int ArmingDays = 3 * 365;
+
     /// <summary>Support in percent that a government loses per year in a democracy, what it does not lose of it at first, and the most it loses.</summary>
     private const int WearPerYear = 7;
     private const int FreshPercent = 14;
@@ -167,6 +170,15 @@ internal static class PoliticsRulebook
     public static int GetAggression(GameState state, CountryDefinition country) =>
         state.Catalog.Politics is not { } rules || state.Politics[state.World.IndexOf(country.Id)] is not { } politics ? country.Ai.Aggression
             : Math.Clamp(country.Ai.Aggression + rules.Parties[politics.Ruling].Aggression - rules.Parties[politics.StartRuling].Aggression, 0, 100);
+
+    /// <summary>From when on a country looks for victims. A government that is more aggressive than that of the start has to arm first.</summary>
+    public static GameTime GetExpansionFrom(GameState state, CountryDefinition country)
+    {
+        var armed = GetAggression(state, country) > country.Ai.Aggression && state.Politics[state.World.IndexOf(country.Id)]?.RulingSince is { } since
+            ? After(since, ArmingDays)
+            : country.Ai.ExpansionFrom;
+        return armed > country.Ai.ExpansionFrom ? armed : country.Ai.ExpansionFrom;
+    }
 
     public static CommandResult SetPolicy(GameState state, SetDomesticPolicy command)
     {

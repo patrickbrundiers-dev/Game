@@ -18,7 +18,7 @@ Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0022](0022-world-order.md), [AD
   darunter wahrscheinlicher. Unterdrückung macht sie seltener, kostet aber Zufriedenheit.
 - **Wer regiert, verändert das Land:** Jede Bewegung hat kleine Vor- und Nachteile, dieselben Größen wie bei der Forschung. Radikale Regierungen verstehen
   sich untereinander und misstrauen den anderen. Ein Machtwechsel ändert auch, wie angriffslustig der Computer ist. Wird ein Land deutlich friedlicher,
-  gibt es seine geschichtlichen Kriegsziele auf.
+  gibt es seine geschichtlichen Kriegsziele auf. Wird es angriffslustiger, rüstet es erst drei Jahre auf, bevor es jemanden überfällt.
 - **Geschichtliche Machtwechsel sind Ereignisse** mit Datum, Bedingungen und einer Wahl für den Spieler, etwa in Deutschland, Österreich, Griechenland und
   Spanien.
 - **Werte, Bewegungen und Startlage stehen im Szenario** (`politics`). Ohne diesen Block gibt es keine Innenpolitik. Länder werden im Code nicht genannt.

@@ -45,6 +45,7 @@ public partial class Main : Node
     private NewspaperPanel _newspaper = null!;
     private GameMenu _menu = null!;
     private NewsFeed _news = null!;
+    private bool _isInDanger;
 
     public override void _Ready()
     {
@@ -281,6 +282,7 @@ public partial class Main : Node
         _offer.Refresh(_session!);
         _offer.Visible &= !_conference.Visible;
         _map.RefreshSeas();
+        WarnOfCoup(_session!);
         if (_place?.Province is { } province)
         {
             _info.ShowProvince(_session!, province);
@@ -289,6 +291,18 @@ public partial class Main : Node
         {
             _info.ShowSeaZone(_session!, zone);
         }
+    }
+
+    /// <summary>Tells the player once when the government could be overthrown from now on.</summary>
+    private void WarnOfCoup(GameSession session)
+    {
+        var chance = session.GetCountry(session.Player).Politics?.CoupChance ?? 0;
+        if (chance > 0 && !_isInDanger)
+        {
+            ShowMessage($"Deiner Regierung droht ein Umsturz ({chance} % im Jahr). Was hilft, steht unter „Wirtschaft und Heer“ auf der Seite „Innenpolitik“.", NewsTone.Bad);
+        }
+
+        _isInDanger = chance > 0;
     }
 
     /// <summary>Tells the player what happened and redraws the map where provinces changed hands.</summary>
