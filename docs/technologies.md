@@ -2,12 +2,13 @@
 
 Entscheidung: [ADR 0021](adr/0021-research.md). Die Daten stehen unter `technologies` in `data/scenarios/world-1933.source.json`.
 
-- **181 allgemeine Technologien** von 1898 bis 2200 in acht Zweigen. Jedes Land kann sie erforschen.
-- **78 Landesentwicklungen** aus 28 Ländern. Nur das genannte Land kann sie erforschen.
-- **45 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
+- **194 allgemeine Technologien** von 1898 bis 2200 in neun Zweigen. Jedes Land kann sie erforschen.
+- **106 Landesentwicklungen** aus 28 Ländern. Nur das genannte Land kann sie erforschen.
+- **49 allgemeine Technologien mit Ursprungsland.** Dort kommt ihre Zeit im genannten Jahr, und sie kosten ein Fünftel weniger.
 
 Jahre bis heute folgen der Geschichte. Wirkungen und Preise sind eigene Schätzungen für das Spiel, alles nach heute ist erfunden.
-Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. Abruf: 27.12.2026.
+Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. Abruf: 27.12.2026, Taktiken und deutsche
+Entwicklungen aus M19: 28.12.2026.
 
 ## Landesentwicklungen
 
@@ -23,10 +24,26 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 | China | Quantensatellit | 2016 | [english.cas.cn](https://english.cas.cn/Special_Reports/rd/2016/202210/t20221019_321851.shtml) |
 | Deutschland | Acht-Acht-Flak | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/8.8_cm_Flak_18/36/37/41) |
 | Deutschland | Sturzkampfflugzeug Ju 87 | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/Junkers_Ju_87) |
+| Deutschland | Künstlicher Kautschuk Buna | 1937 | [Wikipedia](https://en.wikipedia.org/wiki/Buna_Werke_Schkopau) |
+| Deutschland | Einheitskanister | 1937 | [Wikipedia](https://en.wikipedia.org/wiki/Jerrycan) |
+| Deutschland | Magnetmine | 1939 | [Wikipedia](https://en.wikipedia.org/wiki/Naval_mine) |
+| Deutschland | Nebelwerfer 41 | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/Nebelwerfer) |
+| Deutschland | Maschinengewehr 42 | 1942 | [Wikipedia](https://en.wikipedia.org/wiki/MG_42) |
+| Deutschland | Schwerer Panzer Tiger | 1942 | [Wikipedia](https://en.wikipedia.org/wiki/Tiger_I) |
 | Deutschland | Panzerfaust | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/Panzerfaust) |
+| Deutschland | Panzer Panther | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/Panther_tank) |
+| Deutschland | Lenkbombe Fritz X | 1943 | [Wikipedia](https://en.wikipedia.org/wiki/Fritz_X) |
 | Deutschland | Rakete A4 | 1944 | [dhm.de](https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/die-wunderwaffen-v1-und-v2) |
 | Deutschland | U-Boot Typ XXI | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Type_XXI_submarine) |
+| Deutschland | Strahlbomber Ar 234 | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Arado_Ar_234) |
+| Deutschland | Infrarot-Zielgerät | 1945 | [Wikipedia](https://en.wikipedia.org/wiki/Zielger%C3%A4t_1229) |
+| Deutschland | Kampfpanzer Leopard 1 | 1965 | [Wikipedia](https://en.wikipedia.org/wiki/Leopard_1) |
+| Deutschland | Flakpanzer Gepard | 1976 | [Wikipedia](https://en.wikipedia.org/wiki/Flakpanzer_Gepard) |
+| Deutschland | Kampfpanzer Leopard 2 | 1979 | [Wikipedia](https://en.wikipedia.org/wiki/Leopard_2) |
 | Deutschland | Magnetschwebebahn | 1983 | [Wikipedia](https://en.wikipedia.org/wiki/Transrapid) |
+| Deutschland | Panzerhaubitze 2000 | 1998 | [Wikipedia](https://en.wikipedia.org/wiki/Panzerhaubitze_2000) |
+| Deutschland | U-Boot Klasse 212 A | 2005 | [Wikipedia](https://en.wikipedia.org/wiki/Type_212A_submarine) |
+| Deutschland | Flugabwehr IRIS-T SLM | 2024 | [Wikipedia](https://en.wikipedia.org/wiki/IRIS-T) |
 | Estland | Digitaler Staat | 2001 | [Wikipedia](https://en.wikipedia.org/wiki/X-Road) |
 | Finnland | Maschinenpistole Suomi | 1931 | [Wikipedia](https://en.wikipedia.org/wiki/Suomi_KP/-31) |
 | Finnland | Digitaler Mobilfunk | 1991 | [Wikipedia](https://en.wikipedia.org/wiki/GSM) |
@@ -92,6 +109,52 @@ Texte sind selbst geschrieben, aus den Quellen stammen nur Jahre und Tatsachen. 
 | Vereinigte Staaten | Langstreckenbomber B-29 | 1944 | [Wikipedia](https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress) |
 | Vereinigte Staaten | Arpanet | 1969 | [Wikipedia](https://en.wikipedia.org/wiki/ARPANET) |
 
+## Taktiken
+
+Entscheidung: [ADR 0031](adr/0031-tactics.md). Taktiken wirken nur in ihrer Lage. Die Namen beschreiben, was Militärhistoriker und amtliche Quellen nennen.
+„Blitzkrieg“ war nie eine amtliche Lehre, deshalb heißt die Technologie Bewegungskrieg.
+
+### Taktiken einzelner Länder
+
+| Land | Taktik | Jahr | Quelle |
+| --- | --- | --- | --- |
+| Deutschland | Auftragstaktik | 1933 | [Wikipedia](https://en.wikipedia.org/wiki/Truppenf%C3%BChrung) |
+| Deutschland | Bewegungskrieg mit Panzerdivisionen | 1935 | [Wikipedia](https://en.wikipedia.org/wiki/Blitzkrieg) |
+| Deutschland | Rotte und Schwarm | 1938 | [Wikipedia](https://en.wikipedia.org/wiki/Finger-four) |
+| Deutschland | Schwerpunkt und Umfassung | 1939 | [Wikipedia](https://en.wikipedia.org/wiki/Blitzkrieg) |
+| Deutschland | Rudeltaktik | 1940 | [Wikipedia](https://en.wikipedia.org/wiki/Wolfpack_(naval_tactic)) |
+| Deutschland | Kampfgruppen | 1941 | [Wikipedia](https://en.wikipedia.org/wiki/Kampfgruppe) |
+| Deutschland | Bewegliche Verteidigung | 1943 | [Wray, dtic.mil](https://apps.dtic.mil/sti/pdfs/ADA187901.pdf) |
+| Deutschland | Innere Führung | 1956 | [bmvg.de](https://www.bmvg.de/de/themen/verteidigung/innere-fuehrung) |
+| Deutschland | Vorneverteidigung | 1956 | [bundeswehr.de](https://www.bundeswehr.de/en/about-bundeswehr/history/cold-war) |
+| Deutschland | Vernetzte Operationsführung | 2003 | [swp-berlin.org](https://www.swp-berlin.org/publications/products/studien/2004_S22_lgs_ks.pdf) |
+| Finnland | Motti | 1939 | [Wikipedia](https://en.wikipedia.org/wiki/Pocket_(military)) |
+| Sowjetunion | Tiefe Operation | 1936 | [Wikipedia](https://en.wikipedia.org/wiki/Deep_operation) |
+
+### Taktiken für alle
+
+| Taktik | Üblich ab | Wirkung |
+| --- | --- | --- |
+| Stoßtrupptaktik | 1917 | Grundlage |
+| Gefecht der verbundenen Waffen | 1942 | gemischter Angriff +6 % |
+| Geleitschutzgruppen | 1942 | je weiteres Geschwader +3 % |
+| Zangenangriff | 1944 | je weitere Richtung +3 % |
+| Aufgelockertes Gefecht | 1958 | Abwehr in Unterzahl +6 % |
+| Luft-Land-Schlacht | 1986 | gemischter Angriff +8 % |
+| Vernetzte Kriegführung | 2005 | Erholung +10 %, je weitere Richtung +3 % |
+| Schwarmtaktik | 2030 | Abwehr in Unterzahl +8 % |
+| Verbände aus Mensch und Maschine | 2047 | gemischter Angriff +10 % |
+| Vorausschauende Führung | 2075 | Erholung +15 % |
+| Gefecht in allen Räumen | 2105 | je weitere Richtung +5 % |
+| Geteiltes Lagegefühl | 2145 | je weiteres Geschwader +5 %, gemischter Angriff +10 % |
+| Gefecht ohne Front | 2185 | je weitere Richtung +5 %, Abwehr in Unterzahl +15 % |
+
+- Stoßtrupptaktik zuerst in Deutschland 1916 ([Wikipedia](https://en.wikipedia.org/wiki/Hutier_tactics)), Geleitschutzgruppen in Großbritannien 1941
+  ([Wikipedia](https://en.wikipedia.org/wiki/Escort_group)), Luft-Land-Schlacht in den Vereinigten Staaten 1982 ([Wikipedia](https://en.wikipedia.org/wiki/AirLand_Battle)).
+- Eigene Einordnung ohne nachgeschlagenes Jahr: Kampfgruppen 1941, Bewegliche Verteidigung 1943, Innere Führung 1956, die Vernetzte Kriegführung der
+  Vereinigten Staaten 2003 und die üblichen Jahre für alle anderen Länder.
+- Zur Tiefen Operation: Sie stand 1936 in der Vorschrift, verschwand nach den Säuberungen und hatte ab 1942 Erfolg. Im Spiel hängt sie nur vom Erforschen ab.
+
 ## Allgemeine Technologien mit Ursprungsland
 
 Die meisten Jahre sind bei der Recherche nachgeschlagen. Aus Allgemeinwissen stammen: Kohleverflüssigung, Katalytisches Cracken,
@@ -100,6 +163,7 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Technologie | Üblich ab | Zuerst in |
 | --- | --- | --- |
 | Fließband | 1913 | Vereinigte Staaten 1913 |
+| Stoßtrupptaktik | 1917 | Deutschland 1916 |
 | Kampfwagen | 1916 | Großbritannien 1916 |
 | Drehturm | 1927 | Frankreich 1917 |
 | Kohleverflüssigung | 1935 | Deutschland 1927 |
@@ -111,6 +175,7 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Katalytisches Cracken | 1941 | Vereinigte Staaten 1937 |
 | Seeradar | 1941 | Großbritannien 1938 |
 | Rechner mit Relais | 1941 | Deutschland 1941 |
+| Geleitschutzgruppen | 1942 | Großbritannien 1941 |
 | Raketenwerfer | 1942 | Sowjetunion 1941 |
 | Schützenpanzer | 1943 | Deutschland 1939 |
 | Sturmgewehr | 1944 | Deutschland 1943 |
@@ -133,11 +198,13 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 | Solarzellen | 1978 | Vereinigte Staaten 1954 |
 | Lieferung nach Bedarf | 1982 | Japan 1975 |
 | Satellitennavigation | 1985 | Vereinigte Staaten 1978 |
+| Luft-Land-Schlacht | 1986 | Vereinigte Staaten 1982 |
 | Tarnkappentechnik | 1986 | Vereinigte Staaten 1983 |
 | Reaktivpanzerung | 1989 | Sowjetunion 1983 |
 | Weltweites Datennetz | 1994 | Schweiz 1989 |
 | Windparks auf See | 1996 | Dänemark 1991 |
 | Tarnrumpf | 2003 | Schweden 2002 |
+| Vernetzte Kriegführung | 2005 | Vereinigte Staaten 2003 |
 | Tiefbohren in Schiefer | 2005 | Vereinigte Staaten 1998 |
 | Abstandsaktiver Schutz | 2012 | Sowjetunion 1983 |
 | Hyperschallwaffen | 2019 | Sowjetunion 2019 |
@@ -151,3 +218,5 @@ Solarzellen, Drehturm, Einheitsmaschinengewehr, Tragbare Panzerabwehr, Seeradar 
 - Entwicklungen aus Staaten, die es 1933 nicht gab, fehlen, zum Beispiel aus Israel, Indien oder Südkorea.
 - Bei Flugzeugen zählt das Jahr der Indienststellung.
 - Manche Werke entstanden in mehreren Ländern. Dann steht das Land, das zuerst damit in Dienst ging.
+- Buna: Im Krieg wurden dafür Zwangsarbeiter und KZ-Häftlinge eingesetzt. Der Text im Spiel sagt das.
+- Entwicklungen aus der Zeit des Nationalsozialismus sind sachlich beschrieben, mit ihren Schwächen, ohne Symbole der Zeit.

@@ -6,6 +6,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Zweig „Taktik“ im Forschungsbaum mit 25 Taktiken bis 2185, zehn davon nur für Deutschland, etwa Auftragstaktik, Rudeltaktik und Kampfgruppen
+- Taktiken wirken nur in ihrer Lage, etwa beim Angriff gemischter Truppen oder aus mehreren Richtungen. Der Computer rechnet damit.
+- 16 deutsche Technologien vom Einheitskanister bis zur Flugabwehr IRIS-T SLM
+- Laufende Schlachten bei Provinz und Seegebiet mit Aussicht und Wirkung der Taktik
 - 73 Kolonien, von Indien bis Namibia, können eigene Länder mit Flagge, Regierung und Parteien werden
 - Abhängige Staaten zahlen Abgaben, folgen in Kriege und werden mit der Zeit selbstständig. 1933 gibt es sechs, etwa Mandschukuo und Ägypten.
 - Seite „Reich“, auf der man Kolonien freigibt, abhängige Staaten bildet oder sich selbst lossagt, und eine neue Bedingung auf der Friedenskonferenz

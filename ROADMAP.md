@@ -23,8 +23,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M15 | Ereignisse mit Auswahl und Weltzeitung | Freigegeben, [Bericht](docs/reports/M15.md) |
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Freigegeben, [Bericht](docs/reports/M16.md) |
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Freigegeben, [Bericht](docs/reports/M17.md) |
-| M18 | Kolonien werden unabhängig, abhängige Staaten | Wartet auf Freigabe, [Bericht](docs/reports/M18.md) |
-| M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Geplant |
+| M18 | Kolonien werden unabhängig, abhängige Staaten | Freigegeben, [Bericht](docs/reports/M18.md) |
+| M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Wartet auf Freigabe, [Bericht](docs/reports/M19.md) |
 | M20 | Stellvertreterkriege, braucht M17 | Geplant |
 | M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
 | M22 | Absprachen mit Verbündeten | Geplant |
@@ -239,3 +239,13 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M19
+
+- [x] Der Forschungsbaum hat einen Zweig für Taktiken, mit eigenen Taktiken für Deutschland und weiteren für alle Länder
+- [x] Taktiken wirken nur in ihrer Lage, und der Spieler sieht, wann das ist und was sie in einer Schlacht bringen
+- [x] Weitere deutsche Technologien von 1937 bis heute, sachlich beschrieben, mit Quellen
+- [x] Der Computer rechnet mit seinen Taktiken, ohne Regeln für einzelne Länder im Code
+- [x] Deutschland und die Sowjetunion bleiben in den Testläufen etwa gleich stark
+- [x] Ältere Spielstände laufen weiter
+- [ ] Exportierte Windows-Version startet in der CI
