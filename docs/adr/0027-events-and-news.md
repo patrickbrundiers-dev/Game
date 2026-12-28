@@ -1,6 +1,6 @@
 # 0027: Ereignisse mit Auswahl und Weltzeitung
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0003](0003-deterministic-simulation.md), [ADR 0021](0021-research.md) und [ADR 0022](0022-world-order.md).
+Status: Angenommen mit M15, 28.12.2026. Ergänzt [ADR 0003](0003-deterministic-simulation.md), [ADR 0021](0021-research.md) und [ADR 0022](0022-world-order.md).
 
 ## Entscheidung
 

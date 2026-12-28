@@ -20,8 +20,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Freigegeben, [Bericht](docs/reports/M12.md) |
 | M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Freigegeben, [Bericht](docs/reports/M13.md) |
 | M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Freigegeben, [Bericht](docs/reports/M14.md) |
-| M15 | Ereignisse mit Auswahl und Weltzeitung | Wartet auf Freigabe, [Bericht](docs/reports/M15.md) |
-| M16 | Schulden, Zinsen und Wirtschaftskrisen | Geplant |
+| M15 | Ereignisse mit Auswahl und Weltzeitung | Freigegeben, [Bericht](docs/reports/M15.md) |
+| M16 | Schulden, Zinsen und Wirtschaftskrisen | Wartet auf Freigabe, [Bericht](docs/reports/M16.md) |
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Geplant, eher groß |
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Geplant, eher groß |
 | M19 | Stellvertreterkriege, braucht M17 | Geplant |
@@ -207,3 +207,13 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Offene Ereignisse, Verbesserungen auf Zeit und Nachrichten werden gespeichert, ältere Spielstände laufen weiter
 - [x] Gleicher Zufallswert und gleiche Befehle ergeben den gleichen Verlauf
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M16
+
+- [x] Länder leihen Geld, zahlen Zinsen und können tilgen
+- [x] Hohe Schulden werden teuer und enden im Frieden in der Staatspleite
+- [x] Krisen senken die Leistung der Fabriken und greifen auf Handelspartner über
+- [x] Der Spieler wählt, was gegen die Krise geschieht, der Computer nutzt dieselben Befehle
+- [x] 1933 beginnt mitten in der Weltwirtschaftskrise
+- [x] Schulden und Krisen werden gespeichert, ältere Spielstände laufen weiter
+- [ ] Exportierte Windows-Version startet in der CI

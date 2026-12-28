@@ -48,10 +48,11 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
 - Ereignisse: Die meisten Daten der 1930er und 1940er Jahre stammen aus allgemeinem Wissen, rund zwanzig sind nachgeschlagen. Die Folgen sind geschätzt.
+- Schulden und Krisen: Die Schwere der Krise von 1933 folgt für 15 Länder einer Quelle, alle Schulden und die übrigen Krisen sind geschätzt.
 
 ## Später
 
-- Weitere Güter wie Nahrung und Kautschuk, freie Preise, Handelsverträge
+- Weitere Güter wie Nahrung und Kautschuk, freie Preise, Handelsverträge, Kredite zwischen einzelnen Ländern, Inflation
 - Kampfauflösung und Nachschub in der ausgebauten Fassung
 - Kampagnenziele, Sieg und Niederlage, Schwierigkeitsgrade
 - Balancing, externe Testgruppe, Sprachen
