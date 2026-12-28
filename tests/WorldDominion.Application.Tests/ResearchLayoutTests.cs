@@ -50,6 +50,20 @@ public sealed class ResearchLayoutTests
     }
 
     [Fact]
+    public void Tactics_of_a_country_stand_with_all_other_tactics()
+    {
+        var layout = new ResearchLayout(
+        [
+            Technology("a", 1930, ResearchBranch.Tactics),
+            Technology("b", 1935, ResearchBranch.Tactics, "a") with { IsNational = true },
+            Technology("c", 1935, ResearchBranch.Industry),
+        ]);
+
+        Assert.Equal([new(ResearchBranch.Tactics, 0, 1), new(ResearchBranch.Industry, 1, 1)], layout.Bands);
+        Assert.True(ResearchLayout.AreTogether(layout.Places[0].Technology, layout.Places[1].Technology));
+    }
+
+    [Fact]
     public void An_empty_tree_has_no_places()
     {
         var layout = new ResearchLayout([]);

@@ -163,16 +163,36 @@ public sealed class GameSimulation
                     continue;
                 }
 
-                var attack = attackers.Sum(division => Remaining(division, division.Attack));
-                var defense = defenders.Sum(division => Remaining(division, division.Defense));
+                // The share takes the tactics into account, and next to it stands how much they add.
+                var situation = BattleSituation.Of(_state.Graph.IsSea(province), attackers, defenders.Count);
+                var (plainAttack, plainDefense) = (0L, 0L);
+                var (attack, defense) = (0L, 0L);
+                foreach (var division in attackers)
+                {
+                    var power = Remaining(division, division.Attack);
+                    plainAttack += power;
+                    attack += power * (100 + situation.GetAttackBonus(division, attackers)) / 100;
+                }
+
+                foreach (var division in defenders)
+                {
+                    var power = Remaining(division, division.Defense);
+                    plainDefense += power;
+                    defense += power * (100 + situation.GetDefenseBonus(division, defenders)) / 100;
+                }
+
                 yield return new BattleInfo(
                     _state.GetPlaceId(province),
                     attackers[0].Owner,
                     defenders[0].Owner,
                     attackers.Count,
                     defenders.Count,
-                    (int)(attack * 100 / Math.Max(1, attack + defense)));
+                    (int)(attack * 100 / Math.Max(1, attack + defense)),
+                    Added(attack, plainAttack),
+                    Added(defense, plainDefense));
             }
+
+            static int Added(long power, long plain) => plain == 0 ? 0 : (int)(((power * 100) + (plain / 2)) / plain) - 100;
 
             long Remaining(Division division, int power) =>
                 _combat.EffectivePower(division, power) * division.Organisation / DivisionCondition.Full;

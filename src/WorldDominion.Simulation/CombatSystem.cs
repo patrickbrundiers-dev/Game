@@ -151,6 +151,8 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
             : power * state.Land.GetAttackPercent(division.Location, place, division.Type.DailyNeeds.Count > 0, state.Now) / 100;
     }
 
+    private long DefenseOf(Division division) => EffectivePower(division, division.Defense);
+
     /// <summary>Whether a division needs goods every day that its country does not have.</summary>
     public bool LacksFuel(Division division) =>
         division.Type.DailyNeeds.Count > 0 && state.Economies[state.World.IndexOf(division.Owner)].LacksFuel;
@@ -166,31 +168,36 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     {
         var defenders = DefendersOf(province, attackers);
         var width = WidthFor(attackers);
-        var attack = Front(attackers, width).Sum(division => AttackOn(province, division))
+        var situation = BattleSituation.Of(false, attackers, defenders.Count);
+        var attack = Front(attackers, width).Sum(division => AttackOn(province, division) * (100 + situation.GetAttackBonus(division, attackers)) / 100)
             * (isLanding ? LandingPercent : 100) / 100 / DivisionCondition.Full;
-        var defense = Front(defenders, width).Sum(division => EffectivePower(division, division.Defense)) / DivisionCondition.Full;
+        var defense = Front(defenders, width).Sum(division => DefenseOf(division) * (100 + situation.GetDefenseBonus(division, defenders)) / 100)
+            / DivisionCondition.Full;
         return attack * attackers.Sum(Endurance) * 100 >= defense * defenders.Sum(Endurance) * SafeAdvantagePercent;
 
         static long Endurance(Division division) => (long)division.Organisation * division.Protection / 100;
     }
 
     /// <summary>How many divisions of each side can fight at once.</summary>
-    private static int WidthFor(IEnumerable<Division> attackers) =>
-        FrontWidth + (ExtraWidthPerDirection * (attackers.Select(division => division.Location).Distinct().Count() - 1));
+    private static int WidthFor(List<Division> attackers) =>
+        FrontWidth + (ExtraWidthPerDirection * (BattleSituation.CountDirections(attackers) - 1));
 
     private void Fight(int province, List<Division> attackers)
     {
         var width = state.Graph.IsSea(province) ? FleetWidth : WidthFor(attackers);
         var front = Front(attackers, width);
-        var defenders = Front(DefendersOf(province, attackers), width);
-        if (defenders.Count == 0)
+        var all = DefendersOf(province, attackers);
+        if (all.Count == 0)
         {
             return;
         }
 
-        var attack = front.Sum(division =>
-            AttackOn(province, division) * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
-        var defense = defenders.Sum(division => EffectivePower(division, division.Defense));
+        var defenders = Front(all, width);
+        var situation = BattleSituation.Of(state.Graph.IsSea(province), attackers, all.Count);
+        var attack = front.Sum(division => AttackOn(province, division)
+            * (100 + situation.GetAttackBonus(division, attackers)) / 100
+            * (state.IsAtSea(division) ? LandingPercent : 100) / 100);
+        var defense = defenders.Sum(division => DefenseOf(division) * (100 + situation.GetDefenseBonus(division, all)) / 100);
         Hurt(defenders, attack);
         Hurt(front, defense);
         foreach (var division in defenders)

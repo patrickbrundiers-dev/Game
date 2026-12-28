@@ -48,6 +48,12 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
     /// <summary>How well it withstands enemy power, in percent of a division of 1933.</summary>
     public int Protection => Type.Protection * research.GetPercent(ResearchEffectKind.Defense, Type.Class) / 100;
 
+    /// <summary>How fast it finds its order again, in percent of a division without any tactics.</summary>
+    public int Recovery => research.GetPercent(ResearchEffectKind.Recovery);
+
+    /// <summary>What its country knows.</summary>
+    public CountryResearch Research => research;
+
     /// <summary>Marching distance per day with the technologies of its country.</summary>
     public int KilometresPerDay => Type.KilometresPerDay * research.GetPercent(ResearchEffectKind.Speed, Type.Class) / 100;
 

@@ -9,7 +9,7 @@ namespace WorldDominion.Application.Research;
 public readonly record struct ResearchPlace(TechnologyDefinition Technology, int Column, int Row);
 
 /// <summary>The rows of a branch.</summary>
-/// <param name="Branch">The branch, or null for the national technologies.</param>
+/// <param name="Branch">The branch, or null for the national technologies. Tactics of a country stand with all other tactics.</param>
 /// <param name="FirstRow">Its first row.</param>
 /// <param name="RowCount">How many rows it needs.</param>
 public readonly record struct ResearchBand(ResearchBranch? Branch, int FirstRow, int RowCount);
@@ -19,7 +19,7 @@ public readonly record struct ResearchBand(ResearchBranch? Branch, int FirstRow,
 /// <param name="LastYear">The year of the newest one.</param>
 public readonly record struct ResearchColumn(int FirstYear, int LastYear);
 
-/// <summary>Arranges the technology tree: branches from top to bottom, time from left to right. National technologies come first.</summary>
+/// <summary>Arranges the technology tree: branches from top to bottom, time from left to right. National technologies come first, then tactics.</summary>
 public sealed class ResearchLayout
 {
     /// <summary>Most rows of a branch.</summary>
@@ -60,7 +60,7 @@ public sealed class ResearchLayout
         Places = [.. technologies.Select(technology => places[technology.Id])
             .Select(place => place with { Row = Array.IndexOf(rows, place.Row) })];
         Columns = columns;
-        Bands = [.. rows.Select((row, i) => (Branch: row < RowsPerBranch ? null : (ResearchBranch?)((row / RowsPerBranch) - 1), Row: i)).GroupBy(entry => entry.Branch)
+        Bands = [.. rows.Select((row, i) => (Branch: BranchOf(row / RowsPerBranch), Row: i)).GroupBy(entry => entry.Branch)
             .Select(band => new ResearchBand(band.Key, band.Min(entry => entry.Row), band.Count()))];
 
         // Next to a requirement of the same branch, the line between them stays straight.
@@ -78,7 +78,16 @@ public sealed class ResearchLayout
     /// <summary>Whether two technologies stand in the same band.</summary>
     public static bool AreTogether(TechnologyDefinition first, TechnologyDefinition second) => BandOf(first) == BandOf(second);
 
-    private static int BandOf(TechnologyDefinition technology) => technology.IsNational ? 0 : (int)technology.Branch + 1;
+    /// <summary>Tactics stand above the other branches, although they are the last one.</summary>
+    private static int BandOf(TechnologyDefinition technology) =>
+        technology.Branch == ResearchBranch.Tactics ? 1 : technology.IsNational ? 0 : (int)technology.Branch + 2;
+
+    private static ResearchBranch? BranchOf(int band) => band switch
+    {
+        0 => null,
+        1 => ResearchBranch.Tactics,
+        _ => (ResearchBranch)(band - 2),
+    };
 
     /// <summary>All technologies with their places, in the order of the scenario.</summary>
     public IReadOnlyList<ResearchPlace> Places { get; }

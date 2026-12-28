@@ -38,6 +38,7 @@ und wird über den Smoke-Test geprüft.
 | Ereignisse, Weltzeitung | M15 | Datum, Zufall mit gleichem Startwert, Bedingungen, Partner, jede Folge, zu teure Antwort, Frist, KI, Folgeereignis, Ende der Verbesserungen, ältere und fehlerhafte Spielstände, Prüfung der Daten, Auswahl der Zeitung, Grammatik der Ländernamen |
 | Schulden, Wirtschaftskrisen | M16 | Leihen, Grenze, Zinsen, Tilgen, selbständiges Leihen, unbezahlte Zinsen, Staatspleite im Frieden und nicht im Krieg, Verlauf und Folgen einer Krise, Bauprogramme und Sparkurs, Schulden und Handelspartner als Auslöser, Schonzeit, Startlage, Niederlage, KI, gleicher Verlauf nach dem Laden, ältere und fehlerhafte Spielstände, Prüfung der Daten |
 | Innenpolitik | M17 | Gründe und Verlauf der Zufriedenheit, Leistung der Fabriken, Wahlen, Radikale, Neuwahlen, Krieg, Umstürze und ihre Grenzen, Maßnahmen und Kosten, Wechsel der Regierungsform, Kriegsmüdigkeit, Weltanschauung im Verhältnis, KI, Ereignisse, besiegte und befreite Länder, gleicher Verlauf nach dem Laden, ältere und fehlerhafte Spielstände, Prüfung der Daten, Startlage 1933 |
+| Taktiken | M19 | Jede Wirkung in und außerhalb ihrer Lage, Schaden, Einschätzung vor dem Angriff, Erholung, Anzeige, Prüfung der Daten |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 
 ## Regeln

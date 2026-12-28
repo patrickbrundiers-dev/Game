@@ -172,7 +172,7 @@ public class WorldDataFileTests
             Technologies =
             [
                 steam with { Requires = [TestWorld.Laser] },
-                world.Technologies[1] with { Cost = 0, Effects = [new(ResearchEffectKind.Industry, UnitClass.Armor, 10)] },
+                world.Technologies[1] with { Cost = 0, Effects = [new(ResearchEffectKind.Pack, UnitClass.Navy, 10)] },
                 steam,
             ],
             UnitTypes = [.. world.UnitTypes.Select(type => type.Id == TestWorld.Beam
@@ -269,6 +269,31 @@ public class WorldDataFileTests
         Assert.Contains("tech.optics cannot come from country.x in 1930", message, StringComparison.Ordinal);
         Assert.Contains("tech.optics cannot come from country.red in 1934", message, StringComparison.Ordinal);
         Assert.Contains("tech.optics requires tech.steam, which is closed to some countries", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Events_and_parties_cannot_teach_tactics()
+    {
+        var world = TestWorld.Create();
+        var parties = world.Politics!.Parties;
+        var events = world.Events!.All;
+        var broken = world with
+        {
+            Politics = world.Politics with { Parties = [parties[0] with { Effects = [new(ResearchEffectKind.Recovery, 5)] }, .. parties.Skip(1)] },
+            Events = world.Events! with
+            {
+                All =
+                [
+                    events[0] with { Choices = [new("Lehren", "Klüger.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Outnumbered)])] },
+                    .. events.Skip(1),
+                ],
+            },
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains($"{parties[0].Id} has impossible values", message, StringComparison.Ordinal);
+        Assert.Contains($"{events[0].Id} has an impossible effect: Improvement", message, StringComparison.Ordinal);
     }
 
     [Fact]

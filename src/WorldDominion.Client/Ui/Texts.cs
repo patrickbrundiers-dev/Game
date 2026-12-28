@@ -216,6 +216,7 @@ internal static class Texts
         ResearchBranch.Armor => "Panzer",
         ResearchBranch.Weapons => "Waffen",
         ResearchBranch.Air => "Luftwaffe",
+        ResearchBranch.Tactics => "Taktik",
         _ => "Marine",
     };
 
@@ -228,7 +229,23 @@ internal static class Texts
         ResearchEffectKind.Industry => "Leistung der Fabriken",
         ResearchEffectKind.Extraction => "Förderung",
         ResearchEffectKind.Construction => "Tempo beim Fabrikbau",
+        ResearchEffectKind.Recovery => "Erholung der Truppen",
+        ResearchEffectKind.CombinedArms => "Angriff gemischter Truppen",
+        ResearchEffectKind.Encirclement => "Angriff je weiterer Richtung",
+        ResearchEffectKind.Pack => "Seekampf je weiterem Geschwader",
+        ResearchEffectKind.Outnumbered => "Abwehr in Unterzahl",
         _ => "Forschung",
+    };
+
+    /// <summary>When a tactic works, or null for improvements that always do.</summary>
+    public static string? Situation(ResearchEffectKind kind) => kind switch
+    {
+        ResearchEffectKind.Recovery => "Wirkt, solange eine Division nicht kämpft: Sie findet schneller wieder zu ihrer Ordnung.",
+        ResearchEffectKind.CombinedArms => "Wirkt nur, wenn mindestens zwei Arten gemeinsam angreifen: Infanterie, Panzer oder Fernwaffen.",
+        ResearchEffectKind.Encirclement => "Wirkt nur, wenn der Angriff aus mehreren Provinzen zugleich kommt. Es zählen bis zu drei weitere Richtungen.",
+        ResearchEffectKind.Pack => "Wirkt nur auf See, wenn mehrere eigene Geschwader zusammen kämpfen. Es zählen bis zu fünf weitere.",
+        ResearchEffectKind.Outnumbered => "Wirkt nur, wenn weniger Divisionen verteidigen als angreifen.",
+        _ => null,
     };
 
     private static string For(UnitClass? units) => units switch

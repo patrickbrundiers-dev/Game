@@ -243,13 +243,17 @@ public sealed record ArmyGroupInfo(
 /// <param name="AttackerCount">Number of attacking divisions.</param>
 /// <param name="DefenderCount">Number of defending divisions.</param>
 /// <param name="AttackerSharePercent">Share of the attackers in the fighting power still left, from 0 to 100.</param>
+/// <param name="AttackerTactics">What tactics add to the power of the attackers, in percent.</param>
+/// <param name="DefenderTactics">The same for the defenders.</param>
 public sealed record BattleInfo(
     PlaceId Place,
     CountryId Attacker,
     CountryId Defender,
     int AttackerCount,
     int DefenderCount,
-    int AttackerSharePercent);
+    int AttackerSharePercent,
+    int AttackerTactics = 0,
+    int DefenderTactics = 0);
 
 /// <summary>An attack from the air on the last day, ready for display.</summary>
 /// <param name="Owner">Who attacked.</param>

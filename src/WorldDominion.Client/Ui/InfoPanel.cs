@@ -69,6 +69,7 @@ public partial class InfoPanel : PanelContainer
         List<SheetLine> lines =
         [
             new(LineKind.Text, definition.OfficialName, Color: Sheet.Muted),
+            .. DescribeBattle(session, new(id), Name),
             new(LineKind.Section, "Staat"),
             new(LineKind.Row, "Regierungsform", country.Politics is { State.FormSince: not null } changed ? Texts.Form(changed.State.Form) : definition.Government),
             .. country.Politics is not { } politics
@@ -175,6 +176,7 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Row, "Für dich gesperrt", string.Join(", ", zone.ClosedLinks.Select(link => session.GetName(link))), Sheet.Warning));
         }
 
+        lines.AddRange(DescribeBattle(session, new(id), other => session.GetCountry(other).Definition.Name));
         lines.AddRange(
         [
             new(LineKind.Section, "Geschwader"),
@@ -188,6 +190,27 @@ public partial class InfoPanel : PanelContainer
         _country = null;
         ShowActions([]);
         Show();
+    }
+
+    /// <summary>Who fights here, how it stands and what tactics add.</summary>
+    private static IEnumerable<SheetLine> DescribeBattle(GameSession session, PlaceId place, Func<CountryId, string> name)
+    {
+        foreach (var battle in session.Battles.Where(battle => battle.Place == place))
+        {
+            yield return new(LineKind.Section, $"Schlacht: {session.GetName(place)}");
+            yield return new(LineKind.Row, "Im Kampf", $"{battle.AttackerCount} gegen {battle.DefenderCount}");
+            yield return new(
+                LineKind.Meter, $"Aussicht: {name(battle.Attacker)}", $"{battle.AttackerSharePercent} %", Sheet.Warning, battle.AttackerSharePercent);
+            if (battle.AttackerTactics > 0)
+            {
+                yield return new(LineKind.Row, $"Taktik: {name(battle.Attacker)}", $"+{battle.AttackerTactics} % Angriff");
+            }
+
+            if (battle.DefenderTactics > 0)
+            {
+                yield return new(LineKind.Row, $"Taktik: {name(battle.Defender)}", $"+{battle.DefenderTactics} % Abwehr");
+            }
+        }
     }
 
     private static string DescribeDeposits(CountryInfo country, ProvinceDefinition province) =>

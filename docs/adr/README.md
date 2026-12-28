@@ -35,3 +35,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0028](0028-debts-and-crises.md) | Schulden am Kapitalmarkt, Zinsen, Staatspleite, Krisen, die über den Handel wandern |
 | [0029](0029-domestic-politics.md) | Zufriedenheit mit Gründen, sieben Bewegungen, Wahlen, Umstürze, Wirkung auf KI und Beziehungen |
 | [0030](0030-colonies-and-dependent-states.md) | Kolonien als Länder, die es noch nicht gibt, Unabhängigkeit, abhängige Staaten |
+| [0031](0031-tactics.md) | Taktiken als eigener Zweig der Forschung, die nur in ihrer Lage wirken |

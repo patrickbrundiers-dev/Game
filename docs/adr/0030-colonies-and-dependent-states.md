@@ -1,6 +1,6 @@
 # 0030: Kolonien und abhängige Staaten
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0016](0016-diplomacy.md), [ADR 0022](0022-world-order.md) und [ADR 0026](0026-peace-conference.md).
+Status: Angenommen mit M18, 28.12.2026. Ergänzt [ADR 0016](0016-diplomacy.md), [ADR 0022](0022-world-order.md) und [ADR 0026](0026-peace-conference.md).
 
 ## Entscheidung
 

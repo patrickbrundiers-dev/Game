@@ -74,7 +74,7 @@ internal sealed class CountryResearch
             foreach (var units in Enum.GetValues<UnitClass>())
             {
                 var bonus = _percent[((int)kind * Classes) + (int)units] - 100;
-                if (kind > ResearchEffectKind.Speed)
+                if (!kind.IsAboutUnits())
                 {
                     if (bonus != 0)
                     {

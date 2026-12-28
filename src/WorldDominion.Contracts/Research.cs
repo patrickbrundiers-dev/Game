@@ -26,6 +26,9 @@ public enum ResearchBranch
 
     /// <summary>Aircraft.</summary>
     Air,
+
+    /// <summary>How troops are led and work together.</summary>
+    Tactics,
 }
 
 /// <summary>What a technology improves.</summary>
@@ -51,6 +54,33 @@ public enum ResearchEffectKind
 
     /// <summary>Speed of research.</summary>
     Research,
+
+    /// <summary>How fast troops find their order again when they do not fight.</summary>
+    Recovery,
+
+    /// <summary>Attacks in which at least two classes of land troops take part.</summary>
+    CombinedArms,
+
+    /// <summary>Attacks from several provinces, for every direction after the first one.</summary>
+    Encirclement,
+
+    /// <summary>Fighting power at sea, for every further squadron of the same country in the battle.</summary>
+    Pack,
+
+    /// <summary>Defence against more attackers than there are defenders.</summary>
+    Outnumbered,
+}
+
+/// <summary>What the kinds of improvements have in common.</summary>
+public static class ResearchEffectKinds
+{
+    /// <summary>Whether an improvement can be meant for a single class of units.</summary>
+    /// <param name="kind">The kind.</param>
+    public static bool IsAboutUnits(this ResearchEffectKind kind) => kind <= ResearchEffectKind.Speed;
+
+    /// <summary>Whether an improvement comes from the way troops are led. Only technologies teach that, not events or parties.</summary>
+    /// <param name="kind">The kind.</param>
+    public static bool IsTactic(this ResearchEffectKind kind) => kind >= ResearchEffectKind.Recovery;
 }
 
 /// <summary>An improvement. All improvements of the same kind are added up.</summary>

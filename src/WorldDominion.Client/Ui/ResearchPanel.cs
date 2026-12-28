@@ -202,9 +202,14 @@ public partial class ResearchPanel : PanelContainer
             new(LineKind.Text, technology.Text),
             new(LineKind.Row, "Zweig", Texts.Branch(technology.Branch)),
             new(LineKind.Row, "Übliches Jahr", $"{technology.Year}"),
+            .. technology.IsNational
+                ? new SheetLine[] { new(LineKind.Text, "Nur wer das selbst entwickelt hat, kann es erforschen.", string.Empty, Sheet.Warning) }
+                : [],
             .. technology.Origins.Select(origin => new SheetLine(
                 LineKind.Row, "Entwickelt von", $"{_session.GetCountry(origin.Country).Definition.Name}, {origin.Year}")),
             .. technology.Effects.Select(effect => new SheetLine(LineKind.Row, Texts.EffectName(effect), $"+{effect.Percent} %", Sheet.Good)),
+            .. technology.Effects.Select(effect => Texts.Situation(effect.Kind)).OfType<string>()
+                .Select(text => new SheetLine(LineKind.Text, text, string.Empty, Sheet.Muted)),
             .. _session.UnitTypes.Where(type => type.Requires == id).SelectMany(type => new SheetLine[]
             {
                 new(LineKind.Row, "Neue Truppe", type.Name, Sheet.Good),

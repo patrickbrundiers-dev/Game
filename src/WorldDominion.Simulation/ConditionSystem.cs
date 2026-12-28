@@ -39,7 +39,7 @@ internal sealed class ConditionSystem(GameState state) : ISimulationSystem
             else if (!division.IsFighting)
             {
                 var weather = division.Type.IsLand ? state.Land.GetWeather(division.Location, state.Now) : null;
-                var recovery = RecoveryPerHour * supply / 100 * (weather?.RecoveryPercent ?? 100) / 100 / (division.Path.Count > 0 ? 2 : 1);
+                var recovery = RecoveryPerHour * supply / 100 * division.Recovery / 100 * (weather?.RecoveryPercent ?? 100) / 100 / (division.Path.Count > 0 ? 2 : 1);
                 division.Organisation = Math.Min(DivisionCondition.Full, division.Organisation + recovery);
             }
         }
