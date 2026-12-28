@@ -5,6 +5,7 @@ namespace WorldDominion.Simulation;
 /// <summary>
 /// Conquered countries become restive under the <see cref="WorldOrder"/>, the faster the more foreign land their occupier rules.
 /// Garrisons calm them. In the end they become independent again, with what is left of their homeland in this occupier's hands.
+/// The people of colonies want a country of their own as well. That grows as the scenario plans it, faster if their ruler is weak.
 /// </summary>
 internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimulationSystem
 {
@@ -24,9 +25,34 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
     /// <summary>After one country has gone, the occupier makes concessions to the others.</summary>
     private const int Concession = 100;
 
+    /// <summary>When a movement in a colony has grown so far, it demands independence openly.</summary>
+    private const int DemandPoints = 600;
+
+    /// <summary>A usual colonial power gives in at this point, and the plan of the scenario is made for it.</summary>
+    public const int YieldPoints = 900;
+
+    /// <summary>What changes the growth of a movement, in percent.</summary>
+    private const int WeakRulerPercent = 15;
+    private const int HarshRulerPercent = -25;
+    private const int GarrisonPercent = -50;
+
     public void Tick(GameTime time)
     {
-        if (order is null || time < order.From || time.HoursSinceStart % (Days * HoursPerDay) != 0)
+        if (order is null || time.HoursSinceStart % (Days * HoursPerDay) != 0)
+        {
+            return;
+        }
+
+        for (var country = 0; country < state.Unrest.Length; country++)
+        {
+            if (state.World.IsColony(country))
+            {
+                Stir(country, state.World.Colonies[country]!, time);
+            }
+        }
+
+        // Conquered countries stay quiet until the great wars are over.
+        if (time < order.From)
         {
             return;
         }
@@ -35,6 +61,11 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
         var board = new RelationBoard(state, order);
         for (var country = 0; country < state.Unrest.Length; country++)
         {
+            if (state.World.IsColony(country))
+            {
+                continue;
+            }
+
             if (state.IsAlive(state.World.Countries[country].Id))
             {
                 state.Unrest[country] = 0;
@@ -58,14 +89,49 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
         }
     }
 
-    /// <summary>All conquered countries that someone rules, sorted by ID.</summary>
+    /// <summary>Lets the movement in a colony grow. The world lets no colony go before the great wars are over.</summary>
+    private void Stir(int country, ColonyDefinition plan, GameTime time)
+    {
+        if (time < plan.From)
+        {
+            return;
+        }
+
+        var (ruler, garrison, needed) = GetGarrison(country);
+        var index = state.World.IndexOf(ruler);
+        var percent = 100
+            + (state.Economies[index].Finances.Crisis > 0 ? WeakRulerPercent : 0)
+            + (state.EnemiesOf(ruler).Any() ? WeakRulerPercent : 0)
+            + (state.Politics[index]?.Form is GovernmentForm.Dictatorship or GovernmentForm.Authoritarian ? HarshRulerPercent : 0)
+            + (GarrisonPercent * Math.Min(garrison, needed) / needed);
+
+        // The share of a month is rounded so that the rest is not lost.
+        var hours = plan.Until.HoursSinceStart - plan.From.HoursSinceStart;
+        var passed = time.HoursSinceStart - plan.From.HoursSinceStart;
+        var month = (YieldPoints * passed / hours) - (YieldPoints * Math.Max(0, passed - (Days * HoursPerDay)) / hours);
+        var before = state.Unrest[country];
+        var most = time < order!.From ? Unrest.Full - 1 : Unrest.Full;
+        state.Unrest[country] = (int)Math.Clamp(before + ((month * percent) + 99) / 100, before, most);
+        if (before < DemandPoints && state.Unrest[country] >= DemandPoints)
+        {
+            state.Report(new IndependenceDemanded(state.Now, state.World.Countries[country].Id, ruler));
+        }
+
+        if (state.Unrest[country] == Unrest.Full)
+        {
+            Restore(country, ruler);
+        }
+    }
+
+    /// <summary>All conquered countries and colonies that someone rules, sorted by ID.</summary>
     public IEnumerable<UnrestInfo> Describe()
     {
         for (var country = 0; country < state.Unrest.Length; country++)
         {
             if (!state.IsAlive(state.World.Countries[country].Id) && GetGarrison(country) is (var occupier, var garrison, > 0 and var needed))
             {
-                yield return new UnrestInfo(state.World.Countries[country].Id, occupier, state.Unrest[country] * 100 / Unrest.Full, garrison, needed);
+                yield return new UnrestInfo(state.World.Countries[country].Id, occupier, state.Unrest[country] * 100 / Unrest.Full, garrison, needed,
+                    state.World.IsColony(country));
             }
         }
     }
@@ -77,7 +143,7 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
         var (hasHomeland, people) = (false, 0L);
         for (var province = 0; province < state.World.Provinces.Count; province++)
         {
-            if (state.World.GetHomeIndex(province) == country && state.World.GetOwner(province) == occupier)
+            if (state.World.IsHomeOf(province, country) && state.World.GetOwner(province) == occupier)
             {
                 hasHomeland = true;
                 people += state.World.GetPopulation(province) / 1000 / Catalog.Unit;
@@ -86,22 +152,13 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
 
         return (
             occupier,
-            state.TroopsOf(occupier).Count(division => state.World.GetHomeIndex(division.Location) == country),
+            state.TroopsOf(occupier).Count(division => state.World.IsHomeOf(division.Location, country)),
             hasHomeland ? 1 + (int)(people / PeoplePerDivision) : 0);
     }
 
     private void Restore(int country, CountryId occupier)
     {
-        var id = state.World.Countries[country].Id;
-        var provinces = new List<int>();
-        for (var province = 0; province < state.World.Provinces.Count; province++)
-        {
-            if (state.World.GetHomeIndex(province) == country
-                && state.World.GetOwner(province) == occupier && state.World.GetController(province) == occupier)
-            {
-                provinces.Add(province);
-            }
-        }
+        var provinces = DependencyRules.FindProvinces(state, country, occupier);
 
         // Independence begins in the capital. As long as an enemy of the occupier holds it, everything waits.
         if (!provinces.Contains(state.World.IndexOf(state.World.Countries[country].CapitalProvince)))
@@ -109,13 +166,13 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
             return;
         }
 
-        Independence.Restore(state, country, occupier, occupier, provinces);
-        PoliticsRulebook.Found(state, country, null);
-        state.Memories.Add(new Memory(id, occupier, MemoryKind.Conquered, state.Now));
-        state.Report(new CountryRestored(state.Now, id, occupier));
+        var wasColony = state.World.IsColony(country);
+        DependencyRules.Free(state, country, occupier, provinces, isReleased: false);
+
+        // One colony that has freed itself only encourages the others.
         for (var other = 0; other < state.Unrest.Length; other++)
         {
-            if (other != country && !state.IsAlive(state.World.Countries[other].Id)
+            if (!wasColony && other != country && !state.World.IsColony(other) && !state.IsAlive(state.World.Countries[other].Id)
                 && state.World.GetOwner(state.World.IndexOf(state.World.Countries[other].CapitalProvince)) == occupier)
             {
                 state.Unrest[other] = Math.Max(0, state.Unrest[other] - Concession);

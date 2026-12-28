@@ -63,6 +63,11 @@ public sealed class GameSimulation
             new EventBook(scenario.Events));
         snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
         SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
+        if (snapshot.Dependencies is null)
+        {
+            AddDependencies(scenario, snapshot.Time);
+        }
+
         if (snapshot.LacksAirForces)
         {
             AddAirForces(scenario);
@@ -100,6 +105,7 @@ public sealed class GameSimulation
                 new MovementSystem(_state),
                 _surrender,
                 _unrest,
+                new DependencySystem(_state, _order),
                 _population,
                 _economy,
                 _politics,
@@ -113,6 +119,8 @@ public sealed class GameSimulation
                     new AiNavy(_state, _combat, Execute),
                     new AiAirForce(_state, _air, Execute),
                     scenario.Goals,
+                    _order,
+                    new AiEmpires(_state, _surrender, _order, Execute),
                     Player,
                     Execute),
                 new ActionSystem(_state.UpdateSeas),
@@ -182,7 +190,8 @@ public sealed class GameSimulation
     public CommandResult Execute(GameCommand command)
     {
         var result = CommandHandler.Execute(_state, command, _order);
-        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace or DecideEvent)
+        if (result == CommandResult.Accepted && command is DeclareWar or AnswerOffer or CancelTreaty or SettlePeace or DecideEvent
+            or ReleaseCountry or ReleaseSubject or BreakFree)
         {
             _state.UpdateSeas();
         }
@@ -337,6 +346,18 @@ public sealed class GameSimulation
     /// <summary>All conquered countries and how restive they are, sorted by ID.</summary>
     public IEnumerable<UnrestInfo> Unrest => _unrest.Describe();
 
+    /// <summary>Countries that depend on others, sorted by ID.</summary>
+    public IEnumerable<Dependency> Dependencies => _state.Relations.Dependencies;
+
+    /// <summary>Whether a step that founds or ends a dependency would be accepted now.</summary>
+    /// <param name="command">A <see cref="ReleaseCountry"/>, <see cref="ReleaseSubject"/> or <see cref="BreakFree"/>.</param>
+    /// <exception cref="ArgumentException">It is another command.</exception>
+    public CommandResult CheckDependency(GameCommand command) => DependencyRules.Check(_state, command);
+
+    /// <summary>Whether a country has never existed until now.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public bool IsColony(CountryId id) => World.IsColony(World.IndexOf(World.GetCountry(id).Id));
+
     /// <summary>The countries whose provinces touch those of a country now, sorted by ID.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public IReadOnlyList<CountryId> GetNeighbours(CountryId id) =>
@@ -455,7 +476,10 @@ public sealed class GameSimulation
             [.. _state.Events.Past.Select(entry => new PastEvent(entry.Key.Event, entry.Key.Country, entry.Value))],
             [.. _state.Events.Improvements],
             [.. _state.Events.News]),
-        Politics: _state.Catalog.Politics is null ? null : [.. World.Countries.Select((_, i) => PoliticsSystem.ToSnapshot(_state, i)!)]);
+        Politics: _state.Catalog.Politics is null ? null : [.. World.Countries.Select((_, i) => PoliticsSystem.ToSnapshot(_state, i)!)],
+        Founded: [.. World.Countries.Select((country, i) => (country.Id, Since: World.GetFounded(i))).Where(entry => entry.Since is not null)
+            .Select(entry => new FoundedCountry(entry.Id, entry.Since!.Value))],
+        Dependencies: [.. _state.Relations.Dependencies]);
 
     private RelationBoard CreateBoard() => new(_state, _order);
 
@@ -566,6 +590,20 @@ public sealed class GameSimulation
             [],
             [],
             new EventSnapshot(seed, [], [], [], [], []));
+    }
+
+    /// <summary>New games and those from before there were dependencies get those of the scenario, as far as both countries live in peace.</summary>
+    private void AddDependencies(WorldData scenario, GameTime now)
+    {
+        foreach (var plan in scenario.Dependencies ?? [])
+        {
+            if (_state.IsAlive(plan.Subject) && _state.IsAlive(plan.Overlord) && !_state.IsAtWar(plan.Subject, plan.Overlord))
+            {
+                var dependency = new Dependency(plan.Subject, plan.Overlord, now, plan.Autonomy);
+                _state.Relations.Set(dependency);
+                _state.Relations.TryAdd(DependencyRules.AllianceOf(dependency));
+            }
+        }
     }
 
     private DivisionInfo ToInfo(Division division)

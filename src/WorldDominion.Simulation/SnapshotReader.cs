@@ -50,6 +50,26 @@ internal static class SnapshotReader
             state.Relations.Add(duty);
         }
 
+        foreach (var dependency in snapshot.Dependencies ?? [])
+        {
+            Check(
+                state.World.Exists(dependency.Subject) && state.World.Exists(dependency.Overlord)
+                && dependency.Autonomy is >= 0 and < Dependency.Full && dependency.Since <= snapshot.Time
+                && state.IsAllied(dependency.Subject, dependency.Overlord)
+                && state.Relations.FindDependency(dependency.Subject) is null
+                && !snapshot.Dependencies!.Any(other => other.Subject == dependency.Overlord),
+                $"{dependency}");
+            state.Relations.Set(dependency);
+        }
+
+        foreach (var founded in snapshot.Founded ?? [])
+        {
+            Check(
+                state.World.Exists(founded.Country) && state.World.IsColony(state.World.IndexOf(founded.Country)) && founded.Since <= snapshot.Time,
+                $"{founded}");
+            state.World.Found(state.World.IndexOf(founded.Country), founded.Since);
+        }
+
         foreach (var conference in snapshot.Conferences)
         {
             Check(
@@ -216,8 +236,10 @@ internal static class SnapshotReader
             return;
         }
 
+        // Older games lack the countries that can come into being. Those begin as the scenario describes them.
         Check(
-            all.Select(saved => saved.Country).Order().SequenceEqual(state.World.Countries.Select(country => country.Id)),
+            all.Select(saved => saved.Country).Distinct().Count() == all.Count && all.All(saved => state.World.Exists(saved.Country))
+            && state.World.Countries.All(country => all.Any(saved => saved.Country == country.Id) || !state.IsAlive(country.Id)),
             "The list of domestic politics");
         foreach (var saved in all)
         {

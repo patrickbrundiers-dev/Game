@@ -16,6 +16,7 @@ internal static class CommandHandler
         GiveGuarantee guarantee => DiplomacyRules.Guarantee(state, guarantee),
         CancelTreaty cancel => DiplomacyRules.Cancel(state, cancel),
         SettlePeace peace => PeaceRules.Settle(state, peace),
+        ReleaseCountry or ReleaseSubject or BreakFree => DependencyRules.Execute(state, command),
         DecideEvent decide => EventRulebook.Decide(state, decide, worldOrder),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),

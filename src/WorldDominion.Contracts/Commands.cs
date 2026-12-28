@@ -47,8 +47,21 @@ public sealed record CancelTreaty(CountryId Issuer, CountryId Partner, TreatyKin
 /// <param name="Awards">Provinces that the conqueror gives away. It keeps all others.</param>
 /// <param name="ReparationPercent">Share of its taxes that the loser pays. See <see cref="PeaceTerms"/>.</param>
 /// <param name="Disarm">Whether the loser may have only a small army.</param>
+/// <param name="AsSubject">Whether the loser depends on the conqueror from now on. See <see cref="Dependency"/>.</param>
 public sealed record SettlePeace(
-    CountryId Issuer, CountryId Loser, IReadOnlyList<ProvinceAward> Awards, int ReparationPercent, bool Disarm) : GameCommand(Issuer);
+    CountryId Issuer, CountryId Loser, IReadOnlyList<ProvinceAward> Awards, int ReparationPercent, bool Disarm, bool AsSubject = false) : GameCommand(Issuer);
+
+/// <summary>Gives a colony or a conquered country its independence.</summary>
+/// <param name="Issuer">Who holds its capital.</param>
+/// <param name="Country">The country that does not exist now.</param>
+/// <param name="AsSubject">Whether it still depends on the issuer. See <see cref="Dependency"/>.</param>
+public sealed record ReleaseCountry(CountryId Issuer, CountryId Country, bool AsSubject) : GameCommand(Issuer);
+
+/// <summary>Lets a dependent country go.</summary>
+public sealed record ReleaseSubject(CountryId Issuer, CountryId Subject) : GameCommand(Issuer);
+
+/// <summary>A dependent country with enough autonomy declares itself free.</summary>
+public sealed record BreakFree(CountryId Issuer) : GameCommand(Issuer);
 
 /// <summary>Decides about an event.</summary>
 /// <param name="Issuer">The country where it happened.</param>
@@ -241,6 +254,18 @@ public enum CommandResult
     /// <summary>The peace allows the country no more troops, not of this type, or no war of its own.</summary>
     Disarmed,
 
+    /// <summary>A dependent country has no foreign policy of its own.</summary>
+    Dependent,
+
+    /// <summary>That country does not depend on the issuer.</summary>
+    NotYourSubject,
+
+    /// <summary>The people do not accept to depend on the issuer any longer.</summary>
+    TooRestive,
+
+    /// <summary>The country has too little autonomy to break free.</summary>
+    TooLittleAutonomy,
+
     /// <summary>The country has nothing to decide about that event.</summary>
     NoSuchEvent,
 
@@ -393,6 +418,25 @@ public sealed record GovernmentOverthrown(GameTime Time, CountryId Country, Part
 
 /// <summary>A government has allowed free elections or abolished them.</summary>
 public sealed record GovernmentFormChanged(GameTime Time, CountryId Country, PartyId Ruling, GovernmentForm Form) : GameEvent(Time);
+
+/// <summary>A colony became a country.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="From">Who ruled it until then.</param>
+/// <param name="IsReleased">Whether it was let go. Otherwise it freed itself.</param>
+public sealed record CountryFounded(GameTime Time, CountryId Country, CountryId From, bool IsReleased) : GameEvent(Time);
+
+/// <summary>The people of a colony demand independence.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country that they want.</param>
+/// <param name="Ruler">Who rules them.</param>
+public sealed record IndependenceDemanded(GameTime Time, CountryId Country, CountryId Ruler) : GameEvent(Time);
+
+/// <summary>A country depends on another one from now on.</summary>
+public sealed record DependencyBegan(GameTime Time, Dependency Dependency) : GameEvent(Time);
+
+/// <summary>A country does not depend on another one any more.</summary>
+public sealed record DependencyEnded(GameTime Time, Dependency Dependency, DependencyEnd Reason) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

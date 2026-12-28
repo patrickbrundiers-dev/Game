@@ -26,6 +26,8 @@ namespace WorldDominion.Contracts;
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 /// <param name="LacksAirForces">The same for aircraft and everything about them in the technology tree.</param>
 /// <param name="Politics">Domestic politics of every country, sorted by country, or null if the game is older than they are.</param>
+/// <param name="Founded">Countries that came into being during the game, sorted by country.</param>
+/// <param name="Dependencies">Countries that depend on others, sorted by country, or null if the game is older than they are.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -51,7 +53,9 @@ public sealed record GameSnapshot(
     EventSnapshot? Events = null,
     bool LacksFleets = false,
     bool LacksAirForces = false,
-    IReadOnlyList<Politics>? Politics = null);
+    IReadOnlyList<Politics>? Politics = null,
+    IReadOnlyList<FoundedCountry>? Founded = null,
+    IReadOnlyList<Dependency>? Dependencies = null);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);

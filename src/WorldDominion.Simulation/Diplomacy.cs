@@ -11,9 +11,18 @@ internal sealed class Diplomacy(WorldState world)
 
     private readonly SortedDictionary<(CountryId Country, CountryId To), PeaceDuty> _duties = [];
 
+    /// <summary>By the dependent country, because nobody serves two masters.</summary>
+    private readonly SortedDictionary<CountryId, Dependency> _dependencies = [];
+
     // Asked for every step of every search for a way, therefore tables by the numbers of the countries.
     private readonly bool[] _allied = new bool[world.Countries.Count * world.Countries.Count];
     private readonly bool[] _atWar = new bool[world.Countries.Count * world.Countries.Count];
+
+    /// <summary>The number of enemies of every country.</summary>
+    private readonly int[] _enemies = new int[world.Countries.Count];
+
+    /// <summary>How many treaties two countries have with each other, whoever of them gave a guarantee.</summary>
+    private readonly int[] _treatyCounts = new int[world.Countries.Count * world.Countries.Count];
 
     public IEnumerable<Treaty> Treaties => _treaties.Select(entry =>
         new Treaty(entry.Key.Kind, entry.Key.First, entry.Key.Second, entry.Value));
@@ -25,15 +34,21 @@ internal sealed class Diplomacy(WorldState world)
     /// <summary>What defeated countries owe, sorted by country and victor.</summary>
     public IEnumerable<PeaceDuty> Duties => _duties.Values;
 
+    /// <summary>Countries that depend on others, sorted by country.</summary>
+    public IEnumerable<Dependency> Dependencies => _dependencies.Values;
+
     public bool HasWars => _wars.Count > 0;
 
     public bool IsAtWar(int a, int b) => _atWar[(a * world.Countries.Count) + b];
 
     /// <summary>Whether two countries are at war with the same third one.</summary>
-    public bool HaveCommonEnemy(int a, int b) => HasWars
+    public bool HaveCommonEnemy(int a, int b) => _enemies[a] > 0 && _enemies[b] > 0
         && Enumerable.Range(0, world.Countries.Count).Any(other => IsAtWar(a, other) && IsAtWar(b, other));
 
     public bool IsAllied(int a, int b) => _allied[(a * world.Countries.Count) + b];
+
+    /// <summary>Whether two countries have any treaty with each other.</summary>
+    public bool HaveTreaty(int a, int b) => _treatyCounts[(a * world.Countries.Count) + b] > 0;
 
     public bool Has(TreatyKind kind, CountryId first, CountryId second) => _treaties.ContainsKey(Key(kind, first, second));
 
@@ -53,6 +68,7 @@ internal sealed class Diplomacy(WorldState world)
             return false;
         }
 
+        Count(treaty.First, treaty.Second, 1);
         if (treaty.Kind == TreatyKind.Alliance)
         {
             Mark(_allied, treaty.First, treaty.Second, true);
@@ -68,6 +84,7 @@ internal sealed class Diplomacy(WorldState world)
             return false;
         }
 
+        Count(first, second, -1);
         if (kind == TreatyKind.Alliance)
         {
             Mark(_allied, first, second, false);
@@ -82,13 +99,19 @@ internal sealed class Diplomacy(WorldState world)
         RemoveAllBetween(a, b);
         _wars.Add(Pair(a, b), since);
         Mark(_atWar, a, b, true);
+        _enemies[world.IndexOf(a)]++;
+        _enemies[world.IndexOf(b)]++;
     }
 
     public void EndWar(CountryId a, CountryId b)
     {
         RemoveAllBetween(a, b);
-        _wars.Remove(Pair(a, b));
-        Mark(_atWar, a, b, false);
+        if (_wars.Remove(Pair(a, b)))
+        {
+            Mark(_atWar, a, b, false);
+            _enemies[world.IndexOf(a)]--;
+            _enemies[world.IndexOf(b)]--;
+        }
     }
 
     /// <summary>Removes a country that no longer exists.</summary>
@@ -115,6 +138,14 @@ internal sealed class Diplomacy(WorldState world)
 
     public void Remove(PeaceDuty duty) => _duties.Remove((duty.Country, duty.To));
 
+    /// <summary>On whom a country depends, if on anybody.</summary>
+    public Dependency? FindDependency(CountryId subject) => _dependencies.TryGetValue(subject, out var dependency) ? dependency : null;
+
+    /// <summary>Adds a dependency or replaces the one that the country had.</summary>
+    public void Set(Dependency dependency) => _dependencies[dependency.Subject] = dependency;
+
+    public void Remove(Dependency dependency) => _dependencies.Remove(dependency.Subject);
+
     /// <summary>In mutual treaties the order of the partners means nothing, so there is only one of them.</summary>
     public static (CountryId First, CountryId Second) Pair(CountryId a, CountryId b) => a < b ? (a, b) : (b, a);
 
@@ -135,6 +166,16 @@ internal sealed class Diplomacy(WorldState world)
     {
         _duties.Remove((a, b));
         _duties.Remove((b, a));
+        if (FindDependency(a)?.Overlord == b)
+        {
+            _dependencies.Remove(a);
+        }
+
+        if (FindDependency(b)?.Overlord == a)
+        {
+            _dependencies.Remove(b);
+        }
+
         foreach (var kind in Enum.GetValues<TreatyKind>())
         {
             Remove(kind, a, b);
@@ -146,6 +187,13 @@ internal sealed class Diplomacy(WorldState world)
             _offers.Remove((a, b, kind));
             _offers.Remove((b, a, kind));
         }
+    }
+
+    private void Count(CountryId a, CountryId b, int change)
+    {
+        var (i, j) = (world.IndexOf(a), world.IndexOf(b));
+        _treatyCounts[(i * world.Countries.Count) + j] += change;
+        _treatyCounts[(j * world.Countries.Count) + i] += change;
     }
 
     private void Mark(bool[] table, CountryId a, CountryId b, bool value)

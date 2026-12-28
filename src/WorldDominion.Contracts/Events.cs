@@ -287,6 +287,18 @@ public enum NewsKind
     /// <summary>The first country has freed itself from the second one.</summary>
     Independence,
 
+    /// <summary>The first country came into being. It was a colony of the second one, which let it go.</summary>
+    Decolonisation,
+
+    /// <summary>The first country depends on the second one from now on.</summary>
+    Dependence,
+
+    /// <summary>The first country does not depend on the second one any more. The number is the <see cref="DependencyEnd"/>.</summary>
+    Release,
+
+    /// <summary>The people of the first country demand independence from the second one.</summary>
+    Demand,
+
     /// <summary>A province went from the second country to the first one in peace. The subject is the province.</summary>
     Transfer,
 

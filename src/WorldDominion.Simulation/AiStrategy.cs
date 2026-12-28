@@ -47,6 +47,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     private const int LeastTransports = 3;
 
     private RelationBoard? _board;
+    private long[]? _powers;
 
     public bool IsActive => order is not null && state.Now >= order.From;
 
@@ -54,7 +55,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
     private RelationBoard Board => _board ??= new RelationBoard(state, order);
 
     /// <summary>Must be called at the beginning of every hour.</summary>
-    public void Begin() => _board = null;
+    public void Begin() => (_board, _powers) = (null, null);
 
     /// <summary>Whether a country should arm because an opponent is as strong as itself or stronger.</summary>
     public bool WantsArms(CountryId country)
@@ -65,8 +66,17 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
         }
 
         var board = Board;
-        var power = state.PowerOf(country);
-        return state.World.Countries.Any(other => other.Id != country && state.PowerOf(other.Id) * 5 / 4 >= power && IsOpponent(board, country, other.Id));
+        var powers = _powers ??= [.. state.World.Countries.Select(other => state.PowerOf(other.Id))];
+        var own = state.World.IndexOf(country);
+        for (var other = 0; other < powers.Length; other++)
+        {
+            if (other != own && powers[other] * 5 / 4 >= powers[own] && board.GetPoints(own, other) <= HostilePoints)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Act(CountryDefinition country, GameTime time, int index, CountryId[] borders)
@@ -143,7 +153,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
         var isTired = IsTired(country.Id) || enemies.Length > 0;
         CountryId[] allies = [.. state.AlliesOf(country.Id)];
         foreach (var target in state.World.Countries.Select(other => other.Id)
-            .Where(other => other != country.Id && board.IsAlive(other) && !enemies.Contains(other) && !state.Relations.IsBound(country.Id, other)
+            .Where(other => other != country.Id && board.IsAlive(other) && DiplomacyRules.CheckWar(state, country.Id, other) == CommandResult.Accepted
                 && IsOpponent(board, country.Id, other))
             .OrderBy(other => board.GetPoints(country.Id, other)).ThenBy(other => other))
         {

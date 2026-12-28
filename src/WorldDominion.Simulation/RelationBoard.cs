@@ -28,13 +28,14 @@ internal sealed class RelationBoard
     private readonly GameState _state;
     private readonly int _countries;
 
-    /// <summary>Weight of the homeland of every country that others own: [homeland, owner].</summary>
-    private readonly long[] _held;
+    /// <summary>Weight of the homeland of every country that others own: [homeland][owner]. Rows exist only where they are needed,
+    /// because a board is made every hour and one large table each time would keep the garbage collector busy.</summary>
+    private readonly long[]?[] _held;
     private readonly long[] _homes;
     private readonly long[] _foreign;
     private readonly long _world;
     private readonly CountryId?[] _rivals;
-    private readonly int?[] _points;
+    private readonly int?[]?[] _points;
     private readonly bool[] _isAlive;
 
     public RelationBoard(GameState state, WorldOrder? order)
@@ -42,8 +43,8 @@ internal sealed class RelationBoard
         _state = state;
         var world = state.World;
         _countries = world.Countries.Count;
-        _points = new int?[_countries * _countries];
-        (_held, _homes, _foreign) = (new long[_countries * _countries], new long[_countries], new long[_countries]);
+        _points = new int?[_countries][];
+        (_held, _homes, _foreign) = (new long[_countries][], new long[_countries], new long[_countries]);
         _isAlive = new bool[_countries];
         for (var province = 0; province < world.Provinces.Count; province++)
         {
@@ -53,7 +54,7 @@ internal sealed class RelationBoard
             _isAlive[owner] = true;
             if (home != owner)
             {
-                _held[(home * _countries) + owner] += weight;
+                (_held[home] ??= new long[_countries])[owner] += weight;
                 _foreign[owner] += weight;
             }
         }
@@ -69,7 +70,7 @@ internal sealed class RelationBoard
                 _rivals[power] = powers
                     .Where(other => other != power
                         && state.Industry[other].Industry * 100 >= state.Industry[power].Industry * RivalPercent)
-                    .Select(other => (Country: other, Points: GetHistory(world.Countries[power].Id, world.Countries[other].Id).Sum(reason => reason.Points)))
+                    .Select(other => (Country: other, Points: GetHistory(power, other).Sum(reason => reason.Points)))
                     .Where(other => other.Points < FriendlyPoints)
                     .OrderByDescending(other => ((long)state.Industry[other.Country].Industry * 100 / most) - other.Points)
                     .ThenBy(other => other.Country)
@@ -84,7 +85,7 @@ internal sealed class RelationBoard
 
     /// <summary>Whether a country owns a part of the homeland of another one.</summary>
     public bool HoldsHomeland(CountryId owner, CountryId of) =>
-        _held[(_state.World.IndexOf(of) * _countries) + _state.World.IndexOf(owner)] > 0;
+        GetHeld(_state.World.IndexOf(of), _state.World.IndexOf(owner)) > 0;
 
     /// <summary>The strongest opponent of a great power. Other countries have none.</summary>
     public CountryId? RivalOf(CountryId country) => _rivals[_state.World.IndexOf(country)];
@@ -94,63 +95,81 @@ internal sealed class RelationBoard
     {
         var index = _state.World.IndexOf(owner);
         var own = _homes[index] + _foreign[index];
-        for (var other = 0; other < _countries; other++)
-        {
-            own -= _held[(index * _countries) + other];
-        }
+        own -= _held[index]?.Sum() ?? 0;
 
         return own <= 0 ? 0 : (int)(_foreign[index] * 100 / own);
     }
 
-    public int GetPoints(CountryId country, CountryId other) =>
-        _points[(_state.World.IndexOf(country) * _countries) + _state.World.IndexOf(other)]
-            ??= Math.Clamp(GetReasons(country, other).Sum(reason => reason.Points), -Limit, Limit);
+    public int GetPoints(CountryId country, CountryId other) => GetPoints(_state.World.IndexOf(country), _state.World.IndexOf(other));
+
+    /// <summary>The same by the numbers of the countries.</summary>
+    public int GetPoints(int country, int other)
+    {
+        ref var known = ref (_points[country] ??= new int?[_countries])[other];
+        if (known is null)
+        {
+            var points = 0;
+            foreach (var reason in GetReasons(country, other))
+            {
+                points += reason.Points;
+            }
+
+            known = Math.Clamp(points, -Limit, Limit);
+        }
+
+        return known.Value;
+    }
 
     public RelationInfo Describe(CountryId country, CountryId other) => new(
         country,
         other,
         GetPoints(country, other),
-        [.. GetReasons(country, other).OrderByDescending(reason => Math.Abs(reason.Points)).ThenBy(reason => reason.Kind)]);
+        [.. GetReasons(_state.World.IndexOf(country), _state.World.IndexOf(other))
+            .OrderByDescending(reason => Math.Abs(reason.Points)).ThenBy(reason => reason.Kind)]);
 
     /// <summary>What spoils a relation most. War itself does not count.</summary>
-    public RelationReasonKind? GetWorstReason(CountryId country, CountryId other) => GetReasons(country, other)
-        .Where(reason => reason.Points < 0 && reason.Kind != RelationReasonKind.War)
-        .OrderBy(reason => reason.Points).ThenBy(reason => reason.Kind)
-        .Select(reason => (RelationReasonKind?)reason.Kind).FirstOrDefault();
+    public RelationReasonKind? GetWorstReason(CountryId country, CountryId other) =>
+        GetReasons(_state.World.IndexOf(country), _state.World.IndexOf(other))
+            .Where(reason => reason.Points < 0 && reason.Kind != RelationReasonKind.War)
+            .OrderBy(reason => reason.Points).ThenBy(reason => reason.Kind)
+            .Select(reason => (RelationReasonKind?)reason.Kind).FirstOrDefault();
 
-    private IEnumerable<RelationReason> GetReasons(CountryId country, CountryId other)
+    private long GetHeld(int home, int owner) => _held[home]?[owner] ?? 0;
+
+    private IEnumerable<RelationReason> GetReasons(int country, int other)
     {
         foreach (var reason in GetHistory(country, other))
         {
             yield return reason;
         }
 
-        if (_state.IsAtWar(country, other))
+        var relations = _state.Relations;
+        if (relations.IsAtWar(country, other))
         {
             yield return new(RelationReasonKind.War, -Limit);
         }
 
-        if (_state.IsAllied(country, other))
+        if (relations.IsAllied(country, other))
         {
             yield return new(RelationReasonKind.Alliance, 40);
         }
-        else if (_state.Relations.IsBound(country, other) || _state.Relations.Has(TreatyKind.Guarantee, other, country))
+        else if (relations.HaveTreaty(country, other))
         {
             yield return new(RelationReasonKind.Treaty, 10);
         }
 
-        if (_state.Relations.HaveCommonEnemy(_state.World.IndexOf(country), _state.World.IndexOf(other)))
+        if (relations.HaveCommonEnemy(country, other))
         {
             yield return new(RelationReasonKind.CommonEnemy, 25);
         }
 
-        if (GetIdeology(_state.World.IndexOf(country), _state.World.IndexOf(other)) is not 0 and var points)
+        if (GetIdeology(country, other) is not 0 and var points)
         {
             yield return new(RelationReasonKind.Ideology, points);
         }
 
-        var (own, theirs) = (RivalOf(country), RivalOf(other));
-        if (own == other)
+        var (own, theirs) = (_rivals[country], _rivals[other]);
+        if (own is { } rival && _state.World.IndexOf(rival) == other)
         {
             yield return new(RelationReasonKind.Rival, -45);
         }
@@ -175,10 +194,9 @@ internal sealed class RelationBoard
     }
 
     /// <summary>The reasons that follow from the past, without those that follow from treaties and rivals.</summary>
-    private IEnumerable<RelationReason> GetHistory(CountryId country, CountryId other)
+    private IEnumerable<RelationReason> GetHistory(int own, int theirs)
     {
-        var (own, theirs) = (_state.World.IndexOf(country), _state.World.IndexOf(other));
-        var held = _held[(own * _countries) + theirs];
+        var held = GetHeld(own, theirs);
         if (held > 0)
         {
             yield return new(RelationReasonKind.HoldsHomeland, -(int)(20 + (held * 40 / _homes[own])));
