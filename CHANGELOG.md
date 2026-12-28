@@ -6,6 +6,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Friedenskonferenz nach einer Kapitulation: Provinzen auf der Karte verteilen, eroberte Länder befreien, Zahlungen und Abrüstung verlangen
+- Tabelle „Länder“ (Taste L), die alle Länder nach Einwohnern, Fabriken, Truppen und Forschung vergleicht
 - Gelände, 179 Flussgrenzen sowie Schlamm und Schnee je Monat, die Angriff, Marsch und Erholung verändern
 - Festungen bis Stufe 10 für Spieler und Computer, neun davon stehen zu Beginn
 - Einwohner jeder Provinz wachsen oder schrumpfen bis 2200, ab 1950 nach Zahlen der Vereinten Nationen für 51 Länder und 21 Weltregionen

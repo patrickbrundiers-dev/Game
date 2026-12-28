@@ -181,6 +181,9 @@ public partial class CountryPanel : PanelContainer
             new(LineKind.Row, "Kasse", Texts.Thousandths(economy.Money)),
             new(LineKind.Row, "Einnahmen am Tag", $"{Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf", Sheet.Good),
             new(LineKind.Row, "Ausgaben am Tag", $"{Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf, {Texts.Work(budget.Social + budget.Science)} fürs Land", Sheet.Bad),
+            .. budget.Reparations == 0
+                ? Array.Empty<SheetLine>()
+                : [new(LineKind.Row, "Zahlungen aus Friedensverträgen", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],
         ]);
         (_socialPercent, _sciencePercent) = (economy.Social.Percent, economy.Science.Percent);
         _social.Text = $"Soziales: {_socialPercent} % der Einnahmen, wirkt zu {economy.Social.LevelPercent} % ({Texts.Growth(economy.Social.Effect)})";
@@ -224,6 +227,9 @@ public partial class CountryPanel : PanelContainer
             new(LineKind.Row, "Leistung für den Staat", $"{Texts.Work(economy.DailyOutput)} Fabriktage am Tag"),
             new(LineKind.Row, "Davon Unterhalt der Truppen", Texts.Work(economy.DailyUpkeep)),
             new(LineKind.Row, "Transporter", $"für {country.Transports} Divisionen, davon frei: {country.FreeTransports}"),
+            .. session.GetArmyLimit(session.Player) is { } limit
+                ? [new(LineKind.Row, "Friedensvertrag", $"höchstens {limit} Divisionen, nur zu Fuß", Sheet.Warning)]
+                : Array.Empty<SheetLine>(),
         ]);
 
         // Whatever has a successor that the country can raise is out of date.
@@ -358,6 +364,15 @@ public partial class CountryPanel : PanelContainer
         lines.Add(new(LineKind.Section, "Wer dir freundlich gesinnt ist"));
         SheetLine[] friends = [.. relations.Where(relation => relation.Points > 0).Reverse().Take(MostFriends).Select(Describe)];
         lines.AddRange(friends.Length > 0 ? friends : [new(LineKind.Text, "Niemand.", Color: Sheet.Muted)]);
+        var duties = session.GetCountry(session.Player).Duties;
+        if (duties.Count > 0)
+        {
+            lines.Add(new(LineKind.Section, "Friedensverträge"));
+            lines.AddRange(duties.Select(duty => duty.To == session.Player
+                ? new SheetLine(LineKind.Row, session.GetCountry(duty.Country).Definition.Name, $"schuldet dir: {Texts.Duty(duty)}", Sheet.Good)
+                : new SheetLine(LineKind.Row, session.GetCountry(duty.To).Definition.Name, $"du schuldest: {Texts.Duty(duty)}", Sheet.Bad)));
+        }
+
         UnrestInfo[] restive = [.. session.Unrest.Where(entry => entry.Occupier == session.Player).OrderByDescending(entry => entry.Percent)];
         if (restive.Length > 0)
         {

@@ -90,6 +90,9 @@ internal sealed class GameState(
 
     public SortedDictionary<ArmyGroupId, ArmyGroup> ArmyGroups { get; } = [];
 
+    /// <summary>Conquered countries about which their conquerors still have to decide.</summary>
+    public SortedDictionary<(CountryId Loser, CountryId Victor), PeaceConference> Conferences { get; } = [];
+
     /// <summary>A new factory for a country. Better machines make it cheaper.</summary>
     public Bill FactoryBillOf(CountryResearch research) => CheapenFor(research, Catalog.Factory);
 

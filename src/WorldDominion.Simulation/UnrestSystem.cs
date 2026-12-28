@@ -24,13 +24,6 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
     /// <summary>After one country has gone, the occupier makes concessions to the others.</summary>
     private const int Concession = 100;
 
-    /// <summary>A country that returns raises one division for so many provinces.</summary>
-    private const int ProvincesPerNewDivision = 4;
-    private const int MostNewDivisions = 8;
-
-    /// <summary>Both sides keep the peace for so long.</summary>
-    private const int PeaceDays = 10 * 365;
-
     public void Tick(GameTime time)
     {
         if (order is null || time < order.From || time.HoursSinceStart % (Days * HoursPerDay) != 0)
@@ -116,20 +109,8 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
             return;
         }
 
-        ShareStores(country, state.World.IndexOf(occupier), provinces);
-        foreach (var province in provinces)
-        {
-            state.SetController(province, id);
-            state.SetOwner(province, id);
-        }
-
-        LearnFrom(state.Research[country], state.Research[state.World.IndexOf(occupier)]);
-        state.Industry.Forget();
+        Independence.Restore(state, country, occupier, occupier, provinces);
         state.Memories.Add(new Memory(id, occupier, MemoryKind.Conquered, state.Now));
-        DiplomacyRules.PromisePeace(state, id, occupier, PeaceDays);
-        Settlement.Settle(state);
-        state.ForgetAllSupply();
-        RaiseArmy(country, provinces);
         state.Report(new CountryRestored(state.Now, id, occupier));
         for (var other = 0; other < state.Unrest.Length; other++)
         {
@@ -138,53 +119,6 @@ internal sealed class UnrestSystem(GameState state, WorldOrder? order) : ISimula
             {
                 state.Unrest[other] = Math.Max(0, state.Unrest[other] - Concession);
             }
-        }
-
-        state.Unrest[country] = 0;
-    }
-
-    /// <summary>The country takes money and goods with it, according to its share of the occupier's industry.</summary>
-    private void ShareStores(int country, int occupier, List<int> provinces)
-    {
-        var (from, to) = (state.Economies[occupier], state.Economies[country]);
-        var (part, all) = ((long)provinces.Sum(state.World.GetIndustry), Math.Max(1L, state.Industry[occupier].Industry));
-        to.Mode = EconomyMode.Rearmament;
-        to.ModeSince = null;
-        to.Fallen = 0;
-        to.LacksFuel = false;
-        var money = Math.Max(0, from.Money) / all * part;
-        from.Money -= money;
-        to.Money = money;
-        for (var good = 0; good < from.Stock.Length; good++)
-        {
-            var amount = from.Stock[good] / all * part;
-            from.Stock[good] -= amount;
-            to.Stock[good] = amount;
-        }
-    }
-
-    /// <summary>Under foreign rule its people learned whatever was usual there.</summary>
-    private void LearnFrom(CountryResearch own, CountryResearch occupier)
-    {
-        for (var technology = 0; technology < state.Catalog.Technologies.All.Count; technology++)
-        {
-            if (occupier.Knows(technology) && own.IsOpen(technology))
-            {
-                own.Learn(technology);
-            }
-        }
-    }
-
-    private void RaiseArmy(int country, List<int> provinces)
-    {
-        var definition = state.World.Countries[country];
-        var type = state.Catalog.UnitTypes.Values
-            .Where(type => type.IsLand && state.CanRaise(definition.Id, type))
-            .OrderByDescending(type => (long)type.Defense * type.Protection * 1_000_000 / state.Catalog.FullWorkOf(state.Catalog.DivisionOf(type.Id)))
-            .ThenBy(type => type.Id).FirstOrDefault();
-        for (var i = 0; type is not null && i < Math.Clamp(provinces.Count / ProvincesPerNewDivision, 1, MostNewDivisions); i++)
-        {
-            state.Form(definition.Id, type, state.World.IndexOf(definition.CapitalProvince));
         }
     }
 }

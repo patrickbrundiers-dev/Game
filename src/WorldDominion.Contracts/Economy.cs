@@ -80,10 +80,11 @@ public sealed record EconomyInfo(
 /// <param name="Pay">Expenses for soldiers.</param>
 /// <param name="Social">Expenses for the people.</param>
 /// <param name="Science">Expenses for science.</param>
-public readonly record struct BudgetInfo(long Taxes, long Exports, long Imports, long Pay, long Social, long Science)
+/// <param name="Reparations">What losers of wars pay to the country, less what it pays itself.</param>
+public readonly record struct BudgetInfo(long Taxes, long Exports, long Imports, long Pay, long Social, long Science, long Reparations = 0)
 {
     /// <summary>What the treasury gains or loses.</summary>
-    public long Balance => Taxes + Exports - Imports - Pay - Social - Science;
+    public long Balance => Taxes + Exports - Imports - Pay - Social - Science + Reparations;
 }
 
 /// <summary>A voluntary expense of the state.</summary>

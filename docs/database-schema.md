@@ -91,6 +91,10 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `province_damage` | `province_id`, `permille` | Durch Bomben ausgefallener Teil der Fabriken in Tausendsteln |
 | `unrest` | `country_id`, `points` | Unruhe in besetzten Ländern, 0 bis 1000 |
 | `research_queue` | `country_id`, `position`, `technology_id` | Liste der Forscher |
+| `peace_conference` | `loser_id`, `victor_id`, `ends_hour` | Eroberte Länder, über die der Sieger noch entscheidet |
+| `peace_conference_partner` | `loser_id`, `victor_id`, `country_id` | Wer ebenfalls gegen den Verlierer kämpfte |
+| `peace_conference_province` | `loser_id`, `victor_id`, `province_id` | Provinzen der Konferenz |
+| `peace_duty` | `country_id`, `to_id`, `percent`, `is_disarmed`, `until_hour` | Zahlungen und Abrüstung nach einem Frieden |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -105,3 +109,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 9 | `0009_air_forces` | Aufgaben der Geschwader und Schäden an Fabriken. Ältere Spiele bekommen beim Laden Flugzeuge und das übliche Wissen darüber. |
 | 10 | `0010_population` | Einwohner je Provinz, Ausgaben für Soziales und Wissenschaft. Ältere Spiele bekommen beim Laden die bis dahin üblichen Einwohner. |
 | 11 | `0011_fortifications` | Festungen und ihr Bau. Ältere Spiele beginnen mit den Festungen des Szenarios. |
+| 12 | `0012_peace` | Friedenskonferenzen und Pflichten. In älteren Spielen gibt es noch keine. |

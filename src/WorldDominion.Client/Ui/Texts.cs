@@ -50,6 +50,9 @@ internal static class Texts
         CommandResult.TreatyInForce => "Ein Vertrag zwischen euch steht dem entgegen.",
         CommandResult.PartnerAtWar => "Ein Bündnis lässt sich im Krieg nicht kündigen.",
         CommandResult.AlreadyOffered => "Dein Angebot liegt schon vor.",
+        CommandResult.NoSuchConference => "Über dieses Land ist schon entschieden.",
+        CommandResult.CapitalNeeded => "Ein erobertes Land besteht nur weiter, wenn es seine Hauptstadt zurückbekommt.",
+        CommandResult.Disarmed => "Der Friedensvertrag verbietet das. Dein Land darf nur wenige Divisionen zu Fuß haben und keinen Krieg beginnen.",
         CommandResult.NoSuchOffer => "Das Angebot gilt nicht mehr.",
         _ => "Der Befehl ist nicht möglich.",
     };
@@ -70,6 +73,13 @@ internal static class Texts
         CancelTreaty { Kind: TreatyKind.NonAggression } => "Nichtangriffspakt kündigen",
         _ => throw new ArgumentException($"{command} has no button.", nameof(command)),
     };
+
+    /// <summary>What a defeated country owes.</summary>
+    public static string Duty(PeaceDuty duty) => string.Join(" und ", new[]
+    {
+        duty.Percent > 0 ? $"{duty.Percent} % der Steuern" : null,
+        duty.IsDisarmed ? "abgerüstet" : null,
+    }.OfType<string>()) + $" (bis {Date(duty.Until)})";
 
     /// <summary>What the ground is like.</summary>
     public static string Ground(GroundCondition ground) => ground switch
@@ -182,6 +192,15 @@ internal static class Texts
 
     /// <summary>A date such as 01.09.1939.</summary>
     public static string Date(GameTime time) => time.ToDateTime().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>The text of a box beside its mark is dark by default, which cannot be read on a panel.</summary>
+    public static void Lighten(CheckBox box)
+    {
+        foreach (var state in new[] { "font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color" })
+        {
+            box.AddThemeColorOverride(state, Sheet.Muted);
+        }
+    }
 
     /// <summary>Adds a button that never takes the keyboard focus, so that the space bar keeps working as pause key.</summary>
     public static Button AddButton(Container parent, string text, Action pressed, string tooltip = "")

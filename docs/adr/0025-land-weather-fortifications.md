@@ -1,6 +1,6 @@
 # 0025: Gelände, Wetter und Festungen
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0015](0015-army-groups-and-ai.md) und [ADR 0017](0017-economy.md).
+Status: Angenommen mit M13, 28.12.2026. Ergänzt [ADR 0013](0013-war-and-combat.md), [ADR 0015](0015-army-groups-and-ai.md) und [ADR 0017](0017-economy.md).
 
 ## Entscheidung
 

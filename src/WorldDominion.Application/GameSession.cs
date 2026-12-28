@@ -93,6 +93,24 @@ public sealed class GameSession
     /// <summary>All proposals that wait for an answer of the player.</summary>
     public IEnumerable<DiplomaticOffer> OffersToPlayer => _simulation.OffersToPlayer;
 
+    /// <summary>See <see cref="GameSimulation.ConferencesOfPlayer"/>.</summary>
+    public IEnumerable<PeaceConference> ConferencesOfPlayer => _simulation.ConferencesOfPlayer;
+
+    /// <summary>See <see cref="GameSimulation.CheckPeace"/>.</summary>
+    public CommandResult CheckPeace(SettlePeace command) => _simulation.CheckPeace(command);
+
+    /// <summary>See <see cref="GameSimulation.GetRecipients"/>.</summary>
+    public IReadOnlyList<CountryId> GetRecipients(PeaceConference conference) => _simulation.GetRecipients(conference);
+
+    /// <summary>See <see cref="GameSimulation.GetHomelands"/>.</summary>
+    public IReadOnlyList<ProvinceAward> GetHomelands(PeaceConference conference) => _simulation.GetHomelands(conference);
+
+    /// <summary>See <see cref="GameSimulation.GetArmyLimit"/>.</summary>
+    public int? GetArmyLimit(CountryId country) => _simulation.GetArmyLimit(country);
+
+    /// <summary>See <see cref="GameSimulation.CompareCountries"/>.</summary>
+    public IReadOnlyList<CountryComparison> CompareCountries() => _simulation.CompareCountries();
+
     /// <summary>All unit types, sorted by ID.</summary>
     public IReadOnlyList<UnitTypeDefinition> UnitTypes => _scenario.UnitTypes;
 

@@ -15,6 +15,7 @@ internal static class CommandHandler
         AnswerOffer answer => DiplomacyRules.Answer(state, answer),
         GiveGuarantee guarantee => DiplomacyRules.Guarantee(state, guarantee),
         CancelTreaty cancel => DiplomacyRules.Cancel(state, cancel),
+        SettlePeace peace => PeaceRules.Settle(state, peace),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),
         SetEconomyMode mode => SetMode(state, mode),
@@ -105,6 +106,11 @@ internal static class CommandHandler
         if (!state.CanRaise(command.Issuer, type))
         {
             return CommandResult.NotResearched;
+        }
+
+        if (!PeaceRules.Allows(state, command.Issuer, type) || !PeaceRules.AllowsMore(state, command.Issuer))
+        {
+            return CommandResult.Disarmed;
         }
 
         if (type.IsNaval && state.FindShipyard(command.Issuer) is null)

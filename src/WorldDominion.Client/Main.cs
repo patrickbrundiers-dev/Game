@@ -36,6 +36,8 @@ public partial class Main : Node
     private CountryPanel _country = null!;
     private ResearchPanel _research = null!;
     private OfferPanel _offer = null!;
+    private ConferencePanel _conference = null!;
+    private ComparisonPanel _comparison = null!;
     private GameMenu _menu = null!;
     private NewsFeed _news = null!;
 
@@ -52,6 +54,8 @@ public partial class Main : Node
         _country = GetNode<CountryPanel>("Hud/Country");
         _research = GetNode<ResearchPanel>("Hud/Research");
         _offer = GetNode<OfferPanel>("Hud/Offer");
+        _conference = GetNode<ConferencePanel>("Hud/Conference");
+        _comparison = GetNode<ComparisonPanel>("Hud/Comparison");
         _menu = GetNode<GameMenu>("Hud/Menu");
         _news = GetNode<NewsFeed>("Hud/News");
         GetNode<Minimap>("Hud/Minimap").Attach(_map);
@@ -114,6 +118,12 @@ public partial class Main : Node
                 return;
             }
 
+            if (_comparison.Visible)
+            {
+                _comparison.Hide();
+                return;
+            }
+
             ToggleMenu();
         }
         else if (_menu.Visible)
@@ -135,6 +145,10 @@ public partial class Main : Node
         else if (key.Keycode == Key.F)
         {
             ToggleResearch();
+        }
+        else if (key.Keycode == Key.L)
+        {
+            ToggleComparison();
         }
         else if (key.Keycode == Key.F5)
         {
@@ -180,6 +194,10 @@ public partial class Main : Node
         _timeBar.MenuOpened += ToggleMenu;
         _timeBar.CountryToggled += ToggleCountryPanel;
         _timeBar.ResearchToggled += ToggleResearch;
+        _timeBar.ComparisonToggled += ToggleComparison;
+        _comparison.CountryChosen += ShowCountry;
+        _conference.DraftChanged += _map.ShowDraft;
+        _conference.Decided += Execute;
         _research.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.CommandChosen += createCommand => Execute(createCommand(_session!.Player));
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
@@ -201,9 +219,7 @@ public partial class Main : Node
         _menu.CountryChosen += country =>
         {
             BeginGame(_session!.StartNew(country));
-            var capital = _session.GetCountry(country).Definition.Capital;
-            _map.Camera.ShowArea(Area(
-                capital.Longitude - 11, capital.Latitude + 5, capital.Longitude + 11, capital.Latitude - 5));
+            ShowCapital(_session.GetCountry(country).Definition);
         };
         _menu.SaveRequested += Save;
         _menu.LoadRequested += Load;
@@ -239,7 +255,10 @@ public partial class Main : Node
         _country.Refresh(_session!);
         _research.Refresh(_session!);
         PlaceUnitPanel();
+        _comparison.Refresh(_session!);
+        _conference.Refresh(_session!);
         _offer.Refresh(_session!);
+        _offer.Visible &= !_conference.Visible;
         _map.RefreshSeas();
         if (_place?.Province is { } province)
         {
@@ -259,7 +278,7 @@ public partial class Main : Node
         string Technology(TechnologyId id) => session.Technologies.First(technology => technology.Id == id).Name;
         string NewTypes(TechnologyId id) =>
             string.Concat(session.UnitTypes.Where(type => type.Requires == id).Select(type => $" Neue Truppe: {type.Name}."));
-        var (hasNewControllers, hasNewOwners) = (false, false);
+        var (hasNewControllers, hasNewOwners, hasSurrendered) = (false, false, false);
         foreach (var happened in session.TakeEvents())
         {
             switch (happened)
@@ -320,12 +339,28 @@ public partial class Main : Node
                     LogSurrendered(_logger, surrender.Time, surrender.Country, surrender.Victor);
                     hasNewOwners = true;
                     ShowMessage($"{Country(surrender.Country)} kapituliert vor {Country(surrender.Victor)}.", NewsTone.Bad);
-                    if (surrender.Country == session.Player)
+                    hasSurrendered |= surrender.Country == session.Player;
+                    break;
+                case ConferenceOpened conference when conference.Victor == session.Player:
+                    session.Clock.SetPaused(true);
+                    break;
+                case PeaceSettled settled:
+                    LogPeaceSettled(_logger, settled.Time, settled.Loser, settled.Victor, settled.GivenAway, settled.ReparationPercent);
+                    hasNewOwners = true;
+                    if (settled.IsLoserAlive)
                     {
-                        session.Clock.SetPaused(true);
-                        OpenMenu("Dein Land hat kapituliert. Du kannst weiter zusehen oder ein neues Spiel beginnen.");
+                        ShowMessage($"{Country(settled.Loser)} besteht nach dem Frieden mit {Country(settled.Victor)} weiter."
+                            + (settled.ReparationPercent > 0 ? $" Das Land zahlt zehn Jahre lang {settled.ReparationPercent} % seiner Steuern." : string.Empty)
+                            + (settled.IsDisarmed ? " Es muss abrüsten und darf keinen Krieg beginnen." : string.Empty));
                     }
 
+                    break;
+                case CountryLiberated liberated:
+                    hasNewOwners = true;
+                    ShowMessage($"{Country(liberated.Country)} ist befreit und wieder unabhängig, dank {Country(liberated.By)}.", NewsTone.Good);
+                    break;
+                case PeaceDutyEnded { Duty: var duty } when duty.Country == session.Player || duty.To == session.Player:
+                    ShowMessage($"Die Pflichten von {Country(duty.Country)} aus dem Friedensvertrag mit {Country(duty.To)} enden.");
                     break;
                 case CountryRestored restored:
                     LogRestored(_logger, restored.Time, restored.Country, restored.From);
@@ -402,6 +437,15 @@ public partial class Main : Node
             _labels.Refresh(session);
         }
 
+        if (hasSurrendered)
+        {
+            session.Clock.SetPaused(true);
+            if (session.GetCountry(session.Player).ProvinceCount == 0)
+            {
+                OpenMenu("Dein Land hat kapituliert. Du kannst weiter zusehen oder ein neues Spiel beginnen.");
+            }
+        }
+
         DivisionInfo? FindOwn(DivisionId id) =>
             session.Divisions.FirstOrDefault(division => division.Id == id && division.Owner == session.Player);
     }
@@ -420,6 +464,12 @@ public partial class Main : Node
                 Order(division => new MoveDivision(_session!.Player, division, target));
             }
 
+            return;
+        }
+
+        // During a peace conference a click on one of its provinces gives it to the chosen country.
+        if (click.Place?.Province is { } province && _conference.TryAssign(province))
+        {
             return;
         }
 
@@ -505,6 +555,30 @@ public partial class Main : Node
             _research.Open(_session!);
         }
     }
+
+    private void ToggleComparison()
+    {
+        if (_menu.Visible)
+        {
+            return;
+        }
+
+        _comparison.Visible = !_comparison.Visible;
+        _comparison.Refresh(_session!);
+    }
+
+    /// <summary>Moves the map to a country and shows what is known about its capital.</summary>
+    private void ShowCountry(CountryId id)
+    {
+        _comparison.Hide();
+        var definition = _session!.GetCountry(id).Definition;
+        ShowCapital(definition);
+        SelectPlace(definition.CapitalProvince);
+        RefreshGame();
+    }
+
+    private void ShowCapital(CountryDefinition country) => _map.Camera.ShowArea(Area(
+        country.Capital.Longitude - 11, country.Capital.Latitude + 5, country.Capital.Longitude + 11, country.Capital.Latitude - 5));
 
     private void TogglePause()
     {
@@ -614,6 +688,8 @@ public partial class Main : Node
         Execute(new MoveDivision(_session.Player, ship.Id, _session.GetSeaZone(ship.Location.Zone!.Value).Definition.Links[0]));
         var wing = _session.Divisions.First(division => division.Owner == _session.Player && division.Type.IsAir);
         Execute(new SetAirMission(_session.Player, wing.Id, AirMission.Bombing));
+        ToggleComparison();
+        ToggleComparison();
         _session.Clock.SetPaused(false);
         _session.Update(TimeSpan.FromSeconds(8));
         var time = _session.CurrentTime;
@@ -644,6 +720,11 @@ public partial class Main : Node
     [LoggerMessage(EventId = 3006, Level = LogLevel.Information,
         Message = "Peace made. Time={Time} First={First} Second={Second} Terms={Terms}")]
     private static partial void LogPeaceMade(ILogger logger, GameTime time, CountryId first, CountryId second, OfferKind terms);
+
+    [LoggerMessage(EventId = 3008, Level = LogLevel.Information,
+        Message = "Peace settled. Time={Time} Loser={Loser} Victor={Victor} GivenAway={GivenAway} ReparationPercent={ReparationPercent}")]
+    private static partial void LogPeaceSettled(
+        ILogger logger, GameTime time, CountryId loser, CountryId victor, int givenAway, int reparationPercent);
 
     [LoggerMessage(EventId = 3007, Level = LogLevel.Information,
         Message = "Country restored. Time={Time} Country={Country} From={From}")]

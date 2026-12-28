@@ -62,6 +62,8 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
     private void Surrender(CountryId loser)
     {
         var victor = FindVictor(loser);
+        var enemies = state.EnemiesOf(loser).ToArray();
+        var taken = new List<int>();
         state.Report(new CountrySurrendered(state.Now, loser, victor));
         state.Memories.Add(new Memory(loser, victor, MemoryKind.Conquered, state.Now));
         state.Unrest[state.World.IndexOf(loser)] = 0;
@@ -73,6 +75,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
                 var winner = controller == loser ? victor : controller;
                 state.SetController(province, winner);
                 state.SetOwner(province, winner);
+                taken.Add(province);
             }
             else if (controller == loser)
             {
@@ -101,6 +104,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         }
 
         Settlement.Settle(state);
+        PeaceRules.Open(state, loser, enemies, taken);
         state.HasNewConquests = true;
     }
 

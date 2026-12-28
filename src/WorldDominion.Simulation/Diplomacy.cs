@@ -9,6 +9,8 @@ internal sealed class Diplomacy(WorldState world)
     private readonly SortedDictionary<(CountryId From, CountryId To, OfferKind Kind), DiplomaticOffer> _offers = [];
     private readonly SortedDictionary<(CountryId First, CountryId Second), GameTime> _wars = [];
 
+    private readonly SortedDictionary<(CountryId Country, CountryId To), PeaceDuty> _duties = [];
+
     // Asked for every step of every search for a way, therefore tables by the numbers of the countries.
     private readonly bool[] _allied = new bool[world.Countries.Count * world.Countries.Count];
     private readonly bool[] _atWar = new bool[world.Countries.Count * world.Countries.Count];
@@ -19,6 +21,9 @@ internal sealed class Diplomacy(WorldState world)
     public IEnumerable<DiplomaticOffer> Offers => _offers.Values;
 
     public IEnumerable<War> Wars => _wars.Select(entry => new War(entry.Key.First, entry.Key.Second, entry.Value));
+
+    /// <summary>What defeated countries owe, sorted by country and victor.</summary>
+    public IEnumerable<PeaceDuty> Duties => _duties.Values;
 
     public bool HasWars => _wars.Count > 0;
 
@@ -105,6 +110,11 @@ internal sealed class Diplomacy(WorldState world)
 
     public void Remove(DiplomaticOffer offer) => _offers.Remove((offer.From, offer.To, offer.Kind));
 
+    /// <summary>A new duty replaces an old one between the same two.</summary>
+    public void Add(PeaceDuty duty) => _duties[(duty.Country, duty.To)] = duty;
+
+    public void Remove(PeaceDuty duty) => _duties.Remove((duty.Country, duty.To));
+
     /// <summary>In mutual treaties the order of the partners means nothing, so there is only one of them.</summary>
     public static (CountryId First, CountryId Second) Pair(CountryId a, CountryId b) => a < b ? (a, b) : (b, a);
 
@@ -123,6 +133,8 @@ internal sealed class Diplomacy(WorldState world)
 
     private void RemoveAllBetween(CountryId a, CountryId b)
     {
+        _duties.Remove((a, b));
+        _duties.Remove((b, a));
         foreach (var kind in Enum.GetValues<TreatyKind>())
         {
             Remove(kind, a, b);

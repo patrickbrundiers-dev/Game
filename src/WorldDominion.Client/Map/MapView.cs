@@ -58,6 +58,7 @@ public partial class MapView : Node2D
     private SeaZoneId[] _closedSeas = [];
     private MeshInstance2D _selectedCountry = null!;
     private MeshInstance2D _selectedProvince = null!;
+    private MeshInstance2D _awards = null!;
     private Vector2? _pressedAt;
 
     /// <summary>Raised when the map was clicked, not when it was dragged.</summary>
@@ -88,8 +89,7 @@ public partial class MapView : Node2D
     /// <summary>Must be called when provinces have changed hands.</summary>
     public void Refresh()
     {
-        var colors = _session!.Countries.ToDictionary(country => country.Id, country => Color.Color8(
-            (byte)(country.ColorRgb >> 16), (byte)(country.ColorRgb >> 8), (byte)country.ColorRgb));
+        var colors = _session!.Countries.ToDictionary(country => country.Id, ColorOf);
         _provinces.Mesh = _fill.CreateMesh(id =>
         {
             var province = _session.GetProvince(id);
@@ -112,6 +112,26 @@ public partial class MapView : Node2D
             DrawSeas();
         }
     }
+
+    /// <summary>Paints the provinces of a peace conference in the colours of those who will get them, or none.</summary>
+    public void ShowDraft(PeaceDraft? draft)
+    {
+        if (draft is null)
+        {
+            _awards.Mesh = new ArrayMesh();
+            return;
+        }
+
+        var colors = draft.Recipients.Append(draft.Conference.Victor)
+            .ToDictionary(country => country, country => new Color(ColorOf(_session!.GetCountry(country).Definition).Lightened(0.15f), 0.8f));
+        var provinces = draft.Conference.Provinces.ToHashSet();
+        _awards.Mesh = MapMeshes.Fill(_session!.Geometries.Where(geometry => provinces.Contains(geometry.Province))
+            .SelectMany(geometry => geometry.Polygons.Select(polygon => (polygon, colors[draft.GetOwner(geometry.Province)]))));
+    }
+
+    /// <summary>The colour of a country on the map.</summary>
+    public static Color ColorOf(CountryDefinition country) =>
+        Color.Color8((byte)(country.ColorRgb >> 16), (byte)(country.ColorRgb >> 8), (byte)country.ColorRgb);
 
     /// <summary>Highlights a province and its country, a sea zone, or nothing.</summary>
     public void Select(PlaceId? place)
@@ -188,6 +208,7 @@ public partial class MapView : Node2D
         _provinces.Material = _terrain.Land;
         _selectedCountry = AddLayer(new ArrayMesh(), MainMapLayer);
         _selectedProvince = AddLayer(new ArrayMesh(), MainMapLayer);
+        _awards = AddLayer(new ArrayMesh(), MainMapLayer);
         AddLayer(MapMeshes.Fill(session.Lakes.Select(lake => (lake, LakeColor))));
 
         // Province borders also run below the country borders, so they never have to be drawn again.

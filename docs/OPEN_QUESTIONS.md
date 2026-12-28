@@ -23,6 +23,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 | Luftwaffe | Geschwader mit Aufgaben, Flugplätzen und eigenem Forschungszweig, [ADR 0023](adr/0023-air-force.md) |
 | Einwohner und Geld | Wachstum nach Zahlen der Vereinten Nationen, Ausgaben für Soziales und Wissenschaft, [ADR 0024](adr/0024-population-and-money.md) |
 | Gelände, Wetter, Festungen | Eine Geländeart je Provinz, Wetter als fester Jahresgang, Festungen in Stufen, [ADR 0025](adr/0025-land-weather-fortifications.md) |
+| Frieden nach einer Kapitulation | Wer besetzt, entscheidet über die Provinzen. Zahlungen und Abrüstung für zehn Jahre, [ADR 0026](adr/0026-peace-conference.md) |
 | Darstellung der Karte, Bilder, Schriften | [ADR 0019](adr/0019-terrain-and-art.md) |
 | Reihenfolge nach der Karte | Zuerst der kleine Prototyp, danach Wirtschaft, Militär und KI im Ausbau |
 

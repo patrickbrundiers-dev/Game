@@ -2,7 +2,7 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Simulation;
 
-/// <summary>Ends treaties and proposals whose time has run out, once a day.</summary>
+/// <summary>Ends treaties, proposals and peace conferences whose time has run out, once a day.</summary>
 internal sealed class DiplomacySystem(GameState state) : ISimulationSystem
 {
     private const int HoursPerDay = 24;
@@ -14,6 +14,7 @@ internal sealed class DiplomacySystem(GameState state) : ISimulationSystem
             return;
         }
 
+        PeaceRules.Expire(state);
         foreach (var offer in state.Relations.Offers.Where(offer => offer.Expires <= time).ToArray())
         {
             state.Relations.Remove(offer);

@@ -80,6 +80,9 @@ public partial class InfoPanel : PanelContainer
             new(LineKind.Row, "Geschwader", $"{Texts.Whole(country.SquadronCount)} zur See, {Texts.Whole(country.WingCount)} in der Luft"),
         ];
         SheetLine[] relations = [.. DescribeTreaties(country, Name, session.CurrentTime)];
+        relations = [.. relations, .. country.Duties.Select(duty => duty.Country == definition.Id
+            ? new SheetLine(LineKind.Row, $"Schuldet {Name(duty.To)}", Texts.Duty(duty), Sheet.Warning)
+            : new SheetLine(LineKind.Row, $"Bekommt von {Name(duty.Country)}", Texts.Duty(duty)))];
         SheetLine[] attitude = [.. DescribeAttitude(session, definition.Id, Name)];
         if (attitude.Length > 0 || relations.Length > 0 || country.Enemies.Count > 0)
         {
