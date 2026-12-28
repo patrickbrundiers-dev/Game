@@ -2,13 +2,11 @@ using WorldDominion.Contracts;
 
 namespace WorldDominion.Simulation;
 
-/// <summary>Keeps what the world talks about. Small news is forgotten after some years, great news never.</summary>
+/// <summary>Keeps what the world talks about, so that all old newspapers can be read again.</summary>
 internal static class NewsDesk
 {
-    /// <summary>From this importance on, news stays for ever.</summary>
-    private const int Great = 50;
-    private const int YearsOfSmallNews = 3;
-    private const int HoursPerYear = 365 * 24;
+    /// <summary>Conquests are never more important than this. Wars and surrenders make the great headlines.</summary>
+    private const int MostForConquests = 49;
 
     /// <summary>Every great power that has to do with it makes news more important.</summary>
     private const int GreatPowerBonus = 8;
@@ -47,10 +45,6 @@ internal static class NewsDesk
         }
     }
 
-    /// <summary>Removes small news that is older than some years.</summary>
-    public static void Forget(GameState state) => state.Events.News.RemoveAll(item =>
-        item.Importance < Great && state.Now.HoursSinceStart - item.Time.HoursSinceStart > YearsOfSmallNews * HoursPerYear);
-
     /// <summary>Counts the conquests of one country from another within a month as one piece of news.</summary>
     private static void AddConquest(List<NewsItem> news, ProvinceCaptured capture)
     {
@@ -67,7 +61,7 @@ internal static class NewsDesk
 
         news.Add(new NewsItem(capture.Time, NewsKind.Conquest, Weigh(1), capture.By, capture.From, Number: 1));
 
-        static int Weigh(int provinces) => Math.Min(20 + (provinces * 3), Great - 1);
+        static int Weigh(int provinces) => Math.Min(20 + (provinces * 3), MostForConquests);
     }
 
     private static NewsItem Weigh(GameState state, NewsItem item)

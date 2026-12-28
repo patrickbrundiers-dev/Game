@@ -15,7 +15,7 @@ Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0003](0003-deterministic-simula
 - **Die KI** wählt mit demselben Befehl `DecideEvent` und zieht nach Gewicht. Geschichtliche Entscheidungen haben meist 85 bis 97 %.
 - **Zufall bleibt berechenbar:** Der Generator SplitMix64 hat einen einzigen Zustand, der im Spielstand steht. Jedes neue Spiel bekommt eine andere Zahl.
   Gleiche Zahl und gleiche Befehle ergeben den gleichen Verlauf, auch nach dem Laden.
-- **Nachrichten schreibt der Spielkern mit,** als Art, Länder, Zahl und Gewicht, ohne Text. Kleine werden nach drei Jahren vergessen, große nie.
+- **Nachrichten schreibt der Spielkern mit,** als Art, Länder, Zahl und Gewicht, ohne Text. Sie bleiben alle erhalten.
   Die Anwendung stellt daraus die Monatsausgabe zusammen, die Oberfläche schreibt die Sätze.
 - **Ländernamen** haben eine grammatische Form, damit „in der Schweiz“ und „die Vereinigten Staaten helfen“ stimmen.
 

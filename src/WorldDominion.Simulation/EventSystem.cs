@@ -7,7 +7,6 @@ internal sealed class EventSystem(GameState state, WorldOrder? order) : ISimulat
 {
     private const int HoursPerDay = 24;
     private const int ChanceScale = 10_000;
-    private const int ForgettingDays = 30;
 
     public void Tick(GameTime time)
     {
@@ -18,11 +17,6 @@ internal sealed class EventSystem(GameState state, WorldOrder? order) : ISimulat
 
         var book = state.Events;
         EventRulebook.EndImprovements(state);
-        if (time.HoursSinceStart % (ForgettingDays * HoursPerDay) == 0)
-        {
-            NewsDesk.Forget(state);
-        }
-
         foreach (var open in book.Open.Values.ToArray())
         {
             if (!state.IsAlive(open.Country) || (open.Partner is { } partner && !state.IsAlive(partner)))

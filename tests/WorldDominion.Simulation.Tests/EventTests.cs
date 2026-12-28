@@ -303,7 +303,7 @@ public class EventTests
     }
 
     [Fact]
-    public void Wars_and_conquests_are_news_and_small_news_is_forgotten()
+    public void Wars_and_conquests_are_news_and_stay_in_the_archive()
     {
         var game = new GameSimulation(Create("RRBBBBB", [(Tank, 1), (Tank, 1)]), Red);
         game.Execute(new DeclareWar(Red, Blue));
@@ -318,7 +318,7 @@ public class EventTests
         Assert.Equal((Red, Blue, 3), (conquest.First, conquest.Second!.Value, conquest.Number));
 
         Run(game, 4 * Year);
-        Assert.DoesNotContain(game.News, item => item.Kind == NewsKind.Conquest && item.Time == conquest.Time);
+        Assert.Contains(conquest, game.News);
         Assert.Contains(game.News, item => item.Kind == NewsKind.War);
     }
 
