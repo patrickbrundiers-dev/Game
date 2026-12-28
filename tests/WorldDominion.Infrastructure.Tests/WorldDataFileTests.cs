@@ -272,6 +272,31 @@ public class WorldDataFileTests
     }
 
     [Fact]
+    public void Events_and_parties_cannot_teach_tactics()
+    {
+        var world = TestWorld.Create();
+        var parties = world.Politics!.Parties;
+        var events = world.Events!.All;
+        var broken = world with
+        {
+            Politics = world.Politics with { Parties = [parties[0] with { Effects = [new(ResearchEffectKind.Recovery, 5)] }, .. parties.Skip(1)] },
+            Events = world.Events! with
+            {
+                All =
+                [
+                    events[0] with { Choices = [new("Lehren", "Klüger.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Outnumbered)])] },
+                    .. events.Skip(1),
+                ],
+            },
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains($"{parties[0].Id} has impossible values", message, StringComparison.Ordinal);
+        Assert.Contains($"{events[0].Id} has an impossible effect: Improvement", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Mistakes_in_the_events_are_reported_together()
     {
         var world = TestWorld.Create();
@@ -291,7 +316,6 @@ public class WorldDataFileTests
                     [
                         new("Zahlen", "Bezahlt.", 1, [new(EventEffectKind.Money, -1), new(EventEffectKind.Event, Next: new("event.x"))]),
                         new("Laufen", "Schneller.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Speed), new(EventEffectKind.Gift, 1)]),
-                        new("Lehren", "Klüger.", 1, [new(EventEffectKind.Improvement, 5, 10, ResearchEffectKind.Outnumbered)]),
                     ],
                 },
                 good with { Id = new("event.d") },

@@ -69,6 +69,7 @@ public partial class InfoPanel : PanelContainer
         List<SheetLine> lines =
         [
             new(LineKind.Text, definition.OfficialName, Color: Sheet.Muted),
+            .. DescribeBattle(session, new(id), Name),
             new(LineKind.Section, "Staat"),
             new(LineKind.Row, "Regierungsform", country.Politics is { State.FormSince: not null } changed ? Texts.Form(changed.State.Form) : definition.Government),
             .. country.Politics is not { } politics
@@ -125,7 +126,6 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Meter, "Durch Bomben ausgefallen", $"{province.DamagePercent} %", Sheet.Bad, province.DamagePercent));
         }
 
-        lines.AddRange(DescribeBattle(session, new(id), Name));
         if (province.Terrain is { } terrain)
         {
             lines.Add(new(LineKind.Row, "Gelände", $"{terrain.Name}, {Texts.Ground(province.Ground)}", province.Weather is null ? null : Sheet.Warning));
@@ -197,17 +197,18 @@ public partial class InfoPanel : PanelContainer
     {
         foreach (var battle in session.Battles.Where(battle => battle.Place == place))
         {
-            yield return new(LineKind.Row, "Schlacht", $"{battle.AttackerCount} gegen {battle.DefenderCount} Verbände", Sheet.Warning);
+            yield return new(LineKind.Section, $"Schlacht: {session.GetName(place)}");
+            yield return new(LineKind.Row, "Im Kampf", $"{battle.AttackerCount} gegen {battle.DefenderCount}");
             yield return new(
-                LineKind.Meter, $"Aussicht für {name(battle.Attacker)}", $"{battle.AttackerSharePercent} %", Sheet.Warning, battle.AttackerSharePercent);
+                LineKind.Meter, $"Aussicht: {name(battle.Attacker)}", $"{battle.AttackerSharePercent} %", Sheet.Warning, battle.AttackerSharePercent);
             if (battle.AttackerTactics > 0)
             {
-                yield return new(LineKind.Row, $"Taktik von {name(battle.Attacker)}", $"+{battle.AttackerTactics} % Angriff");
+                yield return new(LineKind.Row, $"Taktik: {name(battle.Attacker)}", $"+{battle.AttackerTactics} % Angriff");
             }
 
             if (battle.DefenderTactics > 0)
             {
-                yield return new(LineKind.Row, $"Taktik von {name(battle.Defender)}", $"+{battle.DefenderTactics} % Abwehr");
+                yield return new(LineKind.Row, $"Taktik: {name(battle.Defender)}", $"+{battle.DefenderTactics} % Abwehr");
             }
         }
     }
