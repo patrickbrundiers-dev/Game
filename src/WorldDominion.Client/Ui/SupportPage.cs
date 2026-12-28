@@ -73,12 +73,12 @@ internal sealed partial class SupportPage : VBoxContainer
 
         ShowOthers(session, all, Name);
 
-        // Those whose enemies the player's country likes least come first.
+        // Those whose enemies like the player's country least come first, the strong ones before the weak.
         var chosen = own.Select(info => info.Support.Recipient).ToHashSet();
         var relations = session.GetRelationsTo(session.Player).ToDictionary(relation => relation.Country, relation => relation.Points);
         var wars = session.CompareCountries().Where(country => country.Enemies > 0 && !chosen.Contains(country.Country) && CanHelp(session, country.Country))
-            .Select(country => (country.Country, Against: session.GetCountry(country.Country).Enemies))
-            .OrderBy(entry => entry.Against.Min(enemy => relations.GetValueOrDefault(enemy))).ThenBy(entry => entry.Country).ToArray();
+            .Select(country => (country.Country, country.Power, Against: session.GetCountry(country.Country).Enemies))
+            .OrderBy(entry => entry.Against.Min(enemy => relations.GetValueOrDefault(enemy))).ThenByDescending(entry => entry.Power).ThenBy(entry => entry.Country).ToArray();
         _noWar.Visible = wars.Length == 0;
         Resize(_wars, _warPart, wars.Length, CreateChoice);
         for (var i = 0; i < wars.Length; i++)
@@ -241,12 +241,20 @@ internal sealed partial class SupportPage : VBoxContainer
             _stop = Texts.AddButton(row, "Hilfe beenden", () => choose(Change(-_support.MoneyPercent, -_support.ArmsPercent)));
             _troops.AddThemeConstantOverride("separation", 6);
             AddChild(_troops);
-            _division = Texts.AddButton(_troops, "Division schicken", () => choose(_sendDivision!));
-            _wing = Texts.AddButton(_troops, "Geschwader schicken", () => choose(_sendWing!));
+            _division = Texts.AddButton(_troops, "Division schicken", () => Give(_sendDivision));
+            _wing = Texts.AddButton(_troops, "Geschwader schicken", () => Give(_sendWing));
             _recall = Texts.AddButton(_troops, "Freiwillige heimholen", () => choose(new RecallVolunteers(_support.Supporter, _support.Recipient)));
             AddChild(new HSeparator());
 
             Button AddChange(string text, int money, int arms) => Texts.AddButton(row, text, () => choose(Change(money, arms)));
+
+            void Give(GameCommand? command)
+            {
+                if (command is not null)
+                {
+                    choose(command);
+                }
+            }
         }
 
         public void Show(GameSession session, SupportInfo info, string name)
@@ -262,7 +270,9 @@ internal sealed partial class SupportPage : VBoxContainer
                     tension >= 70 ? Sheet.Bad : _support.Tension >= ForeignSupport.Known ? Sheet.Warning : Sheet.Good, tension),
                 new(LineKind.Row, "Bisher geschickt", $"{Texts.Thousandths(_support.Money)} Geld, Waffen für {Texts.Thousandths(_support.Arms)} Fabriktage"),
                 isMovement
-                    ? new(LineKind.Row, "Ruf nach Freiheit", $"wächst um {(info.UnrestPerMonth / 10.0).ToString("0.#", Texts.Numbers)} % im Monat schneller", Sheet.Good)
+                    ? info.UnrestPerMonth == 0
+                        ? new(LineKind.Row, "Ruf nach Freiheit", "bekommt gerade keine Hilfe")
+                        : new(LineKind.Row, "Ruf nach Freiheit", $"wächst um {(info.UnrestPerMonth / 10.0).ToString("0.#", Texts.Numbers)} % im Monat schneller", Sheet.Good)
                     : new(LineKind.Row, "Freiwillige im Einsatz", info.Volunteers == 0 ? "keine" : $"{info.Volunteers} Verbände"),
             ]);
             _money.Text = $"Geld {_support.MoneyPercent} %";
@@ -280,7 +290,7 @@ internal sealed partial class SupportPage : VBoxContainer
             _sendDivision = Send(session.FindVolunteer(_support.Recipient, isAir: false));
             _sendWing = Send(session.FindVolunteer(_support.Recipient, isAir: true));
             var isFull = session.GetFreeVolunteers(session.Player) == 0;
-            SupportPage.Show(_division, session, _sendDivision, "Schickt eine Division, die zu keiner Heeresgruppe gehört und in deinem Land steht", isFull ? CommandResult.TooManyVolunteers : CommandResult.NotReady);
+            SupportPage.Show(_division, session, _sendDivision, "Schickt eine Division, die in deinem Land steht. Divisionen ohne Heeresgruppe gehen zuerst", isFull ? CommandResult.TooManyVolunteers : CommandResult.NotReady);
             SupportPage.Show(_wing, session, _sendWing, "Schickt ein Geschwader aus deinem Land", isFull ? CommandResult.TooManyVolunteers : CommandResult.NotReady);
             _recall.Disabled = info.Volunteers == 0;
         }

@@ -24,8 +24,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Freigegeben, [Bericht](docs/reports/M16.md) |
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Freigegeben, [Bericht](docs/reports/M17.md) |
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Freigegeben, [Bericht](docs/reports/M18.md) |
-| M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Wartet auf Freigabe, [Bericht](docs/reports/M19.md) |
-| M20 | Stellvertreterkriege, braucht M17 | Geplant |
+| M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M19.md) |
+| M20 | Stellvertreterkriege: Geld, Waffen und Freiwillige für fremde Kriege und Aufstände | Wartet auf Freigabe, [Bericht](docs/reports/M20.md) |
 | M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
 | M22 | Absprachen mit Verbündeten | Geplant |
 
@@ -249,3 +249,14 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Deutschland und die Sowjetunion bleiben in den Testläufen etwa gleich stark
 - [x] Ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M20
+
+- [x] Länder helfen einer Seite in fremden Kriegen mit Geld, Waffen und Freiwilligen, ohne selbst Krieg zu führen
+- [x] Hilfe für Aufstände in Kolonien und besetzten Ländern lässt deren Ruf nach Freiheit schneller wachsen
+- [x] Hilfe kostet den Helfer etwas und erhöht die Spannung mit der Gegenseite, bis hin zum Krieg
+- [x] Freiwillige kehren zurück, wenn der Krieg oder die Hilfe endet
+- [x] Der Spieler sieht Kosten, Spannung und Wirkung seiner Hilfe
+- [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
+- [x] Alles wird gespeichert, ältere Spielstände laufen weiter
+- [ ] Exportierte Windows-Version startet in der CI

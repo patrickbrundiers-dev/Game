@@ -377,7 +377,7 @@ internal static class SnapshotReader
             saved.Origin is not { } origin || (state.World.Exists(origin) && state.Relations.FindSupport(origin, saved.Owner) is not null),
             $"Division {saved.Id}");
         var division = new Division(
-            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location), 
+            saved.Id, saved.Name, saved.ShortName, type, saved.Owner, state.IndexOf(saved.Location),
             state.Research[state.World.IndexOf(saved.Origin ?? saved.Owner)], saved.Origin)
         {
             Path = new Queue<int>(saved.Path.Select(state.IndexOf)),

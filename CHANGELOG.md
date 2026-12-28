@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Hilfe in fremden Kriegen: Geld, Waffen und Freiwillige für eine Seite, ohne selbst Krieg zu führen, und Hilfe für Aufstände in Kolonien und besetzten Ländern
+- Spannung mit der Gegenseite, die mit der Hilfe steigt und Verträge und Frieden kosten kann
+- Seite „Fremde Kriege“, Nachrichten über aufgeflogene Hilfe, Computer, der ebenfalls Kriege und Aufstände unterstützt
 - Zweig „Taktik“ im Forschungsbaum mit 25 Taktiken bis 2185, zehn davon nur für Deutschland, etwa Auftragstaktik, Rudeltaktik und Kampfgruppen
 - Taktiken wirken nur in ihrer Lage, etwa beim Angriff gemischter Truppen oder aus mehreren Richtungen. Der Computer rechnet damit.
 - 16 deutsche Technologien vom Einheitskanister bis zur Flugabwehr IRIS-T SLM

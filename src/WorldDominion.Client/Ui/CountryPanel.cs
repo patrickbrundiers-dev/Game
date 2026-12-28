@@ -74,7 +74,7 @@ public partial class CountryPanel : PanelContainer
         _politics = new PoliticsPage(PageWidth, command => CommandChosen?.Invoke(command));
         AddPage(pages, "Innenpolitik").AddChild(_politics);
         CreateProductionPage(AddPage(pages, "Produktion"));
-        CreateArmyPage(AddPage(pages, "Heeresgruppen"));
+        CreateArmyPage(AddPage(pages, "Heer"));
         _relations = new Sheet(PageWidth);
         AddPage(pages, "Diplomatie").AddChild(_relations);
         _empire = new EmpirePage(PageWidth + 90, command => CommandChosen?.Invoke(command));

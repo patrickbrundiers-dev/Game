@@ -73,7 +73,7 @@ internal static class Texts
         CommandResult.TooMuchSupport => $"So viel kann dein Land nicht abgeben. Alle zusammen bekommen höchstens {ForeignSupport.MostTotalPercent} %.",
         CommandResult.OwnWar => "Dein Land führt selbst Krieg und braucht alle Truppen.",
         CommandResult.TooManyVolunteers => "Mehr Freiwillige kannst du nicht schicken. Es geht ein Verband je acht Divisionen, höchstens sechs.",
-        CommandResult.NotReady => "Dafür steht kein Verband bereit. Er muss in deinem Land stehen, halbwegs vollzählig sein und zu keiner Heeresgruppe gehören.",
+        CommandResult.NotReady => "Dafür steht kein Verband bereit. Er muss in deinem Land stehen und halbwegs vollzählig sein.",
         CommandResult.NoSuchSupport => "Diese Hilfe gibt es nicht mehr.",
         CommandResult.NotAtWar => "Dort ist kein Krieg und kein Aufstand mehr.",
         CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
