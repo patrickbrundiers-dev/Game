@@ -134,6 +134,9 @@ internal static class EventRulebook
             EventConditionKind.Money => state.Economies[index].Money >= condition.Value * GetIncome(state, country),
             EventConditionKind.LittleMoney => state.Economies[index].Money <= condition.Value * GetIncome(state, country),
 
+            EventConditionKind.Dissatisfied => state.Politics[index] is not { } politics || politics.Satisfaction <= condition.Value,
+            EventConditionKind.Democracy => state.Politics[index] is not { } politics || politics.Form == GovernmentForm.Democracy,
+
             // What concerns the partner is asked when there is one.
             _ => true,
         };
@@ -280,6 +283,13 @@ internal static class EventRulebook
                 break;
             case EventEffectKind.War when hasPartner:
                 DiplomacyRules.Declare(state, new DeclareWar(country, partner!.Value), order);
+                break;
+            case EventEffectKind.Satisfaction when state.Politics[index] is { } politics:
+                PoliticsRulebook.Please(state, politics, effect.Amount);
+                break;
+            case EventEffectKind.Government when state.Politics[index] is { } politics:
+                PoliticsRulebook.Begin(
+                    state, politics, PoliticsRulebook.IndexOf(state.Catalog.Politics!, effect.Party!.Value), effect.Form ?? politics.Form);
                 break;
             case EventEffectKind.Event when hasPartner:
                 state.Events.Planned.Add(new PlannedEvent(effect.Next!.Value, partner!.Value, country, After(state, effect.Days)));

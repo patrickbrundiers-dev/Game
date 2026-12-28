@@ -33,6 +33,12 @@ internal static class NewsDesk
             CountryRestored restored => new(restored.Time, NewsKind.Independence, 75, restored.Country, restored.From),
             ProvinceTransferred transfer => new(transfer.Time, NewsKind.Transfer, 60, transfer.To, transfer.From, transfer.Province.Value),
             TechnologyLearned { IsFirst: true } learned => new(learned.Time, NewsKind.Technology, 42, learned.Country, null, learned.Technology.Value),
+            ElectionHeld { Winner: var winner } election => Highlight(state, winner == election.Previous
+                ? new(election.Time, NewsKind.Election, 24, election.Country, null, winner.Value, election.Percent)
+                : new(election.Time, NewsKind.NewGovernment, 40, election.Country, null, winner.Value, election.Percent)),
+            GovernmentOverthrown coup => Highlight(state, new(coup.Time, NewsKind.Coup, 58, coup.Country, null, coup.By.Value, (int)coup.Form)),
+            GovernmentFormChanged { Form: GovernmentForm.Democracy } change => Highlight(state, new(change.Time, NewsKind.Freedom, 50, change.Country)),
+            GovernmentFormChanged change => Highlight(state, new(change.Time, NewsKind.ElectionsAbolished, 52, change.Country, null, change.Ruling.Value)),
             CrisisBegan crisis => Highlight(state, new(crisis.Time, NewsKind.Crisis, 38, crisis.Country, crisis.From)),
             CrisisEnded recovery => Highlight(state, new(recovery.Time, NewsKind.Recovery, 28, recovery.Country)),
             CountryBankrupt bankruptcy => Highlight(state, new(bankruptcy.Time, NewsKind.Bankruptcy, 58, bankruptcy.Country)),

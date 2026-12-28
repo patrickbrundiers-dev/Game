@@ -23,7 +23,7 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 /// </summary>
 internal sealed class GameState(
     WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research,
-    IReadOnlyList<CountryEconomy> economies, EventBook events)
+    IReadOnlyList<CountryEconomy> economies, IReadOnlyList<CountryPolitics?> politics, EventBook events)
 {
     private const int SupplyNearHarbour = 75;
     private const int SupplyOnOpenSea = 50;
@@ -81,13 +81,16 @@ internal sealed class GameState(
     public Catalog Catalog { get; } = catalog;
 
     /// <summary>What the provinces of every country yield, by the number of the country.</summary>
-    public IndustryMap Industry { get; } = new(world, graph, catalog, research, economies);
+    public IndustryMap Industry { get; } = new(world, graph, catalog, research, economies, politics);
 
     /// <summary>What every country knows, by the number of the country.</summary>
     public IReadOnlyList<CountryResearch> Research { get; } = research;
 
     /// <summary>The economy of every country, by the number of the country.</summary>
     public IReadOnlyList<CountryEconomy> Economies { get; } = economies;
+
+    /// <summary>Domestic politics of every country, by the number of the country. All are null if the scenario has no rules for them.</summary>
+    public IReadOnlyList<CountryPolitics?> Politics { get; } = politics;
 
     /// <summary>All divisions, sorted by number.</summary>
     public IReadOnlyList<Division> Divisions => _divisions;
@@ -630,7 +633,13 @@ internal sealed class GameState(
 
     public void Destroy(Division division)
     {
-        Economies[World.IndexOf(division.Owner)].Fallen += division.Type.Soldiers;
+        var owner = World.IndexOf(division.Owner);
+        Economies[owner].Fallen += division.Type.Soldiers;
+        if (Politics[owner] is { } politics)
+        {
+            politics.NewFallen += division.Type.Soldiers;
+        }
+
         Remove(division);
         Report(new DivisionDestroyed(Now, division.Name, division.Owner, GetPlaceId(division.Location)));
     }

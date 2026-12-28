@@ -30,7 +30,7 @@ internal sealed class AiPeace(GameState state, IReadOnlyList<WarGoal> goals, Cou
     private void Decide(PeaceConference conference)
     {
         var (loser, victor) = (conference.Loser, conference.Victor);
-        var wantsLand = state.World.GetCountry(victor).Ai.Aggression > 0
+        var wantsLand = PoliticsRulebook.GetAggression(state, state.World.GetCountry(victor)) > 0
             || goals.Any(goal => goal.Country == victor && goal.Target == loser);
         ProvinceAward[] awards = [.. PeaceRules.FindHomelands(state, conference)
             .Where(award => !wantsLand || (state.IsAllied(award.Country, victor) && state.IsAlive(award.Country)))];

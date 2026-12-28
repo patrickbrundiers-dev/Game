@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":13", "\"formatVersion\":12")]
+    [InlineData("\"formatVersion\":14", "\"formatVersion\":13")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -300,6 +300,35 @@ public class WorldDataFileTests
         Assert.Contains("has to be able to borrow all its credit", message, StringComparison.Ordinal);
         Assert.Equal(3, message.Split("needs a known country and possible numbers").Length - 1);
         Assert.Contains(TestWorld.Blue.Value, message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Mistakes_in_domestic_politics_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var rules = world.Politics!;
+        var broken = world with
+        {
+            Politics = rules with
+            {
+                ElectionMonths = 0,
+                Parties = [rules.Parties[0] with { Form = GovernmentForm.Democracy }, rules.Parties[1] with { IsRadical = true, Trend = [new(1950, 10), new(1940, 10)] }],
+                Starts =
+                [
+                    rules.Starts[0] with { Ruling = new("party.x") },
+                    rules.Starts[1] with { NextElection = new(100) },
+                    rules.Starts[1] with { Support = [new(TestWorld.Order, 900), new(TestWorld.People, 200)] },
+                ],
+            },
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("domestic politics have impossible numbers", message, StringComparison.Ordinal);
+        Assert.Contains("nobody could form a government", message, StringComparison.Ordinal);
+        Assert.Contains("needs its domestic politics exactly once", message, StringComparison.Ordinal);
+        Assert.Equal(2, message.Split("has impossible values").Length - 1);
+        Assert.Equal(3, message.Split("contradict themselves").Length - 1);
     }
 
     private static byte[] Write(WorldData world)

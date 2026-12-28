@@ -14,7 +14,7 @@ public partial class CountryPanel : PanelContainer
         (EconomyMode.War, "Kriegswirtschaft", "80 % der Fabriken arbeiten für den Staat. Nur im Krieg möglich"),
     ];
 
-    private const float PageWidth = 500;
+    private const float PageWidth = 580;
     private const int MostOpponents = 6;
     private const int MostFriends = 5;
     private const int MostRestive = 5;
@@ -42,6 +42,7 @@ public partial class CountryPanel : PanelContainer
     private Label _modernisation = null!;
     private Sheet _relations = null!;
     private FinancePage _finance = null!;
+    private PoliticsPage _politics = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -61,13 +62,15 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(540, 540) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(620, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);
         CreateEconomyPage(AddPage(pages, "Wirtschaft"));
         _finance = new FinancePage(PageWidth, command => CommandChosen?.Invoke(command));
         AddPage(pages, "Finanzen").AddChild(_finance);
+        _politics = new PoliticsPage(PageWidth, command => CommandChosen?.Invoke(command));
+        AddPage(pages, "Innenpolitik").AddChild(_politics);
         CreateProductionPage(AddPage(pages, "Produktion"));
         CreateArmyPage(AddPage(pages, "Heeresgruppen"));
         _relations = new Sheet(PageWidth);
@@ -86,6 +89,7 @@ public partial class CountryPanel : PanelContainer
         _title.Show("Wirtschaft und Heer", session.GetCountry(session.Player).Definition);
         RefreshEconomy(session, economy);
         _finance.Refresh(session, economy);
+        _politics.Refresh(session, session.GetCountry(session.Player));
         RefreshProduction(session, economy);
         RefreshGroups(session);
         RefreshRelations(session);
@@ -191,6 +195,9 @@ public partial class CountryPanel : PanelContainer
             .. economy.Finance is not { LostPercent: > 0 } crisis
                 ? Array.Empty<SheetLine>()
                 : [new(LineKind.Row, "Wirtschaftskrise", $"−{crisis.LostPercent} % Leistung der Fabriken", Sheet.Bad)],
+            .. budget.DomesticPolicy == 0
+                ? Array.Empty<SheetLine>()
+                : [new(LineKind.Row, "Innenpolitik am Tag", Texts.Work(budget.DomesticPolicy), Sheet.Bad)],
             .. budget.Reparations == 0
                 ? Array.Empty<SheetLine>()
                 : [new(LineKind.Row, "Zahlungen aus Friedensverträgen", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],

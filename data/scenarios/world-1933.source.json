@@ -1,5 +1,5 @@
 {
-  "formatVersion": 14,
+  "formatVersion": 15,
   "id": "scenario.world-1933",
   "name": "Welt 1933",
   "startDate": "1933-02-01",
@@ -20,7 +20,7 @@
       "id": "country.germany",
       "name": "Deutschland",
       "officialName": "Deutsches Reich",
-      "government": "Präsidialkabinett Hitler",
+      "government": "Republik mit Präsidialkabinett",
       "capital": {
         "name": "Berlin",
         "longitude": 13.4,
@@ -5571,6 +5571,101 @@
       { "country": "country.yugoslavia", "debt": 45, "crisis": 500 }
     ]
   },
+  "politics": {
+    "electionMonths": 48,
+    "mostLoss": 20,
+    "unrestLimit": 400,
+    "democracyLimit": 250,
+    "parties": [
+      {"id": "party.communists", "name": "Kommunisten", "color": "#a32626", "form": "dictatorship", "radical": true, "aggression": 15, "usualSupport": 60, "effects": [{"kind": "extraction", "percent": 6}, {"kind": "research", "percent": -4}], "trend": [[1933, 100], [1946, 150], [1970, 110], [1992, 40], [2100, 45]]},
+      {"id": "party.conservatives", "name": "Konservative", "color": "#3f6f9f", "usualSupport": 300, "effects": [{"kind": "construction", "percent": 4}, {"kind": "research", "percent": -3}], "trend": [[1933, 100]]},
+      {"id": "party.fascists", "name": "Faschisten", "color": "#6b4a2f", "form": "dictatorship", "radical": true, "aggression": 30, "usualSupport": 30, "effects": [{"kind": "attack", "percent": 3}, {"kind": "research", "percent": -6}], "trend": [[1933, 100], [1942, 100], [1946, 15], [2020, 25]]},
+      {"id": "party.greens", "name": "Grüne", "color": "#4f8f4a", "usualSupport": 120, "effects": [{"kind": "research", "percent": 3}, {"kind": "extraction", "percent": -6}], "trend": [[1970, 0], [1990, 60], [2020, 110], [2100, 130]]},
+      {"id": "party.liberals", "name": "Liberale", "color": "#d9b13b", "usualSupport": 230, "effects": [{"kind": "research", "percent": 3}, {"kind": "defense", "percent": -3}], "trend": [[1933, 100], [1970, 80], [2000, 100]]},
+      {"id": "party.nationalists", "name": "Nationalisten", "color": "#6d5a86", "form": "authoritarian", "aggression": 10, "usualSupport": 100, "effects": [{"kind": "attack", "percent": 3}, {"kind": "research", "percent": -3}], "trend": [[1933, 100], [1945, 90], [1980, 45], [2020, 90]]},
+      {"id": "party.social-democrats", "name": "Sozialdemokraten", "color": "#d9695a", "usualSupport": 250, "effects": [{"kind": "research", "percent": 4}, {"kind": "construction", "percent": -4}], "trend": [[1933, 100], [1970, 120], [2020, 85]]}
+    ],
+    "starts": [
+      {"country": "country.afghanistan", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Königshof"}},
+      {"country": "country.albania", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 520, "support": {"party.communists": 5, "party.conservatives": 600, "party.liberals": 200, "party.nationalists": 150}},
+      {"country": "country.andorra", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 520},
+      {"country": "country.argentina", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 450, "electionMonths": 72, "nextElection": "1937-09-05", "support": {"party.communists": 10, "party.conservatives": 470, "party.liberals": 370, "party.nationalists": 40, "party.social-democrats": 100}, "names": {"party.conservatives": "Concordancia", "party.liberals": "Radikale Bürgerunion", "party.social-democrats": "Sozialisten"}},
+      {"country": "country.australia", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 420, "electionMonths": 36, "nextElection": "1934-09-15", "support": {"party.communists": 5, "party.conservatives": 490, "party.liberals": 60, "party.nationalists": 30, "party.social-democrats": 380}, "names": {"party.conservatives": "Vereinigtes Australien und Landpartei", "party.social-democrats": "Labor"}},
+      {"country": "country.austria", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 320, "electionMonths": 48, "nextElection": "1934-11-09", "support": {"party.communists": 8, "party.conservatives": 430, "party.fascists": 100, "party.nationalists": 60, "party.social-democrats": 400}, "names": {"party.conservatives": "Christlichsoziale", "party.fascists": "Nationalsozialisten", "party.nationalists": "Heimwehr", "party.social-democrats": "SDAP"}},
+      {"country": "country.belgium", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 378, "electionMonths": 48, "nextElection": "1936-05-24", "support": {"party.communists": 29, "party.conservatives": 390, "party.fascists": 5, "party.liberals": 141, "party.nationalists": 62, "party.social-democrats": 371}, "names": {"party.conservatives": "Katholische Partei", "party.liberals": "Liberale Partei", "party.nationalists": "Frontpartij", "party.social-democrats": "Arbeiterpartei"}},
+      {"country": "country.bhutan", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Königshof"}},
+      {"country": "country.bolivia", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 325, "electionMonths": 48, "nextElection": "1934-11-11", "support": {"party.communists": 10, "party.conservatives": 440, "party.liberals": 390, "party.nationalists": 90, "party.social-democrats": 60}, "names": {"party.conservatives": "Republikaner"}},
+      {"country": "country.brazil", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 493, "support": {"party.communists": 50, "party.conservatives": 300, "party.fascists": 30, "party.liberals": 180, "party.nationalists": 420}, "names": {"party.fascists": "Integralisten", "party.nationalists": "Regierung Vargas"}},
+      {"country": "country.bulgaria", "form": "democracy", "ruling": "party.liberals", "satisfaction": 433, "electionMonths": 48, "nextElection": "1935-06-01", "support": {"party.communists": 130, "party.conservatives": 280, "party.liberals": 420, "party.nationalists": 110, "party.social-democrats": 30}, "names": {"party.communists": "Arbeiterpartei", "party.liberals": "Volksblock"}},
+      {"country": "country.canada", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 353, "electionMonths": 60, "nextElection": "1935-10-14", "support": {"party.communists": 5, "party.conservatives": 478, "party.liberals": 455, "party.social-democrats": 40}, "names": {"party.conservatives": "Konservative", "party.liberals": "Liberale", "party.social-democrats": "CCF"}},
+      {"country": "country.chile", "form": "democracy", "ruling": "party.liberals", "satisfaction": 315, "electionMonths": 72, "nextElection": "1938-10-25", "support": {"party.communists": 30, "party.conservatives": 290, "party.fascists": 20, "party.liberals": 440, "party.social-democrats": 170}, "names": {"party.liberals": "Radikale und Liberale"}},
+      {"country": "country.china", "form": "dictatorship", "ruling": "party.nationalists", "satisfaction": 398, "support": {"party.communists": 160, "party.conservatives": 180, "party.liberals": 110, "party.nationalists": 480, "party.social-democrats": 50}, "names": {"party.communists": "KPCh", "party.nationalists": "Kuomintang"}},
+      {"country": "country.colombia", "form": "democracy", "ruling": "party.liberals", "satisfaction": 475, "electionMonths": 48, "nextElection": "1934-02-11", "support": {"party.communists": 10, "party.conservatives": 420, "party.liberals": 560}, "names": {"party.conservatives": "Konservative Partei", "party.liberals": "Liberale Partei"}},
+      {"country": "country.costa-rica", "form": "democracy", "ruling": "party.liberals", "satisfaction": 470, "electionMonths": 48, "nextElection": "1936-02-09", "support": {"party.communists": 50, "party.conservatives": 420, "party.liberals": 480, "party.social-democrats": 40}},
+      {"country": "country.cuba", "form": "authoritarian", "ruling": "party.liberals", "satisfaction": 170, "support": {"party.communists": 100, "party.conservatives": 280, "party.liberals": 300, "party.nationalists": 170, "party.social-democrats": 90}, "names": {"party.liberals": "Regierung Machado", "party.nationalists": "Studenten und Unteroffiziere"}},
+      {"country": "country.czechoslovakia", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 345, "electionMonths": 60, "nextElection": "1935-05-19", "support": {"party.communists": 102, "party.conservatives": 390, "party.fascists": 20, "party.liberals": 70, "party.nationalists": 80, "party.social-democrats": 310}, "names": {"party.communists": "KPTsch", "party.conservatives": "Agrarier und Volksparteien", "party.social-democrats": "Sozialdemokraten und Volkssozialisten"}},
+      {"country": "country.danzig", "form": "democracy", "ruling": "party.nationalists", "satisfaction": 345, "electionMonths": 48, "nextElection": "1933-05-28", "support": {"party.communists": 80, "party.conservatives": 150, "party.fascists": 450, "party.liberals": 40, "party.nationalists": 80, "party.social-democrats": 180}, "names": {"party.conservatives": "Zentrum", "party.fascists": "NSDAP", "party.nationalists": "DNVP"}},
+      {"country": "country.denmark", "form": "democracy", "ruling": "party.social-democrats", "satisfaction": 493, "electionMonths": 36, "nextElection": "1935-10-22", "support": {"party.communists": 11, "party.conservatives": 187, "party.liberals": 341, "party.nationalists": 15, "party.social-democrats": 427}, "names": {"party.conservatives": "Konservative Volkspartei", "party.liberals": "Venstre und Radikale", "party.social-democrats": "Sozialdemokraten"}},
+      {"country": "country.dominican-republic", "form": "dictatorship", "ruling": "party.nationalists", "satisfaction": 420, "support": {"party.conservatives": 220, "party.liberals": 160, "party.nationalists": 600}, "names": {"party.nationalists": "Dominikanische Partei"}},
+      {"country": "country.ecuador", "form": "democracy", "ruling": "party.liberals", "satisfaction": 378, "electionMonths": 48, "nextElection": "1933-12-15", "support": {"party.communists": 20, "party.conservatives": 440, "party.liberals": 470, "party.social-democrats": 60}, "names": {"party.liberals": "Radikalliberale"}},
+      {"country": "country.egypt", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 413, "support": {"party.communists": 10, "party.conservatives": 300, "party.liberals": 520, "party.nationalists": 120}, "names": {"party.conservatives": "Partei des Königs", "party.liberals": "Wafd"}},
+      {"country": "country.el-salvador", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 390, "support": {"party.communists": 80, "party.conservatives": 300, "party.liberals": 170, "party.nationalists": 430}, "names": {"party.nationalists": "Regierung Martínez"}},
+      {"country": "country.estonia", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 408, "electionMonths": 36, "nextElection": "1935-05-01", "support": {"party.communists": 50, "party.conservatives": 440, "party.liberals": 180, "party.nationalists": 100, "party.social-democrats": 220}, "names": {"party.conservatives": "Vereinigte Landwirte", "party.nationalists": "Freiheitskämpfer"}},
+      {"country": "country.ethiopia", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 550, "support": {"party.conservatives": 800, "party.liberals": 60, "party.nationalists": 120}, "names": {"party.conservatives": "Kaiserhof"}},
+      {"country": "country.finland", "form": "democracy", "ruling": "party.liberals", "satisfaction": 475, "electionMonths": 36, "nextElection": "1933-07-03", "support": {"party.communists": 10, "party.conservatives": 473, "party.liberals": 60, "party.nationalists": 110, "party.social-democrats": 342}, "names": {"party.conservatives": "Landbund und Sammlungspartei", "party.liberals": "Fortschrittspartei", "party.nationalists": "Lapua-Bewegung"}},
+      {"country": "country.france", "form": "democracy", "ruling": "party.liberals", "satisfaction": 363, "electionMonths": 48, "nextElection": "1936-04-26", "support": {"party.communists": 83, "party.conservatives": 325, "party.fascists": 8, "party.liberals": 345, "party.nationalists": 25, "party.social-democrats": 214}, "names": {"party.communists": "PCF", "party.conservatives": "Demokratische Allianz und Rechte", "party.liberals": "Radikale Partei", "party.social-democrats": "SFIO"}},
+      {"country": "country.germany", "form": "democracy", "ruling": "party.fascists", "satisfaction": 298, "electionMonths": 48, "nextElection": "1933-03-05", "support": {"party.communists": 123, "party.conservatives": 150, "party.fascists": 439, "party.liberals": 25, "party.nationalists": 80, "party.social-democrats": 183}, "names": {"party.communists": "KPD", "party.conservatives": "Zentrum", "party.fascists": "NSDAP", "party.liberals": "Deutsche Staatspartei", "party.nationalists": "DNVP", "party.social-democrats": "SPD"}},
+      {"country": "country.greece", "form": "democracy", "ruling": "party.liberals", "satisfaction": 445, "electionMonths": 36, "nextElection": "1933-03-05", "support": {"party.communists": 50, "party.conservatives": 400, "party.liberals": 370, "party.nationalists": 60, "party.social-democrats": 60}, "names": {"party.communists": "KKE", "party.conservatives": "Volkspartei", "party.liberals": "Liberale"}},
+      {"country": "country.guatemala", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 420, "support": {"party.communists": 20, "party.conservatives": 300, "party.liberals": 200, "party.nationalists": 450}, "names": {"party.nationalists": "Regierung Ubico"}},
+      {"country": "country.haiti", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 400, "support": {"party.conservatives": 260, "party.liberals": 220, "party.nationalists": 480}},
+      {"country": "country.honduras", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 420, "electionMonths": 48, "nextElection": "1936-10-01", "support": {"party.conservatives": 560, "party.liberals": 430}, "names": {"party.conservatives": "Nationalpartei", "party.liberals": "Liberale Partei"}},
+      {"country": "country.hungary", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 383, "support": {"party.communists": 20, "party.conservatives": 290, "party.fascists": 40, "party.liberals": 80, "party.nationalists": 430, "party.social-democrats": 110}, "names": {"party.nationalists": "Partei der Nationalen Einheit"}},
+      {"country": "country.iceland", "form": "democracy", "ruling": "party.liberals", "satisfaction": 570, "electionMonths": 48, "nextElection": "1933-07-16", "support": {"party.communists": 30, "party.conservatives": 440, "party.liberals": 360, "party.social-democrats": 160}, "names": {"party.conservatives": "Unabhängigkeitspartei", "party.liberals": "Fortschrittspartei"}},
+      {"country": "country.iran", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Hof des Schahs"}},
+      {"country": "country.iraq", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 520, "support": {"party.conservatives": 560, "party.liberals": 100, "party.nationalists": 300}, "names": {"party.conservatives": "Königshof"}},
+      {"country": "country.ireland", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 485, "electionMonths": 60, "nextElection": "1937-07-01", "support": {"party.communists": 2, "party.conservatives": 497, "party.liberals": 305, "party.nationalists": 60, "party.social-democrats": 57}, "names": {"party.conservatives": "Fianna Fáil", "party.liberals": "Cumann na nGaedheal", "party.social-democrats": "Labour"}},
+      {"country": "country.italy", "form": "dictatorship", "ruling": "party.fascists", "satisfaction": 403, "support": {"party.communists": 50, "party.conservatives": 180, "party.fascists": 600, "party.liberals": 50, "party.nationalists": 10, "party.social-democrats": 110}, "names": {"party.fascists": "PNF"}},
+      {"country": "country.japan", "form": "monarchy", "ruling": "party.nationalists", "satisfaction": 525, "support": {"party.communists": 10, "party.conservatives": 300, "party.fascists": 30, "party.liberals": 190, "party.nationalists": 420, "party.social-democrats": 50}, "names": {"party.conservatives": "Seiyūkai", "party.liberals": "Minseitō", "party.nationalists": "Militär und Nationalisten"}},
+      {"country": "country.latvia", "form": "democracy", "ruling": "party.liberals", "satisfaction": 395, "electionMonths": 36, "nextElection": "1934-10-01", "support": {"party.communists": 70, "party.conservatives": 280, "party.liberals": 300, "party.nationalists": 70, "party.social-democrats": 260}, "names": {"party.conservatives": "Bauernbund", "party.liberals": "Demokratisches Zentrum"}},
+      {"country": "country.liberia", "form": "authoritarian", "ruling": "party.conservatives", "satisfaction": 520, "support": {"party.conservatives": 800, "party.liberals": 180}, "names": {"party.conservatives": "True Whig Party"}},
+      {"country": "country.liechtenstein", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 580, "electionMonths": 48, "nextElection": "1936-02-03", "support": {"party.conservatives": 580, "party.liberals": 350}, "names": {"party.conservatives": "Fortschrittliche Bürgerpartei", "party.liberals": "Christlich-soziale Volkspartei"}},
+      {"country": "country.lithuania", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 445, "support": {"party.communists": 20, "party.conservatives": 330, "party.liberals": 130, "party.nationalists": 400, "party.social-democrats": 110}, "names": {"party.conservatives": "Christdemokraten", "party.nationalists": "Nationale Union"}},
+      {"country": "country.luxembourg", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 385, "electionMonths": 36, "nextElection": "1934-06-03", "support": {"party.communists": 50, "party.conservatives": 440, "party.liberals": 200, "party.social-democrats": 260}, "names": {"party.conservatives": "Rechtspartei", "party.social-democrats": "Arbeiterpartei"}},
+      {"country": "country.manchukuo", "form": "dictatorship", "ruling": "party.nationalists", "satisfaction": 460, "support": {"party.communists": 120, "party.conservatives": 400, "party.liberals": 80, "party.nationalists": 380}, "names": {"party.nationalists": "Regierung unter Japan"}},
+      {"country": "country.mexico", "form": "authoritarian", "ruling": "party.social-democrats", "satisfaction": 415, "support": {"party.communists": 30, "party.conservatives": 170, "party.liberals": 90, "party.nationalists": 50, "party.social-democrats": 650}, "names": {"party.social-democrats": "PNR"}},
+      {"country": "country.mongolia", "form": "dictatorship", "ruling": "party.communists", "satisfaction": 460, "support": {"party.communists": 460, "party.conservatives": 420, "party.nationalists": 100}, "names": {"party.communists": "Revolutionäre Volkspartei", "party.conservatives": "Klöster und Fürsten"}},
+      {"country": "country.nepal", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Königshof"}},
+      {"country": "country.netherlands", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 360, "electionMonths": 48, "nextElection": "1933-04-26", "support": {"party.communists": 45, "party.conservatives": 560, "party.fascists": 10, "party.liberals": 125, "party.nationalists": 20, "party.social-democrats": 230}, "names": {"party.conservatives": "Katholische und Protestantische Parteien", "party.fascists": "NSB", "party.social-democrats": "SDAP"}},
+      {"country": "country.new-zealand", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 425, "electionMonths": 36, "nextElection": "1935-11-27", "support": {"party.conservatives": 540, "party.liberals": 90, "party.social-democrats": 343}, "names": {"party.conservatives": "Koalition", "party.social-democrats": "Labour"}},
+      {"country": "country.nicaragua", "form": "democracy", "ruling": "party.liberals", "satisfaction": 400, "electionMonths": 48, "nextElection": "1936-12-08", "support": {"party.conservatives": 400, "party.liberals": 550, "party.nationalists": 50}, "names": {"party.conservatives": "Konservative Partei", "party.liberals": "Liberale Partei", "party.nationalists": "Nationalgarde"}},
+      {"country": "country.norway", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 505, "electionMonths": 36, "nextElection": "1933-10-16", "support": {"party.communists": 17, "party.conservatives": 459, "party.fascists": 5, "party.liberals": 202, "party.social-democrats": 314}, "names": {"party.conservatives": "Høyre und Bauernpartei", "party.liberals": "Venstre", "party.social-democrats": "Arbeiterpartei"}},
+      {"country": "country.oman", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Hof des Sultans"}},
+      {"country": "country.panama", "form": "democracy", "ruling": "party.liberals", "satisfaction": 440, "electionMonths": 48, "nextElection": "1936-06-07", "support": {"party.conservatives": 330, "party.liberals": 560, "party.social-democrats": 60}},
+      {"country": "country.paraguay", "form": "democracy", "ruling": "party.liberals", "satisfaction": 540, "electionMonths": 48, "nextElection": "1936-08-15", "support": {"party.communists": 20, "party.conservatives": 320, "party.liberals": 560, "party.nationalists": 90}, "names": {"party.conservatives": "Colorado-Partei", "party.liberals": "Liberale Partei"}},
+      {"country": "country.peru", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 375, "support": {"party.communists": 20, "party.conservatives": 150, "party.liberals": 60, "party.nationalists": 430, "party.social-democrats": 330}, "names": {"party.nationalists": "Revolutionäre Union", "party.social-democrats": "APRA"}},
+      {"country": "country.poland", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 300, "support": {"party.communists": 40, "party.conservatives": 230, "party.fascists": 20, "party.liberals": 110, "party.nationalists": 420, "party.social-democrats": 130}, "names": {"party.conservatives": "Nationaldemokraten und Bauern", "party.nationalists": "Sanacja-Lager", "party.social-democrats": "PPS"}},
+      {"country": "country.portugal", "form": "authoritarian", "ruling": "party.nationalists", "satisfaction": 483, "support": {"party.communists": 30, "party.conservatives": 230, "party.fascists": 30, "party.liberals": 170, "party.nationalists": 480, "party.social-democrats": 60}, "names": {"party.nationalists": "Nationale Union"}},
+      {"country": "country.romania", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 395, "electionMonths": 48, "nextElection": "1933-12-20", "support": {"party.communists": 10, "party.conservatives": 430, "party.fascists": 70, "party.liberals": 270, "party.nationalists": 100, "party.social-democrats": 60}, "names": {"party.conservatives": "Nationale Bauernpartei", "party.fascists": "Eiserne Garde", "party.liberals": "Nationalliberale"}},
+      {"country": "country.saar", "form": "authoritarian", "ruling": "party.conservatives", "satisfaction": 345, "support": {"party.communists": 230, "party.conservatives": 450, "party.fascists": 70, "party.liberals": 60, "party.social-democrats": 110}, "names": {"party.conservatives": "Zentrum"}},
+      {"country": "country.san-marino", "form": "dictatorship", "ruling": "party.fascists", "satisfaction": 560, "support": {"party.conservatives": 250, "party.fascists": 600, "party.social-democrats": 120}},
+      {"country": "country.saudi-arabia", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Königshof"}},
+      {"country": "country.siam", "form": "authoritarian", "ruling": "party.liberals", "satisfaction": 478, "support": {"party.communists": 10, "party.conservatives": 360, "party.liberals": 430, "party.nationalists": 170}, "names": {"party.conservatives": "Königstreue", "party.liberals": "Volkspartei"}},
+      {"country": "country.south-africa", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 458, "electionMonths": 60, "nextElection": "1933-05-17", "support": {"party.conservatives": 640, "party.liberals": 100, "party.nationalists": 160, "party.social-democrats": 90}, "names": {"party.conservatives": "Nationale und Südafrikanische Partei", "party.nationalists": "Radikale Buren", "party.social-democrats": "Labour"}},
+      {"country": "country.soviet-union", "form": "dictatorship", "ruling": "party.communists", "satisfaction": 440, "support": {"party.communists": 700, "party.conservatives": 80, "party.fascists": 0, "party.liberals": 40, "party.nationalists": 50, "party.social-democrats": 120}, "names": {"party.communists": "KPdSU"}},
+      {"country": "country.spain", "form": "democracy", "ruling": "party.liberals", "satisfaction": 413, "electionMonths": 48, "nextElection": "1933-11-19", "support": {"party.communists": 20, "party.conservatives": 300, "party.fascists": 10, "party.liberals": 330, "party.nationalists": 60, "party.social-democrats": 250}, "names": {"party.communists": "PCE", "party.conservatives": "CEDA und Agrarier", "party.fascists": "Falange", "party.liberals": "Republikaner", "party.social-democrats": "PSOE"}},
+      {"country": "country.sweden", "form": "democracy", "ruling": "party.social-democrats", "satisfaction": 535, "electionMonths": 48, "nextElection": "1936-09-20", "support": {"party.communists": 83, "party.conservatives": 375, "party.fascists": 6, "party.liberals": 118, "party.social-democrats": 417}, "names": {"party.conservatives": "Rechte und Bauernbund", "party.liberals": "Freisinnige", "party.social-democrats": "Sozialdemokraten"}},
+      {"country": "country.switzerland", "form": "democracy", "ruling": "party.liberals", "satisfaction": 468, "electionMonths": 48, "nextElection": "1935-10-27", "support": {"party.communists": 15, "party.conservatives": 390, "party.fascists": 5, "party.liberals": 290, "party.social-democrats": 287}, "names": {"party.conservatives": "Katholisch-Konservative und Bauernpartei", "party.liberals": "Freisinn", "party.social-democrats": "Sozialdemokraten"}},
+      {"country": "country.tannu-tuva", "form": "dictatorship", "ruling": "party.communists", "satisfaction": 480, "support": {"party.communists": 460, "party.conservatives": 420, "party.nationalists": 100}, "names": {"party.communists": "Revolutionäre Volkspartei"}},
+      {"country": "country.tibet", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 560, "support": {"party.conservatives": 850, "party.nationalists": 100}, "names": {"party.conservatives": "Regierung des Dalai Lama"}},
+      {"country": "country.turkey", "form": "dictatorship", "ruling": "party.nationalists", "satisfaction": 540, "support": {"party.communists": 20, "party.conservatives": 200, "party.liberals": 100, "party.nationalists": 640}, "names": {"party.nationalists": "Republikanische Volkspartei"}},
+      {"country": "country.united-kingdom", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 453, "electionMonths": 60, "nextElection": "1935-11-14", "support": {"party.communists": 3, "party.conservatives": 550, "party.fascists": 5, "party.liberals": 110, "party.nationalists": 10, "party.social-democrats": 310}, "names": {"party.communists": "Kommunisten", "party.conservatives": "Konservative", "party.fascists": "Britische Faschisten", "party.liberals": "Liberale", "party.social-democrats": "Labour"}},
+      {"country": "country.united-states", "form": "democracy", "ruling": "party.conservatives", "satisfaction": 330, "electionMonths": 48, "nextElection": "1936-11-03", "support": {"party.communists": 3, "party.conservatives": 397, "party.liberals": 574, "party.nationalists": 4, "party.social-democrats": 22}, "names": {"party.conservatives": "Republikaner", "party.liberals": "Demokraten", "party.social-democrats": "Sozialistische Partei"}},
+      {"country": "country.uruguay", "form": "democracy", "ruling": "party.liberals", "satisfaction": 428, "electionMonths": 48, "nextElection": "1934-11-25", "support": {"party.communists": 20, "party.conservatives": 430, "party.liberals": 500, "party.social-democrats": 40}, "names": {"party.conservatives": "Nationale Partei", "party.liberals": "Colorado-Partei"}},
+      {"country": "country.venezuela", "form": "dictatorship", "ruling": "party.nationalists", "satisfaction": 445, "support": {"party.communists": 30, "party.conservatives": 220, "party.liberals": 160, "party.nationalists": 560}, "names": {"party.nationalists": "Regierung Gómez"}},
+      {"country": "country.yemen", "form": "monarchy", "ruling": "party.conservatives", "satisfaction": 540, "support": {"party.conservatives": 720, "party.liberals": 80, "party.nationalists": 160}, "names": {"party.conservatives": "Hof des Imams"}},
+      {"country": "country.yugoslavia", "form": "monarchy", "ruling": "party.nationalists", "satisfaction": 375, "support": {"party.communists": 50, "party.conservatives": 320, "party.liberals": 130, "party.nationalists": 400, "party.social-democrats": 70}, "names": {"party.nationalists": "Regierung des Königs"}}
+    ]
+  },
   "events": {
     "dailyChance": 45,
     "decisionDays": 30,
@@ -5610,6 +5705,21 @@
         "from": "1938-11-10",
         "until": "1938-12-10",
         "importance": 55
+      },
+      {
+        "id": "event.austria-parliament",
+        "title": "Österreichs Parlament schaltet sich aus",
+        "text": "Nach einem Streit treten alle drei Präsidenten des Nationalrats zurück. Kanzler Dollfuß könnte nun ohne Parlament regieren.",
+        "trigger": "date",
+        "country": "country.austria",
+        "from": "1933-03-07",
+        "until": "1933-06-01",
+        "importance": 58,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Ohne Parlament regieren", "news": "In Wien regiert Kanzler Dollfuß ohne Parlament.", "weight": 95, "effects": [{"kind": "government", "party": "party.conservatives", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -40}]},
+          {"label": "Den Nationalrat wieder einberufen", "news": "Der Nationalrat in Wien tritt wieder zusammen.", "weight": 5, "effects": [{"kind": "satisfaction", "amount": 20}]}
+        ]
       },
       {
         "id": "event.autobahn",
@@ -5653,8 +5763,8 @@
         "importance": 50,
         "conditions": [{"kind": "war"}],
         "choices": [
-          {"label": "Nach dem Krieg umsetzen", "news": "Die Regierung verspricht eine Versicherung für alle nach dem Krieg.", "weight": 80, "effects": [{"kind": "improvement", "amount": 2, "days": 360, "improves": "industry"}]},
-          {"label": "Sofort beginnen", "news": "Großbritannien baut mitten im Krieg eine Versicherung für alle auf.", "weight": 20, "effects": [{"kind": "money", "amount": -20}, {"kind": "improvement", "amount": 4, "days": 720, "improves": "industry"}]}
+          {"label": "Nach dem Krieg umsetzen", "news": "Die Regierung verspricht eine Versicherung für alle nach dem Krieg.", "weight": 80, "effects": [{"kind": "improvement", "amount": 2, "days": 360, "improves": "industry"}, {"kind": "satisfaction", "amount": 20}]},
+          {"label": "Sofort beginnen", "news": "Großbritannien baut mitten im Krieg eine Versicherung für alle auf.", "weight": 20, "effects": [{"kind": "money", "amount": -20}, {"kind": "improvement", "amount": 4, "days": 720, "improves": "industry"}, {"kind": "satisfaction", "amount": 40}]}
         ]
       },
       {
@@ -5686,6 +5796,35 @@
           {"label": "Sich entschuldigen", "news": "Nach Schüssen an der Grenze {entschuldigt|entschuldigen} sich {country} bei {partner:dat}.", "weight": 35, "effects": [{"kind": "money", "amount": -3}, {"kind": "relation", "amount": 1}]},
           {"label": "Gemeinsam untersuchen", "news": "{country} und {partner} untersuchen den Zwischenfall gemeinsam.", "weight": 40},
           {"label": "Die Schuld zurückweisen", "news": "{country} {gibt|geben} {partner:dat} die Schuld an dem Zwischenfall.", "weight": 25, "effects": [{"kind": "relation", "amount": -1}, {"kind": "improvement", "amount": 2, "days": 240, "improves": "defense"}]}
+        ]
+      },
+      {
+        "id": "event.brazil-1937",
+        "title": "Ein neuer Staat in Brasilien",
+        "text": "Präsident Vargas warnt vor einem angeblichen Plan der Kommunisten. Er will die Wahl absagen und eine neue Verfassung verkünden.",
+        "trigger": "date",
+        "country": "country.brazil",
+        "from": "1937-11-10",
+        "until": "1938-06-01",
+        "importance": 50,
+        "choices": [
+          {"label": "Den Neuen Staat ausrufen", "news": "In Brasilien ruft Getúlio Vargas den Neuen Staat aus. Alle Parteien sind verboten.", "weight": 95, "effects": [{"kind": "government", "party": "party.nationalists", "form": "dictatorship"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Wählen lassen", "news": "Brasilien soll bald frei wählen.", "weight": 5, "effects": [{"kind": "government", "party": "party.nationalists", "form": "democracy"}, {"kind": "satisfaction", "amount": 40}]}
+        ]
+      },
+      {
+        "id": "event.bulgaria-1934",
+        "title": "Offiziere greifen nach der Macht",
+        "text": "Eine Gruppe von Offizieren will die Regierung in Sofia absetzen und alle Parteien verbieten.",
+        "trigger": "date",
+        "country": "country.bulgaria",
+        "from": "1934-05-19",
+        "until": "1934-10-01",
+        "importance": 50,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Der Umsturz gelingt", "news": "In Bulgarien setzen Offiziere die Regierung ab.", "weight": 92, "effects": [{"kind": "government", "party": "party.nationalists", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Der König hält zur Regierung", "news": "In Bulgarien scheitert ein Umsturz der Offiziere.", "weight": 8, "effects": [{"kind": "satisfaction", "amount": 10}]}
         ]
       },
       {
@@ -5721,8 +5860,8 @@
         "pauseYears": 10,
         "importance": 42,
         "choices": [
-          {"label": "Alles aufklären", "news": "In {country:dat} müssen nach einem Skandal Minister gehen.", "weight": 55, "effects": [{"kind": "improvement", "amount": -2, "days": 120, "improves": "industry"}, {"kind": "money", "amount": 6}]},
-          {"label": "Den Fall klein halten", "news": "Der Skandal in {country:dat} verläuft im Sande.", "weight": 45, "effects": [{"kind": "improvement", "amount": -5, "days": 360, "improves": "construction"}]}
+          {"label": "Alles aufklären", "news": "In {country:dat} müssen nach einem Skandal Minister gehen.", "weight": 55, "effects": [{"kind": "improvement", "amount": -2, "days": 120, "improves": "industry"}, {"kind": "money", "amount": 6}, {"kind": "satisfaction", "amount": 20}]},
+          {"label": "Den Fall klein halten", "news": "Der Skandal in {country:dat} verläuft im Sande.", "weight": 45, "effects": [{"kind": "improvement", "amount": -5, "days": 360, "improves": "construction"}, {"kind": "satisfaction", "amount": -30}]}
         ]
       },
       {
@@ -5771,6 +5910,22 @@
         "choices": [
           {"label": "Sich entschuldigen", "news": "{country} {entschuldigt|entschuldigen} sich bei {partner:dat} für das Abhören.", "weight": 50, "effects": [{"kind": "money", "amount": -3}]},
           {"label": "Alles abstreiten", "news": "{country} {streitet|streiten} alles ab. {partner} {glaubt|glauben:partner} kein Wort.", "weight": 50, "effects": [{"kind": "relation", "amount": -1}]}
+        ]
+      },
+      {
+        "id": "event.demonstration",
+        "title": "Zehntausende ziehen durch die Hauptstadt",
+        "text": "In {province} gehen seit Tagen Menschen auf die Straße. Sie wollen Arbeit, billigeres Brot und eine andere Regierung.",
+        "trigger": "chance",
+        "place": "capital",
+        "weight": 14,
+        "pauseYears": 2,
+        "importance": 46,
+        "conditions": [{"kind": "dissatisfied", "value": 330}],
+        "choices": [
+          {"label": "Ihnen entgegenkommen", "news": "Die Regierung in {country:dat} senkt nach Protesten die Preise für Brot und Kohle.", "weight": 50, "effects": [{"kind": "money", "amount": -12}, {"kind": "satisfaction", "amount": 50}]},
+          {"label": "Die Straßen räumen lassen", "news": "In {country:dat} löst Polizei die Proteste auf. Es gibt Verletzte.", "weight": 35, "effects": [{"kind": "satisfaction", "amount": -40}]},
+          {"label": "Abwarten", "news": "In {country:dat} gehen die Proteste nach einigen Wochen zu Ende.", "weight": 30, "effects": [{"kind": "satisfaction", "amount": -15}]}
         ]
       },
       {
@@ -5876,8 +6031,23 @@
         "importance": 42,
         "conditions": [{"kind": "littleMoney", "value": 2}, {"kind": "factories", "value": 4}],
         "choices": [
-          {"label": "Steuern erhöhen", "news": "{country} {erhöht|erhöhen} die Steuern.", "weight": 55, "effects": [{"kind": "money", "amount": 12}, {"kind": "improvement", "amount": -4, "days": 300, "improves": "industry"}]},
-          {"label": "Bei Schulen und Forschung sparen", "news": "{country} {spart|sparen} bei Schulen und Forschung.", "weight": 45, "effects": [{"kind": "money", "amount": 12}, {"kind": "improvement", "amount": -8, "days": 300, "improves": "research"}]}
+          {"label": "Steuern erhöhen", "news": "{country} {erhöht|erhöhen} die Steuern.", "weight": 55, "effects": [{"kind": "money", "amount": 12}, {"kind": "improvement", "amount": -4, "days": 300, "improves": "industry"}, {"kind": "satisfaction", "amount": -25}]},
+          {"label": "Bei Schulen und Forschung sparen", "news": "{country} {spart|sparen} bei Schulen und Forschung.", "weight": 45, "effects": [{"kind": "money", "amount": 12}, {"kind": "improvement", "amount": -8, "days": 300, "improves": "research"}, {"kind": "satisfaction", "amount": -10}]}
+        ]
+      },
+      {
+        "id": "event.enabling-act",
+        "title": "Ein Gesetz, das die Demokratie beendet",
+        "text": "Der Reichstag hat dem Ermächtigungsgesetz zugestimmt, nur die SPD stimmte dagegen. Die Abgeordneten der KPD sind verhaftet oder auf der Flucht. Die Regierung kann nun Gesetze ohne das Parlament erlassen.",
+        "trigger": "date",
+        "country": "country.germany",
+        "from": "1933-03-24",
+        "until": "1933-06-01",
+        "importance": 80,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Das Gesetz tritt in Kraft", "news": "Deutschland ist keine Demokratie mehr. Die Regierung Hitler schaltet das Parlament aus. Bald sind alle anderen Parteien verboten.", "weight": 100, "effects": [{"kind": "government", "party": "party.fascists", "form": "dictatorship"}]},
+          {"label": "Der Reichspräsident verweigert die Unterschrift", "news": "Hindenburg verweigert die Unterschrift und entlässt Hitler. Eine Regierung des Zentrums hält an der Verfassung fest.", "weight": 0, "effects": [{"kind": "government", "party": "party.conservatives"}, {"kind": "satisfaction", "amount": -40}]}
         ]
       },
       {
@@ -5909,6 +6079,21 @@
           {"label": "Alles schließen", "news": "{country} {schließt|schließen} Schulen und Fabriken. Das bremst die Seuche.", "weight": 45, "effects": [{"kind": "improvement", "amount": -8, "days": 90, "improves": "industry"}, {"kind": "population", "amount": -1}]},
           {"label": "Geld für Ärzte und Impfstoffe", "news": "{country} {steckt|stecken} viel Geld in den Kampf gegen die Seuche.", "weight": 35, "effects": [{"kind": "money", "amount": -12}, {"kind": "population", "amount": -2}]},
           {"label": "Nicht in Panik geraten", "news": "Die Seuche zieht durch {province}. Viele Menschen sterben.", "weight": 20, "effects": [{"kind": "population", "amount": -6}]}
+        ]
+      },
+      {
+        "id": "event.estonia-1934",
+        "title": "Ausnahmezustand in Estland",
+        "text": "Vor der Wahl in Estland sind die rechten Freiheitskämpfer stark. Regierungschef Päts will ihnen zuvorkommen und den Ausnahmezustand verhängen.",
+        "trigger": "date",
+        "country": "country.estonia",
+        "from": "1934-03-12",
+        "until": "1934-08-01",
+        "importance": 50,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Den Ausnahmezustand verhängen", "news": "In Estland regiert Konstantin Päts mit dem Ausnahmezustand.", "weight": 95, "effects": [{"kind": "government", "party": "party.conservatives", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Die Wahl abhalten", "news": "In Estland wird trotz aller Sorgen gewählt.", "weight": 5}
         ]
       },
       {
@@ -5962,8 +6147,8 @@
         "importance": 65,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Den Aufstand niederschlagen", "news": "Der Kaiser lässt den Aufstand niederschlagen. Die Armee gewinnt trotzdem an Einfluss.", "weight": 95, "effects": [{"kind": "improvement", "amount": -2, "days": 120, "improves": "industry"}]},
-          {"label": "Mit den Aufständischen verhandeln", "news": "Tokio verhandelt mit den Aufständischen. Das Vertrauen in den Staat leidet.", "weight": 5, "effects": [{"kind": "improvement", "amount": -6, "days": 360, "improves": "industry"}, {"kind": "improvement", "amount": 3, "days": 360, "improves": "attack"}]}
+          {"label": "Den Aufstand niederschlagen", "news": "Der Kaiser lässt den Aufstand niederschlagen. Die Armee gewinnt trotzdem an Einfluss.", "weight": 95, "effects": [{"kind": "improvement", "amount": -2, "days": 120, "improves": "industry"}, {"kind": "satisfaction", "amount": -10}]},
+          {"label": "Mit den Aufständischen verhandeln", "news": "Tokio verhandelt mit den Aufständischen. Das Vertrauen in den Staat leidet.", "weight": 5, "effects": [{"kind": "improvement", "amount": -6, "days": 360, "improves": "industry"}, {"kind": "improvement", "amount": 3, "days": 360, "improves": "attack"}, {"kind": "satisfaction", "amount": -30}]}
         ]
       },
       {
@@ -6098,6 +6283,21 @@
         ]
       },
       {
+        "id": "event.greece-1936",
+        "title": "Griechenland ohne Parlament",
+        "text": "In Griechenland droht ein Generalstreik. General Metaxas verlangt vom König, das Parlament aufzulösen.",
+        "trigger": "date",
+        "country": "country.greece",
+        "from": "1936-08-04",
+        "until": "1937-01-01",
+        "importance": 50,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Das Parlament auflösen", "news": "In Griechenland regiert General Metaxas ohne Parlament.", "weight": 95, "effects": [{"kind": "government", "party": "party.nationalists", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Neu wählen lassen", "news": "Der griechische König lehnt eine Diktatur ab.", "weight": 5, "effects": [{"kind": "satisfaction", "amount": 20}]}
+        ]
+      },
+      {
         "id": "event.guernica",
         "title": "Bomben auf Guernica",
         "text": "Deutsche und italienische Flugzeuge zerstören die baskische Stadt Guernica. Es trifft vor allem Zivilisten.",
@@ -6175,6 +6375,19 @@
         "importance": 45
       },
       {
+        "id": "event.inauguration-1933",
+        "title": "Ein neuer Präsident in Washington",
+        "text": "Franklin D. Roosevelt hat die Wahl im November gewonnen. An diesem Samstag legt er vor dem Kapitol seinen Eid ab. Millionen Menschen sind ohne Arbeit.",
+        "trigger": "date",
+        "country": "country.united-states",
+        "from": "1933-03-04",
+        "until": "1933-04-04",
+        "importance": 62,
+        "choices": [
+          {"label": "Das Amt übergeben", "news": "Roosevelt ist der neue Präsident der USA.", "weight": 100, "effects": [{"kind": "government", "party": "party.liberals"}, {"kind": "satisfaction", "amount": 30}]}
+        ]
+      },
+      {
         "id": "event.inventor",
         "title": "Ein junger Erfinder",
         "text": "Ein junger Ingenieur hat eine Maschine gebaut, die alle überrascht. Andere Länder bieten ihm schon Geld.",
@@ -6215,6 +6428,21 @@
         "choices": [
           {"label": "Austreten", "news": "Japan verlässt den Völkerbund.", "weight": 97, "effects": [{"kind": "relation", "amount": -1, "country": "country.united-states"}, {"kind": "relation", "amount": -1, "country": "country.united-kingdom"}]},
           {"label": "Bleiben und reden", "news": "Japan bleibt im Völkerbund und verspricht Gespräche.", "weight": 3, "effects": [{"kind": "relation", "amount": 1, "country": "country.united-states"}, {"kind": "relation", "amount": 1, "country": "country.china"}]}
+        ]
+      },
+      {
+        "id": "event.latvia-1934",
+        "title": "Panzerwagen in Riga",
+        "text": "In der Nacht könnten Soldaten das Parlament in Riga besetzen. Regierungschef Ulmanis will alle Parteien auflösen.",
+        "trigger": "date",
+        "country": "country.latvia",
+        "from": "1934-05-15",
+        "until": "1934-10-01",
+        "importance": 50,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Die Macht ergreifen", "news": "In Lettland löst Kārlis Ulmanis das Parlament auf.", "weight": 95, "effects": [{"kind": "government", "party": "party.conservatives", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Beim Gesetz bleiben", "news": "In Lettland bleibt das Parlament im Amt.", "weight": 5}
         ]
       },
       {
@@ -6361,9 +6589,9 @@
         "importance": 70,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Ein Abkommen schließen", "news": "Löhne steigen, und zum ersten Mal gibt es zwei Wochen bezahlten Urlaub.", "weight": 92, "effects": [{"kind": "improvement", "amount": -3, "days": 360, "improves": "industry"}]},
-          {"label": "Die Kosten übernehmen", "news": "Der Staat bezahlt einen Teil der höheren Löhne.", "weight": 5, "effects": [{"kind": "money", "amount": -25}]},
-          {"label": "Fabriken räumen lassen", "news": "Polizei räumt die Fabriken. Der Streik flammt immer wieder auf.", "weight": 3, "effects": [{"kind": "improvement", "amount": -12, "days": 180, "improves": "industry"}]}
+          {"label": "Ein Abkommen schließen", "news": "Löhne steigen, und zum ersten Mal gibt es zwei Wochen bezahlten Urlaub.", "weight": 92, "effects": [{"kind": "improvement", "amount": -3, "days": 360, "improves": "industry"}, {"kind": "satisfaction", "amount": 50}]},
+          {"label": "Die Kosten übernehmen", "news": "Der Staat bezahlt einen Teil der höheren Löhne.", "weight": 5, "effects": [{"kind": "money", "amount": -25}, {"kind": "satisfaction", "amount": 30}]},
+          {"label": "Fabriken räumen lassen", "news": "Polizei räumt die Fabriken. Der Streik flammt immer wieder auf.", "weight": 3, "effects": [{"kind": "improvement", "amount": -12, "days": 180, "improves": "industry"}, {"kind": "satisfaction", "amount": -60}]}
         ]
       },
       {
@@ -6464,8 +6692,8 @@
         "importance": 80,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Der Staat schafft Arbeit", "news": "Die USA starten das größte Bauprogramm ihrer Geschichte.", "weight": 90, "effects": [{"kind": "money", "amount": -20}, {"kind": "improvement", "amount": 15, "days": 1080, "improves": "construction"}, {"kind": "improvement", "amount": 3, "days": 720, "improves": "industry"}]},
-          {"label": "Erst den Haushalt ordnen", "news": "Washington spart. Die Erholung lässt auf sich warten.", "weight": 10, "effects": [{"kind": "money", "amount": 15}]}
+          {"label": "Der Staat schafft Arbeit", "news": "Die USA starten das größte Bauprogramm ihrer Geschichte.", "weight": 90, "effects": [{"kind": "money", "amount": -20}, {"kind": "improvement", "amount": 15, "days": 1080, "improves": "construction"}, {"kind": "improvement", "amount": 3, "days": 720, "improves": "industry"}, {"kind": "satisfaction", "amount": 50}]},
+          {"label": "Erst den Haushalt ordnen", "news": "Washington spart. Die Erholung lässt auf sich warten.", "weight": 10, "effects": [{"kind": "money", "amount": 15}, {"kind": "satisfaction", "amount": -20}]}
         ]
       },
       {
@@ -6620,8 +6848,8 @@
         "importance": 65,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Eine neue Regierung bilden", "news": "Die Regierung tritt zurück. Ein Kabinett aus vielen Parteien soll das Land beruhigen.", "weight": 85},
-          {"label": "Die Verbände verbieten", "news": "Paris verbietet die Verbände. Es bleibt lange unruhig.", "weight": 15, "effects": [{"kind": "improvement", "amount": -4, "days": 180, "improves": "industry"}, {"kind": "improvement", "amount": 3, "days": 360, "improves": "defense"}]}
+          {"label": "Eine neue Regierung bilden", "news": "Die Regierung tritt zurück. Ein Kabinett aus vielen Parteien soll das Land beruhigen.", "weight": 85, "effects": [{"kind": "satisfaction", "amount": 20}]},
+          {"label": "Die Verbände verbieten", "news": "Paris verbietet die Verbände. Es bleibt lange unruhig.", "weight": 15, "effects": [{"kind": "improvement", "amount": -4, "days": 180, "improves": "industry"}, {"kind": "improvement", "amount": 3, "days": 360, "improves": "defense"}, {"kind": "satisfaction", "amount": -20}]}
         ]
       },
       {
@@ -6781,6 +7009,21 @@
         ]
       },
       {
+        "id": "event.romania-1938",
+        "title": "Der König regiert allein",
+        "text": "In Rumänien findet keine Partei eine Mehrheit. König Carol II. will die Verfassung aufheben.",
+        "trigger": "date",
+        "country": "country.romania",
+        "from": "1938-02-10",
+        "until": "1938-08-01",
+        "importance": 50,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Die Verfassung aufheben", "news": "In Rumänien regiert König Carol II. allein.", "weight": 95, "effects": [{"kind": "government", "party": "party.nationalists", "form": "monarchy"}, {"kind": "satisfaction", "amount": -20}]},
+          {"label": "Eine neue Regierung suchen", "news": "In Rumänien bleibt die Verfassung in Kraft.", "weight": 5}
+        ]
+      },
+      {
         "id": "event.sanriku",
         "title": "Flutwelle trifft Japan",
         "text": "Ein schweres Erdbeben vor der Küste von Sanriku löst eine Flutwelle aus. Rund 3000 Menschen sterben, Tausende Häuser sind zerstört.",
@@ -6860,6 +7103,21 @@
         "choices": [
           {"label": "Beitreten", "news": "Die Sowjetunion tritt dem Völkerbund bei.", "weight": 92, "effects": [{"kind": "relation", "amount": 1, "country": "country.france"}, {"kind": "relation", "amount": 1, "country": "country.united-kingdom"}]},
           {"label": "Draußen bleiben", "news": "Moskau bleibt dem Völkerbund fern.", "weight": 8, "effects": [{"kind": "relation", "amount": -1, "country": "country.france"}]}
+        ]
+      },
+      {
+        "id": "event.spain-1939",
+        "title": "Das Ende des Bürgerkriegs",
+        "text": "Nach fast drei Jahren Krieg steht General Franco vor den Toren der letzten Städte. Hunderttausende sind tot oder auf der Flucht.",
+        "trigger": "date",
+        "country": "country.spain",
+        "from": "1939-04-01",
+        "until": "1939-10-01",
+        "importance": 68,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Franco siegt", "news": "Franco verkündet den Sieg. Spanien ist eine Diktatur.", "weight": 90, "effects": [{"kind": "government", "party": "party.nationalists", "form": "dictatorship"}]},
+          {"label": "Die Republik überlebt", "news": "Die spanische Republik schlägt den letzten Angriff zurück. Franco flieht.", "weight": 10, "effects": [{"kind": "government", "party": "party.social-democrats"}, {"kind": "satisfaction", "amount": 60}]}
         ]
       },
       {
@@ -6959,8 +7217,8 @@
         "importance": 90,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Bis zum Ende kämpfen", "news": "In Spanien tobt ein Bürgerkrieg. Die halbe Welt schaut zu, die andere Hälfte mischt sich ein.", "weight": 95, "effects": [{"kind": "improvement", "amount": -25, "days": 980, "improves": "industry"}, {"kind": "improvement", "amount": -15, "days": 980, "improves": "attack"}, {"kind": "population", "amount": -10}]},
-          {"label": "Um einen Frieden ringen", "news": "Spaniens Regierung sucht mitten im Kampf nach einem Frieden.", "weight": 5, "effects": [{"kind": "improvement", "amount": -15, "days": 480, "improves": "industry"}, {"kind": "improvement", "amount": -20, "days": 480, "improves": "attack"}, {"kind": "population", "amount": -4}]}
+          {"label": "Bis zum Ende kämpfen", "news": "In Spanien tobt ein Bürgerkrieg. Die halbe Welt schaut zu, die andere Hälfte mischt sich ein.", "weight": 95, "effects": [{"kind": "improvement", "amount": -25, "days": 980, "improves": "industry"}, {"kind": "improvement", "amount": -15, "days": 980, "improves": "attack"}, {"kind": "population", "amount": -10}, {"kind": "satisfaction", "amount": -60}]},
+          {"label": "Um einen Frieden ringen", "news": "Spaniens Regierung sucht mitten im Kampf nach einem Frieden.", "weight": 5, "effects": [{"kind": "improvement", "amount": -15, "days": 480, "improves": "industry"}, {"kind": "improvement", "amount": -20, "days": 480, "improves": "attack"}, {"kind": "population", "amount": -4}, {"kind": "satisfaction", "amount": -30}]}
         ]
       },
       {
@@ -7060,9 +7318,9 @@
         "importance": 42,
         "conditions": [{"kind": "peace"}, {"kind": "factories", "value": 10}],
         "choices": [
-          {"label": "Mehr Lohn zahlen", "news": "Die Arbeiter in {country:dat} bekommen mehr Lohn.", "weight": 50, "effects": [{"kind": "money", "amount": -8}]},
-          {"label": "Hart bleiben", "news": "Der Streik in {country:dat} dauert Wochen.", "weight": 35, "effects": [{"kind": "improvement", "amount": -6, "days": 90, "improves": "industry"}]},
-          {"label": "Einen Kompromiss suchen", "news": "Beide Seiten geben nach, der Streik in {country:dat} ist vorbei.", "weight": 40, "effects": [{"kind": "money", "amount": -3}, {"kind": "improvement", "amount": -2, "days": 90, "improves": "industry"}]}
+          {"label": "Mehr Lohn zahlen", "news": "Die Arbeiter in {country:dat} bekommen mehr Lohn.", "weight": 50, "effects": [{"kind": "money", "amount": -8}, {"kind": "satisfaction", "amount": 30}]},
+          {"label": "Hart bleiben", "news": "Der Streik in {country:dat} dauert Wochen.", "weight": 35, "effects": [{"kind": "improvement", "amount": -6, "days": 90, "improves": "industry"}, {"kind": "satisfaction", "amount": -25}]},
+          {"label": "Einen Kompromiss suchen", "news": "Beide Seiten geben nach, der Streik in {country:dat} ist vorbei.", "weight": 40, "effects": [{"kind": "money", "amount": -3}, {"kind": "improvement", "amount": -2, "days": 90, "improves": "industry"}, {"kind": "satisfaction", "amount": 10}]}
         ]
       },
       {
@@ -7076,8 +7334,8 @@
         "importance": 45,
         "conditions": [{"kind": "peace"}, {"kind": "factories", "value": 10}],
         "choices": [
-          {"label": "Mit ihnen reden", "news": "{country} {reformiert|reformieren} nach Protesten die Universitäten.", "weight": 55, "effects": [{"kind": "improvement", "amount": 4, "days": 540, "improves": "research"}]},
-          {"label": "Räumen lassen", "news": "Polizisten räumen in {country:dat} die Universitäten.", "weight": 45, "effects": [{"kind": "improvement", "amount": -5, "days": 360, "improves": "research"}]}
+          {"label": "Mit ihnen reden", "news": "{country} {reformiert|reformieren} nach Protesten die Universitäten.", "weight": 55, "effects": [{"kind": "improvement", "amount": 4, "days": 540, "improves": "research"}, {"kind": "satisfaction", "amount": 10}]},
+          {"label": "Räumen lassen", "news": "Polizisten räumen in {country:dat} die Universitäten.", "weight": 45, "effects": [{"kind": "improvement", "amount": -5, "days": 360, "improves": "research"}, {"kind": "satisfaction", "amount": -20}]}
         ]
       },
       {
@@ -7158,6 +7416,21 @@
         ]
       },
       {
+        "id": "event.uruguay-1933",
+        "title": "Der Präsident löst das Parlament auf",
+        "text": "Präsident Terra streitet seit Monaten mit dem Parlament und dem Nationalrat. In Montevideo steht die Polizei bereit.",
+        "trigger": "date",
+        "country": "country.uruguay",
+        "from": "1933-03-31",
+        "until": "1933-08-01",
+        "importance": 45,
+        "conditions": [{"kind": "democracy"}],
+        "choices": [
+          {"label": "Ohne Parlament regieren", "news": "In Uruguay löst Präsident Terra das Parlament auf.", "weight": 95, "effects": [{"kind": "government", "party": "party.liberals", "form": "authoritarian"}, {"kind": "satisfaction", "amount": -40}]},
+          {"label": "Die Verfassung achten", "news": "In Uruguay bleibt das Parlament im Amt.", "weight": 5, "effects": [{"kind": "satisfaction", "amount": 10}]}
+        ]
+      },
+      {
         "id": "event.us-recognises-ussr",
         "title": "Washington und Moskau reden wieder",
         "text": "Seit der Revolution haben die USA die sowjetische Regierung nicht anerkannt. Jetzt liegt ein Abkommen auf dem Tisch.",
@@ -7232,8 +7505,8 @@
         "importance": 50,
         "conditions": [{"kind": "war"}, {"kind": "factories", "value": 10}],
         "choices": [
-          {"label": "Mehr Lebensmittel verteilen", "news": "{country} {verteilt|verteilen} mehr Lebensmittel an die Arbeiter.", "weight": 60, "effects": [{"kind": "money", "amount": -10}]},
-          {"label": "Streikende verhaften", "news": "In {country:dat} werden Streikende verhaftet. Die Stimmung bleibt schlecht.", "weight": 40, "effects": [{"kind": "improvement", "amount": -5, "days": 150, "improves": "industry"}]}
+          {"label": "Mehr Lebensmittel verteilen", "news": "{country} {verteilt|verteilen} mehr Lebensmittel an die Arbeiter.", "weight": 60, "effects": [{"kind": "money", "amount": -10}, {"kind": "satisfaction", "amount": 30}]},
+          {"label": "Streikende verhaften", "news": "In {country:dat} werden Streikende verhaftet. Die Stimmung bleibt schlecht.", "weight": 40, "effects": [{"kind": "improvement", "amount": -5, "days": 150, "improves": "industry"}, {"kind": "satisfaction", "amount": -30}]}
         ]
       },
       {
@@ -7263,8 +7536,8 @@
         "importance": 46,
         "conditions": [{"kind": "peace"}],
         "choices": [
-          {"label": "Gesetze ändern", "news": "{country} {stellt|stellen} Frauen im Beruf besser.", "weight": 55, "effects": [{"kind": "improvement", "amount": 4, "days": 1080, "improves": "industry"}]},
-          {"label": "Vertrösten", "news": "{country} {vertröstet|vertrösten} die Frauen auf später.", "weight": 45, "effects": [{"kind": "improvement", "amount": -1, "days": 180, "improves": "industry"}]}
+          {"label": "Gesetze ändern", "news": "{country} {stellt|stellen} Frauen im Beruf besser.", "weight": 55, "effects": [{"kind": "improvement", "amount": 4, "days": 1080, "improves": "industry"}, {"kind": "satisfaction", "amount": 20}]},
+          {"label": "Vertrösten", "news": "{country} {vertröstet|vertrösten} die Frauen auf später.", "weight": 45, "effects": [{"kind": "improvement", "amount": -1, "days": 180, "improves": "industry"}, {"kind": "satisfaction", "amount": -10}]}
         ]
       },
       {

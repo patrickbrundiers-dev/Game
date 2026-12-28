@@ -1,7 +1,7 @@
 # World Dominion
 
 Eigenständiges Grand-Strategy-Spiel für Windows, Beginn am 1. Februar 1933, ohne festes Ende.
-Aktueller Stand: **M16, Schulden, Zinsen und Wirtschaftskrisen**. Land wählen, Technologien erforschen, Rohstoffe und Fabriken nutzen, Divisionen, Schiffe und Flugzeuge aufstellen und führen, Truppen übersetzen, Verträge schließen, Krieg erklären, Länder erobern, Frieden diktieren, Geld leihen, Wirtschaftskrisen bekämpfen, über Ereignisse entscheiden, Zeitung lesen, speichern und laden. Die übrigen Länder führt der Computer.
+Aktueller Stand: **M17, Innenpolitik mit Wahlen und Umstürzen**. Land wählen, Technologien erforschen, Rohstoffe und Fabriken nutzen, Divisionen, Schiffe und Flugzeuge aufstellen und führen, Truppen übersetzen, Verträge schließen, Krieg erklären, Länder erobern, Frieden diktieren, Geld leihen, Wirtschaftskrisen bekämpfen, über Ereignisse entscheiden, Zeitung lesen, speichern und laden. Die übrigen Länder führt der Computer.
 
 ## Voraussetzungen
 
@@ -35,7 +35,7 @@ Bedienung: Mausrad zoomt, rechte oder mittlere Maustaste, Pfeiltasten und WASD v
 | Klick in die Übersichtskarte | Karte dorthin bewegen |
 | Rechtsklick auf eine Provinz | Ausgewählte Divisionen marschieren dorthin, im Krieg greifen sie an. Ohne Landweg fahren sie über See. |
 | Rechtsklick auf ein Seegebiet | Ausgewählte Geschwader fahren dorthin |
-| P | Wirtschaft und Heer: Haushalt, Schulden, Wirtschaftskrise, Handel, Divisionen und Fabriken bauen, Heeresgruppen führen |
+| P | Wirtschaft und Heer: Haushalt, Schulden, Wirtschaftskrise, Innenpolitik, Handel, Divisionen und Fabriken bauen, Heeresgruppen führen |
 | Schaltflächen in der Infotafel | In eigenen Provinzen Fabriken und Festungen bauen, sonst mit dem ausgewählten Land verhandeln. „Krieg erklären“ verlangt einen zweiten Klick. |
 | L | Alle Länder im Vergleich. Ein Klick auf eine Überschrift sortiert, ein Klick auf ein Land zeigt es auf der Karte. |
 | Z | Weltzeitung mit allen bisherigen Ausgaben |

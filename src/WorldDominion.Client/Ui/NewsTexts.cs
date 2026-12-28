@@ -52,6 +52,24 @@ internal static class NewsTexts
             NewsKind.Bankruptcy => (
                 $"{nominative} {Verb("ist", "sind")} pleite",
                 $"Die Regierung zahlt ihre Schulden nicht mehr. Wer dem Land Geld geliehen hat, geht leer aus, und so bald leiht ihm niemand wieder etwas."),
+            NewsKind.Election => (
+                $"Wahl {In(first)}: Regierung bestätigt",
+                $"Stärkste Kraft bleibt „{Party(session, item)}“ mit {item.Number} % der Stimmen. Die Regierung macht weiter."),
+            NewsKind.NewGovernment => (
+                $"Machtwechsel {In(first)}",
+                $"Die Wahl gewinnt „{Party(session, item)}“ mit {item.Number} % der Stimmen. Die alte Regierung räumt ihre Büros."),
+            NewsKind.Coup => (
+                $"Umsturz {In(first)}",
+                $"Die Regierung ist gestürzt. An der Macht ist jetzt „{Party(session, item)}“. {(GovernmentForm)item.Number switch
+                {
+                    GovernmentForm.Democracy => "Bald soll frei gewählt werden.",
+                    GovernmentForm.Dictatorship => "Alle anderen Parteien werden verboten.",
+                    _ => "Wahlen soll es vorerst nicht geben.",
+                }}"),
+            NewsKind.Freedom => ($"Freie Wahlen {In(first)}", "Die Regierung gibt nach. Zum ersten Mal seit langer Zeit dürfen die Menschen selbst entscheiden, wer sie regiert."),
+            NewsKind.ElectionsAbolished => (
+                $"Keine Wahlen mehr {In(first)}",
+                $"„{Party(session, item)}“ regiert von nun an ohne Parlament. Gegner der Regierung fürchten um ihre Freiheit."),
             _ => WriteTechnology(session, item, first),
         };
         return (Capitalise(headline), Capitalise(text));
@@ -88,6 +106,9 @@ internal static class NewsTexts
         session.GetCountry(country).Definition,
         partner is { } other ? session.GetCountry(other).Definition : null,
         province is { } id ? session.GetProvince(id).Definition.Name : null);
+
+    private static string Party(GameSession session, NewsItem item) =>
+        session.GetCountry(item.First).Politics?.Parties.FirstOrDefault(party => party.Definition.Id.Value == item.Subject)?.Name ?? string.Empty;
 
     private static string Day(NewsItem item)
     {

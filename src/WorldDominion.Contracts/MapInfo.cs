@@ -14,6 +14,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Economy">Its industry, goods and money.</param>
 /// <param name="Treaties">Its treaties, sorted.</param>
 /// <param name="Duties">What it owes after a lost war and what others owe it.</param>
+/// <param name="Politics">Its domestic politics, or null if the scenario has no rules for them.</param>
 public sealed record CountryInfo(
     CountryDefinition Definition,
     int ProvinceCount,
@@ -27,7 +28,8 @@ public sealed record CountryInfo(
     int SurrenderPercent,
     EconomyInfo Economy,
     IReadOnlyList<Treaty> Treaties,
-    IReadOnlyList<PeaceDuty> Duties);
+    IReadOnlyList<PeaceDuty> Duties,
+    PoliticsInfo? Politics = null);
 
 /// <summary>Current facts about a province, ready for display.</summary>
 /// <param name="Definition">Unchanging facts.</param>

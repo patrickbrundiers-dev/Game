@@ -42,6 +42,7 @@ public static class PeaceTerms
 /// <param name="Enemies">With how many countries it is at war.</param>
 /// <param name="DebtPercent">Its debts in percent of the output of a year.</param>
 /// <param name="CrisisLoss">What an economic crisis takes from its output, in percent.</param>
+/// <param name="Satisfaction">How satisfied its people are in percent, or null without domestic politics.</param>
 public sealed record CountryComparison(
     CountryId Country, int Provinces, long Population, int Industry, int Divisions, int Squadrons, int Wings, long Power, int Technologies, int Enemies,
-    int DebtPercent, int CrisisLoss);
+    int DebtPercent, int CrisisLoss, int? Satisfaction = null);

@@ -35,6 +35,8 @@ internal static class TestWorld
 
     public static readonly WorldEventId Visit = new("event.visit");
     public static readonly WorldEventId Reply = new("event.reply");
+    public static readonly PartyId Order = new("party.order");
+    public static readonly PartyId People = new("party.people");
 
     public static WorldData Create() => new(
         "scenario.test",
@@ -116,11 +118,23 @@ internal static class TestWorld
                         new(EventEffectKind.Improvement, 5, 90, ResearchEffectKind.Industry),
                         new(EventEffectKind.Event, Days: 7, Next: Reply),
                         new(EventEffectKind.Relation, 1, Country: Blue),
+                        new(EventEffectKind.Satisfaction, 50),
+                        new(EventEffectKind.Government, Party: Order, Form: GovernmentForm.Authoritarian),
                     ]),
                     new("Absagen", "Niemand kommt.", 1, []),
                 ]),
         ]),
-        new FinanceRules(30, 40, 30, 120, 150, 30, 0, [new(Blue, 40, 500), new(Red, 10, 0)]));
+        new FinanceRules(30, 40, 30, 120, 150, 30, 0, [new(Blue, 40, 500), new(Red, 10, 0)]),
+        new PoliticsRules(48, 20, 400, 250,
+        [
+            new(Order, "Ordnung", 0x112233, GovernmentForm.Dictatorship, true, 30, 100,
+                [new(ResearchEffectKind.Industry, 5), new(ResearchEffectKind.Research, -10)], [new(1933, 100), new(1946, 20)]),
+            new(People, "Volk", 0xAABBCC, GovernmentForm.Democracy, false, 0, 500, [], []),
+        ],
+        [
+            new(Blue, GovernmentForm.Democracy, People, 560, 36, new(8760 * 7), [new(Order, 200), new(People, 600)], [new(People, "Blaue Volkspartei")]),
+            new(Red, GovernmentForm.Monarchy, People, 500, 0, null, [], []),
+        ]));
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

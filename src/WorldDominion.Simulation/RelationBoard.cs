@@ -19,6 +19,12 @@ internal sealed class RelationBoard
 
     private const int Limit = 100;
 
+    /// <summary>What governments think of each other because of what they believe in.</summary>
+    private const int SameRadicals = 15;
+    private const int OppositeRadicals = -20;
+    private const int RadicalAndOthers = -10;
+    private const int Democracies = 10;
+
     private readonly GameState _state;
     private readonly int _countries;
 
@@ -138,6 +144,11 @@ internal sealed class RelationBoard
             yield return new(RelationReasonKind.CommonEnemy, 25);
         }
 
+        if (GetIdeology(_state.World.IndexOf(country), _state.World.IndexOf(other)) is not 0 and var points)
+        {
+            yield return new(RelationReasonKind.Ideology, points);
+        }
+
         var (own, theirs) = (RivalOf(country), RivalOf(other));
         if (own == other)
         {
@@ -147,6 +158,20 @@ internal sealed class RelationBoard
         {
             yield return new(RelationReasonKind.CommonRival, 20);
         }
+    }
+
+    /// <summary>Radicals like their own kind and nobody else, and democracies feel close to each other.</summary>
+    private int GetIdeology(int country, int other)
+    {
+        if (_state.Catalog.Politics is not { } rules || _state.Politics[country] is not { } own || _state.Politics[other] is not { } theirs)
+        {
+            return 0;
+        }
+
+        var (isRadical, isOtherRadical) = (rules.Parties[own.Ruling].IsRadical, rules.Parties[theirs.Ruling].IsRadical);
+        return isRadical || isOtherRadical
+            ? own.Ruling == theirs.Ruling ? SameRadicals : isRadical && isOtherRadical ? OppositeRadicals : RadicalAndOthers
+            : own.Form == GovernmentForm.Democracy && theirs.Form == GovernmentForm.Democracy ? Democracies : 0;
     }
 
     /// <summary>The reasons that follow from the past, without those that follow from treaties and rivals.</summary>

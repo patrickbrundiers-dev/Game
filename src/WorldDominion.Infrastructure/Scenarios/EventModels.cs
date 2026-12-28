@@ -70,7 +70,9 @@ public sealed record EventModel(
                 effect.Days,
                 effect.Improves,
                 effect.Next is null ? null : new WorldEventId(effect.Next),
-                effect.Country is null ? null : new CountryId(effect.Country)))]))]);
+                effect.Country is null ? null : new CountryId(effect.Country),
+                effect.Party is null ? null : new PartyId(effect.Party),
+                effect.Form))]))]);
 
     internal static EventModel FromDefinition(WorldEventDefinition entry) => new(
         entry.Id.Value,
@@ -92,7 +94,7 @@ public sealed record EventModel(
             choice.News,
             choice.Weight,
             [.. choice.Effects.Select(effect => new EventEffectModel(
-                effect.Kind, effect.Amount, effect.Days, effect.Improves, effect.Next?.Value, effect.Country?.Value))]))]);
+                effect.Kind, effect.Amount, effect.Days, effect.Improves, effect.Next?.Value, effect.Country?.Value, effect.Party?.Value, effect.Form))]))]);
 
     private static GameTime? ParseDate(string? text) => text is null
         ? null
@@ -121,5 +123,8 @@ public sealed record EventChoiceModel(string Label, string News, int Weight, IRe
 /// <param name="Improves">What improves.</param>
 /// <param name="Next">ID of the next event.</param>
 /// <param name="Country">ID of the country that it concerns instead of the other one.</param>
+/// <param name="Party">ID of the movement that rules from now on.</param>
+/// <param name="Form">How it rules.</param>
 public sealed record EventEffectModel(
-    EventEffectKind Kind, int Amount = 0, int Days = 0, ResearchEffectKind? Improves = null, string? Next = null, string? Country = null);
+    EventEffectKind Kind, int Amount = 0, int Days = 0, ResearchEffectKind? Improves = null, string? Next = null, string? Country = null,
+    string? Party = null, GovernmentForm? Form = null);

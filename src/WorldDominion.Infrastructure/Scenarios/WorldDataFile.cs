@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 13;
+    public const int FormatVersion = 14;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -45,7 +45,8 @@ public static class WorldDataFile
         OrderModel? Order,
         LandModel? Land,
         EventRulesModel? Events,
-        FinanceRulesModel? Finance);
+        FinanceRulesModel? Finance,
+        PoliticsRulesModel? Politics);
 
     private sealed record LandModel(
         IReadOnlyList<TerrainModel> Terrains,
@@ -266,7 +267,8 @@ public static class WorldDataFile
         writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)},");
         writer.WriteLine($"\"land\":{Json(world.Land is { } land ? ToModel(land) : null)},");
         writer.WriteLine($"\"events\":{Json(world.Events is { } events ? EventRulesModel.From(events) : null)},");
-        writer.WriteLine($"\"finance\":{Json(world.Finance is { } finance ? FinanceRulesModel.From(finance) : null)}");
+        writer.WriteLine($"\"finance\":{Json(world.Finance is { } finance ? FinanceRulesModel.From(finance) : null)},");
+        writer.WriteLine($"\"politics\":{Json(world.Politics is { } politics ? PoliticsRulesModel.From(politics) : null)}");
         writer.WriteLine("}");
     }
 
@@ -362,7 +364,8 @@ public static class WorldDataFile
         file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
         file.Land is { } land ? ToDefinition(land) : null,
         file.Events?.ToRules(),
-        file.Finance?.ToRules());
+        file.Finance?.ToRules(),
+        file.Politics?.ToRules());
 
     private static LandDefinition ToDefinition(LandModel land) => new(
         [.. land.Terrains.Select(terrain => new TerrainDefinition(

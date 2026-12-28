@@ -72,6 +72,7 @@ public static class WorldDataValidator
         CheckTechnologies(world, countries, problems);
         CheckEvents(world, countries, problems);
         CheckFinance(world, countries, problems);
+        CheckPolitics(world, problems);
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
@@ -105,6 +106,45 @@ public static class WorldDataValidator
             .Where(start => !countries.Contains(start.Country)
                 || start.DebtPercent < 0 || start.DebtPercent >= rules.BankruptcyPercent || start.Crisis is < 0 or > Finances.WorstCrisis)
             .Select(start => $"{start} needs a known country and possible numbers."));
+    }
+
+    private static void CheckPolitics(WorldData world, List<string> problems)
+    {
+        if (world.Politics is not { } rules)
+        {
+            return;
+        }
+
+        if (rules.ElectionMonths is < 1 or > 600 || rules.MostLoss is < 0 or > 90 || rules.UnrestLimit is < 0 or > Politics.Full || rules.DemocracyLimit is < 0 or > Politics.Full)
+        {
+            problems.Add("The rules for domestic politics have impossible numbers.");
+        }
+
+        var parties = Unique(rules.Parties.Select(party => party.Id), "party", problems);
+        if (rules.Parties.All(party => party.IsRadical))
+        {
+            problems.Add("Without a movement that is not radical nobody could form a government.");
+        }
+
+        problems.AddRange(rules.Parties
+            .Where(party => party.Name.Length == 0 || party.UsualSupport is < 0 or > Politics.Full || party.Aggression is < 0 or > 100
+                || party.Form == GovernmentForm.Monarchy || (party.IsRadical && party.Form == GovernmentForm.Democracy)
+                || party.Effects.Any(effect => effect.Percent is 0 or < -50 or > 50 || effect.Kind == ResearchEffectKind.Speed)
+                || party.Trend.Any(trend => trend.Percent is < 0 or > 1000)
+                || party.Trend.Zip(party.Trend.Skip(1)).Any(pair => pair.First.Year >= pair.Second.Year))
+            .Select(party => $"{party.Id} has impossible values."));
+        if (!rules.Starts.Select(start => start.Country).Order().SequenceEqual(world.Countries.Select(country => country.Id).Order()))
+        {
+            problems.Add("Every country needs its domestic politics exactly once.");
+        }
+
+        problems.AddRange(rules.Starts
+            .Where(start => !parties.Contains(start.Ruling) || start.Satisfaction is < 0 or > Politics.Full || start.ElectionMonths is < 0 or > 600
+                || start.NextElection < world.StartTime || (start.NextElection is not null && start.Form != GovernmentForm.Democracy)
+                || start.Support.Any(entry => !parties.Contains(entry.Party) || entry.Permille < 0)
+                || start.Support.Sum(entry => entry.Permille) > Politics.Full
+                || start.Names.Any(entry => !parties.Contains(entry.Party) || entry.Name.Length == 0))
+            .Select(start => $"The domestic politics of {start.Country} contradict themselves."));
     }
 
     private static void CheckEvents(WorldData world, HashSet<CountryId> countries, List<string> problems)
@@ -185,6 +225,7 @@ public static class WorldDataValidator
                         EventEffectKind.Gift or EventEffectKind.Damage => effect.Amount > 0,
                         EventEffectKind.Population => effect.Amount is > -1000 and <= 1000,
                         EventEffectKind.Guarantee or EventEffectKind.War => true,
+                        EventEffectKind.Government => effect.Party is { } party && world.Politics is { } politics && politics.Parties.Any(entry => entry.Id == party),
                         _ => effect.Amount != 0,
                     },
                     $"has an impossible effect: {effect.Kind}.");

@@ -1,6 +1,6 @@
 # 0028: Schulden, Zinsen und Wirtschaftskrisen
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0017](0017-economy.md) und [ADR 0024](0024-population-and-money.md).
+Status: Angenommen mit M16, 28.12.2026. Ergänzt [ADR 0017](0017-economy.md) und [ADR 0024](0024-population-and-money.md).
 
 ## Entscheidung
 

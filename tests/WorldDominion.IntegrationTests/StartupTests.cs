@@ -287,6 +287,27 @@ public sealed class StartupTests : IDisposable
     }
 
     [Fact]
+    public void Germany_loses_its_elections_in_1933_and_France_keeps_them()
+    {
+        var game = Start();
+        PoliticsInfo Of(string country) => game.GetCountry(new(country)).Politics!;
+        Assert.All(game.CompareCountries(), country => Assert.InRange(country.Satisfaction ?? 0, 10, 90));
+        Assert.Equal(GovernmentForm.Democracy, Of("country.germany").State.Form);
+        Assert.Equal(GovernmentForm.Dictatorship, Of("country.soviet-union").State.Form);
+        Assert.All(game.CompareCountries(), country => Assert.Equal(1000, game.GetCountry(country.Country).Politics!.Parties.Sum(party => party.Permille)));
+
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1933, 6, 1)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.Equal(GovernmentForm.Dictatorship, Of("country.germany").State.Form);
+        Assert.Equal(GovernmentForm.Democracy, Of("country.france").State.Form);
+    }
+
+    [Fact]
     public void The_Rhine_separates_Alsace_from_Baden_and_fortifications_stand_there()
     {
         var session = Start();

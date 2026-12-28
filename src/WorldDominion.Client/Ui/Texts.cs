@@ -62,9 +62,44 @@ internal static class Texts
         CommandResult.TooExpensive => "Dafür fehlt deinem Land das Geld.",
         CommandResult.NoCredit => "So viel leiht dir niemand.",
         CommandResult.NoDebt => "Dein Land hat keine Schulden.",
+        CommandResult.NoDemocracy => "Das geht nur in einer Demokratie.",
+        CommandResult.NotInDemocracy => "Eine Demokratie tut das nicht.",
+        CommandResult.NoSupport => "Dafür stehen zu wenige Menschen hinter der Regierung.",
+        CommandResult.NotInWar => "Im Krieg wird nicht gewählt.",
         CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
         _ => "Der Befehl ist nicht möglich.",
     };
+
+    /// <summary>Who decides in a country.</summary>
+    public static string Form(GovernmentForm form) => form switch
+    {
+        GovernmentForm.Democracy => "Demokratie",
+        GovernmentForm.Authoritarian => "Autoritäre Herrschaft",
+        GovernmentForm.Dictatorship => "Diktatur",
+        _ => "Monarchie ohne Parlament",
+    };
+
+    /// <summary>Why people are satisfied or not.</summary>
+    public static string Reason(SatisfactionReasonKind kind) => kind switch
+    {
+        SatisfactionReasonKind.Usual => "Alltag",
+        SatisfactionReasonKind.Form => "Regierungsform",
+        SatisfactionReasonKind.Support => "Rückhalt der Regierung",
+        SatisfactionReasonKind.LongRule => "Seit Jahren keine freie Wahl",
+        SatisfactionReasonKind.Social => "Ausgaben für Soziales",
+        SatisfactionReasonKind.Crisis => "Wirtschaftskrise",
+        SatisfactionReasonKind.Armament => "Rüstung statt Waren für alle",
+        SatisfactionReasonKind.War => "Krieg",
+        SatisfactionReasonKind.Fallen => "Gefallene Soldaten",
+        SatisfactionReasonKind.Occupied => "Feinde im Land",
+        _ => "Maßnahmen der Regierung",
+    };
+
+    /// <summary>Points of satisfaction, where ten are one percent.</summary>
+    public static string Points(int points) => (points / 10.0).ToString("+0.#;−0.#;0", Numbers) + " %";
+
+    /// <summary>Colour for satisfaction up to <see cref="Politics.Full"/>.</summary>
+    public static Color SatisfactionColor(int points) => points >= 500 ? Sheet.Good : points >= 350 ? Sheet.Warning : Sheet.Bad;
 
     /// <summary>What a step in the info panel is called on its button.</summary>
     public static string Action(GameCommand command) => command switch
@@ -120,6 +155,7 @@ internal static class Texts
         RelationReasonKind.Fought => "früherer Krieg",
         RelationReasonKind.Alliance => "Bündnis",
         RelationReasonKind.Treaty => "Vertrag",
+        RelationReasonKind.Ideology => "Weltanschauung der Regierungen",
         RelationReasonKind.CommonEnemy => "gemeinsamer Feind",
         RelationReasonKind.CommonRival => "gemeinsamer Rivale",
         RelationReasonKind.Favoured => "frühere Freundlichkeit",

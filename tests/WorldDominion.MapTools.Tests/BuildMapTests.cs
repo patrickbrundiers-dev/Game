@@ -117,6 +117,24 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Movements_and_governments_reach_the_scenario()
+    {
+        var politics = BuildAndRead(Source()).Politics!;
+
+        Assert.Equal((48, 20, 400, 250), (politics.ElectionMonths, politics.MostLoss, politics.UnrestLimit, politics.DemocracyLimit));
+        Assert.Equal(["party.order", "party.people"], politics.Parties.Select(party => party.Id.Value));
+        var order = politics.Parties[0];
+        Assert.Equal((0x112233, GovernmentForm.Dictatorship, true, 30), (order.ColorRgb, order.Form, order.IsRadical, order.Aggression));
+        Assert.Equal([new PartyTrend(1933, 100), new(1946, 20)], order.Trend);
+        Assert.Equal([new PartyEffect(ResearchEffectKind.Industry, 5)], order.Effects);
+        var start = politics.Starts[0];
+        Assert.Equal((new CountryId("country.a"), GameTime.FromDateTime(new DateTime(1937, 5, 1))), (start.Country, start.NextElection!.Value));
+        Assert.Equal([new PartySupport(new("party.order"), 200), new(new("party.people"), 600)], start.Support);
+        Assert.Equal([new PartyName(new("party.people"), "Volkspartei")], start.Names);
+        Assert.Null(politics.Starts[1].NextElection);
+    }
+
+    [Fact]
     public void Events_and_forms_of_names_reach_the_scenario()
     {
         var world = BuildAndRead(Source());
@@ -255,7 +273,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
-        {"formatVersion":14,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":15,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -278,6 +296,13 @@ public sealed class BuildMapTests : IDisposable
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
         "finance":{"baseInterest":30,"debtInterest":40,"crisisInterest":30,"creditPercent":120,"bankruptcyPercent":150,"crisisLoss":30,"crisisChance":15,
          "starts":[{"country":"country.b","debt":50,"crisis":400},{"country":"country.a"}]},
+        "politics":{"electionMonths":48,"mostLoss":20,"unrestLimit":400,"democracyLimit":250,
+         "parties":[{"id":"party.people","name":"Volk","color":"#aabbcc","form":"democracy","usualSupport":500},
+          {"id":"party.order","name":"Ordnung","color":"#112233","form":"dictatorship","radical":true,"aggression":30,"usualSupport":100,
+           "effects":[{"kind":"industry","percent":5}],"trend":[[1933,100],[1946,20]]}],
+         "starts":[{"country":"country.b","form":"monarchy","ruling":"party.people","satisfaction":500},
+          {"country":"country.a","form":"democracy","ruling":"party.people","satisfaction":560,"electionMonths":36,"nextElection":"1937-05-01",
+           "support":{"party.people":600,"party.order":200},"names":{"party.people":"Volkspartei"} } ]},
         "events":{"dailyChance":7,"decisionDays":20,"all":[
             {"id":"event.visit","title":"Besuch","text":"{partner} ist da.","trigger":"date","country":"country.a","partner":"named","partnerCountry":"country.b","from":"1936-05-01",
              "choices":[{"label":"Ja","news":"Ja.","weight":2,"effects":[{"kind":"improvement","amount":5,"days":30,"improves":"research"}]}]},

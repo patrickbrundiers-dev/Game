@@ -136,7 +136,9 @@ internal static class SnapshotReader
             FinanceSystem.Begin(state, snapshot.Time);
         }
 
-        // Crises change what the industry yields.
+        RestorePolitics(state, snapshot, start);
+
+        // Crises and satisfaction change what the industry yields.
         state.Industry.Forget();
 
         foreach (var division in snapshot.Divisions)
@@ -197,6 +199,41 @@ internal static class SnapshotReader
                 && state.World.Exists(item.First) && (item.Second is not { } second || state.World.Exists(second)),
                 $"{item}");
             book.News.Add(item);
+        }
+    }
+
+    private static void RestorePolitics(GameState state, GameSnapshot snapshot, GameTime start)
+    {
+        if (snapshot.Politics is not { } all)
+        {
+            PoliticsSystem.Begin(state, snapshot.Time, start);
+            return;
+        }
+
+        if (state.Catalog.Politics is not { } rules)
+        {
+            Check(all.Count == 0, "The list of domestic politics");
+            return;
+        }
+
+        Check(
+            all.Select(saved => saved.Country).Order().SequenceEqual(state.World.Countries.Select(country => country.Id)),
+            "The list of domestic politics");
+        foreach (var saved in all)
+        {
+            var politics = state.Politics[state.World.IndexOf(saved.Country)]!;
+            Check(
+                Enum.IsDefined(saved.Form) && Enum.IsDefined(saved.Policy)
+                && rules.Parties.Any(party => party.Id == saved.Ruling)
+                && saved.Satisfaction is >= 0 and <= Politics.Full && saved.Weariness is >= 0 and <= Politics.MostWeariness && saved.NewFallen >= 0
+                && saved.Support.Select(entry => entry.Party).SequenceEqual(rules.Parties.Select(party => party.Id))
+                && saved.Support.All(entry => entry.Permille >= 0) && saved.Support.Sum(entry => entry.Permille) == Politics.Full,
+                $"Domestic politics of {saved.Country}");
+            (politics.Form, politics.Ruling) = (saved.Form, PoliticsRulebook.IndexOf(rules, saved.Ruling));
+            politics.RulingSince = saved.RulingSince;
+            (politics.Satisfaction, politics.Weariness, politics.NewFallen) = (saved.Satisfaction, saved.Weariness, saved.NewFallen);
+            (politics.Policy, politics.NextElection, politics.FormSince) = (saved.Policy, saved.NextElection, saved.FormSince);
+            politics.SetSupport([.. saved.Support.Select(entry => (long)entry.Permille)]);
         }
     }
 

@@ -229,6 +229,7 @@ internal static class PeaceRules
     {
         // Whoever was conquered by the loser before learned from it. The loser itself learns nothing from its defeat.
         Independence.Restore(state, state.World.IndexOf(country), victor, country == loser ? null : loser, provinces);
+        PoliticsRulebook.Found(state, state.World.IndexOf(country), state.World.IndexOf(victor));
         if (country != loser)
         {
             state.Memories.Add(new Memory(country, victor, MemoryKind.Helped, state.Now));

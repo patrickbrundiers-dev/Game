@@ -45,6 +45,7 @@ public partial class Main : Node
     private NewspaperPanel _newspaper = null!;
     private GameMenu _menu = null!;
     private NewsFeed _news = null!;
+    private bool _isInDanger;
 
     public override void _Ready()
     {
@@ -281,6 +282,7 @@ public partial class Main : Node
         _offer.Refresh(_session!);
         _offer.Visible &= !_conference.Visible;
         _map.RefreshSeas();
+        WarnOfCoup(_session!);
         if (_place?.Province is { } province)
         {
             _info.ShowProvince(_session!, province);
@@ -291,11 +293,25 @@ public partial class Main : Node
         }
     }
 
+    /// <summary>Tells the player once when the government could be overthrown from now on.</summary>
+    private void WarnOfCoup(GameSession session)
+    {
+        var chance = session.GetCountry(session.Player).Politics?.CoupChance ?? 0;
+        if (chance > 0 && !_isInDanger)
+        {
+            ShowMessage($"Deiner Regierung droht ein Umsturz ({chance} % im Jahr). Was hilft, steht unter „Wirtschaft und Heer“ auf der Seite „Innenpolitik“.", NewsTone.Bad);
+        }
+
+        _isInDanger = chance > 0;
+    }
+
     /// <summary>Tells the player what happened and redraws the map where provinces changed hands.</summary>
     private void ReportEvents(GameSession session)
     {
         string Country(CountryId id) => session.GetCountry(id).Definition.Name;
         string Province(ProvinceId id) => session.GetProvince(id).Definition.Name;
+        string Party(CountryId country, PartyId party) =>
+            session.GetCountry(country).Politics?.Parties.FirstOrDefault(entry => entry.Definition.Id == party)?.Name ?? party.Value;
         string Technology(TechnologyId id) => session.Technologies.First(technology => technology.Id == id).Name;
         string NewTypes(TechnologyId id) =>
             string.Concat(session.UnitTypes.Where(type => type.Requires == id).Select(type => $" Neue Truppe: {type.Name}."));
@@ -436,7 +452,7 @@ public partial class Main : Node
                     ShowMessage($"Forschung abgeschlossen: {Technology(learned.Technology)}.{NewTypes(learned.Technology)}", NewsTone.Good);
                     break;
                 case TechnologyLearned { IsFirst: true } learned:
-                    ShowMessage($"{Country(learned.Country)} beherrscht als erstes Land: {Technology(learned.Technology)}.");
+                    ShowMessage($"Neu in der Welt: {Technology(learned.Technology)}, zuerst entwickelt von: {Country(learned.Country)}.");
                     break;
                 case DivisionModernised modernised when FindOwn(modernised.Division) is { } division:
                     ShowMessage($"{division.Name} hat neue Ausrüstung: {division.Type.Name}.", NewsTone.Good);
@@ -453,6 +469,20 @@ public partial class Main : Node
                     break;
                 case CountryBankrupt bankruptcy:
                     ShowMessage($"{Country(bankruptcy.Country)} ist pleite und zahlt seine Schulden nicht mehr.", bankruptcy.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case ElectionHeld election when election.Country == session.Player:
+                    ShowMessage(
+                        election.Winner == election.Previous
+                            ? $"Die Wahl ist gewonnen: {election.Percent} % für „{Party(election.Country, election.Winner)}“."
+                            : $"Die Regierung ist abgewählt. „{Party(election.Country, election.Winner)}“ gewinnt mit {election.Percent} %.");
+                    break;
+                case GovernmentOverthrown coup:
+                    ShowMessage(
+                        $"{Country(coup.Country)}: Umsturz! An der Macht ist jetzt „{Party(coup.Country, coup.By)}“.",
+                        coup.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case GovernmentFormChanged change:
+                    ShowMessage($"{Country(change.Country)} ändert die Regierungsform: {Texts.Form(change.Form)}.");
                     break;
                 case WarEconomyEnded ended when ended.Country == session.Player:
                     ShowMessage("Der Krieg ist vorbei. Die Kriegswirtschaft endet.");

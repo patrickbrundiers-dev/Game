@@ -83,7 +83,7 @@ internal sealed class AiDiplomacy(
         OfferKind.Alliance => IsPlanned(offer, TreatyKind.Alliance) || HaveCommonThreat(offer.To, offer.From)
             || strategy.WantsAlliance(offer.To, offer.From),
         OfferKind.NonAggression => IsPlanned(offer, TreatyKind.NonAggression)
-            || state.World.GetCountry(offer.To).Ai.Aggression == 0
+            || PoliticsRulebook.GetAggression(state, state.World.GetCountry(offer.To)) == 0
             || state.PowerOf(offer.To) < state.PowerOf(offer.From),
         _ => AcceptsPeace(offer),
     };
@@ -108,7 +108,7 @@ internal sealed class AiDiplomacy(
 
     /// <summary>Aggressive neighbours that are not allies.</summary>
     public IEnumerable<CountryId> ThreatsOf(CountryId country) => state.FindNeighbours(country, _ => true)
-        .Where(other => state.World.GetCountry(other).Ai.Aggression >= ThreateningAggression && !state.IsAllied(country, other))
+        .Where(other => PoliticsRulebook.GetAggression(state, state.World.GetCountry(other)) >= ThreateningAggression && !state.IsAllied(country, other))
         .Union(state.EnemiesOf(country));
 
     private bool AcceptsPeace(DiplomaticOffer offer)
