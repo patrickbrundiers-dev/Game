@@ -115,13 +115,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             transaction,
             """
-            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces)
-            VALUES (1, $0, $1, $2, $3, $4, $5, $6);
+            INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces,
+                lacks_dependencies)
+            VALUES (1, $0, $1, $2, $3, $4, $5, $6, $7);
             """,
             [
                 snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value,
                 snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value, snapshot.LacksFleets ? 1 : 0,
                 snapshot.LacksAirForces ? 1 : 0,
+                snapshot.Dependencies is null ? 1 : 0,
             ]);
         Execute(
             connection,
@@ -325,6 +327,19 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            "INSERT INTO dependency (subject_id, overlord_id, since_hour, autonomy) VALUES ($0, $1, $2, $3);",
+            (snapshot.Dependencies ?? []).Select(entry => new object[]
+            {
+                entry.Subject.Value, entry.Overlord.Value, entry.Since.HoursSinceStart, entry.Autonomy,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO founded_country (country_id, since_hour) VALUES ($0, $1);",
+            (snapshot.Founded ?? []).Select(entry => new object[] { entry.Country.Value, entry.Since.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO peace_duty (country_id, to_id, percent, is_disarmed, until_hour) VALUES ($0, $1, $2, $3, $4);",
             snapshot.Duties.Select(duty => new object[]
             {
@@ -521,9 +536,17 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             "SELECT country_id, to_id, percent, is_disarmed, until_hour FROM peace_duty;",
             row => new PeaceDuty(
                 new(row.GetString(0)), new(row.GetString(1)), row.GetInt32(2), row.GetBoolean(3), new GameTime(row.GetInt64(4))));
+        var dependencies = Query(
+            connection,
+            "SELECT subject_id, overlord_id, since_hour, autonomy FROM dependency ORDER BY subject_id;",
+            row => new Dependency(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)), row.GetInt32(3)));
+        var founded = Query(
+            connection,
+            "SELECT country_id, since_hour FROM founded_country ORDER BY country_id;",
+            row => new FoundedCountry(new(row.GetString(0)), new GameTime(row.GetInt64(1))));
         return Query(
                 connection,
-                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces FROM game;",
+                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces, lacks_dependencies FROM game;",
                 row => new GameSnapshot(
                     row.GetString(0),
                     new GameTime(row.GetInt64(1)),
@@ -549,7 +572,9 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     ReadEvents(connection),
                     row.GetBoolean(5),
                     row.GetBoolean(6),
-                    ReadPolitics(connection)))
+                    ReadPolitics(connection),
+                    founded,
+                    row.GetBoolean(7) ? null : dependencies))
             .Single();
     }
 

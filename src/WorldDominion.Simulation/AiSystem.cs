@@ -7,13 +7,14 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, CountryId player, Func<GameCommand, CommandResult> execute) : ISimulationSystem
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, CountryId player,
+    Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private readonly AiEvents _events = new(state, player, execute);
     private readonly AiPolitics _politics = new(state, execute);
     private const int HoursPerDay = 24;
 
-    private readonly AiPeace _peace = new(state, goals, player, execute);
+    private readonly AiPeace _peace = new(state, goals, order, player, execute);
 
     /// <summary>A country thinks about a war once in this many days.</summary>
     private const int WarPlanDays = 90;
@@ -121,6 +122,7 @@ internal sealed class AiSystem(
                 if (((time.HoursSinceStart / HoursPerDay) + i) % SpendingDays == 0 && state.Industry[i].Provinces > 0)
                 {
                     _politics.Act(country.Id, i);
+                    empires.Act(country.Id, i);
                 }
 
                 Lead(country, time, i);
@@ -400,7 +402,7 @@ internal sealed class AiSystem(
     private void ConsiderWar(CountryDefinition country)
     {
         var victim = Fronts.FindNeighboursOfMainland(state, country)
-            .Where(other => !state.IsAtWar(country.Id, other) && !state.Relations.IsBound(country.Id, other))
+            .Where(other => DiplomacyRules.CheckWar(state, country.Id, other) == CommandResult.Accepted)
             .Where(other => !strategy.HasFoughtRecently(country.Id, other))
             .Where(other => SideAgainst(country.Id, other) * 100
                 >= SideOf(other, country.Id) * (CautiousAdvantage - PoliticsRulebook.GetAggression(state, country)))
@@ -431,13 +433,20 @@ internal sealed class AiSystem(
 
     private void ReleaseIdleGroups(CountryId country, IReadOnlyList<Division> army, CountryId[] borders)
     {
-        foreach (var group in state.ArmyGroups.Values.Where(group => group.Owner == country).ToArray())
+        // Hardly any group is idle, so nothing is copied as long as there is none.
+        List<ArmyGroup>? idle = null;
+        foreach (var group in state.ArmyGroups.Values)
         {
-            if (group.Target is not { } target || !borders.Contains(target) || !NeedsTroops(country, target))
+            if (group.Owner == country && (group.Target is not { } target || !borders.Contains(target) || !NeedsTroops(country, target)))
             {
-                execute(new AssignToArmyGroup(
-                    country, null, [.. army.Where(division => division.ArmyGroup == group.Id).Select(division => division.Id)]));
+                (idle ??= []).Add(group);
             }
+        }
+
+        foreach (var group in idle ?? [])
+        {
+            execute(new AssignToArmyGroup(
+                country, null, [.. army.Where(division => division.ArmyGroup == group.Id).Select(division => division.Id)]));
         }
     }
 

@@ -83,6 +83,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
             }
         }
 
+        DependencyRules.Forget(state, loser);
         state.Relations.Forget(loser);
         state.ForgetAllSupply();
         SeizeStores(loser, victor);

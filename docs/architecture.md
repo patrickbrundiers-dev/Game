@@ -94,7 +94,7 @@ neben dem Projekt verlangt.
 
 ## Reihenfolge der Regeln je Spielstunde
 
-Zeit, Ablauf von Verträgen und Friedenskonferenzen, geplante Besitzwechsel, Ereignisse, Seeherrschaft, Kampf, Luftangriffe, Organisation und Versorgung, Bewegung, Kapitulation, Unruhe, Einwohner, Wirtschaft, Innenpolitik, Forschung, Armeegruppen,
+Zeit, Ablauf von Verträgen und Friedenskonferenzen, geplante Besitzwechsel, Ereignisse, Seeherrschaft, Kampf, Luftangriffe, Organisation und Versorgung, Bewegung, Kapitulation, Unruhe und Rufe nach Unabhängigkeit, abhängige Staaten, Einwohner, Wirtschaft, Innenpolitik, Forschung, Armeegruppen,
 KI. Die Reihenfolge steht in `GameSimulation` und ist Teil des Ergebnisses. Alle Systeme teilen sich `GameState`, das nur innerhalb der Simulation sichtbar
 ist. Regeln: [Krieg](adr/0013-war-and-combat.md), [Versorgung](adr/0014-production-and-supply.md), [Wirtschaft](adr/0017-economy.md),
 [Armeegruppen und KI](adr/0015-army-groups-and-ai.md), [Diplomatie](adr/0016-diplomacy.md),

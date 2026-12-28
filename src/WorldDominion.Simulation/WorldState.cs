@@ -18,6 +18,8 @@ public sealed class WorldState
     private readonly int[] _ownerIndex;
     private readonly int[] _controllerIndex;
     private readonly int[] _homeIndex;
+    private readonly int[] _peopleIndex;
+    private readonly GameTime?[] _founded;
     private readonly int[] _industry;
     private readonly int[] _damage;
     private readonly int[] _fortification;
@@ -68,6 +70,21 @@ public sealed class WorldState
             _homeIndex[IndexOf(entry.Province)] = IndexOf(entry.Country);
         }
 
+        // Until a colony becomes a country, its provinces count as a homeland of whoever owns them by the scenario.
+        _founded = new GameTime?[Countries.Count];
+        _peopleIndex = [.. _homeIndex];
+        var colonies = new ColonyDefinition?[Countries.Count];
+        foreach (var colony in data.Colonies ?? [])
+        {
+            colonies[IndexOf(colony.Country)] = colony;
+            foreach (var province in colony.Provinces)
+            {
+                _peopleIndex[IndexOf(province)] = IndexOf(colony.Country);
+            }
+        }
+
+        Colonies = colonies;
+
         var ownerless = Array.IndexOf(_ownerIndex, -1);
         if (ownerless >= 0)
         {
@@ -93,6 +110,9 @@ public sealed class WorldState
 
     /// <summary>All sea zones, in the order of the scenario.</summary>
     public IReadOnlyList<SeaZoneDefinition> Seas { get; }
+
+    /// <summary>The plan for every country that can come into being during the game, by the number of the country. All others have none.</summary>
+    internal IReadOnlyList<ColonyDefinition?> Colonies { get; }
 
     /// <summary>Links between sea zones that somebody on land controls.</summary>
     public IReadOnlyList<StraitDefinition> Straits { get; }
@@ -156,6 +176,28 @@ public sealed class WorldState
 
     /// <summary>The number of the country whose homeland a province is, according to the scenario.</summary>
     internal int GetHomeIndex(int province) => _homeIndex[province];
+
+    /// <summary>Whether a province is part of the homeland of a country, or would be if it existed.</summary>
+    internal bool IsHomeOf(int province, int country) => _homeIndex[province] == country || _peopleIndex[province] == country;
+
+    /// <summary>When a former colony became a country, or null if it never did.</summary>
+    internal GameTime? GetFounded(int country) => _founded[country];
+
+    /// <summary>Whether a country is still nothing but a wish of the people in a colony.</summary>
+    internal bool IsColony(int country) => Colonies[country] is not null && _founded[country] is null;
+
+    /// <summary>Makes a former colony a country with a homeland of its own.</summary>
+    internal void Found(int country, GameTime since)
+    {
+        _founded[country] = since;
+        for (var province = 0; province < _homeIndex.Length; province++)
+        {
+            if (_peopleIndex[province] == country)
+            {
+                _homeIndex[province] = country;
+            }
+        }
+    }
 
     internal int GetIndustry(int province) => _industry[province];
 

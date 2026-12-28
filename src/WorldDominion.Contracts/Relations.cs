@@ -49,13 +49,14 @@ public readonly record struct Unrest(CountryId Country, int Points)
     public const int Full = 1000;
 }
 
-/// <summary>A conquered country and the country that holds its capital, ready for display.</summary>
-/// <param name="Country">The country that no longer exists.</param>
+/// <summary>A conquered country or a colony and the country that holds its capital, ready for display.</summary>
+/// <param name="Country">The country that does not exist.</param>
 /// <param name="Occupier">Who holds its capital.</param>
 /// <param name="Percent">How far it is on its way back to independence.</param>
 /// <param name="Garrison">Divisions of the occupier in its provinces.</param>
-/// <param name="NeededGarrison">With so many divisions there the unrest goes down.</param>
-public sealed record UnrestInfo(CountryId Country, CountryId Occupier, int Percent, int Garrison, int NeededGarrison);
+/// <param name="NeededGarrison">With so many divisions there the unrest of a conquered country goes down and that of a colony grows only half as fast.</param>
+/// <param name="IsColony">Whether the country has never existed before.</param>
+public sealed record UnrestInfo(CountryId Country, CountryId Occupier, int Percent, int Garrison, int NeededGarrison, bool IsColony = false);
 
 /// <summary>Why a country likes or dislikes another one.</summary>
 public enum RelationReasonKind

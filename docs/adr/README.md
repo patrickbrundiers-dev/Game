@@ -34,3 +34,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0027](0027-events-and-news.md) | Ereignisse mit Auswahl als Daten, Zufall mit gespeichertem Zustand, Weltzeitung |
 | [0028](0028-debts-and-crises.md) | Schulden am Kapitalmarkt, Zinsen, Staatspleite, Krisen, die über den Handel wandern |
 | [0029](0029-domestic-politics.md) | Zufriedenheit mit Gründen, sieben Bewegungen, Wahlen, Umstürze, Wirkung auf KI und Beziehungen |
+| [0030](0030-colonies-and-dependent-states.md) | Kolonien als Länder, die es noch nicht gibt, Unabhängigkeit, abhängige Staaten |

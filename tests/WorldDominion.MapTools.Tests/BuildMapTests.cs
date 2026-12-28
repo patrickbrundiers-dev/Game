@@ -135,6 +135,31 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Colonies_and_dependent_countries_reach_the_scenario()
+    {
+        var plain = BuildAndRead(Source());
+        Assert.Null(plain.Colonies);
+        Assert.Equal([new DependencyDefinition(new("country.b"), new("country.a"), 300)], plain.Dependencies);
+
+        // C has no provinces, only a homeland in the east of B.
+        var world = BuildAndRead(Source()
+            .Replace("\"countries\":[", """
+                "countries":[{"id":"country.c","name":"C","officialName":"C","government":"Republik","capital":{"name":"Cstadt","longitude":6.5,"latitude":1},"color":"#00FF00","playable":false,"population":0},
+                """, StringComparison.Ordinal)
+            .Replace("\"starts\":[{\"country\":\"country.b\",\"form\"", """
+                "starts":[{"country":"country.c","form":"democracy","ruling":"party.people","satisfaction":500},{"country":"country.b","form"
+                """, StringComparison.Ordinal)
+            .Replace("\"colonies\":null", """
+                "colonies":[{"country":"country.c","from":"1940-01-01","until":"1950-01-01","provinces":["province.bb-e"]}]
+                """, StringComparison.Ordinal));
+
+        var colony = Assert.Single(world.Colonies!);
+        Assert.Equal((new CountryId("country.c"), GameTime.FromDateTime(new DateTime(1950, 1, 1))), (colony.Country, colony.Until));
+        Assert.Equal([new ProvinceId("province.bb-e")], colony.Provinces);
+        Assert.Equal("province.bb-e", world.Countries.Single(country => country.Id == colony.Country).CapitalProvince.Value);
+    }
+
+    [Fact]
     public void Events_and_forms_of_names_reach_the_scenario()
     {
         var world = BuildAndRead(Source());
@@ -273,7 +298,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
-        {"formatVersion":15,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":16,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
@@ -303,6 +328,7 @@ public sealed class BuildMapTests : IDisposable
          "starts":[{"country":"country.b","form":"monarchy","ruling":"party.people","satisfaction":500},
           {"country":"country.a","form":"democracy","ruling":"party.people","satisfaction":560,"electionMonths":36,"nextElection":"1937-05-01",
            "support":{"party.people":600,"party.order":200},"names":{"party.people":"Volkspartei"} } ]},
+        "colonies":null,"dependencies":[{"subject":"country.b","overlord":"country.a","autonomy":300}],
         "events":{"dailyChance":7,"decisionDays":20,"all":[
             {"id":"event.visit","title":"Besuch","text":"{partner} ist da.","trigger":"date","country":"country.a","partner":"named","partnerCountry":"country.b","from":"1936-05-01",
              "choices":[{"label":"Ja","news":"Ja.","weight":2,"effects":[{"kind":"improvement","amount":5,"days":30,"improves":"research"}]}]},

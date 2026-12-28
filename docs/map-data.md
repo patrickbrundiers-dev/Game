@@ -33,6 +33,8 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `populations` | Einwohner in Tausend für einzelne Provinzen, vor allem Kolonien. Auf die übrigen verteilen sich die Einwohner des Landes nach Fläche und Fabriken. |
 | `populationRegions` | Gebiete mit gleichem Wachstum: heutige Staaten (`areas`, Ländercodes) und neue Einwohner je 100.000 und Jahr für einzelne Jahre (`growth`) |
 | `land` | Geländearten (`terrains`), Wirkung von Schlamm und Schnee (`weathers`), Regeln für Flüsse (`riverPenalty`) und Festungen (`fortification`), Festungen zu Beginn (`fortifications`), Grenzen an großen Flüssen (`rivers`) und je Provinz Geländeart und zwölf Monate (`provinces`: D trocken, M Schlamm, S Schnee) |
+| `colonies` | Länder, die aus Kolonien entstehen können: Beginn der Bewegung (`from`), geschichtliches Jahr (`until`) und Heimatprovinzen |
+| `dependencies` | Abhängige Staaten zu Beginn mit Selbstständigkeit von 0 bis 1000 (`autonomy`) |
 | `goods` | Güter mit Preis (nur Rohstoffe), Arbeit und Vorprodukten |
 | `deposits` | Förderung je Tag, nach Rohstoff und Provinz |
 | `factory` | Arbeit und Material für eine neue Fabrik |
@@ -90,7 +92,10 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Jehol gehört schon zu Mandschukuo. Die Besetzung begann erst Ende Februar 1933.
 - Neufundland gehört zu Großbritannien, obwohl es 1933 noch ein eigenes Dominion war.
 - Der Chacokrieg zwischen Bolivien und Paraguay und der japanische Vorstoß in Nordchina 1933 fehlen.
-- Kolonien, Mandate und Protektorate gehören der verwaltenden Macht. Eigene Statusformen gibt es noch nicht.
+- Kolonien, Mandate und Protektorate gehören der verwaltenden Macht. 73 von ihnen können eigene Länder werden. Britisch-Somaliland, Eritrea und sehr
+  kleine Inseln bleiben Kolonien, Bangladesch gehört zu Pakistan und Singapur zu Malaysia.
+- Neue Länder folgen den Provinzen von 1933, nicht immer den heutigen Grenzen. Die Daten der Unabhängigkeit sind für Afrika und die britischen
+  Kolonien nachgeschlagen, die übrigen stammen aus Allgemeinwissen.
 - Vatikanstadt und Monaco fehlen, weil sie zu klein zum Anklicken sind.
 - Chinas Machtbereiche der Kriegsherren sind nicht dargestellt.
 - Zuordnung und Namen stammen aus Allgemeinwissen, eine Prüfung gegen historische Karten steht aus.

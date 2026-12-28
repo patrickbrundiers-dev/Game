@@ -63,7 +63,8 @@ public sealed class StartupTests : IDisposable
     {
         var session = Start();
 
-        Assert.All(session.Countries, country =>
+        Assert.Equal(78, session.Countries.Count(country => !session.IsColony(country.Id)));
+        Assert.All(session.Countries.Where(country => !session.IsColony(country.Id)), country =>
         {
             // Coastlines are simplified, so a harbour city may end up a few kilometres offshore.
             var province = Nearby(country.Capital).Select(session.FindProvince).FirstOrDefault(found => found is not null);
@@ -218,6 +219,38 @@ public sealed class StartupTests : IDisposable
     }
 
     [Fact]
+    public void Great_Britain_lets_India_go_and_the_player_can_make_Kenya_a_dependent_state()
+    {
+        var (britain, india, kenya) = (new CountryId("country.united-kingdom"), new CountryId("country.india"), new CountryId("country.kenya"));
+        var session = Start();
+        Assert.True(session.IsColony(india));
+        Assert.Equal(britain, session.Dependencies.Single(dependency => dependency.Subject.Value == "country.egypt").Overlord);
+
+        var start = session.StartNew(new CountryId("country.soviet-union")).CreateSnapshot();
+        var game = session.Continue(start with
+        {
+            Time = GameTime.FromDateTime(new DateTime(1946, 12, 1)),
+            Research = [],
+            Unrest = [new Unrest(india, 895)],
+        });
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1947, 3, 1)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.Contains(game.TakeEvents(), happened => happened is CountryFounded { Country.Value: "country.india", IsReleased: true });
+        Assert.False(game.IsColony(india));
+        Assert.True(game.GetCountry(india).Economy.Population > 250_000);
+
+        var own = session.StartNew(britain);
+        Assert.Equal(CommandResult.Accepted, own.CheckDependency(new ReleaseCountry(britain, kenya, true)));
+        Assert.Equal(CommandResult.Accepted, own.Execute(new ReleaseCountry(britain, kenya, true)));
+        Assert.Contains(own.Dependencies, dependency => dependency.Subject == kenya && dependency.Overlord == britain);
+    }
+
+    [Fact]
     public void After_the_war_years_powers_become_rivals_and_an_occupied_country_returns()
     {
         var (poland, germany) = (new CountryId("country.poland"), new CountryId("country.germany"));
@@ -229,6 +262,7 @@ public sealed class StartupTests : IDisposable
             Owners = [.. start.Owners.Select(owner => owner.Country == poland ? new ProvinceOwner(owner.Province, germany) : owner)],
             Divisions = [.. start.Divisions.Where(division => division.Owner != poland)],
             Treaties = [],
+            Dependencies = [],
             Research = [],
             Unrest = [new Unrest(poland, Unrest.Full - 1)],
         });

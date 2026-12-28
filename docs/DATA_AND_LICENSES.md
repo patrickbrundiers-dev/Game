@@ -15,7 +15,7 @@ darf nicht in eine Veröffentlichung.
 | [World Population Prospects 2024](https://population.un.org/wpp/), über [wpp2024](https://github.com/PPgp/wpp2024) | Vereinte Nationen, DESA, Population Division | [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/) | 27.12.2026 | Jährliches Wachstum 1950 bis 2100 auf Jahrzehnte und Regionen zusammengefasst, gerundet | `world-1933.json` (`populationRegions`) | Ja, mit Nennung in `Art/credits.txt` und im Spielmenü |
 | [GHCN-Daily](https://registry.opendata.aws/noaa-ghcn/), Jahre 1951, 1957, 1963, 1969 | NOAA, über AWS Open Data | [CC0 1.0](https://registry.opendata.aws/noaa-ghcn/), Nennung erbeten | 27.12.2026 | Tageswerte zu Monatsmitteln, daraus trocken, Schlamm oder Schnee je Provinz | `world-1933.json` (`climate`) | Ja, genannt in `Art/credits.txt` und im Spielmenü |
 | Symbole, Rahmen, vereinfachte Flaggen, Logo | Eigene Arbeit | Projekt | | | `Art/units`, `Art/flags`, `Art/ui` | Ja |
-| Zuordnung für 1933, Schnittlinien, Seegebiete und Meerengen, Namen, Farben, Aufstellung, Fabriken, Einwohner, Rohstoffe, Verträge, Kriegsziele, Parteien und Regierungen, Spielwerte | Eigene Arbeit | Projekt | | | `world-1933.source.json` | Ja |
+| Zuordnung für 1933, Schnittlinien, Seegebiete und Meerengen, Namen, Farben, Aufstellung, Fabriken, Einwohner, Rohstoffe, Verträge, Kriegsziele, Parteien und Regierungen, Kolonien und abhängige Staaten, Spielwerte | Eigene Arbeit | Projekt | | | `world-1933.source.json` | Ja |
 
 ## Bestandteile des ausgelieferten Spiels
 

@@ -39,7 +39,24 @@ internal static class NewsTexts
             NewsKind.Pact => ($"Pakt zwischen {Phrases.Dative(first)} und {dative}", "Beide versprechen, einander nicht anzugreifen."),
             NewsKind.TreatyCancelled => ($"{nominative} {Verb("kündigt", "kündigen")} einen Vertrag", $"Betroffen ist ein Abkommen mit {dative}."),
             NewsKind.Liberation => ($"{nominative} {Verb("ist", "sind")} wieder frei", $"Die Besatzung ist vorbei. Den Weg dafür hat der Sieg von {dative} frei gemacht."),
-            NewsKind.Independence => ($"{nominative} {Verb("ist", "sind")} wieder unabhängig", $"Nach Jahren der Unruhe endet die Herrschaft von {dative}. In den Straßen wird gefeiert."),
+            NewsKind.Independence => ($"{nominative} {Verb("ist", "sind")} unabhängig", $"Nach Jahren der Unruhe endet die Herrschaft von {dative}. In den Straßen wird gefeiert."),
+            NewsKind.Decolonisation => (
+                $"{nominative} {Verb("wird", "werden")} unabhängig",
+                DescribeFreedom(first, dative)),
+            NewsKind.Dependence => (
+                $"{nominative} {Verb("wird", "werden")} abhängig von {dative}",
+                $"Eine eigene Regierung gibt es weiter. Über Krieg, Frieden und einen Teil der Steuern bestimmt aber {Phrases.Nominative(second!)}."),
+            NewsKind.Release => (
+                $"{nominative} {Verb("entscheidet", "entscheiden")} wieder selbst",
+                (DependencyEnd)item.Number switch
+                {
+                    DependencyEnd.Released => $"Die Regierung von {Phrases.Dative(second!)} verzichtet auf alle Vorrechte im Land.",
+                    DependencyEnd.Broken => $"Die Regierung sagt sich gegen den Willen von {dative} los. Der Streit ist damit nicht vorbei.",
+                    _ => $"Schritt für Schritt ist das Land selbstständig geworden. Die Vorrechte von {dative} enden heute.",
+                }),
+            NewsKind.Demand => (
+                $"Rufe nach Unabhängigkeit {In(first)}",
+                $"Auf den Plätzen fordern Tausende einen eigenen Staat. Noch {(second!.Form == NameForm.Plural ? "bestimmen" : "bestimmt")} {Phrases.Nominative(second)} über das Land."),
             NewsKind.Transfer => (
                 $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Die Fahne wechselt",
                 $"Die Provinz gehört jetzt zu {Phrases.Dative(first)}. Bisher gehörte sie zu {dative}."),
@@ -78,6 +95,17 @@ internal static class NewsTexts
     /// <summary>Title and text of an event, with all names in their place.</summary>
     public static (string Title, string Text) Describe(GameSession session, OpenEvent open, WorldEventDefinition definition) =>
         (Fill(session, definition.Title, open.Country, open.Partner, open.Province), Fill(session, definition.Text, open.Country, open.Partner, open.Province));
+
+    /// <summary>
+    /// How a colony becomes free. Many of them can do so in the same month, so there is more than one text. A country keeps its own
+    /// whenever the page is opened.
+    /// </summary>
+    private static string DescribeFreedom(CountryDefinition country, string ruler) => (country.Name.Length % 3) switch
+    {
+        0 => $"Um Mitternacht {(country.Form == NameForm.Plural ? "wurden" : "wurde")} {Phrases.Nominative(country)} ein eigener Staat. Bis dahin gehörte das Land zu {ruler}. Der Abschied verläuft ohne Krieg.",
+        1 => $"In {country.Capital.Name} weht eine neue Fahne. Die Herrschaft von {ruler} ist vorbei, die ersten eigenen Minister legen den Eid ab.",
+        _ => $"Das Land gehört nicht mehr zu {ruler}. In {country.Capital.Name} feiern die Menschen bis in den Morgen.",
+    };
 
     private static (string Headline, string Text) WriteEvent(GameSession session, NewsItem item, CountryDefinition first, CountryDefinition? second)
     {

@@ -26,6 +26,12 @@ internal static class DiplomacyRules
             && !state.EnemiesOf(helper).Any(enemy => state.IsAtWar(enemy, target))
             && !state.Relations.IsBound(helper, attacker));
 
+    /// <summary>Whether a treaty binds a country not to attack another one or somebody who protects it.</summary>
+    private static bool IsBound(GameState state, CountryId attacker, CountryId target) =>
+        state.Relations.IsBound(attacker, target)
+        || (state.Relations.FindDependency(target) is { } dependency
+            && (dependency.Overlord == attacker || state.Relations.IsBound(attacker, dependency.Overlord)));
+
     /// <summary>Every step towards another country that is possible now.</summary>
     public static IEnumerable<GameCommand> OptionsOf(GameState state, CountryId issuer, CountryId target)
     {
@@ -70,6 +76,7 @@ internal static class DiplomacyRules
             }
         }
 
+        DependencyRules.FollowOverlords(state);
         return CommandResult.Accepted;
     }
 
@@ -174,7 +181,23 @@ internal static class DiplomacyRules
     public static void PromisePeace(GameState state, CountryId a, CountryId b, int days) =>
         Add(state, new Treaty(TreatyKind.NonAggression, a, b, After(state, days)));
 
+    /// <summary>Ends the war between two countries and all who depend on them.</summary>
     private static void MakePeace(GameState state, CountryId a, CountryId b, OfferKind terms)
+    {
+        CountryId[] first = [a, .. SubjectsOf(a)], second = [b, .. SubjectsOf(b)];
+        foreach (var (one, other) in first.SelectMany(one => second.Select(other => (one, other))))
+        {
+            if (state.IsAtWar(one, other))
+            {
+                EndWar(state, one, other, terms);
+            }
+        }
+
+        IEnumerable<CountryId> SubjectsOf(CountryId overlord) => state.Relations.Dependencies
+            .Where(dependency => dependency.Overlord == overlord).Select(dependency => dependency.Subject).ToArray();
+    }
+
+    private static void EndWar(GameState state, CountryId a, CountryId b, OfferKind terms)
     {
         if (terms == OfferKind.ConquestPeace)
         {
@@ -199,8 +222,10 @@ internal static class DiplomacyRules
 
     private static CommandResult Check(GameState state, GameCommand command) => command switch
     {
+        DeclareWar { Issuer: var issuer } when state.Relations.FindDependency(issuer) is not null => CommandResult.Dependent,
+        GiveGuarantee { Issuer: var issuer } when state.Relations.FindDependency(issuer) is not null => CommandResult.Dependent,
         DeclareWar declare => PeaceRules.IsDisarmed(state, declare.Issuer) ? CommandResult.Disarmed : CheckNewRelation(
-            state, declare.Issuer, declare.Target, () => state.Relations.IsBound(declare.Issuer, declare.Target)),
+            state, declare.Issuer, declare.Target, () => IsBound(state, declare.Issuer, declare.Target)),
         GiveGuarantee guarantee => CheckNewRelation(state, guarantee.Issuer, guarantee.Target, () =>
             state.IsAllied(guarantee.Issuer, guarantee.Target)
             || state.Relations.Has(TreatyKind.Guarantee, guarantee.Issuer, guarantee.Target)),
@@ -230,6 +255,12 @@ internal static class DiplomacyRules
             return CommandResult.NoSuchTreaty;
         }
 
+        if (kind == TreatyKind.Alliance
+            && (state.Relations.FindDependency(by)?.Overlord == partner || state.Relations.FindDependency(partner)?.Overlord == by))
+        {
+            return CommandResult.Dependent;
+        }
+
         if (kind == TreatyKind.Alliance && (state.EnemiesOf(by).Any() || state.EnemiesOf(partner).Any()))
         {
             return CommandResult.PartnerAtWar;
@@ -254,12 +285,20 @@ internal static class DiplomacyRules
         var atWar = state.IsAtWar(from, to);
         if (kind is OfferKind.StatusQuoPeace or OfferKind.ConquestPeace)
         {
-            return atWar ? CommandResult.Accepted : CommandResult.NotAtWar;
+            // Peace is made by those on whom others depend, and it holds for all of them.
+            return !atWar ? CommandResult.NotAtWar
+                : DependencyRules.IsBoundTo(state, from, to) || DependencyRules.IsBoundTo(state, to, from) ? CommandResult.Dependent
+                : CommandResult.Accepted;
         }
 
         if (atWar)
         {
             return CommandResult.AlreadyAtWar;
+        }
+
+        if (state.Relations.FindDependency(from) is not null || state.Relations.FindDependency(to) is not null)
+        {
+            return CommandResult.Dependent;
         }
 
         return state.IsAllied(from, to) || (kind == OfferKind.NonAggression && state.Relations.Has(TreatyKind.NonAggression, from, to))

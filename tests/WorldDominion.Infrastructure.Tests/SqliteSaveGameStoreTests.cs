@@ -89,7 +89,9 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
             new(
                 TestWorld.Red, GovernmentForm.Dictatorship, TestWorld.Order, null, 0, 0, 0, DomesticPolicy.None, null, null,
                 [new(TestWorld.Order, 1000), new(TestWorld.People, 0)]),
-        ]);
+        ],
+        Founded: [new(TestWorld.Green, new(480))],
+        Dependencies: [new(TestWorld.Blue, TestWorld.Red, new(24), 321)]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -349,6 +351,8 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
 
         Assert.Empty(game.Populations);
         Assert.Null(game.Politics);
+        Assert.Null(game.Dependencies);
+        Assert.Empty(game.Founded!);
         var economy = Assert.Single(game.Economies);
         Assert.Equal((12, 34, 0, default(Spending), default(Finances)),
             (economy.Money, economy.Fallen, economy.Mourned, economy.Spending, economy.Finances));

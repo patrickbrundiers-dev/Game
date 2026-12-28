@@ -82,7 +82,7 @@ public sealed record EconomyInfo(
 /// <param name="Pay">Expenses for soldiers.</param>
 /// <param name="Social">Expenses for the people.</param>
 /// <param name="Science">Expenses for science.</param>
-/// <param name="Reparations">What losers of wars pay to the country, less what it pays itself.</param>
+/// <param name="Reparations">What losers of wars and dependent countries pay to the country, less what it pays itself.</param>
 /// <param name="Interest">Interest on its debts.</param>
 /// <param name="CrisisPolicy">What savings in a crisis bring, or what public works cost if it is negative.</param>
 /// <param name="Loans">What the country borrowed by itself, or paid back if it is negative.</param>

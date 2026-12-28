@@ -30,6 +30,14 @@ internal static class NewsDesk
             }),
             TreatyCancelled cancelled => Weigh(state, new(cancelled.Time, NewsKind.TreatyCancelled, 30, cancelled.By, cancelled.Partner)),
             CountryLiberated liberated => new(liberated.Time, NewsKind.Liberation, 70, liberated.Country, liberated.By),
+            CountryFounded { IsReleased: true } founded => Weigh(state, new(
+                founded.Time, NewsKind.Decolonisation, 66, founded.Country, founded.From)),
+            CountryFounded founded => Weigh(state, new(founded.Time, NewsKind.Independence, 70, founded.Country, founded.From)),
+            IndependenceDemanded demand => new(demand.Time, NewsKind.Demand, 38, demand.Country, demand.Ruler),
+            DependencyBegan { Dependency: var dependency } => Weigh(state, new(
+                happened.Time, NewsKind.Dependence, 56, dependency.Subject, dependency.Overlord)),
+            DependencyEnded { Dependency: var dependency, Reason: not DependencyEnd.Fallen } ended => Weigh(state, new(
+                ended.Time, NewsKind.Release, 52, dependency.Subject, dependency.Overlord, Number: (int)ended.Reason)),
             CountryRestored restored => new(restored.Time, NewsKind.Independence, 75, restored.Country, restored.From),
             ProvinceTransferred transfer => new(transfer.Time, NewsKind.Transfer, 60, transfer.To, transfer.From, transfer.Province.Value),
             TechnologyLearned { IsFirst: true } learned => new(learned.Time, NewsKind.Technology, 42, learned.Country, null, learned.Technology.Value),

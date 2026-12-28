@@ -131,6 +131,17 @@ internal static class PeaceRules
             }
         }
 
+        // A loser can only depend on the conqueror if it lives on, either in what it gets or in what nobody took.
+        if (command.AsSubject && !state.IsAlive(command.Loser) && !command.Awards.Any(award => award.Country == command.Loser))
+        {
+            return CommandResult.CapitalNeeded;
+        }
+
+        if (command.AsSubject && state.Relations.FindDependency(command.Issuer) is not null)
+        {
+            return CommandResult.Dependent;
+        }
+
         foreach (var group in command.Awards.GroupBy(award => award.Country))
         {
             var capital = state.World.GetCountry(group.Key).CapitalProvince;
@@ -177,6 +188,11 @@ internal static class PeaceRules
                 DiplomacyRules.PromisePeace(state, loser, victor, Independence.PeaceDays);
             }
 
+            if (command.AsSubject)
+            {
+                DependencyRules.Begin(state, loser, victor, DependencyRules.AutonomyAfterDefeat);
+            }
+
             if (command.ReparationPercent > 0 || command.Disarm)
             {
                 state.Relations.Add(new PeaceDuty(loser, victor, command.ReparationPercent, command.Disarm, After(state, DutyDays)));
@@ -207,14 +223,24 @@ internal static class PeaceRules
         !IsDisarmed(state, country)
         || state.ArmyOf(country).Count + state.Economies[state.World.IndexOf(country)].Queue.Count < GetMostDivisions(state, country);
 
-    /// <summary>Losers pay their share of the taxes of the day, but the soldiers get their money first.</summary>
+    /// <summary>Losers and dependent countries pay their share of the taxes of the day, but the soldiers get their money first.</summary>
     public static void PayReparations(GameState state)
     {
         foreach (var duty in state.Relations.Duties)
         {
-            var (from, to) = (state.Economies[state.World.IndexOf(duty.Country)], state.Economies[state.World.IndexOf(duty.To)]);
-            var left = Math.Max(0, from.Money - EconomySystem.GetPay(state.ArmyOf(duty.Country)));
-            var amount = Math.Min(left, from.Budget.Taxes * duty.Percent / 100);
+            Pay(duty.Country, duty.To, duty.Percent);
+        }
+
+        foreach (var dependency in state.Relations.Dependencies)
+        {
+            Pay(dependency.Subject, dependency.Overlord, dependency.TributePercent);
+        }
+
+        void Pay(CountryId country, CountryId receiver, int percent)
+        {
+            var (from, to) = (state.Economies[state.World.IndexOf(country)], state.Economies[state.World.IndexOf(receiver)]);
+            var left = Math.Max(0, from.Money - EconomySystem.GetPay(state.ArmyOf(country)));
+            var amount = Math.Min(left, from.Budget.Taxes * percent / 100);
             from.Money -= amount;
             to.Money += amount;
             from.Budget = from.Budget with { Reparations = from.Budget.Reparations - amount };

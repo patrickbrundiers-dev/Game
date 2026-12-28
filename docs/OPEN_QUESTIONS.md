@@ -39,7 +39,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Bedingte Verträge, Bitte des Spielers um Hilfe bei eigenen Angriffen
 - Wissen tauschen, stehlen oder mit einem Land erobern
 - Zufriedenheit, Steuersätze, Wanderung zwischen Ländern
-- Neue Staaten aus Kolonien, Weltanschauung als Teil des Verhältnisses
+- Teilung und Vereinigung von Staaten, Bürgerkriege, die Nachfolger der Sowjetunion
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
 - Flugzeuge auf Trägern, Fallschirmtruppen, Lufttransport, Flugabwehr als eigene Truppe, Atomwaffen
 - Aufklärung: Spieler und KI sehen alle Truppen.

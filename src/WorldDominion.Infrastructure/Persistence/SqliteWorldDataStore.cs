@@ -46,7 +46,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "politics_start_party", "politics_start", "party_trend", "party_effect", "party", "politics_rules", "finance_start", "finance_rules", "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
+        foreach (var table in new[] { "colony_province", "colony", "dependency_start", "politics_start_party", "politics_start", "party_trend", "party_effect", "party", "politics_rules", "finance_start", "finance_rules", "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -294,7 +294,27 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 "SELECT election_months, most_loss, unrest_limit, democracy_limit FROM politics_rules;",
                 row => new PoliticsRules(
                     row.GetInt32(0), row.GetInt32(1), row.GetInt32(2), row.GetInt32(3), LoadParties(connection), LoadPoliticsStarts(connection)))
-                .SingleOrDefault());
+                .SingleOrDefault(),
+            LoadColonies(connection) is { Count: > 0 } colonies ? colonies : null,
+            Query(
+                connection,
+                "SELECT subject_id, overlord_id, autonomy FROM dependency_start ORDER BY subject_id;",
+                row => new DependencyDefinition(new(row.GetString(0)), new(row.GetString(1)), row.GetInt32(2)))
+                is { Count: > 0 } dependencies ? dependencies : null);
+    }
+
+    private static List<ColonyDefinition> LoadColonies(SqliteConnection connection)
+    {
+        var provinces = Query(
+                connection,
+                "SELECT country_id, province_id FROM colony_province ORDER BY country_id, province_id;",
+                row => (Country: row.GetString(0), Province: new ProvinceId(row.GetString(1))))
+            .ToLookup(row => row.Country, row => row.Province);
+        return Query(
+            connection,
+            "SELECT country_id, from_hour, until_hour FROM colony ORDER BY country_id;",
+            row => new ColonyDefinition(
+                new(row.GetString(0)), new GameTime(row.GetInt64(1)), new GameTime(row.GetInt64(2)), [.. provinces[row.GetString(0)]]));
     }
 
     private static List<PartyDefinition> LoadParties(SqliteConnection connection)
@@ -765,6 +785,23 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         {
             InsertPolitics(connection, transaction, politics);
         }
+
+        var colonies = world.Colonies ?? [];
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO colony (country_id, from_hour, until_hour) VALUES ($0, $1, $2);",
+            colonies.Select(colony => new object[] { colony.Country.Value, colony.From.HoursSinceStart, colony.Until.HoursSinceStart }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO colony_province (province_id, country_id) VALUES ($0, $1);",
+            colonies.SelectMany(colony => colony.Provinces.Select(province => new object[] { province.Value, colony.Country.Value })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO dependency_start (subject_id, overlord_id, autonomy) VALUES ($0, $1, $2);",
+            (world.Dependencies ?? []).Select(entry => new object[] { entry.Subject.Value, entry.Overlord.Value, entry.Autonomy }));
     }
 
     private static IEnumerable<object[]> ToRows(string purpose, string owner, IReadOnlyList<GoodAmount> goods) =>

@@ -36,13 +36,17 @@ public sealed class PeaceDraft
     /// <summary>Whether the loser may have only a small army.</summary>
     public bool Disarm { get; set; } = true;
 
+    /// <summary>Whether the loser depends on the player from now on.</summary>
+    public bool AsSubject { get; set; }
+
     /// <summary>The decision as a command.</summary>
     public SettlePeace Command => new(
         Conference.Victor,
         Conference.Loser,
         [.. _awards.OrderBy(entry => entry.Key).Select(entry => new ProvinceAward(entry.Key, entry.Value))],
         ReparationPercent,
-        Disarm);
+        Disarm,
+        AsSubject && LoserLivesOn);
 
     /// <summary>Whether the decision would be accepted now.</summary>
     public CommandResult Check() => _session.CheckPeace(Command);

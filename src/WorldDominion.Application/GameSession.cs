@@ -87,6 +87,24 @@ public sealed class GameSession
     /// <inheritdoc cref="GameSimulation.GetRival"/>
     public CountryId? GetRival(CountryId country) => _simulation.GetRival(country);
 
+    /// <inheritdoc cref="GameSimulation.Dependencies"/>
+    public IEnumerable<Dependency> Dependencies => _simulation.Dependencies;
+
+    /// <inheritdoc cref="GameSimulation.CheckDependency"/>
+    public CommandResult CheckDependency(GameCommand command) => _simulation.CheckDependency(command);
+
+    /// <inheritdoc cref="GameSimulation.IsColony"/>
+    public bool IsColony(CountryId id) => _simulation.IsColony(id);
+
+    /// <summary>The movement for independence in a province that belongs to the homeland of a colony, or null if there is none.</summary>
+    /// <exception cref="ArgumentException">There is no such province.</exception>
+    public UnrestInfo? GetMovement(ProvinceId id)
+    {
+        var province = GetProvince(id).Definition.Id;
+        var colony = _scenario.Colonies?.FirstOrDefault(plan => plan.Provinces.Contains(province));
+        return colony is null || !IsColony(colony.Country) ? null : Unrest.FirstOrDefault(entry => entry.Country == colony.Country);
+    }
+
     /// <inheritdoc cref="GameSimulation.Unrest"/>
     public IEnumerable<UnrestInfo> Unrest => _simulation.Unrest;
 

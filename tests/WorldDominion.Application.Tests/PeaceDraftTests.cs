@@ -49,6 +49,29 @@ public class PeaceDraftTests
     }
 
     [Fact]
+    public void Only_a_loser_that_lives_on_can_become_dependent()
+    {
+        _draft.AsSubject = true;
+        Assert.False(_draft.Command.AsSubject);
+
+        _draft.ReturnAll();
+        Assert.True(_draft.Command.AsSubject);
+        Assert.Equal(CommandResult.Accepted, _session.Execute(_draft.Command));
+        Assert.Contains(_session.Dependencies, dependency => dependency.Subject == TestWorld.Blue && dependency.Overlord == TestWorld.Red);
+    }
+
+    [Fact]
+    public void A_colony_shows_its_movement_until_it_is_free()
+    {
+        var session = new GameSession(1, TestWorld.CreateWithColony()).StartNew(TestWorld.Blue);
+        var home = session.Geometries.Select(geometry => geometry.Province).Where(id => session.GetMovement(id) is not null).ToArray();
+        Assert.Equal([session.GetCountry(TestWorld.Green).Definition.CapitalProvince], home);
+
+        Assert.Equal(CommandResult.Accepted, session.Execute(new ReleaseCountry(TestWorld.Blue, TestWorld.Green, false)));
+        Assert.Null(session.GetMovement(home[0]));
+    }
+
+    [Fact]
     public void Reparations_stay_within_their_limits_and_the_decision_can_be_carried_out()
     {
         _draft.ChangeReparations(-500);

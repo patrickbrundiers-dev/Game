@@ -178,7 +178,9 @@ public static class MapBuilder
             source.Land is { } rules ? ToDefinition(rules, known) : null,
             source.Events?.ToRules(),
             source.Finance?.ToRules(),
-            source.Politics?.ToRules());
+            source.Politics?.ToRules(),
+            source.Colonies?.Select(colony => colony.ToDefinition()).OrderBy(colony => colony.Country).ToArray(),
+            source.Dependencies?.Select(entry => entry.ToDefinition()).OrderBy(entry => entry.Subject).ToArray());
 
         // Every province needs an entry, so that a new border does not silently make land open.
         string[]? FindLand(ProvinceId id) =>
@@ -194,7 +196,9 @@ public static class MapBuilder
         ProvinceId FindCapitalProvince(SourceCountry country)
         {
             var capital = Factory.CreatePoint(new Coordinate(country.Capital.Longitude, country.Capital.Latitude));
-            var own = Enumerable.Range(0, ids.Length).Where(i => parts[ids[i]].Country.Value == country.Id).ToArray();
+            var colony = source.Colonies?.FirstOrDefault(colony => colony.Country == country.Id);
+            var own = Enumerable.Range(0, ids.Length)
+                .Where(i => colony is null ? parts[ids[i]].Country.Value == country.Id : colony.Provinces.Contains(ids[i].Value)).ToArray();
             return own.Length > 0
                 ? ids[own.MinBy(i => clean[i].Distance(capital))]
                 : throw new MapBuildException($"{country.Id} has no provinces.");

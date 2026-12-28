@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **16**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -53,6 +53,9 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | `event_condition` | `event_id`, `position`, `kind`, `value`, `technology_id` | Bedingungen eines Ereignisses |
 | `event_choice` | `event_id`, `position`, `label`, `news`, `weight` | Mögliche Antworten |
 | `event_effect` | `event_id`, `choice`, `position`, `kind`, `amount`, `days`, `improves`, `next_id`, `country_id`, `party_id`, `form` | Folgen einer Antwort |
+| `colony` | `country_id`, `from_hour`, `until_hour` | Länder, die aus Kolonien entstehen können |
+| `colony_province` | `province_id`, `country_id` | Heimatprovinzen der Kolonien |
+| `dependency_start` | `subject_id`, `overlord_id`, `autonomy` | Abhängige Staaten zu Beginn, Selbstständigkeit von 0 bis 1000 |
 | `lake` | `id`, `polygons` | Große Seen, nur zur Anzeige |
 
 `PRAGMA application_id` ist `0x57444F4D` („WDOM“).
@@ -77,6 +80,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | 14 | `0014_events` | Ereignisse, `country.name_form`. Das Szenario wird neu importiert. |
 | 15 | `0015_finance` | Regeln für Schulden und Krisen, Startlage. Das Szenario wird neu importiert. |
 | 16 | `0016_politics` | Bewegungen, Regeln und Startlage der Innenpolitik. Das Szenario wird neu importiert. |
+| 17 | `0017_colonies` | Kolonien mit ihren Heimatprovinzen, abhängige Staaten zu Beginn. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -119,6 +123,8 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `news` | `position`, `hour`, `kind`, `importance`, `first_id`, `second_id`, `subject`, `number`, `province_id` | Nachrichten für die Zeitung |
 | `politics` | `country_id`, `form`, `ruling_id`, `satisfaction`, `weariness`, `new_fallen`, `policy`, `next_election_hour`, `form_since_hour`, `ruling_since_hour` | Innenpolitik der Länder |
 | `politics_support` | `country_id`, `party_id`, `permille` | Anhänger der Bewegungen in Tausendsteln |
+| `dependency` | `subject_id`, `overlord_id`, `since_hour`, `autonomy` | Abhängige Staaten |
+| `founded_country` | `country_id`, `since_hour` | Länder, die im Spiel entstanden sind |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -137,3 +143,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 13 | `0013_events` | Ereignisse und Nachrichten. In älteren Spielen beginnt die Zeitung leer, vergangene Ereignisse werden nicht nachgeholt. |
 | 14 | `0014_finances` | Schulden und Krisen. Ältere Spiele laufen ohne beides weiter. |
 | 15 | `0015_politics` | Innenpolitik. Ältere Spiele beginnen mit der Lage, die die geschichtlichen Machtwechsel bis zu ihrem Datum gebracht hätten. |
+| 16 | `0016_dependencies` | Gegründete Länder und abhängige Staaten. Ältere Spiele bekommen die abhängigen Staaten des Szenarios, soweit beide Länder in Frieden leben. |

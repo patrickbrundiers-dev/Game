@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":14", "\"formatVersion\":13")]
+    [InlineData("\"formatVersion\":15", "\"formatVersion\":14")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -44,6 +44,36 @@ public class WorldDataFileTests
         var changed = text.Replace(original, replacement, StringComparison.Ordinal);
 
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(changed))));
+    }
+
+    [Fact]
+    public void Colonies_and_dependent_countries_survive_the_file()
+    {
+        var world = TestWorld.CreateWithColony();
+
+        var read = WorldDataFile.Read(new MemoryStream(Write(world)));
+
+        Assert.Equivalent(world, read, strict: true);
+        Assert.Null(WorldDataFile.Read(new MemoryStream(Write(TestWorld.Create()))).Colonies);
+    }
+
+    [Fact]
+    public void Contradictory_colonies_and_dependencies_are_reported()
+    {
+        var world = TestWorld.CreateWithColony();
+        var colony = world.Colonies![0];
+
+        Assert.Contains("no known country", Report(world with { Colonies = [colony with { Country = new("country.z") }] }), StringComparison.Ordinal);
+        Assert.Contains("with its capital province.d", Report(world with { Colonies = [colony with { Provinces = [TestWorld.C] }] }), StringComparison.Ordinal);
+        Assert.Contains("before it succeeds", Report(world with { Colonies = [colony with { Until = colony.From }] }), StringComparison.Ordinal);
+        Assert.Contains("neither own provinces", Report(world with { Colonies = [colony with { Country = TestWorld.Blue }] }), StringComparison.Ordinal);
+        Assert.Contains("depends on nobody", Report(world with { Dependencies = [new(TestWorld.Red, TestWorld.Green, 0)] }), StringComparison.Ordinal);
+        Assert.Contains("depends on nobody", Report(world with
+        {
+            Dependencies = [new(TestWorld.Blue, TestWorld.Red, 0), new(TestWorld.Red, TestWorld.Blue, 0)],
+        }), StringComparison.Ordinal);
+
+        static string Report(WorldData world) => Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(world)).Message;
     }
 
     [Fact]

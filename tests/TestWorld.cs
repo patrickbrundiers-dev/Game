@@ -9,6 +9,7 @@ internal static class TestWorld
 {
     public static readonly CountryId Red = new("country.red");
     public static readonly CountryId Blue = new("country.blue");
+    public static readonly CountryId Green = new("country.green");
     public static readonly ProvinceId A = new("province.a");
     public static readonly ProvinceId B = new("province.b");
     public static readonly ProvinceId C = new("province.c");
@@ -135,6 +136,22 @@ internal static class TestWorld
             new(Blue, GovernmentForm.Democracy, People, 560, 36, new(8760 * 7), [new(Order, 200), new(People, 600)], [new(People, "Blaue Volkspartei")]),
             new(Red, GovernmentForm.Monarchy, People, 500, 0, null, [], []),
         ]));
+
+    /// <summary>The same world, but Green can come into being in province d of Blue, and Red depends on Blue.</summary>
+    public static WorldData CreateWithColony()
+    {
+        var world = Create();
+        return world with
+        {
+            Countries = [world.Countries[0], Country(Green, 0x00FF00, D) with { Playable = false }, world.Countries[1]],
+            Politics = world.Politics! with
+            {
+                Starts = [world.Politics.Starts[0], new(Green, GovernmentForm.Democracy, People, 500, 48, null, [], []), world.Politics.Starts[1]],
+            },
+            Colonies = [new(Green, new(8760), new(87_600), [D])],
+            Dependencies = [new(Red, Blue, 250)],
+        };
+    }
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];
