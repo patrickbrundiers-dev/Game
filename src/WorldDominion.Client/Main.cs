@@ -20,6 +20,9 @@ public partial class Main : Node
     private const float PanelGap = 16;
     private const string QuickSaveName = "Schnellspeicherung";
 
+    /// <summary>Everything less important about other countries is only in the newspaper.</summary>
+    private const int LeastImportanceOfMessage = 70;
+
     private readonly HashSet<DivisionId> _selected = [];
     private ILoggerFactory? _loggerFactory;
     private ILogger _logger = null!;
@@ -38,6 +41,8 @@ public partial class Main : Node
     private OfferPanel _offer = null!;
     private ConferencePanel _conference = null!;
     private ComparisonPanel _comparison = null!;
+    private EventPanel _event = null!;
+    private NewspaperPanel _newspaper = null!;
     private GameMenu _menu = null!;
     private NewsFeed _news = null!;
 
@@ -56,6 +61,8 @@ public partial class Main : Node
         _offer = GetNode<OfferPanel>("Hud/Offer");
         _conference = GetNode<ConferencePanel>("Hud/Conference");
         _comparison = GetNode<ComparisonPanel>("Hud/Comparison");
+        _event = GetNode<EventPanel>("Hud/Event");
+        _newspaper = GetNode<NewspaperPanel>("Hud/Newspaper");
         _menu = GetNode<GameMenu>("Hud/Menu");
         _news = GetNode<NewsFeed>("Hud/News");
         GetNode<Minimap>("Hud/Minimap").Attach(_map);
@@ -112,6 +119,12 @@ public partial class Main : Node
 
         if (key.Keycode == Key.Escape)
         {
+            if (_newspaper.Visible)
+            {
+                _newspaper.Hide();
+                return;
+            }
+
             if (_research.Visible)
             {
                 _research.Hide();
@@ -149,6 +162,10 @@ public partial class Main : Node
         else if (key.Keycode == Key.L)
         {
             ToggleComparison();
+        }
+        else if (key.Keycode == Key.Z)
+        {
+            ToggleNewspaper();
         }
         else if (key.Keycode == Key.F5)
         {
@@ -195,6 +212,8 @@ public partial class Main : Node
         _timeBar.CountryToggled += ToggleCountryPanel;
         _timeBar.ResearchToggled += ToggleResearch;
         _timeBar.ComparisonToggled += ToggleComparison;
+        _timeBar.NewspaperToggled += ToggleNewspaper;
+        _event.Decided += Execute;
         _comparison.CountryChosen += ShowCountry;
         _conference.DraftChanged += _map.ShowDraft;
         _conference.Decided += Execute;
@@ -243,6 +262,7 @@ public partial class Main : Node
         ShowSession(session);
         _isRunning = true;
         _menu.Hide();
+        _newspaper.Hide();
     }
 
     private void RefreshGame()
@@ -257,6 +277,7 @@ public partial class Main : Node
         PlaceUnitPanel();
         _comparison.Refresh(_session!);
         _conference.Refresh(_session!);
+        _event.Refresh(_session!);
         _offer.Refresh(_session!);
         _offer.Visible &= !_conference.Visible;
         _map.RefreshSeas();
@@ -340,6 +361,14 @@ public partial class Main : Node
                     hasNewOwners = true;
                     ShowMessage($"{Country(surrender.Country)} kapituliert vor {Country(surrender.Victor)}.", NewsTone.Bad);
                     hasSurrendered |= surrender.Country == session.Player;
+                    break;
+                case EventOccurred { Event: var open } when open.Country == session.Player:
+                    session.Clock.SetPaused(true);
+                    break;
+                case EventDecided decided when decided.Importance >= LeastImportanceOfMessage || decided.Event.Partner == session.Player:
+                    var item = NewsTexts.Write(session, new NewsItem(
+                        decided.Time, NewsKind.Event, decided.Importance, decided.Event.Country, decided.Event.Partner, decided.Event.Event.Value, decided.Choice, decided.Event.Province));
+                    ShowMessage($"{item.Headline}.");
                     break;
                 case ConferenceOpened conference when conference.Victor == session.Player:
                     session.Clock.SetPaused(true);
@@ -556,6 +585,18 @@ public partial class Main : Node
         }
     }
 
+    private void ToggleNewspaper()
+    {
+        if (_newspaper.Visible)
+        {
+            _newspaper.Hide();
+        }
+        else if (_isRunning)
+        {
+            _newspaper.Open(_session!);
+        }
+    }
+
     private void ToggleComparison()
     {
         if (_menu.Visible)
@@ -692,6 +733,18 @@ public partial class Main : Node
         ToggleComparison();
         _session.Clock.SetPaused(false);
         _session.Update(TimeSpan.FromSeconds(8));
+
+        // Play until the first newspaper is out.
+        _session.Clock.SetSpeed(GameClock.SpeedCount);
+        for (var i = 0; i < 40 && Newspaper.CountIssues(GameTime.Start, _session.CurrentTime) == 0; i++)
+        {
+            _session.Update(TimeSpan.FromSeconds(1));
+        }
+
+        ReportEvents(_session);
+        RefreshGame();
+        ToggleNewspaper();
+        ToggleNewspaper();
         var time = _session.CurrentTime;
         _saves.Save(Name, _session.CreateSnapshot());
         BeginGame(_session.Continue(_saves.Load(Name)));

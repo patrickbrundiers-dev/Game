@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://Ui/ResearchPanel.cs" id="19"]
 [ext_resource type="Script" path="res://Ui/ConferencePanel.cs" id="20"]
 [ext_resource type="Script" path="res://Ui/ComparisonPanel.cs" id="21"]
+[ext_resource type="Script" path="res://Ui/EventPanel.cs" id="22"]
+[ext_resource type="Script" path="res://Ui/NewspaperPanel.cs" id="23"]
 
 [sub_resource type="Gradient" id="15"]
 offsets = PackedFloat32Array(0.62, 1)
@@ -172,6 +174,26 @@ offset_top = 66.0
 offset_right = 16.0
 offset_bottom = 66.0
 script = ExtResource("21")
+
+[node name="Event" type="PanelContainer" parent="Hud"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 90.0
+offset_bottom = 90.0
+grow_horizontal = 2
+script = ExtResource("22")
+
+[node name="Newspaper" type="PanelContainer" parent="Hud"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 66.0
+offset_bottom = 66.0
+grow_horizontal = 2
+script = ExtResource("23")
 
 [node name="Menu" type="PanelContainer" parent="Hud"]
 visible = false

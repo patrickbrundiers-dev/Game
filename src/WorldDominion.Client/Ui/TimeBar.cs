@@ -47,6 +47,9 @@ public partial class TimeBar : PanelContainer
     /// <summary>Raised when the player opens or closes the comparison of the countries.</summary>
     public event Action? ComparisonToggled;
 
+    /// <summary>Raised when the player opens or closes the newspaper.</summary>
+    public event Action? NewspaperToggled;
+
     /// <summary>Raised when the player opens the menu.</summary>
     public event Action? MenuOpened;
 
@@ -62,6 +65,7 @@ public partial class TimeBar : PanelContainer
         Center(Texts.AddButton(left, "Wirtschaft und Heer", () => CountryToggled?.Invoke(), "Taste P"));
         Center(Texts.AddButton(left, "Forschung", () => ResearchToggled?.Invoke(), "Taste F"));
         Center(Texts.AddButton(left, "Länder", () => ComparisonToggled?.Invoke(), "Alle Länder im Vergleich, Taste L"));
+        Center(Texts.AddButton(left, "Zeitung", () => NewspaperToggled?.Invoke(), "Nachrichten aus aller Welt, Taste Z"));
         _chips = AddRow(left, 4);
         _factories = AddChip("factory", "Fabriken");
         _recruits = AddChip("recruit", "Rekruten");
