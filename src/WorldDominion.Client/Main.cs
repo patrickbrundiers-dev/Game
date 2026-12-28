@@ -296,6 +296,8 @@ public partial class Main : Node
     {
         string Country(CountryId id) => session.GetCountry(id).Definition.Name;
         string Province(ProvinceId id) => session.GetProvince(id).Definition.Name;
+        string Party(CountryId country, PartyId party) =>
+            session.GetCountry(country).Politics?.Parties.FirstOrDefault(entry => entry.Definition.Id == party)?.Name ?? party.Value;
         string Technology(TechnologyId id) => session.Technologies.First(technology => technology.Id == id).Name;
         string NewTypes(TechnologyId id) =>
             string.Concat(session.UnitTypes.Where(type => type.Requires == id).Select(type => $" Neue Truppe: {type.Name}."));
@@ -436,7 +438,7 @@ public partial class Main : Node
                     ShowMessage($"Forschung abgeschlossen: {Technology(learned.Technology)}.{NewTypes(learned.Technology)}", NewsTone.Good);
                     break;
                 case TechnologyLearned { IsFirst: true } learned:
-                    ShowMessage($"{Country(learned.Country)} beherrscht als erstes Land: {Technology(learned.Technology)}.");
+                    ShowMessage($"Neu in der Welt: {Technology(learned.Technology)}, zuerst entwickelt von: {Country(learned.Country)}.");
                     break;
                 case DivisionModernised modernised when FindOwn(modernised.Division) is { } division:
                     ShowMessage($"{division.Name} hat neue Ausrüstung: {division.Type.Name}.", NewsTone.Good);
@@ -453,6 +455,20 @@ public partial class Main : Node
                     break;
                 case CountryBankrupt bankruptcy:
                     ShowMessage($"{Country(bankruptcy.Country)} ist pleite und zahlt seine Schulden nicht mehr.", bankruptcy.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case ElectionHeld election when election.Country == session.Player:
+                    ShowMessage(
+                        election.Winner == election.Previous
+                            ? $"Die Wahl ist gewonnen: {election.Percent} % für „{Party(election.Country, election.Winner)}“."
+                            : $"Die Regierung ist abgewählt. „{Party(election.Country, election.Winner)}“ gewinnt mit {election.Percent} %.");
+                    break;
+                case GovernmentOverthrown coup:
+                    ShowMessage(
+                        $"{Country(coup.Country)}: Umsturz! An der Macht ist jetzt „{Party(coup.Country, coup.By)}“.",
+                        coup.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case GovernmentFormChanged change:
+                    ShowMessage($"{Country(change.Country)} ändert die Regierungsform: {Texts.Form(change.Form)}.");
                     break;
                 case WarEconomyEnded ended when ended.Country == session.Player:
                     ShowMessage("Der Krieg ist vorbei. Die Kriegswirtschaft endet.");

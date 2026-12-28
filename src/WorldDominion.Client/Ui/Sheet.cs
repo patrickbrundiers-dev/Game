@@ -38,6 +38,7 @@ internal sealed partial class Sheet : VBoxContainer
     public static readonly Color Muted = new("b9b196");
 
     private const int RowGap = 12;
+    private const int MeterNameWidth = 88;
 
     private readonly List<LineKind> _kinds = [];
     private readonly List<(Label Text, Label? Value, ProgressBar? Bar)> _lines = [];
@@ -87,6 +88,22 @@ internal sealed partial class Sheet : VBoxContainer
             {
                 (value ?? text).RemoveThemeColorOverride("font_color");
             }
+        }
+
+        AlignMeters();
+    }
+
+    /// <summary>Bars that stand next to each other begin at the same place, so that they can be compared.</summary>
+    private void AlignMeters()
+    {
+        for (var from = 0; from < _kinds.Count; from++)
+        {
+            var count = _kinds.Skip(from).TakeWhile(kind => kind == LineKind.Meter).Count();
+            var names = _lines.GetRange(from, count).ConvertAll(line => line.Text);
+            names.ForEach(name => name.CustomMinimumSize = new Vector2(MeterNameWidth, 0));
+            var width = names.Count == 0 ? 0 : names.Max(name => name.GetCombinedMinimumSize().X);
+            names.ForEach(name => name.CustomMinimumSize = new Vector2(width, 0));
+            from += count;
         }
     }
 
@@ -160,7 +177,7 @@ internal sealed partial class Sheet : VBoxContainer
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         AddChild(row);
-        var text = new Label { CustomMinimumSize = new Vector2(88, 0), ThemeTypeVariation = "NoteLabel" };
+        var text = new Label { CustomMinimumSize = new Vector2(MeterNameWidth, 0), ThemeTypeVariation = "NoteLabel" };
         row.AddChild(text);
         var bar = new ProgressBar
         {

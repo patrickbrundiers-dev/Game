@@ -14,6 +14,7 @@ public partial class ComparisonPanel : PanelContainer
 
     private const int DebtColumn = 8;
     private const int CrisisColumn = 9;
+    private const int SatisfactionColumn = 10;
     private const int HeavyDebt = 90;
 
     private static readonly (string Title, string Help, int Width, Func<CountryComparison, long> Value)[] Columns =
@@ -28,6 +29,7 @@ public partial class ComparisonPanel : PanelContainer
         ("Forschung", "Bekannte Technologien", 112, country => country.Technologies),
         ("Schulden", "In Prozent der Leistung eines Jahres", 104, country => country.DebtPercent),
         ("Krise", "Was eine Wirtschaftskrise den Fabriken nimmt, in Prozent", 84, country => country.CrisisLoss),
+        ("Zufrieden", "Wie zufrieden die Menschen sind, in Prozent", 112, country => country.Satisfaction ?? 0),
         ("Kriege", "Zahl der Gegner", 84, country => country.Enemies),
     ];
 
@@ -154,12 +156,13 @@ public partial class ComparisonPanel : PanelContainer
             for (var i = 0; i < Columns.Length; i++)
             {
                 var value = Columns[i].Value(values);
-                row.SetText(i + 1, i == 1 ? Texts.Millions(value) : i is DebtColumn or CrisisColumn ? $"{value} %" : Texts.Whole(value));
+                row.SetText(i + 1, i == 1 ? Texts.Millions(value) : i is DebtColumn or CrisisColumn or SatisfactionColumn ? $"{value} %" : Texts.Whole(value));
                 row.SetTextAlignment(i + 1, HorizontalAlignment.Right);
             }
 
             row.SetCustomColor(DebtColumn + 1, values.DebtPercent >= HeavyDebt ? Sheet.Bad : values.DebtPercent > 0 ? Sheet.Warning : Sheet.Muted);
             row.SetCustomColor(CrisisColumn + 1, values.CrisisLoss > 0 ? Sheet.Bad : Sheet.Muted);
+            row.SetCustomColor(SatisfactionColumn + 1, Texts.SatisfactionColor((values.Satisfaction ?? 0) * 10));
             row.SetCustomColor(Columns.Length, values.Enemies > 0 ? Sheet.Bad : Sheet.Muted);
             for (var i = 0; i <= Columns.Length; i++)
             {

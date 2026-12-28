@@ -24,6 +24,8 @@ internal static class EventTexts
                 : ($"Schlechteres Verhältnis zu {Phrases.Dative(partner!)}", false),
             EventEffectKind.Unrest => effect.Amount > 0 ? ("Mehr Unruhe in eroberten Ländern", false) : ("Weniger Unruhe in eroberten Ländern", true),
             EventEffectKind.Guarantee => ($"Du garantierst die Unabhängigkeit von {Phrases.Dative(partner!)}", null),
+            EventEffectKind.Satisfaction => ($"Zufriedenheit {Texts.Points(effect.Amount)}", effect.Amount > 0),
+            EventEffectKind.Government => ("Eine andere Regierung übernimmt die Macht", null),
             EventEffectKind.War => ($"Krieg gegen {Phrases.Accusative(partner!)}", false),
             _ => ($"{Capitalised(Phrases.Nominative(partner!))} {(partner!.Form == NameForm.Plural ? "werden" : "wird")} darauf antworten", null),
         };

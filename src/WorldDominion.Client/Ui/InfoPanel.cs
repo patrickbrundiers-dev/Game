@@ -70,7 +70,14 @@ public partial class InfoPanel : PanelContainer
         [
             new(LineKind.Text, definition.OfficialName, Color: Sheet.Muted),
             new(LineKind.Section, "Staat"),
-            new(LineKind.Row, "Regierungsform", definition.Government),
+            new(LineKind.Row, "Regierungsform", country.Politics is { State.FormSince: not null } changed ? Texts.Form(changed.State.Form) : definition.Government),
+            .. country.Politics is not { } politics
+                ? Array.Empty<SheetLine>()
+                :
+                [
+                    new(LineKind.Row, "An der Macht", politics.Ruling.Name),
+                    new(LineKind.Row, "Zufriedenheit", $"{politics.State.Satisfaction / 10} %", Texts.SatisfactionColor(politics.State.Satisfaction)),
+                ],
             new(LineKind.Row, "Hauptstadt", definition.Capital.Name),
             new(LineKind.Row, "Einwohner", $"{Texts.Millions(country.Economy.Population)}, {Texts.Growth(country.Economy.Growth)}"),
             new(LineKind.Row, "Fläche", $"{Texts.Whole(country.AreaSquareKilometres)} km²"),
