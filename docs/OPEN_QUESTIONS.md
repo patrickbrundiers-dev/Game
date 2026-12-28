@@ -44,11 +44,11 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Flugzeuge auf Trägern, Fallschirmtruppen, Lufttransport, Flugabwehr als eigene Truppe, Atomwaffen
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.
-- Regierungsformen, die sich im Lauf des Spiels ändern
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.
 - Maßstab und Aufbau einer Division
 - Ereignisse: Die meisten Daten der 1930er und 1940er Jahre stammen aus allgemeinem Wissen, rund zwanzig sind nachgeschlagen. Die Folgen sind geschätzt.
 - Schulden und Krisen: Die Schwere der Krise von 1933 folgt für 15 Länder einer Quelle, alle Schulden und die übrigen Krisen sind geschätzt.
+- Innenpolitik: Stimmenanteile von acht Wahlen und die Daten der Machtwechsel sind nachgeschlagen, die übrigen Länder und jede Zufriedenheit sind geschätzt. Koalitionen gibt es nicht.
 
 ## Später
 

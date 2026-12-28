@@ -42,11 +42,17 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | `river` | `first_id`, `second_id` | Grenzen an großen Flüssen |
 | `finance_rules` | `id`, `base_interest`, `debt_interest`, `crisis_interest`, `credit_percent`, `bankruptcy_percent`, `crisis_loss`, `crisis_chance` | Regeln für Schulden und Krisen, höchstens eine Zeile |
 | `finance_start` | `country_id`, `debt_percent`, `crisis` | Schulden und Krise am Start |
+| `politics_rules` | `id`, `election_months`, `most_loss`, `unrest_limit`, `democracy_limit` | Regeln der Innenpolitik, höchstens eine Zeile |
+| `party` | `id`, `name`, `color_rgb`, `form`, `is_radical`, `aggression`, `usual_support` | Politische Bewegungen |
+| `party_effect` | `party_id`, `position`, `kind`, `percent` | Was sich ändert, solange sie regieren |
+| `party_trend` | `party_id`, `year`, `percent` | Beliebtheit in der Welt über die Jahre |
+| `politics_start` | `country_id`, `form`, `ruling_id`, `satisfaction`, `election_months`, `next_election_hour` | Innenpolitik am Start |
+| `politics_start_party` | `country_id`, `party_id`, `support`, `name` | Anhänger und eigene Namen je Land |
 | `event_rules` | `id`, `daily_chance`, `decision_days` | Regeln für Ereignisse, höchstens eine Zeile |
 | `world_event` | `id`, `title`, `text`, `trigger_kind`, `country_id`, `partner`, `partner_country_id`, `place`, `from_hour`, `until_hour`, `weight`, `pause_years`, `importance` | Ereignisse |
 | `event_condition` | `event_id`, `position`, `kind`, `value`, `technology_id` | Bedingungen eines Ereignisses |
 | `event_choice` | `event_id`, `position`, `label`, `news`, `weight` | Mögliche Antworten |
-| `event_effect` | `event_id`, `choice`, `position`, `kind`, `amount`, `days`, `improves`, `next_id`, `country_id` | Folgen einer Antwort |
+| `event_effect` | `event_id`, `choice`, `position`, `kind`, `amount`, `days`, `improves`, `next_id`, `country_id`, `party_id`, `form` | Folgen einer Antwort |
 | `lake` | `id`, `polygons` | Große Seen, nur zur Anzeige |
 
 `PRAGMA application_id` ist `0x57444F4D` („WDOM“).
@@ -70,6 +76,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | 13 | `0013_land` | Gelände, Wetter, Flüsse und Festungen. Das Szenario wird neu importiert. |
 | 14 | `0014_events` | Ereignisse, `country.name_form`. Das Szenario wird neu importiert. |
 | 15 | `0015_finance` | Regeln für Schulden und Krisen, Startlage. Das Szenario wird neu importiert. |
+| 16 | `0016_politics` | Bewegungen, Regeln und Startlage der Innenpolitik. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -110,6 +117,8 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `past_event` | `event_id`, `country_id`, `hour` | Letztes Auftreten je Land |
 | `temporary_improvement` | `position`, `country_id`, `kind`, `percent`, `until_hour`, `event_id` | Verbesserungen auf Zeit |
 | `news` | `position`, `hour`, `kind`, `importance`, `first_id`, `second_id`, `subject`, `number`, `province_id` | Nachrichten für die Zeitung |
+| `politics` | `country_id`, `form`, `ruling_id`, `satisfaction`, `weariness`, `new_fallen`, `policy`, `next_election_hour`, `form_since_hour`, `ruling_since_hour` | Innenpolitik der Länder |
+| `politics_support` | `country_id`, `party_id`, `permille` | Anhänger der Bewegungen in Tausendsteln |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -127,3 +136,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 12 | `0012_peace` | Friedenskonferenzen und Pflichten. In älteren Spielen gibt es noch keine. |
 | 13 | `0013_events` | Ereignisse und Nachrichten. In älteren Spielen beginnt die Zeitung leer, vergangene Ereignisse werden nicht nachgeholt. |
 | 14 | `0014_finances` | Schulden und Krisen. Ältere Spiele laufen ohne beides weiter. |
+| 15 | `0015_politics` | Innenpolitik. Ältere Spiele beginnen mit der Lage, die die geschichtlichen Machtwechsel bis zu ihrem Datum gebracht hätten. |

@@ -21,8 +21,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Freigegeben, [Bericht](docs/reports/M13.md) |
 | M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Freigegeben, [Bericht](docs/reports/M14.md) |
 | M15 | Ereignisse mit Auswahl und Weltzeitung | Freigegeben, [Bericht](docs/reports/M15.md) |
-| M16 | Schulden, Zinsen und Wirtschaftskrisen | Wartet auf Freigabe, [Bericht](docs/reports/M16.md) |
-| M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Geplant, eher groß |
+| M16 | Schulden, Zinsen und Wirtschaftskrisen | Freigegeben, [Bericht](docs/reports/M16.md) |
+| M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Wartet auf Freigabe, [Bericht](docs/reports/M17.md) |
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Geplant, eher groß |
 | M19 | Stellvertreterkriege, braucht M17 | Geplant |
 | M20 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Geplant |
@@ -216,4 +216,15 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Spieler wählt, was gegen die Krise geschieht, der Computer nutzt dieselben Befehle
 - [x] 1933 beginnt mitten in der Weltwirtschaftskrise
 - [x] Schulden und Krisen werden gespeichert, ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M17
+
+- [x] Jedes Land hat eine Regierung, Parteien mit Anhängern und eine Zufriedenheit, deren Gründe der Spieler sieht
+- [x] Demokratien wählen, und Regierungen können dabei wechseln
+- [x] Unzufriedene Länder können gestürzt werden, der Spieler kann etwas dagegen tun
+- [x] Zufriedenheit und Regierung wirken auf Wirtschaft, Beziehungen und das Verhalten des Computers
+- [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
+- [x] Die Lage von 1933 steht für alle 78 Länder im Szenario
+- [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

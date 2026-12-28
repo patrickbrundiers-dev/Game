@@ -33,3 +33,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0026](0026-peace-conference.md) | Friedenskonferenz, Zahlungen, Abrüstung, Ländervergleich |
 | [0027](0027-events-and-news.md) | Ereignisse mit Auswahl als Daten, Zufall mit gespeichertem Zustand, Weltzeitung |
 | [0028](0028-debts-and-crises.md) | Schulden am Kapitalmarkt, Zinsen, Staatspleite, Krisen, die über den Handel wandern |
+| [0029](0029-domestic-politics.md) | Zufriedenheit mit Gründen, sieben Bewegungen, Wahlen, Umstürze, Wirkung auf KI und Beziehungen |

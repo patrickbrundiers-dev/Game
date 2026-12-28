@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Innenpolitik: Zufriedenheit mit ihren Gründen, sieben Bewegungen mit eigenen Namen je Land, Wahlen, Machtwechsel und Umstürze
+- Seite „Innenpolitik“ mit Reformen, Propaganda, Unterdrückung, Neuwahlen und Wechsel der Regierungsform
+- Zwölf neue Ereignisse, etwa das Ermächtigungsgesetz und der Staatsstreich in Griechenland, dazu Nachrichten über Wahlen und Umstürze in der Weltzeitung
 - Schulden mit Zinsen, die mit den Schulden steigen, Tilgung, selbständiges Leihen und Staatspleite
 - Wirtschaftskrisen, die auf Handelspartner übergreifen, mit Bauprogrammen oder Sparkurs als Antwort. 1933 stecken 57 von 78 Ländern in einer Krise.
 - Seite „Finanzen“, Schulden und Krisen in der Tabelle „Länder“ und in der Weltzeitung
