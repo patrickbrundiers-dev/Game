@@ -197,4 +197,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Computer entscheidet mit demselben Befehl
 - [x] Eine sortierbare Tabelle vergleicht alle Länder
 - [x] Offene Konferenzen und Pflichten werden gespeichert, ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
