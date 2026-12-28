@@ -42,13 +42,7 @@ internal static class NewsTexts
             NewsKind.Independence => ($"{nominative} {Verb("ist", "sind")} unabhängig", $"Nach Jahren der Unruhe endet die Herrschaft von {dative}. In den Straßen wird gefeiert."),
             NewsKind.Decolonisation => (
                 $"{nominative} {Verb("wird", "werden")} unabhängig",
-                // Many colonies can become free in the same month. The text stays the same whenever the page is opened.
-                (first.Name.Length % 3) switch
-                {
-                    0 => $"Um Mitternacht {Verb("wurde", "wurden")} {nominative} ein eigener Staat. Bis dahin gehörte das Land zu {dative}. Der Abschied verläuft ohne Krieg.",
-                    1 => $"In {first.Capital.Name} weht eine neue Fahne. Die Herrschaft von {dative} ist vorbei, die ersten eigenen Minister legen den Eid ab.",
-                    _ => $"Das Land gehört nicht mehr zu {dative}. In {first.Capital.Name} feiern die Menschen bis in den Morgen.",
-                }),
+                DescribeFreedom(first, dative)),
             NewsKind.Dependence => (
                 $"{nominative} {Verb("wird", "werden")} abhängig von {dative}",
                 $"Eine eigene Regierung gibt es weiter. Über Krieg, Frieden und einen Teil der Steuern bestimmt aber {Phrases.Nominative(second!)}."),
@@ -101,6 +95,17 @@ internal static class NewsTexts
     /// <summary>Title and text of an event, with all names in their place.</summary>
     public static (string Title, string Text) Describe(GameSession session, OpenEvent open, WorldEventDefinition definition) =>
         (Fill(session, definition.Title, open.Country, open.Partner, open.Province), Fill(session, definition.Text, open.Country, open.Partner, open.Province));
+
+    /// <summary>
+    /// How a colony becomes free. Many of them can do so in the same month, so there is more than one text. A country keeps its own
+    /// whenever the page is opened.
+    /// </summary>
+    private static string DescribeFreedom(CountryDefinition country, string ruler) => (country.Name.Length % 3) switch
+    {
+        0 => $"Um Mitternacht {(country.Form == NameForm.Plural ? "wurden" : "wurde")} {Phrases.Nominative(country)} ein eigener Staat. Bis dahin gehörte das Land zu {ruler}. Der Abschied verläuft ohne Krieg.",
+        1 => $"In {country.Capital.Name} weht eine neue Fahne. Die Herrschaft von {ruler} ist vorbei, die ersten eigenen Minister legen den Eid ab.",
+        _ => $"Das Land gehört nicht mehr zu {ruler}. In {country.Capital.Name} feiern die Menschen bis in den Morgen.",
+    };
 
     private static (string Headline, string Text) WriteEvent(GameSession session, NewsItem item, CountryDefinition first, CountryDefinition? second)
     {
