@@ -238,4 +238,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Ein Verlierer kann auf der Friedenskonferenz zum abhängigen Staat werden
 - [x] Der Computer nutzt dieselben Befehle, ohne Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
