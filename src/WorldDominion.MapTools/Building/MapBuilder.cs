@@ -177,7 +177,8 @@ public static class MapBuilder
             source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
             source.Land is { } rules ? ToDefinition(rules, known) : null,
             source.Events?.ToRules(),
-            source.Finance?.ToRules());
+            source.Finance?.ToRules(),
+            source.Politics?.ToRules());
 
         // Every province needs an entry, so that a new border does not silently make land open.
         string[]? FindLand(ProvinceId id) =>

@@ -136,6 +136,29 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            """
+            INSERT INTO politics (
+                country_id, form, ruling_id, satisfaction, weariness, new_fallen, policy, next_election_hour, form_since_hour,
+                ruling_since_hour)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
+            """,
+            (snapshot.Politics ?? []).Select(entry => new object[]
+            {
+                entry.Country.Value, entry.Form.ToString(), entry.Ruling.Value, entry.Satisfaction, entry.Weariness, entry.NewFallen,
+                entry.Policy.ToString(), entry.NextElection is { } next ? next.HoursSinceStart : DBNull.Value,
+                entry.FormSince is { } since ? since.HoursSinceStart : DBNull.Value,
+                entry.RulingSince is { } ruling ? ruling.HoursSinceStart : DBNull.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO politics_support (country_id, party_id, permille) VALUES ($0, $1, $2);",
+            (snapshot.Politics ?? []).SelectMany(entry => entry.Support.Select(
+                support => new object[] { entry.Country.Value, support.Party.Value, support.Permille })));
+
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO war (first_country_id, second_country_id, since_hour) VALUES ($0, $1, $2);",
             snapshot.Wars.Select(war => new object[] { war.First.Value, war.Second.Value, war.Since.HoursSinceStart }));
         Execute(
@@ -525,8 +548,38 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     [.. duties.OrderBy(duty => duty.Country).ThenBy(duty => duty.To)],
                     ReadEvents(connection),
                     row.GetBoolean(5),
-                    row.GetBoolean(6)))
+                    row.GetBoolean(6),
+                    ReadPolitics(connection)))
             .Single();
+    }
+
+    private static List<Politics>? ReadPolitics(SqliteConnection connection)
+    {
+        var support = Query(
+                connection,
+                "SELECT country_id, party_id, permille FROM politics_support ORDER BY country_id, party_id;",
+                row => (Country: row.GetString(0), Support: new PartySupport(new(row.GetString(1)), row.GetInt32(2))))
+            .ToLookup(row => row.Country, row => row.Support);
+        var all = Query(
+            connection,
+            """
+            SELECT country_id, form, ruling_id, satisfaction, weariness, new_fallen, policy, next_election_hour, form_since_hour,
+                ruling_since_hour
+            FROM politics ORDER BY country_id;
+            """,
+            row => new Politics(
+                new(row.GetString(0)),
+                Enum.Parse<GovernmentForm>(row.GetString(1)),
+                new(row.GetString(2)),
+                row.IsDBNull(9) ? null : new GameTime(row.GetInt64(9)),
+                row.GetInt32(3),
+                row.GetInt32(4),
+                row.GetInt64(5),
+                Enum.Parse<DomesticPolicy>(row.GetString(6)),
+                row.IsDBNull(7) ? null : new GameTime(row.GetInt64(7)),
+                row.IsDBNull(8) ? null : new GameTime(row.GetInt64(8)),
+                [.. support[row.GetString(0)]]));
+        return all.Count == 0 ? null : all;
     }
 
     private static EventSnapshot? ReadEvents(SqliteConnection connection) => Query(

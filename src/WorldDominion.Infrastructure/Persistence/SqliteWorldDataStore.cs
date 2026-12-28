@@ -46,7 +46,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "finance_start", "finance_rules", "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
+        foreach (var table in new[] { "politics_start_party", "politics_start", "party_trend", "party_effect", "party", "politics_rules", "finance_start", "finance_rules", "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -288,7 +288,119 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Query(
                         connection,
                         "SELECT country_id, debt_percent, crisis FROM finance_start ORDER BY country_id;",
-                        entry => new FinanceStart(new(entry.GetString(0)), entry.GetInt32(1), entry.GetInt32(2))))).SingleOrDefault());
+                        entry => new FinanceStart(new(entry.GetString(0)), entry.GetInt32(1), entry.GetInt32(2))))).SingleOrDefault(),
+            Query(
+                connection,
+                "SELECT election_months, most_loss, unrest_limit, democracy_limit FROM politics_rules;",
+                row => new PoliticsRules(
+                    row.GetInt32(0), row.GetInt32(1), row.GetInt32(2), row.GetInt32(3), LoadParties(connection), LoadPoliticsStarts(connection)))
+                .SingleOrDefault());
+    }
+
+    private static List<PartyDefinition> LoadParties(SqliteConnection connection)
+    {
+        var effects = Query(
+                connection,
+                "SELECT party_id, kind, percent FROM party_effect ORDER BY party_id, position;",
+                row => (Party: row.GetString(0), Effect: new PartyEffect(Enum.Parse<ResearchEffectKind>(row.GetString(1)), row.GetInt32(2))))
+            .ToLookup(row => row.Party, row => row.Effect);
+        var trends = Query(
+                connection,
+                "SELECT party_id, year, percent FROM party_trend ORDER BY party_id, year;",
+                row => (Party: row.GetString(0), Trend: new PartyTrend(row.GetInt32(1), row.GetInt32(2))))
+            .ToLookup(row => row.Party, row => row.Trend);
+        return Query(
+            connection,
+            "SELECT id, name, color_rgb, form, is_radical, aggression, usual_support FROM party ORDER BY id;",
+            row => new PartyDefinition(
+                new(row.GetString(0)),
+                row.GetString(1),
+                row.GetInt32(2),
+                Enum.Parse<GovernmentForm>(row.GetString(3)),
+                row.GetBoolean(4),
+                row.GetInt32(5),
+                row.GetInt32(6),
+                [.. effects[row.GetString(0)]],
+                [.. trends[row.GetString(0)]]));
+    }
+
+    private static List<PoliticsStart> LoadPoliticsStarts(SqliteConnection connection)
+    {
+        var parties = Query(
+                connection,
+                "SELECT country_id, party_id, support, name FROM politics_start_party ORDER BY country_id, party_id;",
+                row => (
+                    Country: row.GetString(0),
+                    Party: new PartyId(row.GetString(1)),
+                    Support: row.IsDBNull(2) ? (int?)null : row.GetInt32(2),
+                    Name: row.IsDBNull(3) ? null : row.GetString(3)))
+            .ToLookup(row => row.Country);
+        return Query(
+            connection,
+            "SELECT country_id, form, ruling_id, satisfaction, election_months, next_election_hour FROM politics_start ORDER BY country_id;",
+            row => new PoliticsStart(
+                new(row.GetString(0)),
+                Enum.Parse<GovernmentForm>(row.GetString(1)),
+                new(row.GetString(2)),
+                row.GetInt32(3),
+                row.GetInt32(4),
+                row.IsDBNull(5) ? null : new GameTime(row.GetInt64(5)),
+                [.. parties[row.GetString(0)].Where(entry => entry.Support is not null).Select(entry => new PartySupport(entry.Party, entry.Support!.Value))],
+                [.. parties[row.GetString(0)].Where(entry => entry.Name is not null).Select(entry => new PartyName(entry.Party, entry.Name!))]));
+    }
+
+    private static void InsertPolitics(SqliteConnection connection, SqliteTransaction transaction, PoliticsRules rules)
+    {
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO politics_rules (id, election_months, most_loss, unrest_limit, democracy_limit) VALUES (1, $0, $1, $2, $3);",
+            [rules.ElectionMonths, rules.MostLoss, rules.UnrestLimit, rules.DemocracyLimit]);
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO party (id, name, color_rgb, form, is_radical, aggression, usual_support) VALUES ($0, $1, $2, $3, $4, $5, $6);",
+            rules.Parties.Select(party => new object[]
+            {
+                party.Id.Value, party.Name, party.ColorRgb, party.Form.ToString(), party.IsRadical ? 1 : 0, party.Aggression, party.UsualSupport,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO party_effect (party_id, position, kind, percent) VALUES ($0, $1, $2, $3);",
+            rules.Parties.SelectMany(party => party.Effects.Select(
+                (effect, i) => new object[] { party.Id.Value, i, effect.Kind.ToString(), effect.Percent })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO party_trend (party_id, year, percent) VALUES ($0, $1, $2);",
+            rules.Parties.SelectMany(party => party.Trend.Select(trend => new object[] { party.Id.Value, trend.Year, trend.Percent })));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO politics_start (country_id, form, ruling_id, satisfaction, election_months, next_election_hour)
+            VALUES ($0, $1, $2, $3, $4, $5);
+            """,
+            rules.Starts.Select(start => new object[]
+            {
+                start.Country.Value, start.Form.ToString(), start.Ruling.Value, start.Satisfaction, start.ElectionMonths,
+                start.NextElection is { } next ? next.HoursSinceStart : DBNull.Value,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO politics_start_party (country_id, party_id, support, name) VALUES ($0, $1, $2, $3);",
+            rules.Starts.SelectMany(start => rules.Parties
+                .Select(party => (
+                    party.Id,
+                    Support: start.Support.Where(entry => entry.Party == party.Id).Select(entry => (int?)entry.Permille).FirstOrDefault(),
+                    Name: start.Names.Where(entry => entry.Party == party.Id).Select(entry => entry.Name).FirstOrDefault()))
+                .Where(entry => entry.Support is not null || entry.Name is not null)
+                .Select(entry => new object[]
+                {
+                    start.Country.Value, entry.Id.Value, entry.Support is { } support ? support : DBNull.Value, entry.Name ?? (object)DBNull.Value,
+                })));
     }
 
     private static List<WorldEventDefinition> LoadEvents(SqliteConnection connection)
@@ -301,14 +413,16 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             .ToLookup(row => row.Event, row => row.Condition);
         var effects = Query(
                 connection,
-                "SELECT event_id, choice, kind, amount, days, improves, next_id, country_id FROM event_effect ORDER BY event_id, choice, position;",
+                "SELECT event_id, choice, kind, amount, days, improves, next_id, country_id, party_id, form FROM event_effect ORDER BY event_id, choice, position;",
                 row => (Key: (row.GetString(0), row.GetInt32(1)), Effect: new EventEffect(
                     Enum.Parse<EventEffectKind>(row.GetString(2)),
                     row.GetInt32(3),
                     row.GetInt32(4),
                     row.IsDBNull(5) ? null : Enum.Parse<ResearchEffectKind>(row.GetString(5)),
                     row.IsDBNull(6) ? null : new WorldEventId(row.GetString(6)),
-                    row.IsDBNull(7) ? null : new CountryId(row.GetString(7)))))
+                    row.IsDBNull(7) ? null : new CountryId(row.GetString(7)),
+                    row.IsDBNull(8) ? null : new PartyId(row.GetString(8)),
+                    row.IsDBNull(9) ? null : Enum.Parse<GovernmentForm>(row.GetString(9)))))
             .ToLookup(row => row.Key, row => row.Effect);
         var choices = Query(
                 connection,
@@ -382,14 +496,15 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             connection,
             transaction,
             """
-            INSERT INTO event_effect (event_id, choice, position, kind, amount, days, improves, next_id, country_id)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            INSERT INTO event_effect (event_id, choice, position, kind, amount, days, improves, next_id, country_id, party_id, form)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
             """,
             rules.All.SelectMany(entry => entry.Choices.SelectMany((choice, i) => choice.Effects.Select((effect, j) => new object[]
             {
                 entry.Id.Value, i, j, effect.Kind.ToString(), effect.Amount, effect.Days,
                 effect.Improves is { } improves ? improves.ToString() : DBNull.Value,
                 effect.Next is { } next ? next.Value : DBNull.Value, effect.Country is { } country ? country.Value : DBNull.Value,
+                effect.Party is { } party ? party.Value : DBNull.Value, effect.Form is { } form ? form.ToString() : DBNull.Value,
             }))));
     }
 
@@ -644,6 +759,11 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 transaction,
                 "INSERT INTO finance_start (country_id, debt_percent, crisis) VALUES ($0, $1, $2);",
                 finance.Starts.Select(start => new object[] { start.Country.Value, start.DebtPercent, start.Crisis }));
+        }
+
+        if (world.Politics is { } politics)
+        {
+            InsertPolitics(connection, transaction, politics);
         }
     }
 
