@@ -45,6 +45,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     private const int StartUnitsPerFactory = 10;
 
     private readonly TradeSystem _trade = new(state);
+    private readonly FinanceSystem _finance = new(state);
     private readonly Workshop _workshop = new(state.Catalog);
 
     /// <summary>Share of the industry that works for the state.</summary>
@@ -86,6 +87,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         }
 
         PeaceRules.PayReparations(state);
+        _finance.CloseDay(_trade);
     }
 
     /// <summary>Fills stores and treasury as they are at the start of the scenario.</summary>
@@ -153,7 +155,8 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
             [.. economy.Queue],
             [.. economy.Construction],
             [.. state.Catalog.Goods.Select((good, i) => new GoodInfo(
-                good, economy.Stock[i], industry.Extraction[i], economy.Usage[i], economy.Trade[i], economy.MayImport[i], economy.MayExport[i]))]);
+                good, economy.Stock[i], industry.Extraction[i], economy.Usage[i], economy.Trade[i], economy.MayImport[i], economy.MayExport[i]))],
+            _finance.Describe(index));
     }
 
     private static int ToPercent(int level) => (level + (CountryEconomy.FullLevel / 200)) * 100 / CountryEconomy.FullLevel;
@@ -200,7 +203,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         var taxes = output - work + _workshop.Work;
         economy.Money += taxes;
         economy.Budget = economy.Budget with { Taxes = taxes };
-        Spend(economy, taxes + economy.Budget.Exports, GetPay(army));
+        Spend(economy, taxes + economy.Budget.Exports, GetPay(army) + _finance.GetDailyInterest(index));
         economy.Shortage = _workshop.Shortage;
         for (var good = 0; good < economy.Usage.Length; good++)
         {
@@ -209,13 +212,13 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     }
 
     /// <summary>Pays for the people and for science, as far as the treasury allows. Both need some months to have an effect.</summary>
-    private static void Spend(CountryEconomy economy, long income, long pay)
+    private static void Spend(CountryEconomy economy, long income, long due)
     {
         var (social, science) = (income * economy.Spending.Social / 100, income * economy.Spending.Science / 100);
         var wanted = social + science;
 
-        // The soldiers want to be paid tomorrow as well.
-        var paid = Math.Min(wanted, Math.Max(0, economy.Money - pay));
+        // The creditors want their interest today, and the soldiers want to be paid tomorrow as well.
+        var paid = Math.Min(wanted, Math.Max(0, economy.Money - due));
         var (forSocial, forScience) = wanted == 0 ? (0, 0) : ((long)((Int128)social * paid / wanted), (long)((Int128)science * paid / wanted));
         economy.Money -= forSocial + forScience;
         economy.Budget = economy.Budget with { Social = forSocial, Science = forScience };

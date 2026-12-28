@@ -16,10 +16,32 @@ internal sealed class TradeSystem(GameState state)
 
     private readonly long[] _reserved = new long[state.World.Countries.Count];
 
+    /// <summary>What a country bought from and sold to every other one today.</summary>
+    private readonly long[,] _turnover = new long[state.World.Countries.Count, state.World.Countries.Count];
+
+    /// <summary>How bad the crises of a country's partners are on average, and which partner in a crisis trades most with it.</summary>
+    public (int Average, int? Worst) GetCrisisOfPartners(int country, int[] crises)
+    {
+        var (sum, all, most, worst) = ((Int128)0, 0L, 0L, (int?)null);
+        for (var other = 0; other < crises.Length; other++)
+        {
+            var turnover = _turnover[country, other];
+            all += turnover;
+            sum += (Int128)turnover * crises[other];
+            if (crises[other] > 0 && turnover > most)
+            {
+                (most, worst) = (turnover, other);
+            }
+        }
+
+        return all == 0 ? (0, null) : ((int)(sum / all), worst);
+    }
+
     /// <summary>Trades every good for one day.</summary>
     public void Trade()
     {
         var countries = state.World.Countries.Count;
+        Array.Clear(_turnover);
         for (var country = 0; country < countries; country++)
         {
             var economy = state.Economies[country];
@@ -93,6 +115,8 @@ internal sealed class TradeSystem(GameState state)
     {
         var (to, from) = (state.Economies[buyer], state.Economies[seller]);
         var cost = amount * price;
+        _turnover[buyer, seller] += cost;
+        _turnover[seller, buyer] += cost;
         to.Stock[good] += amount;
         to.Trade[good] += amount;
         to.Money -= cost;

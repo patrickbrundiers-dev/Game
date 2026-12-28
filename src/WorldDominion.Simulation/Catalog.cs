@@ -36,6 +36,7 @@ internal sealed class Catalog
         _replacements = scenario.UnitTypes.ToDictionary(
             type => type.Id, type => ToBill(type.Cost, type.Equipment, DivisionCondition.Full));
         _needs = scenario.UnitTypes.ToDictionary(type => type.Id, type => ToAmounts(type.DailyNeeds));
+        Finance = scenario.Finance;
         Technologies = new TechnologyTree(scenario.Technologies);
         Factory = ToBill(scenario.Factory.Cost, scenario.Factory.Materials, null);
         Fortification = scenario.Land?.Fortification is { } fortification ? ToBill(fortification.Cost, fortification.Materials, null) : null;
@@ -49,6 +50,9 @@ internal sealed class Catalog
     public IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> UnitTypes { get; }
 
     public TechnologyTree Technologies { get; }
+
+    /// <summary>Rules for debts and crises, or null if there are neither.</summary>
+    public FinanceRules? Finance { get; }
 
     /// <summary>A new factory, in thousandths of a factory day.</summary>
     public Bill Factory { get; }

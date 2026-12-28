@@ -109,6 +109,7 @@ public sealed record ArmyGroupSnapshot(
 /// <param name="Goods">Its goods. Those left out are neither in store nor needed.</param>
 /// <param name="Spending">Its voluntary expenses.</param>
 /// <param name="Mourned">Soldiers who have fallen since the inhabitants were last counted.</param>
+/// <param name="Finances">Its debts and its crisis.</param>
 public sealed record EconomySnapshot(
     CountryId Country,
     int FormedDivisions,
@@ -124,7 +125,8 @@ public sealed record EconomySnapshot(
     IReadOnlyList<ConstructionItem> Construction,
     IReadOnlyList<GoodSnapshot> Goods,
     Spending Spending = default,
-    long Mourned = 0);
+    long Mourned = 0,
+    Finances Finances = default);
 
 /// <summary>What a country spends on its people and on science.</summary>
 /// <param name="Social">Percent of the income for the people.</param>

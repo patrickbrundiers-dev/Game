@@ -119,6 +119,10 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
 
         to.Money += from.Money;
         from.Money = 0;
+
+        // Nobody pays the debts of a country that has surrendered.
+        from.Finances = default;
+        state.Industry.Forget();
         Array.Clear(from.Stock);
         Array.Clear(from.Usage);
         from.Queue.Clear();

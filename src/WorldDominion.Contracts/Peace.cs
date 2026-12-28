@@ -40,5 +40,8 @@ public static class PeaceTerms
 /// <param name="Power">Fighting power of its divisions on land.</param>
 /// <param name="Technologies">Technologies that it knows.</param>
 /// <param name="Enemies">With how many countries it is at war.</param>
+/// <param name="DebtPercent">Its debts in percent of the output of a year.</param>
+/// <param name="CrisisLoss">What an economic crisis takes from its output, in percent.</param>
 public sealed record CountryComparison(
-    CountryId Country, int Provinces, long Population, int Industry, int Divisions, int Squadrons, int Wings, long Power, int Technologies, int Enemies);
+    CountryId Country, int Provinces, long Population, int Industry, int Divisions, int Squadrons, int Wings, long Power, int Technologies, int Enemies,
+    int DebtPercent, int CrisisLoss);
