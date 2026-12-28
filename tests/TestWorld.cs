@@ -119,7 +119,8 @@ internal static class TestWorld
                     ]),
                     new("Absagen", "Niemand kommt.", 1, []),
                 ]),
-        ]));
+        ]),
+        new FinanceRules(30, 40, 30, 120, 150, 30, 0, [new(Blue, 40, 500), new(Red, 10, 0)]));
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

@@ -87,6 +87,21 @@ public sealed record SetModernisationShare(CountryId Issuer, int Percent) : Game
 /// <summary>Sets what the state spends on its people and on science, each from 0 to 100 percent of its income.</summary>
 public sealed record SetSpending(CountryId Issuer, int Social, int Science) : GameCommand(Issuer);
 
+/// <summary>Borrows money, in thousandths.</summary>
+public sealed record Borrow(CountryId Issuer, long Amount) : GameCommand(Issuer);
+
+/// <summary>Pays back debts, in thousandths.</summary>
+public sealed record RepayDebt(CountryId Issuer, long Amount) : GameCommand(Issuer);
+
+/// <summary>Whether the country borrows by itself when the treasury runs low, and pays back when it is well filled.</summary>
+public sealed record SetAutomaticLoans(CountryId Issuer, bool IsAutomatic) : GameCommand(Issuer);
+
+/// <summary>Decides what the country does about an economic crisis.</summary>
+public sealed record SetCrisisPolicy(CountryId Issuer, CrisisPolicy Policy) : GameCommand(Issuer);
+
+/// <summary>The country pays none of its debts any more. That brings a crisis, and for years nobody lends it money.</summary>
+public sealed record DeclareBankruptcy(CountryId Issuer) : GameCommand(Issuer);
+
 /// <summary>Adds a technology to the end of the research queue, after everything it requires.</summary>
 public sealed record QueueResearch(CountryId Issuer, TechnologyId Technology) : GameCommand(Issuer);
 
@@ -220,6 +235,15 @@ public enum CommandResult
 
     /// <summary>The treasury does not hold enough money.</summary>
     TooExpensive,
+
+    /// <summary>Nobody lends the country that much.</summary>
+    NoCredit,
+
+    /// <summary>The country has no debts.</summary>
+    NoDebt,
+
+    /// <summary>The country is not in an economic crisis.</summary>
+    NoCrisis,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -315,6 +339,18 @@ public sealed record EventOccurred(GameTime Time, OpenEvent Event) : GameEvent(T
 /// <param name="Choice">Number of the choice, or -1 if there was none.</param>
 /// <param name="Importance">See <see cref="NewsItem"/>.</param>
 public sealed record EventDecided(GameTime Time, OpenEvent Event, int Choice, int Importance) : GameEvent(Time);
+
+/// <summary>An economic crisis begins in a country.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="From">The trading partner that it came from, if it was not homemade.</param>
+public sealed record CrisisBegan(GameTime Time, CountryId Country, CountryId? From) : GameEvent(Time);
+
+/// <summary>The economic crisis of a country is over.</summary>
+public sealed record CrisisEnded(GameTime Time, CountryId Country) : GameEvent(Time);
+
+/// <summary>A country does not pay its debts any more.</summary>
+public sealed record CountryBankrupt(GameTime Time, CountryId Country) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Schulden mit Zinsen, die mit den Schulden steigen, Tilgung, selbständiges Leihen und Staatspleite
+- Wirtschaftskrisen, die auf Handelspartner übergreifen, mit Bauprogrammen oder Sparkurs als Antwort. 1933 stecken 57 von 78 Ländern in einer Krise.
+- Seite „Finanzen“, Schulden und Krisen in der Tabelle „Länder“ und in der Weltzeitung
 - 123 Ereignisse, davon 94 mit Auswahl: geschichtliche mit Datum und solche, die der Zufall bis 2200 bringt
 - Weltzeitung (Taste Z) mit einer Ausgabe je Monat und allen alten Ausgaben
 - Verbesserungen auf Zeit, etwa schnelleres Bauen für zwei Jahre

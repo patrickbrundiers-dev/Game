@@ -266,6 +266,27 @@ public sealed class StartupTests : IDisposable
     }
 
     [Fact]
+    public void The_world_starts_in_the_Great_Depression_and_slowly_leaves_it()
+    {
+        var game = Start();
+        CountryComparison[] Ill() => [.. game.CompareCountries().Where(country => country.CrisisLoss > 0)];
+        var america = game.GetCountry(new("country.united-states")).Economy.Finance!;
+        Assert.Equal((30, true), (america.LostPercent, america.State.Debt > 0));
+        Assert.Equal(0, game.GetCountry(new("country.soviet-union")).Economy.Finance!.LostPercent);
+        Assert.Equal(57, Ill().Length);
+
+        game.Clock.SetPaused(false);
+        game.Clock.SetSpeed(GameClock.SpeedCount);
+        while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1934, 2, 5)))
+        {
+            game.Update(TimeSpan.FromSeconds(0.2));
+        }
+
+        Assert.InRange(Ill().Length, 10, 50);
+        Assert.InRange(game.GetCountry(new("country.united-states")).Economy.Finance!.LostPercent, 5, 25);
+    }
+
+    [Fact]
     public void The_Rhine_separates_Alsace_from_Baden_and_fortifications_stand_there()
     {
         var session = Start();

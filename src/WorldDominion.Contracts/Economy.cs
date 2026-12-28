@@ -51,6 +51,7 @@ public sealed record GoodDefinition(GoodId Id, string Name, int Price, int Work,
 /// <param name="Queue">Divisions in production, the current one first.</param>
 /// <param name="Construction">Factories being built, the current one first.</param>
 /// <param name="Goods">All goods in the order of the scenario.</param>
+/// <param name="Finance">Debts and crisis, or null if the scenario has no rules for them.</param>
 public sealed record EconomyInfo(
     int Industry,
     EconomyMode Mode,
@@ -71,7 +72,8 @@ public sealed record EconomyInfo(
     SpendingInfo Science,
     IReadOnlyList<ProductionItem> Queue,
     IReadOnlyList<ConstructionItem> Construction,
-    IReadOnlyList<GoodInfo> Goods);
+    IReadOnlyList<GoodInfo> Goods,
+    FinanceInfo? Finance = null);
 
 /// <summary>Income and expenses of one day, in thousandths.</summary>
 /// <param name="Taxes">Income from factories that work for the population.</param>
@@ -81,10 +83,14 @@ public sealed record EconomyInfo(
 /// <param name="Social">Expenses for the people.</param>
 /// <param name="Science">Expenses for science.</param>
 /// <param name="Reparations">What losers of wars pay to the country, less what it pays itself.</param>
-public readonly record struct BudgetInfo(long Taxes, long Exports, long Imports, long Pay, long Social, long Science, long Reparations = 0)
+/// <param name="Interest">Interest on its debts.</param>
+/// <param name="CrisisPolicy">What savings in a crisis bring, or what public works cost if it is negative.</param>
+/// <param name="Loans">What the country borrowed by itself, or paid back if it is negative.</param>
+public readonly record struct BudgetInfo(
+    long Taxes, long Exports, long Imports, long Pay, long Social, long Science, long Reparations = 0, long Interest = 0, long CrisisPolicy = 0, long Loans = 0)
 {
-    /// <summary>What the treasury gains or loses.</summary>
-    public long Balance => Taxes + Exports - Imports - Pay - Social - Science + Reparations;
+    /// <summary>What the country earns or loses, without loans.</summary>
+    public long Balance => Taxes + Exports - Imports - Pay - Social - Science + Reparations - Interest + CrisisPolicy;
 }
 
 /// <summary>A voluntary expense of the state.</summary>

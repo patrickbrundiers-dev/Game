@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":12", "\"formatVersion\":11")]
+    [InlineData("\"formatVersion\":13", "\"formatVersion\":12")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -280,6 +280,26 @@ public class WorldDataFileTests
         {
             Assert.Contains(problem, message, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public void Mistakes_in_the_finances_are_reported_together()
+    {
+        var world = TestWorld.Create();
+        var broken = world with
+        {
+            Finance = world.Finance! with
+            {
+                CreditPercent = 150,
+                Starts = [new(TestWorld.Red, 150, 0), new(TestWorld.Blue, 10, 1001), new(new("country.x"), 10, 0), new(TestWorld.Blue, 10, 0)],
+            },
+        };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(broken)).Message;
+
+        Assert.Contains("has to be able to borrow all its credit", message, StringComparison.Ordinal);
+        Assert.Equal(3, message.Split("needs a known country and possible numbers").Length - 1);
+        Assert.Contains(TestWorld.Blue.Value, message, StringComparison.Ordinal);
     }
 
     private static byte[] Write(WorldData world)

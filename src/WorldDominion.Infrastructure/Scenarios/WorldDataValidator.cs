@@ -71,6 +71,7 @@ public static class WorldDataValidator
         CheckTreaties(world, countries, problems);
         CheckTechnologies(world, countries, problems);
         CheckEvents(world, countries, problems);
+        CheckFinance(world, countries, problems);
         problems.AddRange(world.Goals
             .Where(goal => !countries.Contains(goal.Country) || !countries.Contains(goal.Target) || goal.Country == goal.Target)
             .Select(goal => $"{goal} needs two different known countries."));
@@ -83,6 +84,27 @@ public static class WorldDataValidator
         {
             throw new WorldDataException($"Scenario '{world.ScenarioId}' is invalid:\n{string.Join('\n', problems)}");
         }
+    }
+
+    private static void CheckFinance(WorldData world, HashSet<CountryId> countries, List<string> problems)
+    {
+        if (world.Finance is not { } rules)
+        {
+            return;
+        }
+
+        if (rules.BaseInterest is < 0 or > 1000 || rules.DebtInterest is < 0 or > 1000 || rules.CrisisInterest is < 0 or > 1000
+            || rules.CreditPercent is < 0 or > 1000 || rules.BankruptcyPercent <= rules.CreditPercent || rules.BankruptcyPercent > 10_000
+            || rules.CrisisLoss is < 0 or > 90 || rules.CrisisChance is < 0 or > 10_000)
+        {
+            problems.Add($"{rules} has impossible numbers. A country has to be able to borrow all its credit without being bankrupt.");
+        }
+
+        Unique(rules.Starts.Select(start => start.Country), "country with finances", problems);
+        problems.AddRange(rules.Starts
+            .Where(start => !countries.Contains(start.Country)
+                || start.DebtPercent < 0 || start.DebtPercent >= rules.BankruptcyPercent || start.Crisis is < 0 or > Finances.WorstCrisis)
+            .Select(start => $"{start} needs a known country and possible numbers."));
     }
 
     private static void CheckEvents(WorldData world, HashSet<CountryId> countries, List<string> problems)

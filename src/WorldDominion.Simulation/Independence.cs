@@ -50,6 +50,7 @@ internal static class Independence
         to.ModeSince = null;
         to.Fallen = 0;
         to.LacksFuel = false;
+        to.Finances = default;
         var money = Math.Max(0, from.Money) / all * part;
         from.Money -= money;
         to.Money = money;

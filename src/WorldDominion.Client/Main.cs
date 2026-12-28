@@ -441,6 +441,19 @@ public partial class Main : Node
                 case DivisionModernised modernised when FindOwn(modernised.Division) is { } division:
                     ShowMessage($"{division.Name} hat neue Ausrüstung: {division.Type.Name}.", NewsTone.Good);
                     break;
+                case CrisisBegan crisis:
+                    ShowMessage(
+                        crisis.From is { } source
+                            ? $"Die Wirtschaftskrise greift von {Country(source)} auf {Country(crisis.Country)} über."
+                            : $"{Country(crisis.Country)}: Eine Wirtschaftskrise beginnt.",
+                        crisis.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case CrisisEnded recovery when recovery.Country == session.Player:
+                    ShowMessage("Die Wirtschaftskrise ist überwunden. Die Fabriken arbeiten wieder mit voller Kraft.", NewsTone.Good);
+                    break;
+                case CountryBankrupt bankruptcy:
+                    ShowMessage($"{Country(bankruptcy.Country)} ist pleite und zahlt seine Schulden nicht mehr.", bankruptcy.Country == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
                 case WarEconomyEnded ended when ended.Country == session.Player:
                     ShowMessage("Der Krieg ist vorbei. Die Kriegswirtschaft endet.");
                     break;

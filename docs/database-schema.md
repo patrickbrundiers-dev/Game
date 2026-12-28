@@ -40,6 +40,8 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | `terrain` | `id`, `name`, `attack_penalty`, `vehicle_penalty`, `march_percent` | Geländearten |
 | `weather` | `ground`, `name`, `attack_penalty`, `march_percent`, `recovery_percent` | Wirkung von Schlamm und Schnee |
 | `river` | `first_id`, `second_id` | Grenzen an großen Flüssen |
+| `finance_rules` | `id`, `base_interest`, `debt_interest`, `crisis_interest`, `credit_percent`, `bankruptcy_percent`, `crisis_loss`, `crisis_chance` | Regeln für Schulden und Krisen, höchstens eine Zeile |
+| `finance_start` | `country_id`, `debt_percent`, `crisis` | Schulden und Krise am Start |
 | `event_rules` | `id`, `daily_chance`, `decision_days` | Regeln für Ereignisse, höchstens eine Zeile |
 | `world_event` | `id`, `title`, `text`, `trigger_kind`, `country_id`, `partner`, `partner_country_id`, `place`, `from_hour`, `until_hour`, `weight`, `pause_years`, `importance` | Ereignisse |
 | `event_condition` | `event_id`, `position`, `kind`, `value`, `technology_id` | Bedingungen eines Ereignisses |
@@ -67,6 +69,7 @@ Aktuelle Version der Spieldatenbank: **11**, der Spielstände: **9**. Vorgehen: 
 | 12 | `0012_population_growth` | Wachstumsregionen. Das Szenario wird neu importiert. |
 | 13 | `0013_land` | Gelände, Wetter, Flüsse und Festungen. Das Szenario wird neu importiert. |
 | 14 | `0014_events` | Ereignisse, `country.name_form`. Das Szenario wird neu importiert. |
+| 15 | `0015_finance` | Regeln für Schulden und Krisen, Startlage. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
@@ -83,7 +86,7 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `treaty` | `first_country_id`, `second_country_id`, `kind`, `until_hour` | Geltende Verträge |
 | `offer` | `from_country_id`, `to_country_id`, `kind`, `expires_hour`, `until_hour` | Offene Angebote |
 | `army_group` | `id`, `country_id`, `number`, `order_name`, `target_country_id` | Armeegruppen mit Auftrag |
-| `economy` | `country_id`, `formed_divisions`, `mode`, `mode_since_hour`, `construction_percent`, `money`, `fallen`, `lacks_fuel`, `modernisation_percent`, `modernisation_work`, `social`, `science`, `social_level`, `science_level`, `mourned` | Ausrichtung, Kasse, Ausgaben und Gefallene je Land |
+| `economy` | `country_id`, `formed_divisions`, `mode`, `mode_since_hour`, `construction_percent`, `money`, `fallen`, `lacks_fuel`, `modernisation_percent`, `modernisation_work`, `social`, `science`, `social_level`, `science_level`, `mourned`, `debt`, `borrows_when_short`, `no_credit_until_hour`, `crisis`, `crisis_peak`, `crisis_policy`, `last_crisis_hour` | Ausrichtung, Kasse, Ausgaben, Gefallene, Schulden und Krise je Land |
 | `economy_good` | `country_id`, `good_id`, `stock`, `usage`, `may_import`, `may_export` | Lager, geglätteter Verbrauch und Handel |
 | `division_queue` | `country_id`, `position`, `unit_type_id`, `progress` | Divisionen in Aufstellung |
 | `construction_queue` | `country_id`, `position`, `province_id`, `progress`, `is_fortification` | Fabriken und Festungen im Bau |
@@ -123,3 +126,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 11 | `0011_fortifications` | Festungen und ihr Bau. Ältere Spiele beginnen mit den Festungen des Szenarios. |
 | 12 | `0012_peace` | Friedenskonferenzen und Pflichten. In älteren Spielen gibt es noch keine. |
 | 13 | `0013_events` | Ereignisse und Nachrichten. In älteren Spielen beginnt die Zeitung leer, vergangene Ereignisse werden nicht nachgeholt. |
+| 14 | `0014_finances` | Schulden und Krisen. Ältere Spiele laufen ohne beides weiter. |

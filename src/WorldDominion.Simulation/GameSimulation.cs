@@ -55,6 +55,7 @@ public sealed class GameSimulation
             new Diplomacy(World),
             catalog,
             [.. World.Countries.Select(country => new CountryResearch(catalog.Technologies, country.Id))],
+            [.. World.Countries.Select(_ => new CountryEconomy(catalog.Goods.Count))],
             new EventBook(scenario.Events));
         snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
         SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
@@ -262,7 +263,9 @@ public sealed class GameSimulation
                     army.Count(division => division.Type.IsAir),
                     _state.PowerOf(entry.Id),
                     Enumerable.Range(0, _state.Catalog.Technologies.All.Count).Count(_state.Research[entry.Index].Knows),
-                    _state.EnemiesOf(entry.Id).Count());
+                    _state.EnemiesOf(entry.Id).Count(),
+                    FinanceSystem.GetDebtPercent(_state, entry.Index),
+                    FinanceSystem.GetLoss(_state.Catalog.Finance, _state.Economies[entry.Index]));
             })];
     }
 
@@ -521,7 +524,8 @@ public sealed class GameSimulation
         [.. _state.Catalog.Goods.Select((good, i) => new GoodSnapshot(
             good.Id, economy.Stock[i], economy.Usage[i], economy.MayImport[i], economy.MayExport[i]))],
         economy.Spending,
-        economy.Mourned);
+        economy.Mourned,
+        economy.Finances);
 
     private static GameSnapshot CreateStart(WorldData scenario, CountryId player, long seed)
     {

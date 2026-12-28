@@ -99,7 +99,8 @@ KI. Die Reihenfolge steht in `GameSimulation` und ist Teil des Ergebnisses. Alle
 ist. Regeln: [Krieg](adr/0013-war-and-combat.md), [Versorgung](adr/0014-production-and-supply.md), [Wirtschaft](adr/0017-economy.md),
 [Armeegruppen und KI](adr/0015-army-groups-and-ai.md), [Diplomatie](adr/0016-diplomacy.md),
 [See](adr/0018-naval.md), [Luft](adr/0023-air-force.md), [Einwohner und Geld](adr/0024-population-and-money.md), [eigene Ziele der KI](adr/0022-world-order.md),
-[Gelände, Wetter und Festungen](adr/0025-land-weather-fortifications.md), [Friedenskonferenz](adr/0026-peace-conference.md), [Ereignisse und Zeitung](adr/0027-events-and-news.md).
+[Gelände, Wetter und Festungen](adr/0025-land-weather-fortifications.md), [Friedenskonferenz](adr/0026-peace-conference.md), [Ereignisse und Zeitung](adr/0027-events-and-news.md),
+[Schulden und Krisen](adr/0028-debts-and-crises.md).
 
 ## Logging
 

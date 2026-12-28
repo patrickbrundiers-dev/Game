@@ -33,6 +33,9 @@ internal static class NewsDesk
             CountryRestored restored => new(restored.Time, NewsKind.Independence, 75, restored.Country, restored.From),
             ProvinceTransferred transfer => new(transfer.Time, NewsKind.Transfer, 60, transfer.To, transfer.From, transfer.Province.Value),
             TechnologyLearned { IsFirst: true } learned => new(learned.Time, NewsKind.Technology, 42, learned.Country, null, learned.Technology.Value),
+            CrisisBegan crisis => Highlight(state, new(crisis.Time, NewsKind.Crisis, 38, crisis.Country, crisis.From)),
+            CrisisEnded recovery => Highlight(state, new(recovery.Time, NewsKind.Recovery, 28, recovery.Country)),
+            CountryBankrupt bankruptcy => Highlight(state, new(bankruptcy.Time, NewsKind.Bankruptcy, 58, bankruptcy.Country)),
             _ => null,
         };
         if (item is not null)
@@ -63,6 +66,10 @@ internal static class NewsDesk
 
         static int Weigh(int provinces) => Math.Min(20 + (provinces * 3), MostForConquests);
     }
+
+    /// <summary>News from the economy of a great power count more.</summary>
+    private static NewsItem Highlight(GameState state, NewsItem item) =>
+        state.GreatPowers(null).Contains(state.World.IndexOf(item.First)) ? item with { Importance = item.Importance + (2 * GreatPowerBonus) } : item;
 
     private static NewsItem Weigh(GameState state, NewsItem item)
     {

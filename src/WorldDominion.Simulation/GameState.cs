@@ -22,7 +22,8 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
 internal sealed class GameState(
-    WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research, EventBook events)
+    WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research,
+    IReadOnlyList<CountryEconomy> economies, EventBook events)
 {
     private const int SupplyNearHarbour = 75;
     private const int SupplyOnOpenSea = 50;
@@ -80,13 +81,13 @@ internal sealed class GameState(
     public Catalog Catalog { get; } = catalog;
 
     /// <summary>What the provinces of every country yield, by the number of the country.</summary>
-    public IndustryMap Industry { get; } = new(world, graph, catalog, research);
+    public IndustryMap Industry { get; } = new(world, graph, catalog, research, economies);
 
     /// <summary>What every country knows, by the number of the country.</summary>
     public IReadOnlyList<CountryResearch> Research { get; } = research;
 
     /// <summary>The economy of every country, by the number of the country.</summary>
-    public IReadOnlyList<CountryEconomy> Economies { get; } = [.. world.Countries.Select(_ => new CountryEconomy(catalog.Goods.Count))];
+    public IReadOnlyList<CountryEconomy> Economies { get; } = economies;
 
     /// <summary>All divisions, sorted by number.</summary>
     public IReadOnlyList<Division> Divisions => _divisions;

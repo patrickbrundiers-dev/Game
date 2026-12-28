@@ -28,6 +28,9 @@ internal sealed class CountryEconomy(int goods)
 
     public Spending Spending { get; set; }
 
+    /// <summary>Debts and crisis. Whoever changes the crisis has to call <see cref="IndustryMap.Forget"/>.</summary>
+    public Finances Finances { get; set; }
+
     public bool LacksFuel { get; set; }
 
     public int ModernisationPercent { get; set; } = DefaultModernisation;

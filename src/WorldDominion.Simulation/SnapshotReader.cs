@@ -131,6 +131,14 @@ internal static class SnapshotReader
             }
         }
 
+        if (snapshot.Economies.Count == 0)
+        {
+            FinanceSystem.Begin(state, snapshot.Time);
+        }
+
+        // Crises change what the industry yields.
+        state.Industry.Forget();
+
         foreach (var division in snapshot.Divisions)
         {
             Restore(state, division, snapshot.Research.Count > 0);
@@ -249,6 +257,9 @@ internal static class SnapshotReader
             && saved.FormedDivisions >= 0 && saved.Money >= 0 && saved.Fallen >= 0 && saved.Mourned >= 0
             && saved.Spending is { Social: >= 0 and <= 100, Science: >= 0 and <= 100 }
             && saved.Spending is { SocialLevel: >= 0 and <= CountryEconomy.FullLevel, ScienceLevel: >= 0 and <= CountryEconomy.FullLevel }
+            && saved.Finances is { Debt: >= 0, Crisis: >= 0 and <= Finances.WorstCrisis, CrisisPeak: >= 0 and <= Finances.WorstCrisis }
+            && Enum.IsDefined(saved.Finances.Policy)
+            && (saved.Finances == default || state.Catalog.Finance is not null)
             && saved.ConstructionPercent is >= 0 and <= 100
             && saved.ModernisationPercent is >= 0 and <= 100 && saved.ModernisationWork >= 0
             && saved.Queue.All(item => state.Catalog.UnitTypes.ContainsKey(item.Type)
@@ -265,6 +276,7 @@ internal static class SnapshotReader
         economy.Fallen = saved.Fallen;
         economy.Mourned = saved.Mourned;
         economy.Spending = saved.Spending;
+        economy.Finances = saved.Finances;
         economy.LacksFuel = saved.LacksFuel;
         economy.ModernisationPercent = saved.ModernisationPercent;
         economy.ModernisationWork = saved.ModernisationWork;

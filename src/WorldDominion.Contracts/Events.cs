@@ -277,6 +277,15 @@ public enum NewsKind
 
     /// <summary>The first country is the first one in the world that knows a technology. The subject is the technology.</summary>
     Technology,
+
+    /// <summary>An economic crisis began in the first country. It came from the second one, if there is one.</summary>
+    Crisis,
+
+    /// <summary>The first country has overcome its economic crisis.</summary>
+    Recovery,
+
+    /// <summary>The first country does not pay its debts any more.</summary>
+    Bankruptcy,
 }
 
 /// <summary>A piece of news for the world's newspaper.</summary>

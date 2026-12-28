@@ -62,6 +62,17 @@ internal sealed class AiSystem(
     private const int RichDays = 365;
     private const int PoorDays = 180;
 
+    /// <summary>With less than the taxes of so many days it borrows.</summary>
+    private const int NeedyDays = 30;
+
+    /// <summary>One part in this many of the money that it does not need goes into its debts every month.</summary>
+    private const int RepaymentShare = 12;
+
+    /// <summary>Debts in percent of the output of a year: with less it borrows even in peace, with more it saves, and even a war is not worth more.</summary>
+    private const int SoundDebtPercent = 60;
+    private const int HeavyDebtPercent = 90;
+    private const int WarDebtPercent = 110;
+
     /// <summary>One division in this many is of the strongest type, if the industry can afford it.</summary>
     private const int EliteEvery = 5;
     private const int EliteIndustry = 25;
@@ -185,6 +196,7 @@ internal sealed class AiSystem(
         if (((state.Now.HoursSinceStart / HoursPerDay) + index) % SpendingDays == 0)
         {
             LeadSpending(country, index, atWar);
+            LeadFinances(country, index, atWar);
         }
 
         if (atWar || own.Construction.Count > 0)
@@ -244,6 +256,44 @@ internal sealed class AiSystem(
         if (social != own.Spending.Social || science != own.Spending.Science)
         {
             execute(new SetSpending(country, social, science));
+        }
+    }
+
+    /// <summary>Borrows in need, pays back out of a full treasury and fights crises as long as the debts allow it.</summary>
+    private void LeadFinances(CountryId country, int index, bool atWar)
+    {
+        if (state.Catalog.Finance is null)
+        {
+            return;
+        }
+
+        var own = state.Economies[index];
+        var income = EconomySystem.GetIncome(state.Industry[index].Output, own.Mode);
+        var debts = FinanceSystem.GetDebtPercent(state, index);
+        var borrows = atWar ? debts < WarDebtPercent : debts < SoundDebtPercent && own.Money < income * NeedyDays;
+        if (borrows != own.Finances.BorrowsWhenShort)
+        {
+            execute(new SetAutomaticLoans(country, borrows));
+        }
+
+        // The rest is for the people and for science.
+        if (!atWar && Math.Min(own.Finances.Debt, (own.Money - (income * RichDays)) / RepaymentShare) is > 0 and var amount)
+        {
+            execute(new RepayDebt(country, amount));
+        }
+
+        if (own.Finances.Crisis == 0)
+        {
+            return;
+        }
+
+        var policy = atWar ? CrisisPolicy.None
+            : debts >= HeavyDebtPercent ? CrisisPolicy.Savings
+            : debts < SoundDebtPercent && own.Money > income * NeedyDays ? CrisisPolicy.Stimulus
+            : CrisisPolicy.None;
+        if (policy != own.Finances.Policy)
+        {
+            execute(new SetCrisisPolicy(country, policy));
         }
     }
 
