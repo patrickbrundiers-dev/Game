@@ -404,6 +404,25 @@ public partial class Main : Node
                     hasNewOwners = true;
                     ShowMessage($"{Country(liberated.Country)} ist befreit und wieder unabhängig, dank {Country(liberated.By)}.", NewsTone.Good);
                     break;
+                case CountryFounded founded:
+                    LogFounded(_logger, founded.Time, founded.Country, founded.From, founded.IsReleased);
+                    hasNewOwners = true;
+                    ShowMessage(
+                        founded.IsReleased
+                            ? $"Ein neuer Staat entsteht: {Country(founded.Country)}. Bisher gehörte das Land zu {Country(founded.From)}."
+                            : $"{Country(founded.Country)} macht sich unabhängig. Bisher herrschte dort {Country(founded.From)}.",
+                        founded.From == session.Player && !founded.IsReleased ? NewsTone.Bad : NewsTone.Good);
+                    break;
+                case IndependenceDemanded demand when demand.Ruler == session.Player:
+                    ShowMessage($"In deiner Kolonie fordern die Menschen einen eigenen Staat: {Country(demand.Country)}. Was du tun kannst, steht unter „Wirtschaft und Heer“ auf der Seite „Reich“.", NewsTone.Bad);
+                    break;
+                case DependencyBegan { Dependency: var bond }:
+                    ShowMessage($"{Country(bond.Subject)} ist jetzt abhängig von {Country(bond.Overlord)}.", bond.Subject == session.Player ? NewsTone.Bad : NewsTone.Neutral);
+                    break;
+                case DependencyEnded { Dependency: var bond }:
+                    ShowMessage($"{Country(bond.Subject)} ist nicht mehr abhängig von {Country(bond.Overlord)}.",
+                        bond.Overlord == session.Player ? NewsTone.Neutral : NewsTone.Good);
+                    break;
                 case PeaceDutyEnded { Duty: var duty } when duty.Country == session.Player || duty.To == session.Player:
                     ShowMessage($"Die Pflichten von {Country(duty.Country)} aus dem Friedensvertrag mit {Country(duty.To)} enden.");
                     break;
@@ -825,6 +844,10 @@ public partial class Main : Node
     [LoggerMessage(EventId = 3007, Level = LogLevel.Information,
         Message = "Country restored. Time={Time} Country={Country} From={From}")]
     private static partial void LogRestored(ILogger logger, GameTime time, CountryId country, CountryId from);
+
+    [LoggerMessage(EventId = 3009, Level = LogLevel.Information,
+        Message = "Country founded. Time={Time} Country={Country} From={From} Released={IsReleased}")]
+    private static partial void LogFounded(ILogger logger, GameTime time, CountryId country, CountryId from, bool isReleased);
 
     [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Saving failed.")]
     private static partial void LogSaveFailed(ILogger logger, Exception exception);

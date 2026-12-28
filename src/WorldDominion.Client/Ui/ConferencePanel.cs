@@ -24,6 +24,7 @@ public partial class ConferencePanel : PanelContainer
     private ScrollContainer _scroll = null!;
     private Label _reparations = null!;
     private CheckBox _disarm = null!;
+    private CheckBox _subject = null!;
     private VBoxContainer _duties = null!;
     private Label _warning = null!;
     private Button _decide = null!;
@@ -73,6 +74,15 @@ public partial class ConferencePanel : PanelContainer
         Texts.Lighten(_disarm);
         _disarm.Pressed += () => Change(draft => draft.Disarm = _disarm.ButtonPressed);
         _duties.AddChild(_disarm);
+        _subject = new CheckBox
+        {
+            Text = "Von dir abhängig machen",
+            FocusMode = FocusModeEnum.None,
+            TooltipText = "Das Land behält eine eigene Regierung, zahlt dir auf Dauer einen Teil seiner Steuern und kämpft in deinen Kriegen mit",
+        };
+        Texts.Lighten(_subject);
+        _subject.Pressed += () => Change(draft => draft.AsSubject = _subject.ButtonPressed);
+        _duties.AddChild(_subject);
 
         _warning = AddText(column);
         _warning.Modulate = Sheet.Bad;
@@ -184,6 +194,7 @@ public partial class ConferencePanel : PanelContainer
         _duties.Visible = draft.LoserLivesOn;
         _reparations.Text = $"{draft.ReparationPercent} % der Steuern";
         _disarm.SetPressedNoSignal(draft.Disarm);
+        _subject.SetPressedNoSignal(draft.AsSubject);
         var check = draft.Check();
         _warning.Text = check == CommandResult.Accepted ? string.Empty : Texts.Refusal(check);
         _warning.Visible = check != CommandResult.Accepted;

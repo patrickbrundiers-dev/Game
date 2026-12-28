@@ -18,6 +18,7 @@ public partial class ResearchPanel : PanelContainer
     private Button _research = null!;
     private Button _cancel = null!;
     private OptionButton _countries = null!;
+    private List<CountryDefinition> _listed = [];
     private GameSession? _session;
     private CountryId? _country;
 
@@ -33,7 +34,7 @@ public partial class ResearchPanel : PanelContainer
         _summary = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         head.AddChild(_summary);
         _countries = new OptionButton { FocusMode = FocusModeEnum.None, TooltipText = "Zeigt den Baum eines anderen Landes" };
-        _countries.ItemSelected += index => ShowCountry(_session!.Countries[(int)index].Id);
+        _countries.ItemSelected += index => ShowCountry(_listed[(int)index].Id);
         head.AddChild(_countries);
         _automatic = new CheckBox
         {
@@ -91,7 +92,8 @@ public partial class ResearchPanel : PanelContainer
         Show();
         _country = session.Player;
         _countries.Clear();
-        foreach (var country in session.Countries)
+        _listed = [.. session.Countries.Where(country => session.GetCountry(country.Id).ProvinceCount > 0 || country.Id == session.Player)];
+        foreach (var country in _listed)
         {
             _countries.AddItem(country.Name);
         }
@@ -130,7 +132,7 @@ public partial class ResearchPanel : PanelContainer
         var country = _country ?? session.Player;
         var research = session.GetResearch(country);
         _title.Show($"Forschung: {session.GetCountry(country).Definition.Name}", session.GetCountry(country).Definition);
-        _countries.Select(session.Countries.ToList().FindIndex(entry => entry.Id == country));
+        _countries.Select(_listed.FindIndex(entry => entry.Id == country));
         _automatic.Visible = country == session.Player;
         var current = research.Queue.Count == 0
             ? research.IsAutomatic ? "Die Forscher beginnen, sobald die Zeit läuft." : "Die Liste ist leer, niemand forscht."

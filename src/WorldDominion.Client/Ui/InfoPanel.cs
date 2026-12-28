@@ -90,6 +90,7 @@ public partial class InfoPanel : PanelContainer
         relations = [.. relations, .. country.Duties.Select(duty => duty.Country == definition.Id
             ? new SheetLine(LineKind.Row, $"Schuldet {Name(duty.To)}", Texts.Duty(duty), Sheet.Warning)
             : new SheetLine(LineKind.Row, $"Bekommt von {Name(duty.Country)}", Texts.Duty(duty)))];
+        relations = [.. relations, .. DescribeDependence(session, definition.Id, Name)];
         SheetLine[] attitude = [.. DescribeAttitude(session, definition.Id, Name)];
         if (attitude.Length > 0 || relations.Length > 0 || country.Enemies.Count > 0)
         {
@@ -108,6 +109,12 @@ public partial class InfoPanel : PanelContainer
         if (province.Controller != province.Owner)
         {
             lines.Add(new(LineKind.Row, "Besetzt von", Name(province.Controller), Sheet.Bad));
+        }
+
+        if (session.GetMovement(id) is { } movement)
+        {
+            lines.Add(new(LineKind.Row, "Kolonie, will werden", Name(movement.Country)));
+            lines.Add(new(LineKind.Meter, "Ruf nach Freiheit", $"{movement.Percent} %", movement.Percent >= 70 ? Sheet.Bad : Sheet.Warning, movement.Percent));
         }
 
         lines.Add(new(LineKind.Row, "Einwohner", $"{Texts.Whole(province.Population / 1000.0)} Tsd., {Texts.Growth(province.Growth)}"));
@@ -203,6 +210,22 @@ public partial class InfoPanel : PanelContainer
         if (session.GetRival(id) is { } rival)
         {
             yield return new(LineKind.Row, "Rivale", name(rival), Sheet.Warning);
+        }
+    }
+
+    /// <summary>On whom the country depends, or who depends on it.</summary>
+    private static IEnumerable<SheetLine> DescribeDependence(GameSession session, CountryId id, Func<CountryId, string> name)
+    {
+        foreach (var dependency in session.Dependencies.Where(dependency => dependency.Subject == id))
+        {
+            yield return new(LineKind.Row, "Abhängig von",
+                $"{name(dependency.Overlord)}, selbstständig zu {dependency.Autonomy * 100 / Dependency.Full} %", Sheet.Warning);
+        }
+
+        CountryId[] subjects = [.. session.Dependencies.Where(dependency => dependency.Overlord == id).Select(dependency => dependency.Subject)];
+        if (subjects.Length > 0)
+        {
+            yield return new(LineKind.Row, "Abhängige Länder", Texts.Names(subjects.Select(name)));
         }
     }
 

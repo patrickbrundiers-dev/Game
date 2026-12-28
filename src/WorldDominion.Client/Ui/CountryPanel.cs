@@ -43,6 +43,7 @@ public partial class CountryPanel : PanelContainer
     private Sheet _relations = null!;
     private FinancePage _finance = null!;
     private PoliticsPage _politics = null!;
+    private EmpirePage _empire = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -62,7 +63,7 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(620, 540) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(716, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);
@@ -75,6 +76,10 @@ public partial class CountryPanel : PanelContainer
         CreateArmyPage(AddPage(pages, "Heeresgruppen"));
         _relations = new Sheet(PageWidth);
         AddPage(pages, "Diplomatie").AddChild(_relations);
+        _empire = new EmpirePage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
+        AddPage(pages, "Reich").AddChild(scroll);
+        scroll.AddChild(_empire);
     }
 
     /// <summary>Shows the current numbers. Rows are reused, so that a click is never lost while time runs.</summary>
@@ -93,6 +98,7 @@ public partial class CountryPanel : PanelContainer
         RefreshProduction(session, economy);
         RefreshGroups(session);
         RefreshRelations(session);
+        _empire.Refresh(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)
@@ -200,7 +206,7 @@ public partial class CountryPanel : PanelContainer
                 : [new(LineKind.Row, "Innenpolitik am Tag", Texts.Work(budget.DomesticPolicy), Sheet.Bad)],
             .. budget.Reparations == 0
                 ? Array.Empty<SheetLine>()
-                : [new(LineKind.Row, "Zahlungen aus Friedensverträgen", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],
+                : [new(LineKind.Row, "Zahlungen besiegter und abhängiger Länder", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],
             .. session.GetTemporaryImprovements(session.Player).Select(entry => new SheetLine(
                 LineKind.Row,
                 $"{EventTexts.Improvement(entry.Kind)} bis {Texts.Date(entry.Until)}",
@@ -395,7 +401,7 @@ public partial class CountryPanel : PanelContainer
                 : new SheetLine(LineKind.Row, session.GetCountry(duty.To).Definition.Name, $"du schuldest: {Texts.Duty(duty)}", Sheet.Bad)));
         }
 
-        UnrestInfo[] restive = [.. session.Unrest.Where(entry => entry.Occupier == session.Player).OrderByDescending(entry => entry.Percent)];
+        UnrestInfo[] restive = [.. session.Unrest.Where(entry => entry.Occupier == session.Player && !entry.IsColony).OrderByDescending(entry => entry.Percent)];
         if (restive.Length > 0)
         {
             lines.Add(new(LineKind.Section, "Unruhe in besetzten Ländern"));
