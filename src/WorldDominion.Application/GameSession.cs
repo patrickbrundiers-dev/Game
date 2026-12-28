@@ -93,6 +93,25 @@ public sealed class GameSession
     /// <inheritdoc cref="GameSimulation.CheckDependency"/>
     public CommandResult CheckDependency(GameCommand command) => _simulation.CheckDependency(command);
 
+    /// <inheritdoc cref="GameSimulation.Supports"/>
+    public IEnumerable<SupportInfo> Supports => _simulation.Supports;
+
+    /// <inheritdoc cref="GameSimulation.CheckSupport"/>
+    public CommandResult CheckSupport(GameCommand command) => _simulation.CheckSupport(command);
+
+    /// <inheritdoc cref="GameSimulation.GetFreeVolunteers"/>
+    public int GetFreeVolunteers(CountryId id) => _simulation.GetFreeVolunteers(id);
+
+    /// <summary>A division of the player that could go to another country as volunteers now, or null if there is none.
+    /// Those that belong to no army group go first, and the strongest among them.</summary>
+    /// <param name="recipient">Where it would fight.</param>
+    /// <param name="isAir">Whether a wing of aircraft is wanted instead of troops on land.</param>
+    public DivisionId? FindVolunteer(CountryId recipient, bool isAir) => Divisions
+        .Where(division => division.Owner == Player && (isAir ? division.Type.IsAir : division.Type.IsLand))
+        .OrderBy(division => division.ArmyGroup is not null).ThenByDescending(division => division.Strength).ThenByDescending(division => division.Attack + division.Defense).ThenBy(division => division.Id)
+        .Select(division => (DivisionId?)division.Id)
+        .FirstOrDefault(division => CheckSupport(new SendVolunteers(Player, division!.Value, recipient)) == CommandResult.Accepted);
+
     /// <inheritdoc cref="GameSimulation.IsColony"/>
     public bool IsColony(CountryId id) => _simulation.IsColony(id);
 

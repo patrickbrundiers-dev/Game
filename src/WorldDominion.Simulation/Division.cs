@@ -3,7 +3,8 @@ using WorldDominion.Contracts;
 namespace WorldDominion.Simulation;
 
 /// <summary>A division in the running simulation. Places are numbered as in <see cref="ProvinceGraph"/>.</summary>
-internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location, CountryResearch research)
+internal sealed class Division(DivisionId id, string name, string shortName, UnitTypeDefinition type, CountryId owner, int location, CountryResearch research,
+    CountryId? origin = null)
 {
     public DivisionId Id { get; } = id;
 
@@ -14,6 +15,12 @@ internal sealed class Division(DivisionId id, string name, string shortName, Uni
     public UnitTypeDefinition Type { get; private set; } = type;
 
     public CountryId Owner { get; } = owner;
+
+    /// <summary>The country that sent it if it consists of volunteers. They fight with the technologies of that country.</summary>
+    public CountryId? Origin { get; private set; } = origin;
+
+    /// <summary>The volunteers have no country any more to which they could return. They belong to their new one from now on.</summary>
+    public void Settle() => Origin = null;
 
     /// <summary>The province or sea zone it is in.</summary>
     public int Location { get; set; } = location;

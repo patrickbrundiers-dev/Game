@@ -242,6 +242,22 @@ internal sealed class GameState(
         return division;
     }
 
+    /// <summary>Lets a division fight for another country, or return from there. It needs some time until it is ready again.</summary>
+    /// <param name="division">The division.</param>
+    /// <param name="owner">Who leads it from now on.</param>
+    /// <param name="origin">Who sent it, if it consists of volunteers.</param>
+    /// <param name="place">Where it arrives.</param>
+    public void Transfer(Division division, CountryId owner, CountryId? origin, int place)
+    {
+        Remove(division);
+        TryAdd(new Division(
+            division.Id, division.Name, division.ShortName, division.Type, owner, place, Research[World.IndexOf(origin ?? owner)], origin)
+        {
+            Strength = division.Strength,
+            Organisation = 0,
+        });
+    }
+
     public void Remove(Division division)
     {
         _byId.Remove(division.Id);
@@ -633,7 +649,8 @@ internal sealed class GameState(
 
     public void Destroy(Division division)
     {
-        var owner = World.IndexOf(division.Owner);
+        // Volunteers are mourned where they come from.
+        var owner = World.IndexOf(division.Origin ?? division.Owner);
         Economies[owner].Fallen += division.Type.Soldiers;
         if (Politics[owner] is { } politics)
         {
@@ -695,6 +712,47 @@ internal sealed class GameState(
             if (Graph.IsCoastal(province) && World.GetOwner(province) == country && World.GetController(province) == country
                 && (best is not { } other || province == capital
                     || (other != capital && World.GetIndustry(province) > World.GetIndustry(other))))
+            {
+                best = province;
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>New wings of aircraft appear where most of the factories are, as long as there is room.</summary>
+    public int? FindAirfield(CountryId country)
+    {
+        int? best = null;
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            if (World.GetController(province) == country
+                && World.GetOwner(province) == country
+                && (best is null || World.GetIndustry(province) > World.GetIndustry(best.Value))
+                && CountWings(province) < WingsFor(province))
+            {
+                best = province;
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>New divisions appear in the capital or, if it is lost, where most of the remaining industry is.</summary>
+    public int? FindDepot(CountryDefinition country)
+    {
+        var capital = World.IndexOf(country.CapitalProvince);
+        if (World.GetController(capital) == country.Id)
+        {
+            return capital;
+        }
+
+        int? best = null;
+        for (var province = 0; province < World.Provinces.Count; province++)
+        {
+            if (World.GetController(province) == country.Id
+                && World.GetOwner(province) == country.Id
+                && (best is null || World.GetIndustry(province) > World.GetIndustry(best.Value)))
             {
                 best = province;
             }

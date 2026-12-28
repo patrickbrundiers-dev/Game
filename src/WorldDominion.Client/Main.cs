@@ -416,6 +416,23 @@ public partial class Main : Node
                 case IndependenceDemanded demand when demand.Ruler == session.Player:
                     ShowMessage($"In deiner Kolonie fordern die Menschen einen eigenen Staat: {Country(demand.Country)}. Was du tun kannst, steht unter „Wirtschaft und Heer“ auf der Seite „Reich“.", NewsTone.Bad);
                     break;
+                case SupportRevealed revealed when revealed.Supporter == session.Player:
+                    ShowMessage($"{Country(revealed.Against)} weiß jetzt, dass du {Country(revealed.Recipient)} hilfst.", NewsTone.Bad);
+                    break;
+                case SupportRevealed revealed when revealed.Against == session.Player || revealed.Recipient == session.Player:
+                    ShowMessage($"{Country(revealed.Supporter)} hilft {Country(revealed.Recipient)} gegen {Country(revealed.Against)}.", revealed.Against == session.Player ? NewsTone.Bad : NewsTone.Good);
+                    break;
+                case SupportEscalated escalated when escalated.Supporter == session.Player:
+                    ShowMessage($"{Country(escalated.Against)} hat genug von deiner Hilfe für {Country(escalated.Recipient)}. Kein Vertrag schützt dich mehr vor einem Angriff.", NewsTone.Bad);
+                    session.Clock.SetPaused(true);
+                    break;
+                case SupportEscalated escalated when escalated.Against == session.Player:
+                    ShowMessage($"{Country(escalated.Supporter)} hilft {Country(escalated.Recipient)} seit langer Zeit gegen dich. Alle Nichtangriffspakte zwischen euch sind hinfällig.", NewsTone.Bad);
+                    break;
+                case SupportEnded { Support: var support } ended when support.Supporter == session.Player:
+                    ShowMessage($"Deine Hilfe für {Country(support.Recipient)} ist zu Ende."
+                        + (ended.Volunteers == 0 ? string.Empty : $" Heimgekehrte Verbände: {ended.Volunteers}."));
+                    break;
                 case DependencyBegan { Dependency: var bond }:
                     ShowMessage($"{Country(bond.Subject)} ist jetzt abhängig von {Country(bond.Overlord)}.", bond.Subject == session.Player ? NewsTone.Bad : NewsTone.Neutral);
                     break;

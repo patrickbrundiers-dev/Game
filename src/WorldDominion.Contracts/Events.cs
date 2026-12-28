@@ -328,6 +328,12 @@ public enum NewsKind
 
     /// <summary>The government of the first country has abolished elections. The subject is the ruling movement.</summary>
     ElectionsAbolished,
+
+    /// <summary>The first country secretly helps the enemies of the second one. The subject is the country that it helps.</summary>
+    Support,
+
+    /// <summary>The second country threatens the first one because of that. The subject is the country that gets the help.</summary>
+    SupportThreat,
 }
 
 /// <summary>A piece of news for the world's newspaper.</summary>

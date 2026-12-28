@@ -87,6 +87,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         }
 
         PeaceRules.PayReparations(state);
+        SupportRules.SendMoney(state);
         _finance.CloseDay(_trade);
     }
 
@@ -124,7 +125,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     {
         var index = state.World.IndexOf(country);
         var economy = state.Economies[index];
-        var serving = state.ArmyOf(country).Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full);
+        var serving = state.ArmyOf(country).Where(division => division.Origin is null).Sum(division => (long)division.Type.Soldiers * division.Strength / DivisionCondition.Full);
         return Math.Max(0, (state.Industry[index].Population * SoldiersPerThousand(economy.Mode)) - serving - economy.Fallen);
     }
 
@@ -188,6 +189,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
             politics.NewFallen += called;
         }
 
+        SendArms(country.Id, work);
         Modernise(economy, army, state.Research[index], _workshop.Work * economy.ModernisationPercent / 100);
 
         // Both queues get their share first, and whatever one of them cannot use goes to the other.
@@ -356,9 +358,9 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         }
     }
 
-    /// <summary>Ships are repaired only in the harbour.</summary>
-    private bool GetsReplacements(Division division) =>
-        state.Graph.IsSea(division.Location) ? state.GetSupply(division) == 100 : state.GetSupply(division) > 0;
+    /// <summary>Ships are repaired only in the harbour. Volunteers have to go home for it.</summary>
+    private bool GetsReplacements(Division division) => division.Origin is null
+        && (state.Graph.IsSea(division.Location) ? state.GetSupply(division) == 100 : state.GetSupply(division) > 0);
 
     /// <summary>What the soldiers of an army get for a day.</summary>
     public static long GetPay(IReadOnlyList<Division> army) =>
@@ -434,6 +436,42 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         }
     }
 
+    /// <summary>
+    /// Makes arms for those whom the country supports. They get what their own army uses up most, but no more than they need.
+    /// Nobody can see what a movement does with them, so it gets the simplest ones.
+    /// </summary>
+    private void SendArms(CountryId country, long work)
+    {
+        foreach (var support in state.Relations.Supports.Where(support => support.Supporter == country && support.ArmsPercent > 0).ToArray())
+        {
+            var recipient = state.World.IndexOf(support.Recipient);
+            var (budget, isCountry) = (work * support.ArmsPercent / 100, state.EnemiesOf(support.Recipient).Any());
+            var (economy, army) = (state.Economies[recipient], state.ArmyOf(support.Recipient));
+            int[] arms = isCountry ? state.Catalog.Arms : [.. state.Catalog.Arms.Take(1)];
+            long[] weights = [.. arms.Select(good => 1 + (economy.Usage[good] * state.Catalog.WorkOf(good) / Catalog.Unit))];
+            var sent = 0L;
+            for (var i = 0; i < arms.Length; i++)
+            {
+                var good = arms[i];
+                var wanted = isCountry ? (2 * GetReserve(economy, army, good)) - economy.Stock[good] : budget;
+                var before = _workshop.Work;
+                var made = wanted <= 0 ? 0 : _workshop.Make(state.Catalog.BillOf(good), 0, wanted, budget * weights[i] / weights.Sum());
+                sent += before - _workshop.Work;
+                if (isCountry)
+                {
+                    economy.Stock[good] += made;
+                }
+            }
+
+            state.Relations.Set(support with { Arms = support.Arms + sent });
+        }
+    }
+
+    /// <summary>A tenth of the army's equipment is a sensible reserve.</summary>
+    private long GetReserve(CountryEconomy economy, IReadOnlyList<Division> army, int good) => Math.Max(
+        economy.Usage[good] * ReadyDays,
+        army.Sum(division => state.Catalog.DivisionOf(division.Type.Id).Goods[good]) / 10);
+
     /// <summary>Makes manufactured goods in advance, so that losses can be replaced quickly.</summary>
     private void FillStores(CountryEconomy economy, IReadOnlyList<Division> army)
     {
@@ -444,23 +482,13 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
                 continue;
             }
 
-            // A tenth of the army's equipment is a sensible reserve.
-            var target = Math.Max(
-                economy.Usage[good] * ReadyDays,
-                army.Sum(division => state.Catalog.DivisionOf(division.Type.Id).Goods[good]) / 10);
-            var missing = target - economy.Stock[good];
+            var missing = GetReserve(economy, army, good) - economy.Stock[good];
             if (missing <= 0)
             {
                 continue;
             }
 
-            var bill = new Bill(Catalog.Unit, state.Catalog.Goods[good].Work, new long[economy.Stock.Length]);
-            foreach (var (input, amount) in state.Catalog.Inputs[good])
-            {
-                bill.Goods[input] = amount * Catalog.Unit;
-            }
-
-            economy.Stock[good] += _workshop.Make(bill, 0, missing, _workshop.Work);
+            economy.Stock[good] += _workshop.Make(state.Catalog.BillOf(good), 0, missing, _workshop.Work);
         }
     }
 
@@ -469,50 +497,9 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
     {
         if (!type.IsNaval)
         {
-            return type.IsAir ? FindAirfield(country.Id) : FindDepot(country);
+            return type.IsAir ? state.FindAirfield(country.Id) : state.FindDepot(country);
         }
 
         return state.FindShipyard(country.Id) is { } shipyard ? state.Graph.ToPlace(state.Graph.GetSeas(shipyard)[0]) : null;
-    }
-
-    /// <summary>New wings of aircraft appear where most of the factories are, as long as there is room.</summary>
-    private int? FindAirfield(CountryId country)
-    {
-        int? best = null;
-        for (var province = 0; province < state.World.Provinces.Count; province++)
-        {
-            if (state.World.GetController(province) == country
-                && state.World.GetOwner(province) == country
-                && (best is null || state.World.GetIndustry(province) > state.World.GetIndustry(best.Value))
-                && state.CountWings(province) < state.WingsFor(province))
-            {
-                best = province;
-            }
-        }
-
-        return best;
-    }
-
-    /// <summary>New divisions appear in the capital or, if it is lost, where most of the remaining industry is.</summary>
-    private int? FindDepot(CountryDefinition country)
-    {
-        var capital = state.World.IndexOf(country.CapitalProvince);
-        if (state.World.GetController(capital) == country.Id)
-        {
-            return capital;
-        }
-
-        int? best = null;
-        for (var province = 0; province < state.World.Provinces.Count; province++)
-        {
-            if (state.World.GetController(province) == country.Id
-                && state.World.GetOwner(province) == country.Id
-                && (best is null || state.World.GetIndustry(province) > state.World.GetIndustry(best.Value)))
-            {
-                best = province;
-            }
-        }
-
-        return best;
     }
 }

@@ -57,6 +57,12 @@ internal static class NewsTexts
             NewsKind.Demand => (
                 $"Rufe nach Unabhängigkeit {In(first)}",
                 $"Auf den Plätzen fordern Tausende einen eigenen Staat. Noch {(second!.Form == NameForm.Plural ? "bestimmen" : "bestimmt")} {Phrases.Nominative(second)} über das Land."),
+            NewsKind.Support => (
+                $"{nominative} {Verb("mischt", "mischen")} sich ein",
+                $"Geld, Waffen oder Freiwillige gehen heimlich {To(session, item)}. {Capitalise(Phrases.Nominative(second!))} {(second!.Form == NameForm.Plural ? "protestieren" : "protestiert")}."),
+            NewsKind.SupportThreat => (
+                $"{Phrases.Nominative(second!)} {(second!.Form == NameForm.Plural ? "drohen" : "droht")} {Phrases.Dative(first)}",
+                $"Zu lange ging Hilfe {To(session, item)}. Alle Zusagen, einander nicht anzugreifen, gelten nicht mehr."),
             NewsKind.Transfer => (
                 $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Die Fahne wechselt",
                 $"Die Provinz gehört jetzt zu {Phrases.Dative(first)}. Bisher gehörte sie zu {dative}."),
@@ -143,6 +149,9 @@ internal static class NewsTexts
         var date = item.Time.ToDateTime();
         return $"{date.Day}. {Texts.Months[date.Month - 1]}";
     }
+
+    /// <summary>To whom the help goes that a piece of news is about.</summary>
+    private static string To(GameSession session, NewsItem item) => $"an {Phrases.Accusative(session.GetCountry(new CountryId(item.Subject!)).Definition)}";
 
     /// <summary>"in Deutschland", "im Irak", "in der Schweiz".</summary>
     private static string In(CountryDefinition country) =>

@@ -87,12 +87,13 @@ public sealed record EconomyInfo(
 /// <param name="CrisisPolicy">What savings in a crisis bring, or what public works cost if it is negative.</param>
 /// <param name="Loans">What the country borrowed by itself, or paid back if it is negative.</param>
 /// <param name="DomesticPolicy">What the government spends to stay in power.</param>
+/// <param name="Support">Money that other countries send for a war, less what the country sends itself.</param>
 public readonly record struct BudgetInfo(
     long Taxes, long Exports, long Imports, long Pay, long Social, long Science, long Reparations = 0, long Interest = 0, long CrisisPolicy = 0, long Loans = 0,
-    long DomesticPolicy = 0)
+    long DomesticPolicy = 0, long Support = 0)
 {
     /// <summary>What the country earns or loses, without loans.</summary>
-    public long Balance => Taxes + Exports - Imports - Pay - Social - Science + Reparations - Interest + CrisisPolicy - DomesticPolicy;
+    public long Balance => Taxes + Exports - Imports - Pay - Social - Science + Reparations - Interest + CrisisPolicy - DomesticPolicy + Support;
 }
 
 /// <summary>A voluntary expense of the state.</summary>

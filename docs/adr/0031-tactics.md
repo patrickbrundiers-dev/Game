@@ -1,6 +1,6 @@
 # 0031: Taktiken im Forschungsbaum
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0021](0021-research.md).
+Status: Angenommen mit M19, 28.12.2026. Ergänzt [ADR 0021](0021-research.md).
 
 ## Entscheidung
 

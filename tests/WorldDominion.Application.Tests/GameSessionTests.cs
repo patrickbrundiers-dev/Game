@@ -55,4 +55,32 @@ public class GameSessionTests
 
         Assert.True(game.Clock.IsPaused);
     }
+
+    [Fact]
+    public void Volunteers_come_from_no_army_group_as_long_as_there_are_others()
+    {
+        var world = TestWorld.Create();
+        var game = new GameSession(1, world with
+        {
+            Countries = [world.Countries[0], world.Countries[0] with { Id = TestWorld.Green, CapitalProvince = TestWorld.B }, world.Countries[1]],
+            Politics = null,
+            Treaties = [],
+            Ownerships = [.. world.Ownerships.Select(entry => entry.Province == TestWorld.B ? entry with { Country = TestWorld.Green } : entry)],
+            Divisions =
+            [
+                .. world.Divisions,
+                .. Enumerable.Range(10, 16).Select(id => new DivisionDefinition(new(id), $"{id}. Division", $"{id}. Div.", TestWorld.Foot, TestWorld.Green, TestWorld.B)),
+            ],
+        }).StartNew(TestWorld.Green);
+        Assert.Null(game.FindVolunteer(TestWorld.Blue, isAir: false));
+        Assert.Equal(CommandResult.Accepted, game.Execute(new DeclareWar(TestWorld.Red, TestWorld.Blue)));
+        DivisionId[] grouped = [.. Enumerable.Range(10, 15).Select(id => new DivisionId(id))];
+        Assert.Equal(CommandResult.Accepted, game.Execute(new CreateArmyGroup(TestWorld.Green, grouped)));
+
+        Assert.Null(game.FindVolunteer(TestWorld.Blue, isAir: true));
+        Assert.Equal(new DivisionId(25), game.FindVolunteer(TestWorld.Blue, isAir: false));
+
+        Assert.Equal(CommandResult.Accepted, game.Execute(new SendVolunteers(TestWorld.Green, new(25), TestWorld.Blue)));
+        Assert.Equal(new DivisionId(10), game.FindVolunteer(TestWorld.Blue, isAir: false));
+    }
 }

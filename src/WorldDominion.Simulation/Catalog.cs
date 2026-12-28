@@ -19,6 +19,7 @@ internal sealed class Catalog
     private readonly Dictionary<UnitTypeId, Bill> _divisions;
     private readonly Dictionary<UnitTypeId, Bill> _replacements;
     private readonly Dictionary<UnitTypeId, long[]> _needs;
+    private readonly Bill[] _goods;
 
     public Catalog(WorldData scenario)
     {
@@ -36,6 +37,18 @@ internal sealed class Catalog
         _replacements = scenario.UnitTypes.ToDictionary(
             type => type.Id, type => ToBill(type.Cost, type.Equipment, DivisionCondition.Full));
         _needs = scenario.UnitTypes.ToDictionary(type => type.Id, type => ToAmounts(type.DailyNeeds));
+        _goods = [.. Enumerable.Range(0, Goods.Count).Select(good =>
+        {
+            var bill = new Bill(Unit, Goods[good].Work, new long[Goods.Count]);
+            foreach (var (input, amount) in Inputs[good])
+            {
+                bill.Goods[input] = amount * Unit;
+            }
+
+            return bill;
+        })];
+        Arms = [.. scenario.UnitTypes.SelectMany(type => type.Equipment).Select(entry => _index[entry.Good]).Distinct()
+            .Where(good => !Goods[good].IsRaw).OrderBy(WorkOf).ThenBy(good => good)];
         Finance = scenario.Finance;
         Politics = scenario.Politics;
         Technologies = new TechnologyTree(scenario.Technologies);
@@ -47,6 +60,9 @@ internal sealed class Catalog
 
     /// <summary>What one unit of every good is made of.</summary>
     public (int Good, long Amount)[][] Inputs { get; }
+
+    /// <summary>The manufactured goods that divisions are equipped with, the simplest first.</summary>
+    public int[] Arms { get; }
 
     public IReadOnlyDictionary<UnitTypeId, UnitTypeDefinition> UnitTypes { get; }
 
@@ -63,6 +79,12 @@ internal sealed class Catalog
 
     /// <summary>Another level of fortifications in the same steps, or null if there are none.</summary>
     public Bill? Fortification { get; }
+
+    /// <summary>One unit of a manufactured good, in thousandths of it.</summary>
+    public Bill BillOf(int good) => _goods[good];
+
+    /// <summary>All work in one unit of a good, down to the raw materials.</summary>
+    public long WorkOf(int good) => _workPerUnit[good];
 
     /// <summary>A new division, in thousandths of a factory day.</summary>
     public Bill DivisionOf(UnitTypeId type) => _divisions[type];

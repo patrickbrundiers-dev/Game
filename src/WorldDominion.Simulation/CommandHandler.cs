@@ -17,6 +17,7 @@ internal static class CommandHandler
         CancelTreaty cancel => DiplomacyRules.Cancel(state, cancel),
         SettlePeace peace => PeaceRules.Settle(state, peace),
         ReleaseCountry or ReleaseSubject or BreakFree => DependencyRules.Execute(state, command),
+        SetSupport or SendVolunteers or RecallVolunteers => SupportRules.Execute(state, command, worldOrder),
         DecideEvent decide => EventRulebook.Decide(state, decide, worldOrder),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),
@@ -461,7 +462,8 @@ internal static class CommandHandler
         }
     }
 
-    private static void RemoveEmptyGroups(GameState state)
+    /// <summary>Army groups without divisions do not exist.</summary>
+    public static void RemoveEmptyGroups(GameState state)
     {
         foreach (var group in state.ArmyGroups.Keys.Except(state.Divisions.Select(division => division.ArmyGroup).OfType<ArmyGroupId>()).ToArray())
         {

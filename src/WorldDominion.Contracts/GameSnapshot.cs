@@ -28,6 +28,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Politics">Domestic politics of every country, sorted by country, or null if the game is older than they are.</param>
 /// <param name="Founded">Countries that came into being during the game, sorted by country.</param>
 /// <param name="Dependencies">Countries that depend on others, sorted by country, or null if the game is older than they are.</param>
+/// <param name="Supports">Who helps whom in a war or a movement, sorted by supporter and recipient.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -55,7 +56,8 @@ public sealed record GameSnapshot(
     bool LacksAirForces = false,
     IReadOnlyList<Politics>? Politics = null,
     IReadOnlyList<FoundedCountry>? Founded = null,
-    IReadOnlyList<Dependency>? Dependencies = null);
+    IReadOnlyList<Dependency>? Dependencies = null,
+    IReadOnlyList<ForeignSupport>? Supports = null);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);
@@ -169,6 +171,7 @@ public readonly record struct ProductionItem(UnitTypeId Type, long Progress);
 /// <param name="IsRetreating">Whether it is retreating.</param>
 /// <param name="ArmyGroup">The army group that leads it, if any.</param>
 /// <param name="Mission">What it does if it is a wing of aircraft.</param>
+/// <param name="Origin">The country that sent it if it consists of volunteers.</param>
 public sealed record DivisionSnapshot(
     DivisionId Id,
     string Name,
@@ -182,4 +185,5 @@ public sealed record DivisionSnapshot(
     int Organisation = DivisionCondition.Full,
     bool IsRetreating = false,
     ArmyGroupId? ArmyGroup = null,
-    AirMission Mission = AirMission.Rest);
+    AirMission Mission = AirMission.Rest,
+    CountryId? Origin = null);

@@ -36,7 +36,7 @@ internal sealed class MemoryBook(WorldState world)
     {
         MemoryKind.Conquered => 40,
         MemoryKind.Attacked or MemoryKind.Helped or MemoryKind.Fought => 25,
-        MemoryKind.Favoured or MemoryKind.Offended => 8,
+        MemoryKind.Favoured or MemoryKind.Offended or MemoryKind.Meddled => 8,
         _ => 15,
     };
 

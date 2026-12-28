@@ -91,7 +91,7 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | --- | --- | --- |
 | `game` | `scenario_id`, `hour`, `player_id`, `next_division_id`, `next_army_group_id`, `lacks_fleets`, `lacks_air_forces` | Genau eine Zeile |
 | `province_owner` | `province_id`, `country_id`, `controller_id` | Besitzer und Land, das die Provinz hält |
-| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `place_id`, `stage_hours_left`, `strength`, `organisation`, `is_retreating`, `army_group_id`, `mission` | Alle Divisionen |
+| `division` | `id`, `name`, `short_name`, `unit_type_id`, `country_id`, `place_id`, `stage_hours_left`, `strength`, `organisation`, `is_retreating`, `army_group_id`, `mission`, `origin_id` | Alle Divisionen |
 | `division_path` | `division_id`, `step`, `place_id` | Noch zu erreichende Provinzen und Seegebiete |
 | `war` | `first_country_id`, `second_country_id`, `since_hour` | Laufende Kriege mit Beginn |
 | `treaty` | `first_country_id`, `second_country_id`, `kind`, `until_hour` | Geltende Verträge |
@@ -125,6 +125,7 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | `politics_support` | `country_id`, `party_id`, `permille` | Anhänger der Bewegungen in Tausendsteln |
 | `dependency` | `subject_id`, `overlord_id`, `since_hour`, `autonomy` | Abhängige Staaten |
 | `founded_country` | `country_id`, `since_hour` | Länder, die im Spiel entstanden sind |
+| `foreign_support` | `supporter_id`, `recipient_id`, `since_hour`, `money_percent`, `arms_percent`, `tension`, `money`, `arms` | Hilfe für Kriegsparteien und Bewegungen, Spannung von 0 bis 1000 |
 
 | Version | Migration | Änderung |
 | --- | --- | --- |
@@ -144,3 +145,4 @@ Migrationen liegen in `Persistence/SaveMigrations/`, `PRAGMA application_id` ist
 | 14 | `0014_finances` | Schulden und Krisen. Ältere Spiele laufen ohne beides weiter. |
 | 15 | `0015_politics` | Innenpolitik. Ältere Spiele beginnen mit der Lage, die die geschichtlichen Machtwechsel bis zu ihrem Datum gebracht hätten. |
 | 16 | `0016_dependencies` | Gegründete Länder und abhängige Staaten. Ältere Spiele bekommen die abhängigen Staaten des Szenarios, soweit beide Länder in Frieden leben. |
+| 17 | `0017_foreign_support` | Hilfe in fremden Kriegen und Herkunftsland der Freiwilligen. Ältere Spiele beginnen ohne Hilfen. |

@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, CountryId player,
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, AiSupport support, CountryId player,
     Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private readonly AiEvents _events = new(state, player, execute);
@@ -123,6 +123,7 @@ internal sealed class AiSystem(
                 {
                     _politics.Act(country.Id, i);
                     empires.Act(country.Id, i);
+                    support.Act(country.Id, i);
                 }
 
                 Lead(country, time, i);

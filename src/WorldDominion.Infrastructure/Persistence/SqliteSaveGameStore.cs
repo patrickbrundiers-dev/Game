@@ -281,8 +281,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             """
             INSERT INTO division (
                 id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
-                strength, organisation, is_retreating, army_group_id, mission)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                strength, organisation, is_retreating, army_group_id, mission, origin_id)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
             """,
             snapshot.Divisions.Select(division => new object[]
             {
@@ -291,6 +291,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 division.Strength, division.Organisation, division.IsRetreating ? 1 : 0,
                 division.ArmyGroup is { } group ? group.Value : DBNull.Value,
                 division.Mission.ToString(),
+                division.Origin is { } origin ? origin.Value : DBNull.Value,
             }));
         Execute(
             connection,
@@ -335,6 +336,18 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            """
+            INSERT INTO foreign_support (supporter_id, recipient_id, since_hour, money_percent, arms_percent, tension, money, arms)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7);
+            """,
+            (snapshot.Supports ?? []).Select(entry => new object[]
+            {
+                entry.Supporter.Value, entry.Recipient.Value, entry.Since.HoursSinceStart, entry.MoneyPercent, entry.ArmsPercent,
+                entry.Tension, entry.Money, entry.Arms,
+            }));
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO founded_country (country_id, since_hour) VALUES ($0, $1);",
             (snapshot.Founded ?? []).Select(entry => new object[] { entry.Country.Value, entry.Since.HoursSinceStart }));
         Execute(
@@ -368,7 +381,7 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             """
             SELECT id, name, short_name, unit_type_id, country_id, place_id, stage_hours_left,
-                strength, organisation, is_retreating, army_group_id, mission
+                strength, organisation, is_retreating, army_group_id, mission, origin_id
             FROM division ORDER BY id;
             """,
             row => new DivisionSnapshot(
@@ -384,7 +397,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                 row.GetInt32(8),
                 row.GetBoolean(9),
                 row.IsDBNull(10) ? null : new ArmyGroupId(row.GetInt32(10)),
-                Enum.Parse<AirMission>(row.GetString(11))));
+                Enum.Parse<AirMission>(row.GetString(11)),
+                row.IsDBNull(12) ? null : new CountryId(row.GetString(12))));
         var wars = Query(
             connection,
             "SELECT first_country_id, second_country_id, since_hour FROM war ORDER BY first_country_id, second_country_id;",
@@ -540,6 +554,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             "SELECT subject_id, overlord_id, since_hour, autonomy FROM dependency ORDER BY subject_id;",
             row => new Dependency(new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)), row.GetInt32(3)));
+        var supports = Query(
+            connection,
+            """
+            SELECT supporter_id, recipient_id, since_hour, money_percent, arms_percent, tension, money, arms
+            FROM foreign_support ORDER BY supporter_id, recipient_id;
+            """,
+            row => new ForeignSupport(
+                new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)), row.GetInt32(3), row.GetInt32(4), row.GetInt32(5),
+                row.GetInt64(6), row.GetInt64(7)));
         var founded = Query(
             connection,
             "SELECT country_id, since_hour FROM founded_country ORDER BY country_id;",
@@ -574,7 +597,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     row.GetBoolean(6),
                     ReadPolitics(connection),
                     founded,
-                    row.GetBoolean(7) ? null : dependencies))
+                    row.GetBoolean(7) ? null : dependencies,
+                    supports))
             .Single();
     }
 

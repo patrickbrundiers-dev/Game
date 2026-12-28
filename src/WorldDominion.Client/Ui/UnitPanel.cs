@@ -161,6 +161,11 @@ public partial class UnitPanel : PanelContainer
                     ? $"{division.Type.Name}, Reichweite {Texts.Whole(division.Type.Range)} km"
                     : $"{division.Type.Name}, {division.KilometresPerDay} km am Tag"));
                 lines.Add(new(LineKind.Text, state, Color: isBad ? Sheet.Bad : null));
+                if (division.Origin is { } origin)
+                {
+                    lines.Add(new(LineKind.Row, "Freiwillige aus", session.GetCountry(origin).Definition.Name, Sheet.Warning));
+                }
+
                 lines.Add(new(LineKind.Row, division.Type.IsAir ? "Bomben, Luftkampf" : "Angriff, Abwehr", $"{division.Attack}, {division.Defense}"));
             }
 

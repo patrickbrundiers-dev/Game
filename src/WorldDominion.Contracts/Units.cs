@@ -184,6 +184,7 @@ public sealed record DivisionDefinition(
 /// <param name="Defense">Fighting power when defending, with the technologies of its country.</param>
 /// <param name="KilometresPerDay">Marching distance per day, with the technologies of its country.</param>
 /// <param name="Mission">What it does if it is a wing of aircraft.</param>
+/// <param name="Origin">The country that sent it if it consists of volunteers. They get no replacements.</param>
 public sealed record DivisionInfo(
     DivisionId Id,
     string Name,
@@ -204,7 +205,8 @@ public sealed record DivisionInfo(
     int Attack,
     int Defense,
     int KilometresPerDay,
-    AirMission Mission);
+    AirMission Mission,
+    CountryId? Origin = null);
 
 /// <summary>Scale for strength and organisation. Whole numbers keep the simulation exact.</summary>
 public static class DivisionCondition

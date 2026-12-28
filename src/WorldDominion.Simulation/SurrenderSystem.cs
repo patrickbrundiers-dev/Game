@@ -87,6 +87,7 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         state.Relations.Forget(loser);
         state.ForgetAllSupply();
         SeizeStores(loser, victor);
+        SupportRules.Forget(state, loser);
         foreach (var division in state.ArmyOf(loser).ToArray())
         {
             state.Remove(division);
