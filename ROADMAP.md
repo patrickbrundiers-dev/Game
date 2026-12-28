@@ -248,4 +248,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Computer rechnet mit seinen Taktiken, ohne Regeln für einzelne Länder im Code
 - [x] Deutschland und die Sowjetunion bleiben in den Testläufen etwa gleich stark
 - [x] Ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI

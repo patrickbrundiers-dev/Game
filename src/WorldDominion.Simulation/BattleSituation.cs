@@ -29,12 +29,30 @@ internal readonly record struct BattleSituation(bool IsAtSea, bool IsMixed, int 
             return new(true, false, 0, false);
         }
 
-        var directions = attackers.Select(division => division.Location).Distinct().Count();
+        var first = attackers[0].Type.Class;
         return new(
             false,
-            attackers.Exists(division => division.Type.Class != attackers[0].Type.Class),
-            Math.Min(MostDirections, directions - 1),
+            attackers.Exists(division => division.Type.Class != first),
+            Math.Min(MostDirections, CountDirections(attackers) - 1),
             defenders < attackers.Count);
+    }
+
+    /// <summary>From how many places divisions attack. This runs for every planned attack, so it needs no memory.</summary>
+    public static int CountDirections(List<Division> attackers)
+    {
+        var directions = 0;
+        for (var i = 0; i < attackers.Count; i++)
+        {
+            var earlier = 0;
+            while (attackers[earlier].Location != attackers[i].Location)
+            {
+                earlier++;
+            }
+
+            directions += earlier == i ? 1 : 0;
+        }
+
+        return directions;
     }
 
     /// <summary>What the tactics of an attacker add to its power here, in percent.</summary>

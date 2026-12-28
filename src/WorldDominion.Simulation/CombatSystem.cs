@@ -179,8 +179,8 @@ internal sealed class CombatSystem(GameState state) : ISimulationSystem
     }
 
     /// <summary>How many divisions of each side can fight at once.</summary>
-    private static int WidthFor(IEnumerable<Division> attackers) =>
-        FrontWidth + (ExtraWidthPerDirection * (attackers.Select(division => division.Location).Distinct().Count() - 1));
+    private static int WidthFor(List<Division> attackers) =>
+        FrontWidth + (ExtraWidthPerDirection * (BattleSituation.CountDirections(attackers) - 1));
 
     private void Fight(int province, List<Division> attackers)
     {
