@@ -29,6 +29,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Founded">Countries that came into being during the game, sorted by country.</param>
 /// <param name="Dependencies">Countries that depend on others, sorted by country, or null if the game is older than they are.</param>
 /// <param name="Supports">Who helps whom in a war or a movement, sorted by supporter and recipient.</param>
+/// <param name="Nuclear">Nuclear weapons and what they left behind, or null if there are none.</param>
 public sealed record GameSnapshot(
     string ScenarioId,
     GameTime Time,
@@ -57,7 +58,8 @@ public sealed record GameSnapshot(
     IReadOnlyList<Politics>? Politics = null,
     IReadOnlyList<FoundedCountry>? Founded = null,
     IReadOnlyList<Dependency>? Dependencies = null,
-    IReadOnlyList<ForeignSupport>? Supports = null);
+    IReadOnlyList<ForeignSupport>? Supports = null,
+    NuclearSnapshot? Nuclear = null);
 
 /// <summary>The number of factories in a province now.</summary>
 public readonly record struct ProvinceFactories(ProvinceId Province, int Count);

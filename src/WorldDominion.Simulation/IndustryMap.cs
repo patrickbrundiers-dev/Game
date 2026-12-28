@@ -17,7 +17,7 @@ internal sealed record CountryIndustry(
 /// <summary>Adds up all provinces by the country that holds them. The result follows from the map and is therefore not saved.</summary>
 internal sealed class IndustryMap(
     WorldState world, ProvinceGraph graph, Catalog catalog, IReadOnlyList<CountryResearch> research, IReadOnlyList<CountryEconomy> economies,
-    IReadOnlyList<CountryPolitics?> politics)
+    IReadOnlyList<CountryPolitics?> politics, NuclearBook nuclear)
 {
     /// <summary>Factories and mines in an occupied province yield less.</summary>
     private const int OccupiedPercent = 40;
@@ -76,7 +76,8 @@ internal sealed class IndustryMap(
         {
             output[country] = output[country] * research[country].GetPercent(ResearchEffectKind.Industry) / 100
                 * FinanceSystem.GetOutput(catalog.Finance, economies[country]) / Catalog.Unit
-                * PoliticsRulebook.GetOutput(catalog.Politics, politics[country]) / Catalog.Unit;
+                * PoliticsRulebook.GetOutput(catalog.Politics, politics[country]) / Catalog.Unit
+                * nuclear.Output / Catalog.Unit;
             var yield = research[country].GetPercent(ResearchEffectKind.Extraction);
             for (var good = 0; good < catalog.Goods.Count; good++)
             {

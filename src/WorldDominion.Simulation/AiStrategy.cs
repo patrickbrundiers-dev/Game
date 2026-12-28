@@ -174,7 +174,7 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
             var side = state.PowerOf(country.Id) + allies.Sum(ally => state.IsAtWar(ally, target) ? state.PowerOf(ally)
                 : IsOpponent(board, ally, target) ? state.PowerOf(ally) * LikelyAllyPercent / 100 : 0);
             var helpers = DiplomacyRules.HelpersOf(state, target, country.Id).Sum(state.PowerOf);
-            if (side * 100 >= (state.PowerOf(target) + helpers) * wanted)
+            if (side * 100 >= (state.PowerOf(target) + helpers) * wanted && !NuclearRules.IsDeterred(state, country.Id, target))
             {
                 execute(new DeclareWar(country.Id, target));
                 return;

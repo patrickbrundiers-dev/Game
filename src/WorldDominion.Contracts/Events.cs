@@ -334,6 +334,15 @@ public enum NewsKind
 
     /// <summary>The second country threatens the first one because of that. The subject is the country that gets the help.</summary>
     SupportThreat,
+
+    /// <summary>The first country has nuclear weapons for the first time. The number is 1 if nobody had any before.</summary>
+    NuclearPower,
+
+    /// <summary>The first country has struck the second one with nuclear weapons. The number counts thousands of dead, and the subject is the first province.</summary>
+    NuclearStrike,
+
+    /// <summary>Soot has darkened the sky after nuclear strikes. The first country made the last one.</summary>
+    NuclearWinter,
 }
 
 /// <summary>A piece of news for the world's newspaper.</summary>

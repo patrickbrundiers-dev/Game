@@ -116,14 +116,15 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             transaction,
             """
             INSERT INTO game (id, scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces,
-                lacks_dependencies)
-            VALUES (1, $0, $1, $2, $3, $4, $5, $6, $7);
+                lacks_dependencies, soot)
+            VALUES (1, $0, $1, $2, $3, $4, $5, $6, $7, $8);
             """,
             [
                 snapshot.ScenarioId, snapshot.Time.HoursSinceStart, snapshot.Player.Value,
                 snapshot.NextDivision.Value, snapshot.NextArmyGroup.Value, snapshot.LacksFleets ? 1 : 0,
                 snapshot.LacksAirForces ? 1 : 0,
                 snapshot.Dependencies is null ? 1 : 0,
+                snapshot.Nuclear?.Soot ?? 0,
             ]);
         Execute(
             connection,
@@ -348,6 +349,23 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
         Execute(
             connection,
             transaction,
+            """
+            INSERT INTO nuclear_force (country_id, percent, has_plants, work, warheads, retaliates, is_known, shock)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7);
+            """,
+            (snapshot.Nuclear?.Forces ?? []).Select(entry => new object[]
+            {
+                entry.Country.Value, entry.Percent, entry.HasPlants ? 1 : 0, entry.Work, entry.Warheads, entry.Retaliates ? 1 : 0,
+                entry.IsKnown ? 1 : 0, entry.Shock,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO province_fallout (province_id, permille) VALUES ($0, $1);",
+            (snapshot.Nuclear?.Fallout ?? []).Select(entry => new object[] { entry.Province.Value, entry.Permille }));
+        Execute(
+            connection,
+            transaction,
             "INSERT INTO founded_country (country_id, since_hour) VALUES ($0, $1);",
             (snapshot.Founded ?? []).Select(entry => new object[] { entry.Country.Value, entry.Since.HoursSinceStart }));
         Execute(
@@ -563,13 +581,23 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             row => new ForeignSupport(
                 new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)), row.GetInt32(3), row.GetInt32(4), row.GetInt32(5),
                 row.GetInt64(6), row.GetInt64(7)));
+        var forces = Query(
+            connection,
+            "SELECT country_id, percent, has_plants, work, warheads, retaliates, is_known, shock FROM nuclear_force ORDER BY country_id;",
+            row => new NuclearForce(
+                new(row.GetString(0)), row.GetInt32(1), row.GetBoolean(2), row.GetInt64(3), row.GetInt32(4), row.GetBoolean(5), row.GetBoolean(6),
+                row.GetInt32(7)));
+        var fallout = Query(
+            connection,
+            "SELECT province_id, permille FROM province_fallout ORDER BY province_id;",
+            row => new ProvinceFallout(new(row.GetString(0)), row.GetInt32(1)));
         var founded = Query(
             connection,
             "SELECT country_id, since_hour FROM founded_country ORDER BY country_id;",
             row => new FoundedCountry(new(row.GetString(0)), new GameTime(row.GetInt64(1))));
         return Query(
                 connection,
-                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces, lacks_dependencies FROM game;",
+                "SELECT scenario_id, hour, player_id, next_division_id, next_army_group_id, lacks_fleets, lacks_air_forces, lacks_dependencies, soot FROM game;",
                 row => new GameSnapshot(
                     row.GetString(0),
                     new GameTime(row.GetInt64(1)),
@@ -598,7 +626,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     ReadPolitics(connection),
                     founded,
                     row.GetBoolean(7) ? null : dependencies,
-                    supports))
+                    supports,
+                    forces.Count == 0 && fallout.Count == 0 && row.GetInt32(8) == 0 ? null : new NuclearSnapshot(forces, fallout, row.GetInt32(8))))
             .Single();
     }
 

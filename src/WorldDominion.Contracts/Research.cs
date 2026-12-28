@@ -69,6 +69,18 @@ public enum ResearchEffectKind
 
     /// <summary>Defence against more attackers than there are defenders.</summary>
     Outnumbered,
+
+    /// <summary>Lets a country make nuclear weapons. The percentage is the power of the warheads compared with the first ones.</summary>
+    Warheads,
+
+    /// <summary>Missiles that carry them to every place in the world. Without them bombers have to do it.</summary>
+    Missiles,
+
+    /// <summary>Percent of the warheads that no enemy can find and destroy.</summary>
+    SecondStrike,
+
+    /// <summary>Percent of incoming missiles that are shot down.</summary>
+    Interception,
 }
 
 /// <summary>What the kinds of improvements have in common.</summary>
@@ -78,9 +90,17 @@ public static class ResearchEffectKinds
     /// <param name="kind">The kind.</param>
     public static bool IsAboutUnits(this ResearchEffectKind kind) => kind <= ResearchEffectKind.Speed;
 
-    /// <summary>Whether an improvement comes from the way troops are led. Only technologies teach that, not events or parties.</summary>
+    /// <summary>Whether an improvement comes from the way troops are led.</summary>
     /// <param name="kind">The kind.</param>
-    public static bool IsTactic(this ResearchEffectKind kind) => kind >= ResearchEffectKind.Recovery;
+    public static bool IsTactic(this ResearchEffectKind kind) => kind is >= ResearchEffectKind.Recovery and <= ResearchEffectKind.Outnumbered;
+
+    /// <summary>Whether an improvement is about nuclear weapons.</summary>
+    /// <param name="kind">The kind.</param>
+    public static bool IsNuclear(this ResearchEffectKind kind) => kind >= ResearchEffectKind.Warheads;
+
+    /// <summary>Whether only technologies bring an improvement, not events or parties.</summary>
+    /// <param name="kind">The kind.</param>
+    public static bool IsOnlyLearned(this ResearchEffectKind kind) => kind.IsTactic() || kind.IsNuclear();
 }
 
 /// <summary>An improvement. All improvements of the same kind are added up.</summary>

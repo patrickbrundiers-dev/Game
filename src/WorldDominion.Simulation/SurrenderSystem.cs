@@ -54,7 +54,8 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
 
         var capital = state.World.IndexOf(state.World.GetCountry(country).CapitalProvince);
         var capitalLost = state.World.GetController(capital) != country;
-        return (int)Math.Min(100, ((ProvincesWeight * lost / total) + (capitalLost ? CapitalWeight : 0)) * 100 / Limit);
+        var shock = state.Nuclear.Forces[state.World.IndexOf(country)].Shock;
+        return (int)Math.Min(100, (((ProvincesWeight * lost / total) + (capitalLost ? CapitalWeight : 0)) * 100 / Limit) + shock);
     }
 
     private int Weight(int province) => 1 + (state.World.GetIndustry(province) * FactoryWeight);
@@ -128,6 +129,9 @@ internal sealed class SurrenderSystem(GameState state) : ISimulationSystem
         Array.Clear(from.Stock);
         Array.Clear(from.Usage);
         from.Queue.Clear();
+
+        // Nobody gets the warheads. They are hidden, taken apart or blown up before the enemy comes.
+        state.Nuclear.Forget(state.World.IndexOf(loser));
         from.Construction.Clear();
     }
 

@@ -220,6 +220,8 @@ internal sealed class RelationBoard
                     MemoryKind.BrokenTreaty => (RelationReasonKind.BrokenTreaty, -30),
                     MemoryKind.Favoured => (RelationReasonKind.Favoured, 20),
                     MemoryKind.Meddled => (RelationReasonKind.Meddled, -30),
+                    MemoryKind.Devastated => (RelationReasonKind.Devastated, -90),
+                    MemoryKind.Appalled => (RelationReasonKind.Appalled, -50),
                     MemoryKind.Offended => (RelationReasonKind.Offended, -20),
                     _ => (RelationReasonKind.Fought, -15),
                 };

@@ -112,6 +112,24 @@ public sealed class GameSession
         .Select(division => (DivisionId?)division.Id)
         .FirstOrDefault(division => CheckSupport(new SendVolunteers(Player, division!.Value, recipient)) == CommandResult.Accepted);
 
+    /// <inheritdoc cref="GameSimulation.GetNuclear"/>
+    public NuclearInfo GetNuclear(CountryId id) => _simulation.GetNuclear(id);
+
+    /// <inheritdoc cref="GameSimulation.NuclearPowers"/>
+    public IEnumerable<NuclearForce> NuclearPowers => _simulation.NuclearPowers;
+
+    /// <inheritdoc cref="GameSimulation.NuclearWinterPercent"/>
+    public int NuclearWinterPercent => _simulation.NuclearWinterPercent;
+
+    /// <inheritdoc cref="GameSimulation.GetDeterrence"/>
+    public DeterrenceInfo GetDeterrence(CountryId target, CountryId attacker) => _simulation.GetDeterrence(target, attacker);
+
+    /// <inheritdoc cref="GameSimulation.CheckNuclear"/>
+    public CommandResult CheckNuclear(GameCommand command) => _simulation.CheckNuclear(command);
+
+    /// <inheritdoc cref="GameSimulation.GetStrikeChance"/>
+    public int GetStrikeChance(CountryId country, ProvinceId province) => _simulation.GetStrikeChance(country, province);
+
     /// <inheritdoc cref="GameSimulation.IsColony"/>
     public bool IsColony(CountryId id) => _simulation.IsColony(id);
 

@@ -248,9 +248,11 @@ internal sealed class AirSystem(GameState state, CombatSystem combat) : ISimulat
     {
         for (var province = 0; province < state.World.Provinces.Count; province++)
         {
-            if (state.World.GetDamage(province) is > 0 and var damage)
+            // Nobody can work in contaminated ruins.
+            var least = Math.Min(MostDamage, state.Nuclear.Fallout[province]);
+            if (state.World.GetDamage(province) is var damage && damage > least)
             {
-                state.SetDamage(province, Math.Max(0, damage - RepairPerDay));
+                state.SetDamage(province, Math.Max(least, damage - RepairPerDay));
             }
         }
     }

@@ -65,6 +65,15 @@ internal sealed class Workshop(Catalog catalog)
         return made;
     }
 
+    /// <summary>Uses up work for something that needs no goods, as far as there is some left.</summary>
+    /// <returns>The work spent.</returns>
+    public long Spend(long work)
+    {
+        var spent = Math.Clamp(work, 0, Work);
+        Work -= spent;
+        return spent;
+    }
+
     /// <summary>Uses up goods from the stores without making them.</summary>
     /// <returns>Whether there was enough.</returns>
     public bool Take(long[] amounts)

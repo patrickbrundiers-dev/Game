@@ -45,6 +45,7 @@ public partial class CountryPanel : PanelContainer
     private PoliticsPage _politics = null!;
     private EmpirePage _empire = null!;
     private SupportPage _support = null!;
+    private NuclearPage _nuclear = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -81,6 +82,8 @@ public partial class CountryPanel : PanelContainer
         AddScroll(pages, "Reich", _empire);
         _support = new SupportPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
         AddScroll(pages, "Fremde Kriege", _support);
+        _nuclear = new NuclearPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        AddScroll(pages, "Atomwaffen", _nuclear);
     }
 
     private static void AddScroll(TabContainer pages, string title, Control page)
@@ -108,6 +111,7 @@ public partial class CountryPanel : PanelContainer
         RefreshRelations(session);
         _empire.Refresh(session);
         _support.Refresh(session);
+        _nuclear.Refresh(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)

@@ -189,6 +189,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
             politics.NewFallen += called;
         }
 
+        NuclearRules.Work(state, index, _workshop, work);
         SendArms(country.Id, work);
         Modernise(economy, army, state.Research[index], _workshop.Work * economy.ModernisationPercent / 100);
 

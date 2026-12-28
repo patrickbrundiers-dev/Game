@@ -153,6 +153,7 @@ internal sealed class AiSupport(GameState state, WorldOrder? order, Func<GameCom
             var others = state.EnemiesOf(country).Sum(state.PowerOf)
                 + DiplomacyRules.HelpersOf(state, support.Supporter, country).Sum(state.PowerOf);
             if (state.PowerOf(country) * 100 >= (state.PowerOf(support.Supporter) + others) * RevengeAdvantage
+                && !NuclearRules.IsDeterred(state, country, support.Supporter)
                 && Fronts.CanReach(state, country, support.Supporter))
             {
                 execute(new DeclareWar(country, support.Supporter));

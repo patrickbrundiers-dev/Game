@@ -74,6 +74,7 @@ internal static class SnapshotReader
             state.Relations.Set(support);
         }
 
+        RestoreNuclear(state, snapshot.Nuclear);
         foreach (var founded in snapshot.Founded ?? [])
         {
             Check(
@@ -269,6 +270,34 @@ internal static class SnapshotReader
             (politics.Policy, politics.NextElection, politics.FormSince) = (saved.Policy, saved.NextElection, saved.FormSince);
             politics.SetSupport([.. saved.Support.Select(entry => (long)entry.Permille)]);
         }
+    }
+
+    private static void RestoreNuclear(GameState state, NuclearSnapshot? saved)
+    {
+        if (saved is null)
+        {
+            return;
+        }
+
+        Check(saved.Soot is >= 0 and <= NuclearSnapshot.FullSoot, "The soot in the sky");
+        Check(saved.Forces.Select(force => force.Country).Distinct().Count() == saved.Forces.Count, "The list of nuclear weapons");
+        foreach (var force in saved.Forces)
+        {
+            Check(
+                state.World.Exists(force.Country) && force.Percent is >= 0 and <= NuclearForce.MostPercent
+                && force.Work is >= 0 and < NuclearRules.PlantWork && force.Warheads is >= 0 and <= NuclearForce.MostWarheads
+                && force.Shock is >= 0 and <= NuclearForce.MostShock,
+                $"{force}");
+            state.Nuclear.Forces[state.World.IndexOf(force.Country)] = force;
+        }
+
+        foreach (var (province, permille) in saved.Fallout)
+        {
+            Check(state.World.TryGetIndex(province, out var index) && permille is > 0 and <= ProvinceFallout.Full, $"Fallout in {province}");
+            state.Nuclear.Fallout[index] = permille;
+        }
+
+        state.Nuclear.Soot = saved.Soot;
     }
 
     private static void RestoreResearch(GameState state, GameSnapshot snapshot, GameTime start)
