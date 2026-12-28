@@ -206,4 +206,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Jeden Monat erscheint eine Zeitung, alte Ausgaben lassen sich nachlesen
 - [x] Offene Ereignisse, Verbesserungen auf Zeit und Nachrichten werden gespeichert, ältere Spielstände laufen weiter
 - [x] Gleicher Zufallswert und gleiche Befehle ergeben den gleichen Verlauf
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
