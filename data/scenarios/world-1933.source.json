@@ -6384,7 +6384,7 @@
         "until": "1933-04-04",
         "importance": 62,
         "choices": [
-          {"label": "Das Amt übergeben", "news": "Franklin D. Roosevelt ist der neue Präsident der USA.", "weight": 100, "effects": [{"kind": "government", "party": "party.liberals"}, {"kind": "satisfaction", "amount": 30}]}
+          {"label": "Das Amt übergeben", "news": "Roosevelt ist der neue Präsident der USA.", "weight": 100, "effects": [{"kind": "government", "party": "party.liberals"}, {"kind": "satisfaction", "amount": 30}]}
         ]
       },
       {

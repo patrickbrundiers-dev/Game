@@ -25,10 +25,16 @@ internal static class EventTexts
             EventEffectKind.Unrest => effect.Amount > 0 ? ("Mehr Unruhe in eroberten Ländern", false) : ("Weniger Unruhe in eroberten Ländern", true),
             EventEffectKind.Guarantee => ($"Du garantierst die Unabhängigkeit von {Phrases.Dative(partner!)}", null),
             EventEffectKind.Satisfaction => ($"Zufriedenheit {Texts.Points(effect.Amount)}", effect.Amount > 0),
-            EventEffectKind.Government => ("Eine andere Regierung übernimmt die Macht", null),
+            EventEffectKind.Government => ($"An der Macht: {Party(session, info, effect)}", null),
             EventEffectKind.War => ($"Krieg gegen {Phrases.Accusative(partner!)}", false),
             _ => ($"{Capitalised(Phrases.Nominative(partner!))} {(partner!.Form == NameForm.Plural ? "werden" : "wird")} darauf antworten", null),
         };
+    }
+
+    private static string Party(GameSession session, EventInfo info, EventEffect effect)
+    {
+        var name = session.GetCountry(info.Open.Country).Politics?.Parties.FirstOrDefault(party => party.Definition.Id == effect.Party)?.Name;
+        return effect.Form is { } form ? $"{name}, {Texts.Form(form)}" : name ?? string.Empty;
     }
 
     /// <summary>What an event improves for some time.</summary>
