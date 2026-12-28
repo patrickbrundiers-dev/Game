@@ -216,4 +216,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Spieler wählt, was gegen die Krise geschieht, der Computer nutzt dieselben Befehle
 - [x] 1933 beginnt mitten in der Weltwirtschaftskrise
 - [x] Schulden und Krisen werden gespeichert, ältere Spielstände laufen weiter
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
