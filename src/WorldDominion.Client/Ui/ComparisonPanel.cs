@@ -12,6 +12,10 @@ public partial class ComparisonPanel : PanelContainer
     private const float MostHeight = 760;
     private const int FlagWidth = 27;
 
+    private const int DebtColumn = 8;
+    private const int CrisisColumn = 9;
+    private const int HeavyDebt = 90;
+
     private static readonly (string Title, string Help, int Width, Func<CountryComparison, long> Value)[] Columns =
     [
         ("Provinzen", "Eigene Provinzen", 104, country => country.Provinces),
@@ -22,6 +26,8 @@ public partial class ComparisonPanel : PanelContainer
         ("Schiffe", "Geschwader auf See", 90, country => country.Squadrons),
         ("Flugzeuge", "Geschwader in der Luft", 110, country => country.Wings),
         ("Forschung", "Bekannte Technologien", 112, country => country.Technologies),
+        ("Schulden", "In Prozent der Leistung eines Jahres", 104, country => country.DebtPercent),
+        ("Krise", "Was eine Wirtschaftskrise den Fabriken nimmt, in Prozent", 84, country => country.CrisisLoss),
         ("Kriege", "Zahl der Gegner", 84, country => country.Enemies),
     ];
 
@@ -53,7 +59,7 @@ public partial class ComparisonPanel : PanelContainer
             HideRoot = true,
             SelectMode = Tree.SelectModeEnum.Row,
             FocusMode = FocusModeEnum.None,
-            CustomMinimumSize = new Vector2(240 + Columns.Sum(entry => entry.Width) + 24, 0),
+            CustomMinimumSize = new Vector2(240 + Columns.Sum(entry => entry.Width) + 36, 0),
         };
         column.AddChild(_table);
         Style(_table);
@@ -148,10 +154,12 @@ public partial class ComparisonPanel : PanelContainer
             for (var i = 0; i < Columns.Length; i++)
             {
                 var value = Columns[i].Value(values);
-                row.SetText(i + 1, i == 1 ? Texts.Millions(value) : Texts.Whole(value));
+                row.SetText(i + 1, i == 1 ? Texts.Millions(value) : i is DebtColumn or CrisisColumn ? $"{value} %" : Texts.Whole(value));
                 row.SetTextAlignment(i + 1, HorizontalAlignment.Right);
             }
 
+            row.SetCustomColor(DebtColumn + 1, values.DebtPercent >= HeavyDebt ? Sheet.Bad : values.DebtPercent > 0 ? Sheet.Warning : Sheet.Muted);
+            row.SetCustomColor(CrisisColumn + 1, values.CrisisLoss > 0 ? Sheet.Bad : Sheet.Muted);
             row.SetCustomColor(Columns.Length, values.Enemies > 0 ? Sheet.Bad : Sheet.Muted);
             for (var i = 0; i <= Columns.Length; i++)
             {

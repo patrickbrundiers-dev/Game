@@ -41,6 +41,7 @@ public partial class CountryPanel : PanelContainer
     private Button _free = null!;
     private Label _modernisation = null!;
     private Sheet _relations = null!;
+    private FinancePage _finance = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -65,6 +66,8 @@ public partial class CountryPanel : PanelContainer
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);
         CreateEconomyPage(AddPage(pages, "Wirtschaft"));
+        _finance = new FinancePage(PageWidth, command => CommandChosen?.Invoke(command));
+        AddPage(pages, "Finanzen").AddChild(_finance);
         CreateProductionPage(AddPage(pages, "Produktion"));
         CreateArmyPage(AddPage(pages, "Heeresgruppen"));
         _relations = new Sheet(PageWidth);
@@ -82,6 +85,7 @@ public partial class CountryPanel : PanelContainer
         var economy = session.GetCountry(session.Player).Economy;
         _title.Show("Wirtschaft und Heer", session.GetCountry(session.Player).Definition);
         RefreshEconomy(session, economy);
+        _finance.Refresh(session, economy);
         RefreshProduction(session, economy);
         RefreshGroups(session);
         RefreshRelations(session);
@@ -181,6 +185,12 @@ public partial class CountryPanel : PanelContainer
             new(LineKind.Row, "Kasse", Texts.Thousandths(economy.Money)),
             new(LineKind.Row, "Einnahmen am Tag", $"{Texts.Work(budget.Taxes)} Steuern, {Texts.Work(budget.Exports)} Verkauf", Sheet.Good),
             new(LineKind.Row, "Ausgaben am Tag", $"{Texts.Work(budget.Pay)} Sold, {Texts.Work(budget.Imports)} Einkauf, {Texts.Work(budget.Social + budget.Science)} fürs Land", Sheet.Bad),
+            .. budget.Interest == 0
+                ? Array.Empty<SheetLine>()
+                : [new(LineKind.Row, "Zinsen für Schulden am Tag", Texts.Work(budget.Interest), Sheet.Bad)],
+            .. economy.Finance is not { LostPercent: > 0 } crisis
+                ? Array.Empty<SheetLine>()
+                : [new(LineKind.Row, "Wirtschaftskrise", $"−{crisis.LostPercent} % Leistung der Fabriken", Sheet.Bad)],
             .. budget.Reparations == 0
                 ? Array.Empty<SheetLine>()
                 : [new(LineKind.Row, "Zahlungen aus Friedensverträgen", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],

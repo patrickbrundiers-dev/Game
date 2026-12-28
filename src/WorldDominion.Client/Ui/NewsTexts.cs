@@ -43,6 +43,15 @@ internal static class NewsTexts
             NewsKind.Transfer => (
                 $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Die Fahne wechselt",
                 $"Die Provinz gehört jetzt zu {Phrases.Dative(first)}. Bisher gehörte sie zu {dative}."),
+            NewsKind.Crisis => (
+                $"Wirtschaftskrise {In(first)}",
+                second is null
+                    ? "Banken schließen, Fabriken entlassen ihre Arbeiter. Niemand weiß, wie lange das dauert."
+                    : $"Die Krise greift über den Handel mit {dative} auf {Phrases.Accusative(first)} über. Fabriken entlassen ihre Arbeiter."),
+            NewsKind.Recovery => ($"{nominative} {Verb("überwindet", "überwinden")} die Krise", "Die Fabriken haben wieder Aufträge, und die Schlangen vor den Arbeitsämtern sind verschwunden."),
+            NewsKind.Bankruptcy => (
+                $"{nominative} {Verb("ist", "sind")} pleite",
+                $"Die Regierung zahlt ihre Schulden nicht mehr. Wer dem Land Geld geliehen hat, geht leer aus, und so bald leiht ihm niemand wieder etwas."),
             _ => WriteTechnology(session, item, first),
         };
         return (Capitalise(headline), Capitalise(text));
@@ -85,6 +94,10 @@ internal static class NewsTexts
         var date = item.Time.ToDateTime();
         return $"{date.Day}. {Texts.Months[date.Month - 1]}";
     }
+
+    /// <summary>"in Deutschland", "im Irak", "in der Schweiz".</summary>
+    private static string In(CountryDefinition country) =>
+        Phrases.Dative(country) is var name && name.StartsWith("dem ", StringComparison.Ordinal) ? $"im {name[4..]}" : $"in {name}";
 
     private static string Capitalise(string text) => char.ToUpper(text[0], Texts.Numbers) + text[1..];
 }

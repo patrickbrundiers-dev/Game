@@ -60,6 +60,9 @@ internal static class Texts
         CommandResult.NoSuchOffer => "Das Angebot gilt nicht mehr.",
         CommandResult.NoSuchEvent => "Darüber ist schon entschieden.",
         CommandResult.TooExpensive => "Dafür fehlt deinem Land das Geld.",
+        CommandResult.NoCredit => "So viel leiht dir niemand.",
+        CommandResult.NoDebt => "Dein Land hat keine Schulden.",
+        CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
         _ => "Der Befehl ist nicht möglich.",
     };
 
