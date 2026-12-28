@@ -33,11 +33,14 @@ internal static class TestWorld
     public static readonly TerrainId Hills = new("terrain.hills");
     public static readonly TerrainId Open = new("terrain.open");
 
+    public static readonly WorldEventId Visit = new("event.visit");
+    public static readonly WorldEventId Reply = new("event.reply");
+
     public static WorldData Create() => new(
         "scenario.test",
         "Testwelt",
         GameTime.Start,
-        [Country(Blue, 0x0000FF, C), Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
+        [Country(Blue, 0x0000FF, C) with { Form = NameForm.Feminine }, Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
         [
             new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)], North, Fortification: 2),
             new(B, "B", 200, 0, 40, [], Terrain: Open),
@@ -93,7 +96,30 @@ internal static class TestWorld
             [new(GroundCondition.Mud, "Schlamm", 15, 170, 75), new(GroundCondition.Snow, "Schnee", 20, 130, 50)],
             [new(A, B)],
             20,
-            new FortificationDefinition(10, 7, 40, [new(Steel, 2)])));
+            new FortificationDefinition(10, 7, 40, [new(Steel, 2)])),
+        new EventRules(3, 20,
+        [
+            // None of them happens in the first years, so that other tests are not disturbed.
+            new(
+                new("event.beam"), "Licht", "Es {leuchtet|leuchten}.", EventTrigger.Chance, null, EventPartner.None, null, EventPlace.None,
+                null, null, 4, 5, 30, [new(EventConditionKind.Knows, Technology: Laser)], []),
+            new(
+                Reply, "Antwort", "{partner} hat geschrieben.", EventTrigger.Decision, null, EventPartner.Named, null, EventPlace.None,
+                null, null, 0, 0, 20, [], [new("Lesen", "Gelesen.", 1, [])]),
+            new(
+                Visit, "Besuch aus {partner:dat}", "In {province} warten viele.", EventTrigger.Date, Red, EventPartner.Named, Blue, EventPlace.Capital,
+                new(8760 * 7), new(8760 * 8), 0, 0, 60, [new(EventConditionKind.Peace), new(EventConditionKind.Factories, 1)],
+                [
+                    new("Feiern", "{country} {feiert|feiern}. Es gibt Kuchen.", 3,
+                    [
+                        new(EventEffectKind.Money, -10),
+                        new(EventEffectKind.Improvement, 5, 90, ResearchEffectKind.Industry),
+                        new(EventEffectKind.Event, Days: 7, Next: Reply),
+                        new(EventEffectKind.Relation, 1, Country: Blue),
+                    ]),
+                    new("Absagen", "Niemand kommt.", 1, []),
+                ]),
+        ]));
 
     public static GeoPoint[] Square(int west, int south, int size) =>
         [new(west, south), new(west + size, south), new(west + size, south + size), new(west, south + size)];

@@ -50,6 +50,12 @@ public sealed record CancelTreaty(CountryId Issuer, CountryId Partner, TreatyKin
 public sealed record SettlePeace(
     CountryId Issuer, CountryId Loser, IReadOnlyList<ProvinceAward> Awards, int ReparationPercent, bool Disarm) : GameCommand(Issuer);
 
+/// <summary>Decides about an event.</summary>
+/// <param name="Issuer">The country where it happened.</param>
+/// <param name="Event">The event.</param>
+/// <param name="Choice">Number of the choice, starting at 0.</param>
+public sealed record DecideEvent(CountryId Issuer, WorldEventId Event, int Choice) : GameCommand(Issuer);
+
 /// <summary>Adds a division to the end of the production queue.</summary>
 public sealed record ProduceDivision(CountryId Issuer, UnitTypeId Type) : GameCommand(Issuer);
 
@@ -208,6 +214,12 @@ public enum CommandResult
 
     /// <summary>The peace allows the country no more troops, not of this type, or no war of its own.</summary>
     Disarmed,
+
+    /// <summary>The country has nothing to decide about that event.</summary>
+    NoSuchEvent,
+
+    /// <summary>The treasury does not hold enough money.</summary>
+    TooExpensive,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -293,6 +305,16 @@ public sealed record CountryLiberated(GameTime Time, CountryId Country, CountryI
 
 /// <summary>What a defeated country owed is over.</summary>
 public sealed record PeaceDutyEnded(GameTime Time, PeaceDuty Duty) : GameEvent(Time);
+
+/// <summary>Something happened about which a country has to decide.</summary>
+public sealed record EventOccurred(GameTime Time, OpenEvent Event) : GameEvent(Time);
+
+/// <summary>An event is decided, or there was nothing to decide.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Event">The event.</param>
+/// <param name="Choice">Number of the choice, or -1 if there was none.</param>
+/// <param name="Importance">See <see cref="NewsItem"/>.</param>
+public sealed record EventDecided(GameTime Time, OpenEvent Event, int Choice, int Importance) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

@@ -22,7 +22,7 @@ internal sealed class ArmyGroup(ArmyGroupId id, CountryId owner, int number)
 /// so that the lists always fit together. Every pass over a list has a fixed order.
 /// </summary>
 internal sealed class GameState(
-    WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research)
+    WorldState world, ProvinceGraph graph, LandMap land, Diplomacy relations, Catalog catalog, IReadOnlyList<CountryResearch> research, EventBook events)
 {
     private const int SupplyNearHarbour = 75;
     private const int SupplyOnOpenSea = 50;
@@ -38,6 +38,9 @@ internal sealed class GameState(
 
     /// <summary>Going aboard or ashore takes a day.</summary>
     private const int HarbourHours = 24;
+
+    /// <summary>So many countries count as great powers if the scenario does not say otherwise.</summary>
+    private const int UsualGreatPowers = 6;
 
     /// <summary>New divisions are numbered from here, so that they never share a name with those of the scenario.</summary>
     private const int FirstNewNumber = 101;
@@ -63,6 +66,9 @@ internal sealed class GameState(
 
     /// <summary>What countries remember about each other.</summary>
     public MemoryBook Memories { get; } = new(world);
+
+    /// <summary>Events and news.</summary>
+    public EventBook Events { get; } = events;
 
     /// <summary>How restive conquered countries are, by the number of the country. See <see cref="Contracts.Unrest"/>.</summary>
     public int[] Unrest { get; } = new int[world.Countries.Count];
@@ -119,7 +125,16 @@ internal sealed class GameState(
     /// <summary>The time at which the results of the current tick become visible.</summary>
     public GameTime Now { get; set; }
 
-    public void Report(GameEvent happened) => _events.Add(happened);
+    public void Report(GameEvent happened)
+    {
+        _events.Add(happened);
+        NewsDesk.Record(this, happened);
+    }
+
+    /// <summary>The numbers of the countries with the strongest industry, the strongest first.</summary>
+    public int[] GreatPowers(WorldOrder? order) =>
+        [.. Enumerable.Range(0, World.Countries.Count).Where(country => Industry[country].Provinces > 0)
+            .OrderByDescending(country => Industry[country].Industry).ThenBy(country => country).Take(order?.GreatPowers ?? UsualGreatPowers)];
 
     public GameEvent[] TakeEvents()
     {

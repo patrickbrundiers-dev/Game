@@ -19,8 +19,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M11 | Luftwaffe: Jäger, Schlachtflugzeuge, Bomber, Flugplätze und Flugzeuge im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M11.md) |
 | M12 | Einwohner und Geld: Wachstum je Provinz bis 2200, Ausgaben für Soziales und Wissenschaft | Freigegeben, [Bericht](docs/reports/M12.md) |
 | M13 | Gelände, Wetter und Festungen wirken auf Kampf und Marsch, dabei den Westfeldzug neu abstimmen | Freigegeben, [Bericht](docs/reports/M13.md) |
-| M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Wartet auf Freigabe, [Bericht](docs/reports/M14.md) |
-| M15 | Ereignisse mit Auswahl und Weltzeitung | Geplant |
+| M14 | Friedenskonferenz und Tabelle zum Ländervergleich | Freigegeben, [Bericht](docs/reports/M14.md) |
+| M15 | Ereignisse mit Auswahl und Weltzeitung | Wartet auf Freigabe, [Bericht](docs/reports/M15.md) |
 | M16 | Schulden, Zinsen und Wirtschaftskrisen | Geplant |
 | M17 | Innenpolitik: Zufriedenheit, Parteien, Wahlen, Umstürze | Geplant, eher groß |
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Geplant, eher groß |
@@ -197,4 +197,13 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Der Computer entscheidet mit demselben Befehl
 - [x] Eine sortierbare Tabelle vergleicht alle Länder
 - [x] Offene Konferenzen und Pflichten werden gespeichert, ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M15
+
+- [x] Ereignisse stellen den Spieler vor eine Wahl und zeigen vorher alle Folgen
+- [x] Der Computer entscheidet mit demselben Befehl, ohne Regeln für einzelne Länder im Code
+- [x] Jeden Monat erscheint eine Zeitung, alte Ausgaben lassen sich nachlesen
+- [x] Offene Ereignisse, Verbesserungen auf Zeit und Nachrichten werden gespeichert, ältere Spielstände laufen weiter
+- [x] Gleicher Zufallswert und gleiche Befehle ergeben den gleichen Verlauf
 - [x] Exportierte Windows-Version startet in der CI

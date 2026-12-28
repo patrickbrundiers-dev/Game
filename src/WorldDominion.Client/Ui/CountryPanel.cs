@@ -184,6 +184,11 @@ public partial class CountryPanel : PanelContainer
             .. budget.Reparations == 0
                 ? Array.Empty<SheetLine>()
                 : [new(LineKind.Row, "Zahlungen aus Friedensverträgen", Texts.Work(budget.Reparations), budget.Reparations > 0 ? Sheet.Good : Sheet.Bad)],
+            .. session.GetTemporaryImprovements(session.Player).Select(entry => new SheetLine(
+                LineKind.Row,
+                $"{EventTexts.Improvement(entry.Kind)} bis {Texts.Date(entry.Until)}",
+                $"{Texts.Signed(entry.Percent)} %",
+                entry.Percent > 0 ? Sheet.Good : Sheet.Bad)),
         ]);
         (_socialPercent, _sciencePercent) = (economy.Social.Percent, economy.Science.Percent);
         _social.Text = $"Soziales: {_socialPercent} % der Einnahmen, wirkt zu {economy.Social.LevelPercent} % ({Texts.Growth(economy.Social.Effect)})";

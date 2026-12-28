@@ -175,7 +175,8 @@ public static class MapBuilder
             [.. source.PopulationRegions.OrderBy(region => region.Id, StringComparer.Ordinal).Select(region => new PopulationRegion(
                 new(region.Id), region.Name, [.. region.Growth.Select(growth => new GrowthRate(growth[0], growth[1]))]))],
             source.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
-            source.Land is { } rules ? ToDefinition(rules, known) : null);
+            source.Land is { } rules ? ToDefinition(rules, known) : null,
+            source.Events?.ToRules());
 
         // Every province needs an entry, so that a new border does not silently make land open.
         string[]? FindLand(ProvinceId id) =>
@@ -451,7 +452,8 @@ public static class MapBuilder
         capital,
         new AiProfile(country.Aggression, country.ExpansionFrom is null ? start : ParseDate(country.ExpansionFrom)),
         new ResearchProfile(country.KnownUntil, country.Strengths ?? []),
-        country.Economy);
+        country.Economy,
+        country.Form);
 
     private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
         [.. goods.Select(entry => new GoodAmount(new(entry.Key), entry.Value)).OrderBy(entry => entry.Good)];

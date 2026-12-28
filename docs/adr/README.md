@@ -31,3 +31,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0024](0024-population-and-money.md) | Einwohner je Provinz, Wachstumsregionen, Ausgaben für Soziales und Wissenschaft |
 | [0025](0025-land-weather-fortifications.md) | Gelände, Wetter im Jahresgang, Flüsse, Festungen, Schwerpunkt der KI |
 | [0026](0026-peace-conference.md) | Friedenskonferenz, Zahlungen, Abrüstung, Ländervergleich |
+| [0027](0027-events-and-news.md) | Ereignisse mit Auswahl als Daten, Zufall mit gespeichertem Zustand, Weltzeitung |

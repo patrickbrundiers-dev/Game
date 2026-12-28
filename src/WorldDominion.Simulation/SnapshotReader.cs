@@ -69,6 +69,7 @@ internal static class SnapshotReader
             state.Memories.Add(memory);
         }
 
+        RestoreEvents(state, snapshot);
         foreach (var (country, points) in snapshot.Unrest)
         {
             Check(state.World.Exists(country) && points is >= 0 and <= Unrest.Full, $"Unrest in {country}");
@@ -133,6 +134,61 @@ internal static class SnapshotReader
         foreach (var division in snapshot.Divisions)
         {
             Restore(state, division, snapshot.Research.Count > 0);
+        }
+    }
+
+    private static void RestoreEvents(GameState state, GameSnapshot snapshot)
+    {
+        var book = state.Events;
+        if (snapshot.Events is not { } saved)
+        {
+            // Whatever should have happened before the game knew events does not come all at once now.
+            book.Random = snapshot.Time.HoursSinceStart;
+            foreach (var definition in book.Dated.Where(definition => definition.From < snapshot.Time))
+            {
+                book.Past.Add((definition.Id, definition.Country!.Value), snapshot.Time);
+            }
+
+            return;
+        }
+
+        book.Random = saved.Random;
+
+        // A later version of the scenario may lack an event. Whatever belongs to it is dropped, the news about it as well.
+        foreach (var open in saved.Open.Where(open => book.Exists(open.Event)))
+        {
+            Check(
+                state.World.Exists(open.Country) && (open.Partner is not { } partner || state.World.Exists(partner))
+                && (open.Province is not { } province || state.World.TryGetIndex(province, out _))
+                && book.Get(open.Event).Choices.Count > 0
+                && book.Open.TryAdd((open.Country, open.Event), open),
+                $"{open}");
+        }
+
+        foreach (var planned in saved.Planned.Where(planned => book.Exists(planned.Event)))
+        {
+            Check(state.World.Exists(planned.Country) && state.World.Exists(planned.Partner), $"{planned}");
+            book.Planned.Add(planned);
+        }
+
+        foreach (var past in saved.Past.Where(past => book.Exists(past.Event)))
+        {
+            Check(state.World.Exists(past.Country) && past.Time <= snapshot.Time && book.Past.TryAdd((past.Event, past.Country), past.Time), $"{past}");
+        }
+
+        foreach (var improvement in saved.Improvements)
+        {
+            Check(state.World.Exists(improvement.Country) && Enum.IsDefined(improvement.Kind), $"{improvement}");
+            EventRulebook.Improve(state, improvement);
+        }
+
+        foreach (var item in saved.News.Where(item => item.Kind != NewsKind.Event || book.Exists(new WorldEventId(item.Subject!))))
+        {
+            Check(
+                Enum.IsDefined(item.Kind) && item.Time <= snapshot.Time
+                && state.World.Exists(item.First) && (item.Second is not { } second || state.World.Exists(second)),
+                $"{item}");
+            book.News.Add(item);
         }
     }
 

@@ -108,6 +108,20 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Events_and_forms_of_names_reach_the_scenario()
+    {
+        var world = BuildAndRead(Source());
+
+        Assert.Equal([NameForm.Plain, NameForm.Feminine], world.Countries.Select(country => country.Form));
+        Assert.Equal((7, 20), (world.Events!.DailyChance, world.Events.DecisionDays));
+        Assert.Equal(["event.luck", "event.visit"], world.Events.All.Select(entry => entry.Id.Value));
+        Assert.Equal(new EventCondition(EventConditionKind.Knows, Technology: new("tech.rifle")), Assert.Single(world.Events.All[0].Conditions));
+        var visit = world.Events.All[1];
+        Assert.Equal((new CountryId("country.b"), GameTime.FromDateTime(new DateTime(1936, 5, 1))), (visit.PartnerCountry!.Value, visit.From!.Value));
+        Assert.Equal(new EventEffect(EventEffectKind.Improvement, 5, 30, ResearchEffectKind.Research), Assert.Single(Assert.Single(visit.Choices).Effects));
+    }
+
+    [Fact]
     public void Coasts_belong_to_the_first_sea_zone_around_them()
     {
         var world = BuildAndRead(Source());
@@ -232,11 +246,11 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
-        {"formatVersion":12,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":13,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[
-        {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":6.5,"latitude":1},"color":"#0000FF","playable":false,"population":300},
+        {"id":"country.b","name":"B","officialName":"B","government":"Republik","capital":{"name":"Bstadt","longitude":6.5,"latitude":1},"color":"#0000FF","playable":false,"population":300,"form":"feminine"},
         {"id":"country.a","name":"A","officialName":"A","government":"Republik","capital":{"name":"Astadt","longitude":3,"latitude":1},"color":"#FF0000","playable":true,"population":1000,"economy":"rearmament","aggression":40,"expansionFrom":"1937-02-03"}],
         "factory":{"cost":800,"materials":{"good.steel":4} },
         "goods":[{"id":"good.iron","name":"Eisen","price":2,"work":0,"inputs":{} },{"id":"good.steel","name":"Stahl","price":0,"work":250,"inputs":{"good.iron":1} }],
@@ -253,6 +267,10 @@ public sealed class BuildMapTests : IDisposable
         "treaties":[{"kind":"alliance","first":"country.a","second":"country.b","from":"1938-01-01","until":"1939-01-01"},{"kind":"guarantee","first":"country.a","second":"country.b"}],
         "goals":[{"country":"country.b","target":"country.a","from":"1940-01-01"}],"order":{"from":"1946-01-01","greatPowers":3},
         "rules":[{"country":"country.a","source":"AAA","split":"unit"},{"country":"country.b","source":"BBB","split":"unit"}],
+        "events":{"dailyChance":7,"decisionDays":20,"all":[
+            {"id":"event.visit","title":"Besuch","text":"{partner} ist da.","trigger":"date","country":"country.a","partner":"named","partnerCountry":"country.b","from":"1936-05-01",
+             "choices":[{"label":"Ja","news":"Ja.","weight":2,"effects":[{"kind":"improvement","amount":5,"days":30,"improves":"research"}]}]},
+            {"id":"event.luck","title":"Glück","text":"Schön.","trigger":"chance","weight":3,"pauseYears":4,"conditions":[{"kind":"knows","technology":"tech.rifle"}]}]},
         "overrides":{{overrides}},"cuts":{{cuts}},"names":{},"transfers":{{transfers}},"industry":{"{{industry}}":7},"populations":{"{{industry}}":600},"populationRegions":[{"id":"population.b","name":"B","areas":["BBB"],"growth":[[1936,100]]},{"id":"population.a","name":"A","areas":["AAA"],"growth":[[1936,500],[2000,-100]]}],"land":{{land}},"deposits":{"good.iron":{"{{industry}}":3} },"exclude":[]}
         """;
 

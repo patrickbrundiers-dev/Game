@@ -46,7 +46,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         cancellationToken.ThrowIfCancellationRequested();
 
         using var transaction = connection.BeginTransaction();
-        foreach (var table in new[] { "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
+        foreach (var table in new[] { "event_effect", "event_choice", "event_condition", "world_event", "event_rules", "world_order", "river", "weather", "land", "technology_origin", "technology_effect", "technology_requirement", "technology", "country_strength", "strait_guard", "sea_coast", "sea_link", "sea_zone", "good_amount", "good", "war_goal", "treaty_plan", "division_start", "unit_type", "lake", "province_geometry", "province_ownership", "province", "country", "terrain", "population_growth", "population_region" })
         {
             Execute(connection, transaction, $"DELETE FROM {table};", Array.Empty<object>());
         }
@@ -120,7 +120,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 connection,
                 """
                 SELECT id, name, official_name, government, capital_name, capital_longitude, capital_latitude, color_rgb, playable,
-                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy, known_until
+                    capital_province_id, ai_aggression, ai_expansion_from_hour, economy, known_until, name_form
                 FROM country ORDER BY id;
                 """,
                 row => new CountryDefinition(
@@ -134,7 +134,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     new(row.GetString(9)),
                     new AiProfile(row.GetInt32(10), new GameTime(row.GetInt64(11))),
                     new ResearchProfile(row.GetInt32(13), [.. strengths[row.GetString(0)]]),
-                    Enum.Parse<EconomyMode>(row.GetString(12)))),
+                    Enum.Parse<EconomyMode>(row.GetString(12)),
+                    Enum.Parse<NameForm>(row.GetString(14)))),
             Query(
                 connection,
                 "SELECT id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification FROM province ORDER BY id;",
@@ -271,7 +272,113 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                         entry => new RiverDefinition(new(entry.GetString(0)), new(entry.GetString(1)))),
                     row.GetInt32(0),
                     new FortificationDefinition(row.GetInt32(1), row.GetInt32(2), row.GetInt32(3), Amounts(Fortification, string.Empty))))
-                .SingleOrDefault());
+                .SingleOrDefault(),
+            Query(
+                connection,
+                "SELECT daily_chance, decision_days FROM event_rules;",
+                row => new EventRules(row.GetInt32(0), row.GetInt32(1), LoadEvents(connection))).SingleOrDefault());
+    }
+
+    private static List<WorldEventDefinition> LoadEvents(SqliteConnection connection)
+    {
+        var conditions = Query(
+                connection,
+                "SELECT event_id, kind, value, technology_id FROM event_condition ORDER BY event_id, position;",
+                row => (Event: row.GetString(0), Condition: new EventCondition(
+                    Enum.Parse<EventConditionKind>(row.GetString(1)), row.GetInt32(2), row.IsDBNull(3) ? null : new TechnologyId(row.GetString(3)))))
+            .ToLookup(row => row.Event, row => row.Condition);
+        var effects = Query(
+                connection,
+                "SELECT event_id, choice, kind, amount, days, improves, next_id, country_id FROM event_effect ORDER BY event_id, choice, position;",
+                row => (Key: (row.GetString(0), row.GetInt32(1)), Effect: new EventEffect(
+                    Enum.Parse<EventEffectKind>(row.GetString(2)),
+                    row.GetInt32(3),
+                    row.GetInt32(4),
+                    row.IsDBNull(5) ? null : Enum.Parse<ResearchEffectKind>(row.GetString(5)),
+                    row.IsDBNull(6) ? null : new WorldEventId(row.GetString(6)),
+                    row.IsDBNull(7) ? null : new CountryId(row.GetString(7)))))
+            .ToLookup(row => row.Key, row => row.Effect);
+        var choices = Query(
+                connection,
+                "SELECT event_id, position, label, news, weight FROM event_choice ORDER BY event_id, position;",
+                row => (Event: row.GetString(0), Choice: new EventChoice(
+                    row.GetString(2), row.GetString(3), row.GetInt32(4), [.. effects[(row.GetString(0), row.GetInt32(1))]])))
+            .ToLookup(row => row.Event, row => row.Choice);
+        return Query(
+            connection,
+            """
+            SELECT id, title, text, trigger_kind, country_id, partner, partner_country_id, place, from_hour, until_hour, weight, pause_years, importance
+            FROM world_event ORDER BY id;
+            """,
+            row => new WorldEventDefinition(
+                new(row.GetString(0)),
+                row.GetString(1),
+                row.GetString(2),
+                Enum.Parse<EventTrigger>(row.GetString(3)),
+                row.IsDBNull(4) ? null : new CountryId(row.GetString(4)),
+                Enum.Parse<EventPartner>(row.GetString(5)),
+                row.IsDBNull(6) ? null : new CountryId(row.GetString(6)),
+                Enum.Parse<EventPlace>(row.GetString(7)),
+                row.IsDBNull(8) ? null : new GameTime(row.GetInt64(8)),
+                row.IsDBNull(9) ? null : new GameTime(row.GetInt64(9)),
+                row.GetInt32(10),
+                row.GetInt32(11),
+                row.GetInt32(12),
+                [.. conditions[row.GetString(0)]],
+                [.. choices[row.GetString(0)]]));
+    }
+
+    private static void InsertEvents(SqliteConnection connection, SqliteTransaction transaction, EventRules rules)
+    {
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO event_rules (id, daily_chance, decision_days) VALUES (1, $0, $1);",
+            [rules.DailyChance, rules.DecisionDays]);
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO world_event (
+                id, title, text, trigger_kind, country_id, partner, partner_country_id, place, from_hour, until_hour, weight, pause_years, importance)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+            """,
+            rules.All.Select(entry => new object[]
+            {
+                entry.Id.Value, entry.Title, entry.Text, entry.Trigger.ToString(), entry.Country is { } country ? country.Value : DBNull.Value,
+                entry.Partner.ToString(), entry.PartnerCountry is { } partner ? partner.Value : DBNull.Value, entry.Place.ToString(),
+                entry.From is { } from ? from.HoursSinceStart : DBNull.Value, entry.Until is { } until ? until.HoursSinceStart : DBNull.Value,
+                entry.Weight, entry.PauseYears, entry.Importance,
+            }));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO event_condition (event_id, position, kind, value, technology_id) VALUES ($0, $1, $2, $3, $4);",
+            rules.All.SelectMany(entry => entry.Conditions.Select((condition, i) => new object[]
+            {
+                entry.Id.Value, i, condition.Kind.ToString(), condition.Value, condition.Technology is { } technology ? technology.Value : DBNull.Value,
+            })));
+        Execute(
+            connection,
+            transaction,
+            "INSERT INTO event_choice (event_id, position, label, news, weight) VALUES ($0, $1, $2, $3, $4);",
+            rules.All.SelectMany(entry => entry.Choices.Select((choice, i) => new object[]
+            {
+                entry.Id.Value, i, choice.Label, choice.News, choice.Weight,
+            })));
+        Execute(
+            connection,
+            transaction,
+            """
+            INSERT INTO event_effect (event_id, choice, position, kind, amount, days, improves, next_id, country_id)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            """,
+            rules.All.SelectMany(entry => entry.Choices.SelectMany((choice, i) => choice.Effects.Select((effect, j) => new object[]
+            {
+                entry.Id.Value, i, j, effect.Kind.ToString(), effect.Amount, effect.Days,
+                effect.Improves is { } improves ? improves.ToString() : DBNull.Value,
+                effect.Next is { } next ? next.Value : DBNull.Value, effect.Country is { } country ? country.Value : DBNull.Value,
+            }))));
     }
 
     private static void InsertAll(
@@ -280,14 +387,14 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
         Execute(
             connection,
             transaction,
-            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);",
+            "INSERT INTO country VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);",
             world.Countries.Select(country => new object[]
             {
                 country.Id.Value, country.Name, country.OfficialName, country.Government,
                 country.Capital.Name, country.Capital.Longitude, country.Capital.Latitude,
                 country.ColorRgb, country.Playable ? 1 : 0,
                 country.CapitalProvince.Value, country.Ai.Aggression, country.Ai.ExpansionFrom.HoursSinceStart,
-                country.Economy.ToString(), country.Research.KnownUntil,
+                country.Economy.ToString(), country.Research.KnownUntil, country.Form.ToString(),
             }));
         Execute(
             connection,
@@ -501,6 +608,10 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                 technology.Id.Value, i, effect.Kind.ToString(),
                 effect.Units is { } units ? units.ToString() : DBNull.Value, effect.Percent,
             })));
+        if (world.Events is { } events)
+        {
+            InsertEvents(connection, transaction, events);
+        }
     }
 
     private static IEnumerable<object[]> ToRows(string purpose, string owner, IReadOnlyList<GoodAmount> goods) =>

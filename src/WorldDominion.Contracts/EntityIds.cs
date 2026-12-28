@@ -347,3 +347,32 @@ public readonly record struct TerrainId : IComparable<TerrainId>
     /// <inheritdoc />
     public override string ToString() => Value;
 }
+
+/// <summary>Stable ID of an event, for example <c>event.harbour-strike</c>.</summary>
+public readonly record struct WorldEventId : IComparable<WorldEventId>
+{
+    /// <summary>Creates an ID from its stored text.</summary>
+    /// <exception cref="ArgumentException">The text is not a valid event ID.</exception>
+    public WorldEventId(string value) => Value = EntityIdFormat.Validate(value, "event.");
+
+    /// <summary>The stored text.</summary>
+    public string Value { get; }
+
+    /// <inheritdoc />
+    public int CompareTo(WorldEventId other) => string.CompareOrdinal(Value, other.Value);
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <(WorldEventId left, WorldEventId right) => left.CompareTo(right) < 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >(WorldEventId left, WorldEventId right) => left.CompareTo(right) > 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator <=(WorldEventId left, WorldEventId right) => left.CompareTo(right) <= 0;
+
+    /// <summary>Ordinal comparison of the stored texts.</summary>
+    public static bool operator >=(WorldEventId left, WorldEventId right) => left.CompareTo(right) >= 0;
+
+    /// <inheritdoc />
+    public override string ToString() => Value;
+}

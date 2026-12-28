@@ -25,6 +25,12 @@ public enum MemoryKind
 
     /// <summary>They fought a war that ended with a peace.</summary>
     Fought,
+
+    /// <summary>The other one did it a favour in an event.</summary>
+    Favoured,
+
+    /// <summary>The other one offended it in an event.</summary>
+    Offended,
 }
 
 /// <summary>Something that a country remembers. It fades over the years.</summary>
@@ -92,6 +98,12 @@ public enum RelationReasonKind
 
     /// <summary>See <see cref="MemoryKind.Helped"/>.</summary>
     Helped,
+
+    /// <summary>See <see cref="MemoryKind.Favoured"/>.</summary>
+    Favoured,
+
+    /// <summary>See <see cref="MemoryKind.Offended"/>.</summary>
+    Offended,
 }
 
 /// <summary>One reason and what it adds to the relation.</summary>

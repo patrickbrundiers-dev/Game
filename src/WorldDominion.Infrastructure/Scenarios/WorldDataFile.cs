@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 11;
+    public const int FormatVersion = 12;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -43,7 +43,8 @@ public static class WorldDataFile
         IReadOnlyList<TechnologyModel> Technologies,
         IReadOnlyList<PopulationRegionModel> PopulationRegions,
         OrderModel? Order,
-        LandModel? Land);
+        LandModel? Land,
+        EventRulesModel? Events);
 
     private sealed record LandModel(
         IReadOnlyList<TerrainModel> Terrains,
@@ -90,7 +91,8 @@ public static class WorldDataFile
         string ExpansionFrom,
         int KnownUntil,
         IReadOnlyList<ResearchBranch> Strengths,
-        EconomyMode Economy);
+        EconomyMode Economy,
+        NameForm Form);
 
     private sealed record ProvinceModel(
         string Id,
@@ -261,7 +263,8 @@ public static class WorldDataFile
             region.Id.Value, region.Name, [.. region.Growth.Select(growth => new[] { growth.Year, growth.Rate })])));
         writer.WriteLine(",");
         writer.WriteLine($"\"order\":{Json(world.Order is { } order ? new OrderModel(FormatDate(order.From), order.GreatPowers) : null)},");
-        writer.WriteLine($"\"land\":{Json(world.Land is { } land ? ToModel(land) : null)}");
+        writer.WriteLine($"\"land\":{Json(world.Land is { } land ? ToModel(land) : null)},");
+        writer.WriteLine($"\"events\":{Json(world.Events is { } events ? EventRulesModel.From(events) : null)}");
         writer.WriteLine("}");
     }
 
@@ -355,7 +358,8 @@ public static class WorldDataFile
                     : throw new FormatException($"The growth of {region.Id} is not a list of years and rates."))]))
             .OrderBy(region => region.Id)],
         file.Order is { } order ? new WorldOrder(ParseDate(order.From), order.GreatPowers) : null,
-        file.Land is { } land ? ToDefinition(land) : null);
+        file.Land is { } land ? ToDefinition(land) : null,
+        file.Events?.ToRules());
 
     private static LandDefinition ToDefinition(LandModel land) => new(
         [.. land.Terrains.Select(terrain => new TerrainDefinition(
@@ -392,7 +396,8 @@ public static class WorldDataFile
         new(country.CapitalProvince),
         new AiProfile(country.Aggression, ParseDate(country.ExpansionFrom)),
         new ResearchProfile(country.KnownUntil, country.Strengths),
-        country.Economy);
+        country.Economy,
+        country.Form);
 
     private static GoodAmount[] ToAmounts(IReadOnlyDictionary<string, int> goods) =>
         [.. goods.Select(entry => new GoodAmount(new(entry.Key), entry.Value)).OrderBy(entry => entry.Good)];
@@ -413,7 +418,8 @@ public static class WorldDataFile
         FormatDate(country.Ai.ExpansionFrom),
         country.Research.KnownUntil,
         country.Research.Strengths,
-        country.Economy);
+        country.Economy,
+        country.Form);
 
     private static ProvinceModel ToModel(
         ProvinceDefinition province,

@@ -1,0 +1,90 @@
+using WorldDominion.Application;
+using WorldDominion.Contracts;
+
+namespace WorldDominion.Client.Ui;
+
+/// <summary>Writes the headlines and texts of the newspaper.</summary>
+internal static class NewsTexts
+{
+    /// <summary>Headline and text of a piece of news.</summary>
+    public static (string Headline, string Text) Write(GameSession session, NewsItem item)
+    {
+        var first = session.GetCountry(item.First).Definition;
+        var second = item.Second is { } id ? session.GetCountry(id).Definition : null;
+        var (nominative, dative) = (Phrases.Nominative(first), second is null ? string.Empty : Phrases.Dative(second));
+        var isPlural = first.Form == NameForm.Plural;
+        string Verb(string singular, string plural) => isPlural ? plural : singular;
+        var (headline, text) = item.Kind switch
+        {
+            NewsKind.Event => WriteEvent(session, item, first, second),
+            NewsKind.War => (
+                $"{nominative} {Verb("greift", "greifen")} {Phrases.Accusative(second!)} an",
+                $"Am {Day(item)} hat {(isPlural ? "die Regierung" : nominative)} {dative} den Krieg erklärt. An der Grenze wird geschossen."),
+            NewsKind.WarJoined => (
+                $"{nominative} {Verb("tritt", "treten")} in den Krieg ein",
+                $"{nominative} {Verb("steht", "stehen")} jetzt an der Seite von {Phrases.Dative(session.GetCountry(new CountryId(item.Subject!)).Definition)} "
+                    + $"und {Verb("kämpft", "kämpfen")} gegen {Phrases.Accusative(second!)}."),
+            NewsKind.Conquest => (
+                item.Number == 1 ? $"{nominative} {Verb("erobert", "erobern")} eine Provinz" : $"{nominative} {Verb("rückt", "rücken")} vor",
+                $"Truppen aus {Phrases.Dative(first)} haben in diesem Monat {(item.Number == 1 ? "eine Provinz" : $"{item.Number} Provinzen")} von {dative} eingenommen."),
+            NewsKind.Surrender => (
+                $"{nominative} {Verb("gibt", "geben")} auf",
+                $"Am {Day(item)} hat {(isPlural ? "die Regierung" : nominative)} vor {dative} kapituliert. Die Waffen schweigen."),
+            NewsKind.PeaceDictated => (
+                $"{nominative} {Verb("besteht", "bestehen")} weiter",
+                $"Der Sieger hat entschieden: Nach dem Frieden mit {dative} {Verb("bleibt", "bleiben")} {nominative} ein eigener Staat."),
+            NewsKind.Peace => ($"Frieden zwischen {Phrases.Dative(first)} und {dative}", $"Seit dem {Day(item)} schweigen die Waffen. Beide Seiten haben einen Vertrag unterschrieben."),
+            NewsKind.Alliance => ($"{nominative} und {Phrases.Nominative(second!)} sind Verbündete", "Beide versprechen, einander im Krieg beizustehen."),
+            NewsKind.Guarantee => ($"{nominative} {Verb("schützt", "schützen")} {Phrases.Accusative(second!)}", $"Wer {Phrases.Accusative(second!)} angreift, bekommt es auch mit {Phrases.Dative(first)} zu tun."),
+            NewsKind.Pact => ($"Pakt zwischen {Phrases.Dative(first)} und {dative}", "Beide versprechen, einander nicht anzugreifen."),
+            NewsKind.TreatyCancelled => ($"{nominative} {Verb("kündigt", "kündigen")} einen Vertrag", $"Betroffen ist ein Abkommen mit {dative}."),
+            NewsKind.Liberation => ($"{nominative} {Verb("ist", "sind")} wieder frei", $"Die Besatzung ist vorbei. Den Weg dafür hat der Sieg von {dative} frei gemacht."),
+            NewsKind.Independence => ($"{nominative} {Verb("ist", "sind")} wieder unabhängig", $"Nach Jahren der Unruhe endet die Herrschaft von {dative}. In den Straßen wird gefeiert."),
+            NewsKind.Transfer => (
+                $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Die Fahne wechselt",
+                $"Die Provinz gehört jetzt zu {Phrases.Dative(first)}. Bisher gehörte sie zu {dative}."),
+            _ => WriteTechnology(session, item, first),
+        };
+        return (Capitalise(headline), Capitalise(text));
+    }
+
+    /// <summary>Title and text of an event, with all names in their place.</summary>
+    public static (string Title, string Text) Describe(GameSession session, OpenEvent open, WorldEventDefinition definition) =>
+        (Fill(session, definition.Title, open.Country, open.Partner, open.Province), Fill(session, definition.Text, open.Country, open.Partner, open.Province));
+
+    private static (string Headline, string Text) WriteEvent(GameSession session, NewsItem item, CountryDefinition first, CountryDefinition? second)
+    {
+        var definition = session.Events.First(entry => entry.Id.Value == item.Subject);
+        var province = item.Province is { } id ? session.GetProvince(id).Definition.Name : null;
+        var text = Phrases.Fill(definition.Text, first, second, province);
+        if (item.Number < 0 || item.Number >= definition.Choices.Count)
+        {
+            return (Phrases.Fill(definition.Title, first, second, province), text);
+        }
+
+        // The first sentence about the decision is the headline, the rest comes before the story.
+        var news = Phrases.Fill(definition.Choices[item.Number].News, first, second, province);
+        var end = news.IndexOf(". ", StringComparison.Ordinal);
+        return end < 0 ? (news.TrimEnd('.'), text) : (news[..end], $"{news[(end + 2)..]} {text}");
+    }
+
+    private static (string Headline, string Text) WriteTechnology(GameSession session, NewsItem item, CountryDefinition first)
+    {
+        var technology = session.Technologies.First(entry => entry.Id.Value == item.Subject);
+        return ($"Neu aus {Phrases.Dative(first)}: {technology.Name}", $"{technology.Text} Noch beherrscht das kein anderes Land.");
+    }
+
+    private static string Fill(GameSession session, string text, CountryId country, CountryId? partner, ProvinceId? province) => Phrases.Fill(
+        text,
+        session.GetCountry(country).Definition,
+        partner is { } other ? session.GetCountry(other).Definition : null,
+        province is { } id ? session.GetProvince(id).Definition.Name : null);
+
+    private static string Day(NewsItem item)
+    {
+        var date = item.Time.ToDateTime();
+        return $"{date.Day}. {Texts.Months[date.Month - 1]}";
+    }
+
+    private static string Capitalise(string text) => char.ToUpper(text[0], Texts.Numbers) + text[1..];
+}

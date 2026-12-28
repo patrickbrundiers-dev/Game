@@ -22,6 +22,7 @@ namespace WorldDominion.Contracts;
 /// <param name="Fortifications">Provinces whose fortifications have changed since the start, sorted by province.</param>
 /// <param name="Conferences">Conquered countries about which their conquerors still have to decide, sorted by loser and victor.</param>
 /// <param name="Duties">What defeated countries owe, sorted by country and victor.</param>
+/// <param name="Events">Everything about events, or null if the game is older than they are.</param>
 /// <param name="LacksFleets">Whether the game is older than the fleets, so that those of the scenario have to be added.</param>
 /// <param name="LacksAirForces">The same for aircraft and everything about them in the technology tree.</param>
 public sealed record GameSnapshot(
@@ -46,6 +47,7 @@ public sealed record GameSnapshot(
     IReadOnlyList<ProvinceFortification> Fortifications,
     IReadOnlyList<PeaceConference> Conferences,
     IReadOnlyList<PeaceDuty> Duties,
+    EventSnapshot? Events = null,
     bool LacksFleets = false,
     bool LacksAirForces = false);
 
