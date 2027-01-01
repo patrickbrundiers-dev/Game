@@ -43,7 +43,7 @@ dotnet run -c Release --project src/WorldDominion.MapTools -- validate-map src/W
 | `divisions` | Aufstellung zu Beginn, Geschwader in Seegebieten. Die Nummer ergibt sich aus der Reihenfolge, neue Einträge kommen ans Ende. |
 | `seas` | Seegebiete mit Name, Mittelpunkt (`centre`), Nachbarn (`links`) und Umrissen (`rings`). Land wird beim Bau ausgeschnitten, Häfen ergeben sich aus der Küste. |
 | `straits` | Meerengen zwischen zwei Seegebieten und die Provinzen, die sie bewachen (`guards`) |
-| `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1933 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz) |
+| `rules` | Grundregel je heutigem Staat (`source`, Ländercode): Besitzer 1933 und Aufteilung: `unit` (jedes Gebiet eine Provinz), `region` (nach Region zusammengefasst) oder `none` (eine Provinz). `wasOneProvince` gilt für Staaten, die in früheren Fassungen eine einzige Provinz waren, damit alte Spielstände weiterlaufen |
 | `overrides` | Fasst einzelne Gebiete (ISO 3166-2) oder Regionen zu einer Provinz zusammen und geht den Regeln vor |
 | `cuts` | Trennt den Teil eines Gebiets innerhalb eines Rings ab, etwa Danzig oder die Karelische Landenge |
 | `names` | Deutsche Namen, die von der Quelle abweichen |
@@ -100,11 +100,22 @@ Die Staatsgrenzen sind für ein Spiel aufbereitet und kein historisches Referenz
 - Chinas Machtbereiche der Kriegsherren sind nicht dargestellt.
 - Zuordnung und Namen stammen aus Allgemeinwissen, eine Prüfung gegen historische Karten steht aus.
 
+## Provinzen der USA
+
+- Einwohner je Bundesstaat nach der [Volkszählung von 1930](https://en.wikipedia.org/wiki/1930_United_States_census), auf die bisherige Summe des Spiels umgerechnet.
+- Fabriken je Großregion nach der Wertschöpfung der Industrie von 1929
+  ([Handbook of Regional Statistics, Joint Economic Committee](https://www.jec.senate.gov/reports/81st%20Congress/Handbook%20of%20Regional%20Statistics%20(38).pdf)).
+  Die Verteilung auf die Staaten innerhalb einer Region ist geschätzt.
+- Erdöl, Kohle und Eisenerz sind nach Allgemeinwissen verteilt, die Summen sind unverändert.
+- Gelände, Wetter und 28 Flussgrenzen sind wie bei allen Provinzen berechnet. Wyoming gilt dadurch als Wüste.
+- Maryland und Delaware enthält auch Washington. Connecticut und Rhode Island sind zusammengefasst.
+- Landdivisionen haben die USA zu Beginn nicht, siehe unten.
+
 ## Aufstellung der Divisionen
 
 - Nummern und Standorte stammen aus Allgemeinwissen und sind nicht gegen Quellen geprüft.
 - Enthalten ist nur ein Teil: aktive Heeresverbände der fünf spielbaren Länder und eine vereinfachte Aufstellung für 23 weitere,
-  keine Kolonialtruppen und keine Reserven.
+  keine Kolonialtruppen und keine Reserven. Ohne Landdivisionen beginnen unter anderem die USA, Japan und China.
   Bei Frankreich, Polen und der Sowjetunion fehlen vor allem Kavallerieverbände.
 - Verbände anderer Größe, etwa die 1. Kavalleriebrigade oder sowjetische Mechanisierte Korps, zählen als eine Division.
 - Die Reichswehr hat sieben Infanterie- und drei Kavalleriedivisionen. Entmilitarisierte Gebiete kennt das Spiel nicht.

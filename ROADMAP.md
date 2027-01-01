@@ -27,10 +27,12 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M19.md) |
 | M20 | Stellvertreterkriege: Geld, Waffen und Freiwillige für fremde Kriege und Aufstände | Freigegeben, [Bericht](docs/reports/M20.md) |
 | M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Freigegeben, [Bericht](docs/reports/M21.md) |
-| M22 | Absprachen mit Verbündeten: Waffen, gemeinsame Landungen, Bauwünsche | Wartet auf Freigabe, [Bericht](docs/reports/M22.md) |
+| M22 | Absprachen mit Verbündeten: Waffen, gemeinsame Landungen, Bauwünsche | Freigegeben, [Bericht](docs/reports/M22.md) |
+| M23 | USA in 48 Provinzen, alte Spielstände laufen weiter | Wartet auf Freigabe, [Bericht](docs/reports/M23.md) |
 
 M19 geht auf den Wunsch vom 28.12.2026 zurück. M13 bis M18 und M20 bis M22 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
 Ideen, umgesetzt mit eigenem Code, eigenen Texten und eigenen Bildern. Jeder Meilenstein wird einzeln freigegeben.
+M23 hat der Auftraggeber am 01.01.2027 gewählt.
 
 ## Ziel des ersten Prototyps (Ende M3)
 
@@ -282,3 +284,12 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Keine Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M23
+
+- [x] Die USA bestehen aus 48 Provinzen mit eigenen Einwohnern, Fabriken, Rohstoffen und eigenem Gelände
+- [x] Die Summen des Landes sind unverändert
+- [x] Alte Spielstände laden und laufen weiter
+- [x] Eine viel mildere Regierung als üblich beginnt auch nach 1946 keinen Krieg von sich aus
+- [x] Keine Regeln für einzelne Länder im Code
+- [ ] Exportierte Windows-Version startet in der CI

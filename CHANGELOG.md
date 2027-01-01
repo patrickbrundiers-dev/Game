@@ -6,6 +6,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- USA mit 48 Provinzen statt einer, mit Einwohnern nach der Volkszählung von 1930, eigenen Fabriken, Rohstoffen, Gelände und Flussgrenzen
+- Alte Spielstände werden beim Laden auf geteilte Provinzen umgerechnet
 - Absprachen mit Verbündeten: Waffen für ein Jahr, Festungen, Fabriken, Divisionen, Schiffe und Flugzeuge, gemeinsame Landungen mit Ort und Tag
 - Der Computer bittet selbst, begründet Absagen und merkt sich gehaltene und gebrochene Zusagen
 - Seite „Absprachen“ und Knöpfe auf der Karte, um eine Festung, eine Fabrik oder eine gemeinsame Landung zu bitten

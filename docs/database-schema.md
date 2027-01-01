@@ -1,6 +1,6 @@
 # Datenbankschema
 
-Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **19**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
+Aktuelle Version der Spieldatenbank: **18**, der Spielstände: **19**. Vorgehen: [ADR 0004](adr/0004-sqlite-migrations.md).
 
 ## Neue Migration anlegen
 
@@ -17,7 +17,7 @@ Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **19**. Vorgehen:
 | `country` | `id`, `name`, `official_name`, `government`, `capital_*`, `color_rgb`, `playable`, `capital_province_id`, `ai_aggression`, `ai_expansion_from_hour`, `economy`, `known_until`, `name_form` | Länder |
 | `population_region` | `id`, `name` | Gebiete mit gleichem Wachstum |
 | `population_growth` | `region_id`, `year`, `rate` | Neue Einwohner je 100.000 und Jahr |
-| `province` | `id`, `name`, `area_km2`, `industry`, `population`, `region_id`, `terrain_id`, `climate`, `fortification` | Provinzen, `climate` mit einem Buchstaben je Monat |
+| `province` | `id`, `name`, `area_km2`, `industry`, `population`, `region_id`, `terrain_id`, `climate`, `fortification`, `formerly` | Provinzen, `climate` mit einem Buchstaben je Monat, `formerly` nennt die Provinz früherer Fassungen, zu der sie gehörte |
 | `province_ownership` | `province_id`, `valid_from_hour`, `country_id` | Besitzer ab einer Spielstunde |
 | `province_geometry` | `province_id`, `polygons` | Form der Provinz als Binärblock |
 | `unit_type` | `id`, `name`, `symbol`, `km_per_day`, `attack`, `defense`, `cost`, `division_name`, `division_short_name`, `soldiers`, `protection`, `technology_id`, `successor_id`, `range_km` | Arten von Divisionen |
@@ -81,6 +81,7 @@ Aktuelle Version der Spieldatenbank: **17**, der Spielstände: **19**. Vorgehen:
 | 15 | `0015_finance` | Regeln für Schulden und Krisen, Startlage. Das Szenario wird neu importiert. |
 | 16 | `0016_politics` | Bewegungen, Regeln und Startlage der Innenpolitik. Das Szenario wird neu importiert. |
 | 17 | `0017_colonies` | Kolonien mit ihren Heimatprovinzen, abhängige Staaten zu Beginn. Das Szenario wird neu importiert. |
+| 18 | `0018_split_provinces` | Frühere Provinz geteilter Provinzen. Das Szenario wird neu importiert. |
 
 ## Spielstände
 
