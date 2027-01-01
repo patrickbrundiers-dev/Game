@@ -292,4 +292,4 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Alte Spielstände laden und laufen weiter
 - [x] Eine viel mildere Regierung als üblich beginnt auch nach 1946 keinen Krieg von sich aus
 - [x] Keine Regeln für einzelne Länder im Code
-- [ ] Exportierte Windows-Version startet in der CI
+- [x] Exportierte Windows-Version startet in der CI
