@@ -39,3 +39,4 @@ Eine spätere Änderung bekommt einen neuen ADR, der den alten ersetzt.
 | [0032](0032-proxy-wars.md) | Hilfe in fremden Kriegen: Geld, Waffen, Freiwillige, Aufstände, Spannung mit der Gegenseite |
 | [0033](0033-nuclear-weapons.md) | Atomwaffen: Bau, Einsatz, Gegenschlag, Abschreckung, Verstrahlung, nuklearer Winter |
 | [0034](0034-allied-agreements.md) | Absprachen mit Verbündeten: Waffen, gemeinsame Landungen, Bauwünsche, gehaltene und gebrochene Zusagen |
+| [0035](0035-united-states-provinces.md) | USA in 48 Provinzen, geteilte Provinzen in alten Spielständen, sehr milde Regierungen |

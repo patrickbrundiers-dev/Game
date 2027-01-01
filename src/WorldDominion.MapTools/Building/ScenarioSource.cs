@@ -52,7 +52,7 @@ internal sealed record ScenarioSource(
         RespectRequiredConstructorParameters = true,
     };
 
-    private const int SupportedFormat = 16;
+    private const int SupportedFormat = 17;
 
     public static ScenarioSource Read(Stream stream)
     {
@@ -168,8 +168,9 @@ internal sealed record SourceGoal(string Country, string Target, string From);
 /// <summary>A province that gets another owner on a certain day, if its owner still holds it in peace.</summary>
 internal sealed record SourceTransfer(string Province, string Country, string From);
 
-/// <summary>Default for all areas of one modern country. Split is "unit", "region" or "none".</summary>
-internal sealed record SourceRule(string Country, string Source, string Split, string? Name = null);
+/// <summary>Default for all areas of one modern country. Split is "unit", "region" or "none".
+/// If it was one province in earlier versions of the scenario, saved games still know that one.</summary>
+internal sealed record SourceRule(string Country, string Source, string Split, string? Name = null, bool WasOneProvince = false);
 
 /// <summary>Joins areas, given by ISO 3166-2 code or as "COUNTRY/Region", into one province. Beats the rules.</summary>
 internal sealed record SourceOverride(

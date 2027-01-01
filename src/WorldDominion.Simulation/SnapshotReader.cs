@@ -9,7 +9,7 @@ internal static class SnapshotReader
     private const long MostPeople = 100_000_000_000_000;
 
     /// <exception cref="ArgumentException">The saved game contradicts itself or the scenario.</exception>
-    public static void Restore(GameState state, GameSnapshot snapshot, GameTime start)
+    public static void Restore(GameState state, GameSnapshot snapshot, GameTime start, bool hasNewBorders)
     {
         state.NextDivision = snapshot.NextDivision;
         state.NextArmyGroup = snapshot.NextArmyGroup;
@@ -188,7 +188,7 @@ internal static class SnapshotReader
 
         foreach (var division in snapshot.Divisions)
         {
-            Restore(state, division, snapshot.Research.Count > 0);
+            Restore(state, division, mayBeTooSlow: snapshot.Research.Count == 0 || hasNewBorders);
         }
     }
 
@@ -406,7 +406,7 @@ internal static class SnapshotReader
         }
     }
 
-    private static void Restore(GameState state, DivisionSnapshot saved, bool hasResearch)
+    private static void Restore(GameState state, DivisionSnapshot saved, bool mayBeTooSlow)
     {
         if (!state.Catalog.UnitTypes.TryGetValue(saved.Type, out var type))
         {
@@ -430,9 +430,9 @@ internal static class SnapshotReader
             Mission = saved.Mission,
         };
 
-        if (!hasResearch)
+        if (mayBeTooSlow)
         {
-            // What its country gets instead can make it faster.
+            // Knowledge that an old game gets afterwards makes it faster, and new borders can make its way shorter.
             division.StageHoursLeft = Math.Min(division.StageHoursLeft, state.StageHours(division));
         }
 

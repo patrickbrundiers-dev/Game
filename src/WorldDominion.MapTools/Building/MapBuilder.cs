@@ -100,6 +100,7 @@ public static class MapBuilder
         var population = Populate(source, [.. ids.Select((id, i) => (id.Value, parts[id].Country.Value, AreaOf(clean[i])))]);
         var regions = source.PopulationRegions.SelectMany(region => region.Areas.Select(area => (area, region.Id)))
             .ToDictionary(entry => entry.area, entry => new PopulationRegionId(entry.Id));
+        var split = source.Rules.Where(rule => rule.WasOneProvince).Select(rule => rule.Source).ToHashSet();
         var known = ids.Select(id => id.Value).ToHashSet();
         if (source.Land?.Fortifications.Keys.FirstOrDefault(id => !known.Contains(id)) is { } lost)
         {
@@ -119,7 +120,8 @@ public static class MapBuilder
                 [.. source.Deposits.Where(deposit => deposit.Value.ContainsKey(id.Value))
                     .Select(deposit => new GoodAmount(new(deposit.Key), deposit.Value[id.Value])).OrderBy(deposit => deposit.Good)],
                 FindRegion(id), FindLand(id) is { } land ? new TerrainId(land[0]) : null, FindLand(id)?[1] ?? "",
-                source.Land?.Fortifications.GetValueOrDefault(id.Value) ?? 0))],
+                source.Land?.Fortifications.GetValueOrDefault(id.Value) ?? 0,
+                split.Contains(parts[id].Area) ? new ProvinceId($"province.{Slug(parts[id].Area)}") : null))],
             [.. ids.Select(id => new ProvinceOwnership(id, parts[id].Country, start))
                 .Concat(source.Transfers.Select(transfer =>
                     new ProvinceOwnership(new(transfer.Province), new(transfer.Country), ParseDate(transfer.From))))

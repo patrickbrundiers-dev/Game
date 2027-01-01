@@ -1,6 +1,6 @@
 # 0034: Absprachen mit Verbündeten
 
-Status: Vorgeschlagen, 01.01.2027. Ergänzt [ADR 0016](0016-diplomacy.md), [ADR 0018](0018-naval.md) und [ADR 0032](0032-proxy-wars.md).
+Status: Angenommen mit M22, 01.01.2027. Ergänzt [ADR 0016](0016-diplomacy.md), [ADR 0018](0018-naval.md) und [ADR 0032](0032-proxy-wars.md).
 
 ## Vorbild
 

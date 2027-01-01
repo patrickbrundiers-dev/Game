@@ -79,9 +79,11 @@ public sealed record FactoryDefinition(int Cost, IReadOnlyList<GoodAmount> Mater
 /// <param name="Terrain">What kind of land it is. Without one it is open.</param>
 /// <param name="Climate">The ground from January to December: D for dry, M for mud, S for snow. Always dry if empty.</param>
 /// <param name="Fortification">The level of its fortifications at the start.</param>
+/// <param name="Formerly">The province of earlier versions of the scenario that it was a part of. Saved games are brought up to date with it.</param>
 public sealed record ProvinceDefinition(
     ProvinceId Id, string Name, int AreaSquareKilometres, int Industry, int Population, IReadOnlyList<GoodAmount> Deposits,
-    PopulationRegionId? Region = null, TerrainId? Terrain = null, string Climate = "", int Fortification = 0);
+    PopulationRegionId? Region = null, TerrainId? Terrain = null, string Climate = "", int Fortification = 0,
+    ProvinceId? Formerly = null);
 
 /// <summary>Provinces whose population grows alike.</summary>
 /// <param name="Id">Stable ID.</param>

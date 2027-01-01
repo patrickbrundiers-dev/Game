@@ -19,6 +19,9 @@ internal static class PoliticsRulebook
     /// <summary>A new government needs three years to arm before it attacks others.</summary>
     private const int ArmingDays = 3 * 365;
 
+    /// <summary>So much less aggression than at the start makes a country peaceful.</summary>
+    private const int MilderAggression = 15;
+
     /// <summary>Support in percent that a government loses per year in a democracy, what it does not lose of it at first, and the most it loses.</summary>
     private const int WearPerYear = 7;
     private const int FreshPercent = 14;
@@ -170,6 +173,13 @@ internal static class PoliticsRulebook
     public static int GetAggression(GameState state, CountryDefinition country) =>
         state.Catalog.Politics is not { } rules || state.Politics[state.World.IndexOf(country.Id)] is not { } politics ? country.Ai.Aggression
             : Math.Clamp(country.Ai.Aggression + rules.Parties[politics.Ruling].Aggression - rules.Parties[politics.StartRuling].Aggression, 0, 100);
+
+    /// <summary>
+    /// Whether a government is so much less aggressive than that of the start that it gives up its war goals, looks for no other
+    /// victims and attacks no rival by itself.
+    /// </summary>
+    public static bool IsMuchMilder(GameState state, CountryDefinition country) =>
+        GetAggression(state, country) < country.Ai.Aggression - MilderAggression;
 
     /// <summary>From when on a country looks for victims. A government that is more aggressive than that of the start has to arm first.</summary>
     public static GameTime GetExpansionFrom(GameState state, CountryDefinition country)

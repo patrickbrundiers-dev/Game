@@ -43,6 +43,8 @@ public sealed class GameSimulation
                 $"The game belongs to scenario {snapshot.ScenarioId}, not to {scenario.ScenarioId}.", nameof(snapshot));
         }
 
+        var saved = snapshot;
+        snapshot = SplitProvinces.Upgrade(scenario, saved);
         _scenarioId = scenario.ScenarioId;
         World = new WorldState(scenario, snapshot.Owners);
         World.GetCountry(snapshot.Player);
@@ -62,7 +64,7 @@ public sealed class GameSimulation
             [.. World.Countries.Select((country, i) => starts is null ? null : new CountryPolitics(scenario.Politics!, starts[country.Id], research[i]))],
             new EventBook(scenario.Events));
         snapshot = snapshot.LacksFleets ? AddFleets(scenario, snapshot) : snapshot;
-        SnapshotReader.Restore(_state, snapshot, scenario.StartTime);
+        SnapshotReader.Restore(_state, snapshot, scenario.StartTime, hasNewBorders: !ReferenceEquals(saved.Owners, snapshot.Owners));
         if (snapshot.Dependencies is null)
         {
             AddDependencies(scenario, snapshot.Time);

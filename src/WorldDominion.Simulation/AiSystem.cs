@@ -103,9 +103,6 @@ internal sealed class AiSystem(
     /// <summary>But only if supplies reach it to this share.</summary>
     private const int LeastSupplyForMainTarget = 75;
 
-    /// <summary>A government that is so much less aggressive than that of the start gives up its war goals and looks for no other victims.</summary>
-    private const int MilderAggression = 15;
-
     /// <summary>Helpers of a victim count this much of their power if they have no border with the attacker.</summary>
     private const int DistantHelperPercent = 25;
 
@@ -149,7 +146,7 @@ internal sealed class AiSystem(
 
         // Later on, countries follow their own strategy instead of the plans of the scenario. So does a government that wants no conquests.
         var aggression = PoliticsRulebook.GetAggression(state, country);
-        var wantsConquest = aggression >= country.Ai.Aggression - MilderAggression;
+        var wantsConquest = !PoliticsRulebook.IsMuchMilder(state, country);
         var ownGoals = strategy.IsActive || !wantsConquest ? [] : goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
         var hasPlans = (aggression > 0 && wantsConquest && IsNear(PoliticsRulebook.GetExpansionFrom(state, country), time)) || ownGoals.Any(goal => IsNear(goal.From, time))
             || strategy.WantsArms(country.Id);

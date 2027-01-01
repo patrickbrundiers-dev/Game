@@ -46,7 +46,7 @@ internal static class TestWorld
         [Country(Blue, 0x0000FF, C) with { Form = NameForm.Feminine }, Country(Red, 0xFF0000, A) with { Economy = EconomyMode.Rearmament }],
         [
             new(A, "A", 100, 3, 500, [new(Coal, 2), new(Iron, 5)], North, Fortification: 2),
-            new(B, "B", 200, 0, 40, [], Terrain: Open),
+            new(B, "B", 200, 0, 40, [], Terrain: Open, Formerly: new("province.before")),
             new(C, "C", 10, 1, 0, []),
             new(D, "D", 1000, 0, 1, [new(Iron, 1)], Terrain: Hills, Climate: "SSMDDDDDDDMS"),
         ],

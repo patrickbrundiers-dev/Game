@@ -146,11 +146,11 @@ internal sealed class AiStrategy(GameState state, WorldOrder? order, CountryId p
         }
     }
 
-    /// <summary>Attacks the most hated opponent it can reach and beat. Whoever is tired of war only joins the war of an ally.</summary>
+    /// <summary>Attacks the most hated opponent it can reach and beat. Whoever is tired of war or has a mild government only joins the war of an ally.</summary>
     private void ConsiderWar(CountryDefinition country, RelationBoard board, CountryId[] borders)
     {
         var enemies = state.EnemiesOf(country.Id).ToArray();
-        var isTired = IsTired(country.Id) || enemies.Length > 0;
+        var isTired = IsTired(country.Id) || enemies.Length > 0 || PoliticsRulebook.IsMuchMilder(state, country);
         CountryId[] allies = [.. state.AlliesOf(country.Id)];
         foreach (var target in state.World.Countries.Select(other => other.Id)
             .Where(other => other != country.Id && board.IsAlive(other) && DiplomacyRules.CheckWar(state, country.Id, other) == CommandResult.Accepted

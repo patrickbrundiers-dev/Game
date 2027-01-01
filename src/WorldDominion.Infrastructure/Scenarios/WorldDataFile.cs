@@ -13,7 +13,7 @@ namespace WorldDominion.Infrastructure.Scenarios;
 public static class WorldDataFile
 {
     /// <summary>Version of the file format.</summary>
-    public const int FormatVersion = 15;
+    public const int FormatVersion = 16;
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -108,6 +108,7 @@ public static class WorldDataFile
         string? Terrain,
         string Climate,
         int Fortification,
+        string? Formerly,
         IReadOnlyDictionary<string, int> Deposits,
         IReadOnlyList<OwnerModel> Owners,
         IReadOnlyList<IReadOnlyList<int[]>> Polygons);
@@ -293,7 +294,8 @@ public static class WorldDataFile
         [.. file.Provinces.Select(province => new ProvinceDefinition(
                 new(province.Id), province.Name, province.Area, province.Industry, province.Population, ToAmounts(province.Deposits),
                 province.Region is { } region ? new PopulationRegionId(region) : null,
-                province.Terrain is { } terrain ? new TerrainId(terrain) : null, province.Climate, province.Fortification))
+                province.Terrain is { } terrain ? new TerrainId(terrain) : null, province.Climate, province.Fortification,
+                province.Formerly is { } former ? new ProvinceId(former) : null))
             .OrderBy(province => province.Id)],
         [.. file.Provinces.SelectMany(province => province.Owners.Select(owner =>
                 new ProvinceOwnership(new(province.Id), new(owner.Country), ParseDate(owner.From))))
@@ -446,6 +448,7 @@ public static class WorldDataFile
         province.Terrain?.Value,
         province.Climate,
         province.Fortification,
+        province.Formerly?.Value,
         ToModel(province.Deposits),
         [.. owners.OrderBy(entry => entry.ValidFrom)
             .Select(entry => new OwnerModel(entry.Country.Value, FormatDate(entry.ValidFrom)))],
