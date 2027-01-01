@@ -33,6 +33,11 @@ internal sealed class SupportSystem(GameState state) : ISimulationSystem
     {
         var change = SupportRules.GetTension(state, support);
         var tension = Math.Clamp(support.Tension + change, 0, ForeignSupport.Full);
+        if (change == 0)
+        {
+            return;
+        }
+
         if (tension == 0 && change < 0)
         {
             // Nothing has been sent for a long time, and nobody holds it against the supporter any more.
@@ -57,6 +62,11 @@ internal sealed class SupportSystem(GameState state) : ISimulationSystem
                     state.Memories.Add(new Memory(opponent, support.Supporter, MemoryKind.Meddled, state.Now));
                 }
             }
+        }
+
+        if (against.Length == 0)
+        {
+            return;
         }
 
         var strongest = against.MaxBy(state.PowerOf);

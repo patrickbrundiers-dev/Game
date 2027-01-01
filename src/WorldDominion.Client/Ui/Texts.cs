@@ -83,8 +83,23 @@ internal static class Texts
         CommandResult.NotAtWar => "Dort ist kein Krieg und kein Aufstand mehr.",
         CommandResult.NotEnoughWarheads => "So viele Sprengköpfe hat dein Land nicht.",
         CommandResult.OutOfReach => "Weder Raketen noch Bomber deines Landes erreichen diese Provinz.",
+        CommandResult.NotAllied => "Darum kannst du nur einen Verbündeten bitten.",
+        CommandResult.AskedRecently => "Darüber habt ihr gerade erst gesprochen, oder eine Landung ist schon abgemacht.",
+        CommandResult.NoSuchWish => "Diese Abmachung gibt es nicht mehr.",
         CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
         _ => "Der Befehl ist nicht möglich.",
+    };
+
+    /// <summary>Why an ally cannot be asked for something now. Most refusals speak of the player's own country.</summary>
+    public static string WishRefusal(CommandResult result) => result switch
+    {
+        CommandResult.NotResearched => "Dem Verbündeten fehlt dafür die Technologie.",
+        CommandResult.Disarmed => "Ein Friedensvertrag verbietet das dem Verbündeten.",
+        CommandResult.NoHarbour => "Der Verbündete hat keinen Hafen.",
+        CommandResult.QueueFull => "Die Warteschlange des Verbündeten ist voll.",
+        CommandResult.TooMuchSupport => "Der Verbündete gibt schon so viel ab, wie er kann.",
+        CommandResult.Dependent => "Ein abhängiges Land entscheidet darüber nicht selbst.",
+        _ => Refusal(result),
     };
 
     /// <summary>Who decides in a country.</summary>
@@ -123,6 +138,8 @@ internal static class Texts
     {
         BuildFactory => "Fabrik bauen",
         BuildFortification => "Festung ausbauen",
+        MakeWish { Kind: WishKind.Fortification } => "Um eine Festung hier bitten",
+        MakeWish { Kind: WishKind.Factory } => "Um eine Fabrik hier bitten",
         LaunchNuclearStrike => "Atomwaffe einsetzen",
         DeclareWar => "Krieg erklären",
         GiveGuarantee => "Unabhängigkeit garantieren",

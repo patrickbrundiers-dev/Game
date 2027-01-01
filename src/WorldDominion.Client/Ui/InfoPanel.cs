@@ -169,7 +169,7 @@ public partial class InfoPanel : PanelContainer
             .. session.CanBuildFactory(id) ? new GameCommand[] { new BuildFactory(session.Player, id) } : [],
             .. session.CanFortify(id) ? new GameCommand[] { new BuildFortification(session.Player, id) } : [],
         ];
-        ShowActions([.. buildings.Length > 0 ? buildings : session.GetDiplomaticOptions(province.Owner), .. canStrike ? new[] { strike } : []]);
+        ShowActions(session, [.. buildings.Length > 0 ? buildings : session.GetDiplomaticOptions(province.Owner), .. session.GetWishesFor(id), .. canStrike ? new[] { strike } : []]);
         Show();
     }
 
@@ -204,7 +204,7 @@ public partial class InfoPanel : PanelContainer
         ]);
         _sheet.Show(lines);
         _country = null;
-        ShowActions([]);
+        ShowActions(session, []);
         Show();
     }
 
@@ -306,7 +306,7 @@ public partial class InfoPanel : PanelContainer
     /// Keeps the buttons as long as the choice stays the same. A button that is replaced between pressing and releasing
     /// the mouse would swallow the click.
     /// </summary>
-    private void ShowActions(GameCommand[] commands)
+    private void ShowActions(GameSession session, GameCommand[] commands)
     {
         if (!_commands.SequenceEqual(commands))
         {
@@ -321,16 +321,25 @@ public partial class InfoPanel : PanelContainer
 
             foreach (var command in commands)
             {
-                Texts.AddButton(_buttons, Texts.Action(command), () => Choose(command));
+                Texts.AddButton(_buttons, Title(session, command), () => Choose(command));
             }
         }
 
-        for (var i = 0; i < commands.Length; i++)
+        ShowConfirmation();
+    }
+
+    private static string Title(GameSession session, GameCommand command) => command is MakeWish { Kind: WishKind.Landing } landing
+        ? $"Mit {Phrases.Dative(session.GetCountry(landing.Target).Definition)} gemeinsam landen"
+        : Texts.Action(command);
+
+    private void ShowConfirmation()
+    {
+        for (var i = 0; i < _commands.Count; i++)
         {
-            if (NeedsConfirmation(commands[i]))
+            if (NeedsConfirmation(_commands[i]))
             {
-                _buttons.GetChild<Button>(i).Text = commands[i] != _confirming ? Texts.Action(commands[i])
-                    : commands[i] is DeclareWar ? "Wirklich Krieg erklären?" : _warning;
+                _buttons.GetChild<Button>(i).Text = _commands[i] != _confirming ? Texts.Action(_commands[i])
+                    : _commands[i] is DeclareWar ? "Wirklich Krieg erklären?" : _warning;
             }
         }
     }
@@ -343,7 +352,7 @@ public partial class InfoPanel : PanelContainer
         if (NeedsConfirmation(command) && command != _confirming)
         {
             _confirming = command;
-            ShowActions([.. _commands]);
+            ShowConfirmation();
             return;
         }
 

@@ -46,6 +46,7 @@ public partial class CountryPanel : PanelContainer
     private EmpirePage _empire = null!;
     private SupportPage _support = null!;
     private NuclearPage _nuclear = null!;
+    private WishPage _wishes = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -65,7 +66,7 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(840, 540) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(960, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);
@@ -78,11 +79,13 @@ public partial class CountryPanel : PanelContainer
         CreateArmyPage(AddPage(pages, "Heer"));
         _relations = new Sheet(PageWidth);
         AddPage(pages, "Diplomatie").AddChild(_relations);
-        _empire = new EmpirePage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        _wishes = new WishPage(PageWidth + 200, command => CommandChosen?.Invoke(command));
+        AddScroll(pages, "Absprachen", _wishes);
+        _empire = new EmpirePage(PageWidth + 200, command => CommandChosen?.Invoke(command));
         AddScroll(pages, "Reich", _empire);
-        _support = new SupportPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        _support = new SupportPage(PageWidth + 200, command => CommandChosen?.Invoke(command));
         AddScroll(pages, "Fremde Kriege", _support);
-        _nuclear = new NuclearPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        _nuclear = new NuclearPage(PageWidth + 200, command => CommandChosen?.Invoke(command));
         AddScroll(pages, "Atomwaffen", _nuclear);
     }
 
@@ -112,6 +115,7 @@ public partial class CountryPanel : PanelContainer
         _empire.Refresh(session);
         _support.Refresh(session);
         _nuclear.Refresh(session);
+        _wishes.Refresh(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)

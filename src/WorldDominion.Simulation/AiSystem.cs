@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, AiSupport support, AiNuclear nuclear, CountryId player,
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, AiSupport support, AiNuclear nuclear, AiWishes wishes, CountryId player,
     Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private readonly AiEvents _events = new(state, player, execute);
@@ -103,7 +103,7 @@ internal sealed class AiSystem(
     /// <summary>But only if supplies reach it to this share.</summary>
     private const int LeastSupplyForMainTarget = 75;
 
-    /// <summary>A government that is so much less aggressive than that of the start gives up its war goals.</summary>
+    /// <summary>A government that is so much less aggressive than that of the start gives up its war goals and looks for no other victims.</summary>
     private const int MilderAggression = 15;
 
     /// <summary>Helpers of a victim count this much of their power if they have no border with the attacker.</summary>
@@ -135,6 +135,7 @@ internal sealed class AiSystem(
     {
         diplomacy.Act(country.Id, time, index);
         nuclear.Act(country.Id, index);
+        wishes.Act(country.Id, index);
         var army = state.ArmyOf(country.Id);
         var enemies = state.EnemiesOf(country.Id).ToArray();
         var budget = economy.GetBudget(country.Id);
@@ -148,8 +149,9 @@ internal sealed class AiSystem(
 
         // Later on, countries follow their own strategy instead of the plans of the scenario. So does a government that wants no conquests.
         var aggression = PoliticsRulebook.GetAggression(state, country);
-        var ownGoals = strategy.IsActive || aggression < country.Ai.Aggression - MilderAggression ? [] : goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
-        var hasPlans = (aggression > 0 && IsNear(PoliticsRulebook.GetExpansionFrom(state, country), time)) || ownGoals.Any(goal => IsNear(goal.From, time))
+        var wantsConquest = aggression >= country.Ai.Aggression - MilderAggression;
+        var ownGoals = strategy.IsActive || !wantsConquest ? [] : goals.Where(goal => goal.Country == country.Id && state.IsAlive(goal.Target)).ToArray();
+        var hasPlans = (aggression > 0 && wantsConquest && IsNear(PoliticsRulebook.GetExpansionFrom(state, country), time)) || ownGoals.Any(goal => IsNear(goal.From, time))
             || strategy.WantsArms(country.Id);
         LeadEconomy(country.Id, index, hasPlans || IsWeakerThan(country.Id, borders, HopelessPowerPercent), enemies.Length > 0);
         if (hasPlans || enemies.Length > 0 || IsWeakerThan(country.Id, borders, DefensivePowerPercent))
@@ -170,6 +172,7 @@ internal sealed class AiSystem(
         if (ownGoals.Length == 0
             && !enemies.Intersect(borders).Any()
             && aggression > 0
+            && wantsConquest
             && !strategy.IsTired(country.Id)
             && time >= PoliticsRulebook.GetExpansionFrom(state, country)
             && ((time.HoursSinceStart / HoursPerDay) + index) % WarPlanDays == 0)

@@ -73,6 +73,27 @@ public sealed record SendVolunteers(CountryId Issuer, DivisionId Division, Count
 /// <summary>Calls all volunteers in a country home.</summary>
 public sealed record RecallVolunteers(CountryId Issuer, CountryId Recipient) : GameCommand(Issuer);
 
+/// <summary>Asks an ally for something. The ally answers later.</summary>
+/// <param name="Issuer">Who asks.</param>
+/// <param name="Target">The ally.</param>
+/// <param name="Kind">What it is about.</param>
+/// <param name="Province">Where to build or to land.</param>
+/// <param name="Percent">Share of the ally's work that shall go into arms, up to <see cref="ForeignSupport.MostPercent"/>.</param>
+public sealed record MakeWish(CountryId Issuer, CountryId Target, WishKind Kind, ProvinceId? Province = null, int Percent = 0) : GameCommand(Issuer);
+
+/// <summary>Accepts or declines the wish of an ally.</summary>
+/// <param name="Issuer">Who answers.</param>
+/// <param name="From">Who has asked.</param>
+/// <param name="Kind">What it is about.</param>
+/// <param name="Accept">Whether the country agrees.</param>
+/// <param name="Reason">Why it declines, if it says so.</param>
+public sealed record AnswerWish(CountryId Issuer, CountryId From, WishKind Kind, bool Accept, WishRefusal? Reason = null) : GameCommand(Issuer);
+
+/// <summary>Calls off a common landing. Shortly before the day the partner does not forget it.</summary>
+/// <param name="Issuer">Who calls it off.</param>
+/// <param name="Partner">With whom it was agreed.</param>
+public sealed record CallOffLanding(CountryId Issuer, CountryId Partner) : GameCommand(Issuer);
+
 /// <summary>Decides how much work goes into the nuclear programme.</summary>
 /// <param name="Issuer">The country.</param>
 /// <param name="Percent">Share of the work for the state, up to <see cref="NuclearForce.MostPercent"/>.</param>
@@ -346,6 +367,15 @@ public enum CommandResult
 
     /// <summary>Neither missiles nor bombers of the country reach the target.</summary>
     OutOfReach,
+
+    /// <summary>Only an ally can be asked for that.</summary>
+    NotAllied,
+
+    /// <summary>The ally has been asked for it already, and it is too early to ask again.</summary>
+    AskedRecently,
+
+    /// <summary>There is no such wish or agreement.</summary>
+    NoSuchWish,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -511,6 +541,25 @@ public sealed record SupportEscalated(GameTime Time, CountryId Supporter, Countr
 /// <param name="Support">What it was at last.</param>
 /// <param name="Volunteers">Divisions that came home.</param>
 public sealed record SupportEnded(GameTime Time, ForeignSupport Support, int Volunteers) : GameEvent(Time);
+
+/// <summary>A country has asked an ally for something.</summary>
+public sealed record WishMade(GameTime Time, AllyWish Wish) : GameEvent(Time);
+
+/// <summary>An ally has answered a wish.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Wish">The wish with the answer.</param>
+/// <param name="Reason">Why the ally declined, if it said so.</param>
+public sealed record WishAnswered(GameTime Time, AllyWish Wish, WishRefusal? Reason) : GameEvent(Time);
+
+/// <summary>The day of a common landing is near, so both have to send their troops soon.</summary>
+public sealed record LandingNear(GameTime Time, AllyWish Wish) : GameEvent(Time);
+
+/// <summary>An agreement or an unanswered wish has come to its end.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Wish">What it was at last.</param>
+/// <param name="End">How it ended.</param>
+/// <param name="By">Who broke it or called it off.</param>
+public sealed record WishEnded(GameTime Time, AllyWish Wish, WishEnd End, CountryId? By = null) : GameEvent(Time);
 
 /// <summary>A country has its first nuclear weapon.</summary>
 /// <param name="Time">When it happened.</param>

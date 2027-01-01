@@ -1,6 +1,6 @@
 # 0033: Atomwaffen und Abschreckung
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0021](0021-research.md), [ADR 0023](0023-air-force.md) und [ADR 0032](0032-proxy-wars.md).
+Status: Angenommen mit M21, 01.01.2027. Ergänzt [ADR 0021](0021-research.md), [ADR 0023](0023-air-force.md) und [ADR 0032](0032-proxy-wars.md).
 
 ## Vorbild
 

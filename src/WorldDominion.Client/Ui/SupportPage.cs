@@ -68,7 +68,7 @@ internal sealed partial class SupportPage : VBoxContainer
         Resize(_own, _ownPart, own.Length, () => new SupportRow(_width, command => _choose(_ => command)));
         for (var i = 0; i < own.Length; i++)
         {
-            _own[i].Show(session, own[i], $"{Name(own[i].Support.Recipient)} gegen {Texts.Names(own[i].Against.Select(Name), 2)}");
+            _own[i].Show(session, own[i], $"{Name(own[i].Support.Recipient)}{(own[i].Against.Count == 0 ? ", verbündet" : $" gegen {Texts.Names(own[i].Against.Select(Name), 2)}")}");
         }
 
         ShowOthers(session, all, Name);
@@ -265,7 +265,9 @@ internal sealed partial class SupportPage : VBoxContainer
             var tension = _support.Tension * 100 / ForeignSupport.Full;
             _sheet.Show(
             [
-                new(LineKind.Meter, _support.Tension >= ForeignSupport.Known ? "Spannung, die Gegenseite weiß Bescheid" : "Spannung, noch geheim",
+                info.Against.Count == 0 || (_support is { Tension: 0, IsActive: true } && info.TensionPerMonth == 0)
+                    ? new(LineKind.Row, "Spannung", "keine, ihr seid Verbündete", Sheet.Good)
+                    : new(LineKind.Meter, _support.Tension >= ForeignSupport.Known ? "Spannung, die Gegenseite weiß Bescheid" : "Spannung, noch geheim",
                     $"{tension} %, {Texts.Signed(info.TensionPerMonth / 10)} im Monat",
                     tension >= 70 ? Sheet.Bad : _support.Tension >= ForeignSupport.Known ? Sheet.Warning : Sheet.Good, tension),
                 new(LineKind.Row, "Bisher geschickt", $"{Texts.Thousandths(_support.Money)} Geld, Waffen für {Texts.Thousandths(_support.Arms)} Fabriktage"),

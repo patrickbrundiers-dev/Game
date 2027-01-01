@@ -5,7 +5,7 @@ namespace WorldDominion.Simulation;
 /// <summary>
 /// Leads warships and landings for the computer's countries. Like <see cref="AiSystem"/> it acts only through commands.
 /// </summary>
-internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameCommand, CommandResult> execute)
+internal sealed class AiNavy(GameState state, CombatSystem combat, WorldOrder? order, Func<GameCommand, CommandResult> execute)
 {
     private const int HoursPerDay = 24;
 
@@ -237,34 +237,14 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
     /// <summary>Sends troops that have nothing to do on land to the most promising coast.</summary>
     private void PlanLanding(CountryId country, int index, List<Theater> theaters)
     {
-        var free = Math.Min(LargestLanding, state.FreeTransportsOf(country));
-        if (free <= 0)
+        // Whoever has agreed on a landing keeps its ships for it.
+        if (state.Wishes.FindLanding(country) is not null || FindInvaders(country, theaters) is not { } invaders)
         {
             return;
         }
 
-        var idle = theaters.Where(theater => !theater.Neighbours.Any(other => state.IsAtWar(country, other)))
-            .MaxBy(theater => theater.Troops.Count);
-        if (idle is null)
-        {
-            return;
-        }
-
-        // A part of the whole army always stays, a larger one if there is somebody at the border.
-        var army = state.ArmyOf(country).Count(division => division.Type.IsLand);
-        var home = Math.Max(
-            LeastAtHome,
-            army * (idle.Neighbours.Any(other => state.TroopsOf(other).Any()) ? GuardedHomePercent : QuietHomePercent) / 100);
-        var spare = idle.Troops.Count - home;
-        var troops = idle.Troops
-            .Where(division => !division.IsRetreating && division.Organisation >= LeastOrganisation && division.Strength >= LeastStrength)
-            .ToList();
-        free = Math.Min(free, Math.Min(spare, troops.Count));
-        if (free <= 0)
-        {
-            return;
-        }
-
+        var (troops, free, idle) = invaders;
+        int? tooStrong = null;
         var reachable = state.Seas.ReachOf(index, PortsAround(country, idle.Troops[0].Location));
         var defenders = new Dictionary<int, int>();
         foreach (var target in FindTargets(country, reachable, theaters, idle).ToArray())
@@ -282,6 +262,7 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
                 if (CountDefenders(target) > force.Count * MostDefendersPerInvader
                     || (combat.DefendersOf(target, force).Count > 0 && !combat.CanWin(force, target, isLanding: true)))
                 {
+                    tooStrong ??= target;
                     continue;
                 }
             }
@@ -296,6 +277,11 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
             {
                 return;
             }
+        }
+
+        if (tooStrong is { } goal)
+        {
+            AskForLanding(country, goal);
         }
 
         // The divisions of both sides around an overseas front, together with those on their way there.
@@ -321,10 +307,7 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
         {
             if (!defenders.TryGetValue(target, out var count))
             {
-                var enemy = state.World.GetController(target);
-                var distances = state.Graph.GetDistances([(target, 0)], province => state.IsFriendly(enemy, province));
-                count = state.Divisions.Count(division => division.Type.IsLand && !state.Graph.IsSea(division.Location)
-                    && distances[division.Location] < int.MaxValue && state.IsAtWar(country, division.Owner));
+                (count, var distances) = CountDefendersAround(country, target);
                 for (var province = 0; province < distances.Length; province++)
                 {
                     if (distances[province] < int.MaxValue)
@@ -337,6 +320,115 @@ internal sealed class AiNavy(GameState state, CombatSystem combat, Func<GameComm
             return count;
         }
     }
+
+    /// <summary>The troops that a country can spare, how many of them find room on its ships, and the theater where they wait.</summary>
+    private (List<Division> Troops, int Free, Theater Idle)? FindInvaders(CountryId country, List<Theater> theaters)
+    {
+        var free = Math.Min(LargestLanding, state.FreeTransportsOf(country));
+        if (free <= 0)
+        {
+            return null;
+        }
+
+        var idle = theaters.Where(theater => !theater.Neighbours.Any(other => state.IsAtWar(country, other)))
+            .MaxBy(theater => theater.Troops.Count);
+        if (idle is null)
+        {
+            return null;
+        }
+
+        // A part of the whole army always stays, a larger one if there is somebody at the border.
+        var army = state.ArmyOf(country).Count(division => division.Type.IsLand);
+        var home = Math.Max(
+            LeastAtHome,
+            army * (idle.Neighbours.Any(other => state.TroopsOf(other).Any()) ? GuardedHomePercent : QuietHomePercent) / 100);
+        var spare = idle.Troops.Count - home;
+        var troops = idle.Troops
+            .Where(IsFit)
+            .ToList();
+        free = Math.Min(free, Math.Min(spare, troops.Count));
+        return free <= 0 ? null : (troops, free, idle);
+    }
+
+    /// <summary>Asks the strongest ally with which a landing could succeed that is too difficult alone.</summary>
+    private void AskForLanding(CountryId country, int target)
+    {
+        var enemy = state.World.GetController(target);
+        foreach (var ally in state.AlliesOf(country).Where(ally => state.IsAtWar(ally, enemy))
+            .OrderByDescending(state.PowerOf).ThenBy(ally => ally).ToArray())
+        {
+            var wish = new MakeWish(country, ally, WishKind.Landing, state.World.Provinces[target].Id);
+            if (WishRules.Check(state, wish, order) == CommandResult.Accepted && JudgeLanding(ally, country, target) is null)
+            {
+                execute(wish);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Why a country would not take part in the landing of an ally, or null if it would.</summary>
+    public WishRefusal? JudgeLanding(CountryId country, CountryId leader, int target)
+    {
+        if (FindInvaders(country, Fronts.FindTheaters(state, country)) is not { } invaders)
+        {
+            return WishRefusal.NoTroops;
+        }
+
+        var reachable = state.Seas.ReachOf(state.World.IndexOf(country), PortsAround(country, invaders.Idle.Troops[0].Location));
+        if (!state.Graph.GetSeas(target).Any(zone => (reachable & (1UL << zone)) != 0))
+        {
+            return WishRefusal.NoTroops;
+        }
+
+        // The leader knows itself how many it can spare at home.
+        List<Division> all =
+        [
+            .. invaders.Troops.Take(invaders.Free),
+            .. state.TroopsOf(leader).Where(IsFit).Take(Math.Min(LargestLanding, state.FreeTransportsOf(leader))),
+        ];
+        return CountDefendersAround(country, target).Count > all.Count * MostDefendersPerInvader
+            || (combat.DefendersOf(target, all).Count > 0 && !combat.CanWin(all, target, isLanding: true))
+                ? WishRefusal.TooDangerous
+                : null;
+    }
+
+    /// <summary>Sends the troops to a common landing in time, so that they arrive on the agreed day.</summary>
+    public void JoinLanding(CountryId country, AllyWish landing)
+    {
+        var target = state.World.IndexOf(landing.Province!.Value);
+        var sent = state.TroopsOf(country).Count(IsComing);
+        if (sent >= LargestLanding || FindInvaders(country, Fronts.FindTheaters(state, country)) is not { } invaders)
+        {
+            return;
+        }
+
+        var (troops, free, _) = invaders;
+        foreach (var division in troops.Where(division => !IsComing(division))
+            .OrderBy(division => state.Graph.GetDirectDistance(division.Location, target)).ThenBy(division => division.Id)
+            .Take(Math.Min(free, LargestLanding - sent)).ToArray())
+        {
+            if (state.EstimateHours(division, target) is { } hours && state.Now.HoursSinceStart + hours + HoursPerDay > landing.Start!.Value.HoursSinceStart)
+            {
+                execute(new MoveDivision(country, division.Id, state.GetPlaceId(target)));
+            }
+        }
+
+        bool IsComing(Division division) => division.Path.Count > 0 && division.Path.Last() == target;
+    }
+
+    /// <summary>The enemies on the land mass of a province, and the distances there.</summary>
+    private (int Count, int[] Distances) CountDefendersAround(CountryId country, int target)
+    {
+        var enemy = state.World.GetController(target);
+        var distances = state.Graph.GetDistances([(target, 0)], province => state.IsFriendly(enemy, province));
+        return (
+            state.Divisions.Count(division => division.Type.IsLand && !state.Graph.IsSea(division.Location)
+                && distances[division.Location] < int.MaxValue && state.IsAtWar(country, division.Owner)),
+            distances);
+    }
+
+    private static bool IsFit(Division division) =>
+        !division.IsRetreating && division.Organisation >= LeastOrganisation && division.Strength >= LeastStrength;
 
     /// <summary>The sea zones from which enemies without a border can land in a theater, as the bits of a number.</summary>
     public ulong FindThreat(CountryId country, Theater theater)

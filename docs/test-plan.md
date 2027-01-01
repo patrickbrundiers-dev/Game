@@ -40,6 +40,7 @@ und wird über den Smoke-Test geprüft.
 | Innenpolitik | M17 | Gründe und Verlauf der Zufriedenheit, Leistung der Fabriken, Wahlen, Radikale, Neuwahlen, Krieg, Umstürze und ihre Grenzen, Maßnahmen und Kosten, Wechsel der Regierungsform, Kriegsmüdigkeit, Weltanschauung im Verhältnis, KI, Ereignisse, besiegte und befreite Länder, gleicher Verlauf nach dem Laden, ältere und fehlerhafte Spielstände, Prüfung der Daten, Startlage 1933 |
 | Taktiken | M19 | Jede Wirkung in und außerhalb ihrer Lage, Schaden, Einschätzung vor dem Angriff, Erholung, Anzeige, Prüfung der Daten |
 | Hilfe in fremden Kriegen | M20 | Geld, Waffen und ihre Grenzen, Freiwillige bei Ankunft, Verlusten und Rückkehr, Aufstände, Spannung und ihre Folgen, Verhalten des Computers, Speichern, alte Spielstände |
+| Absprachen | M22 | Wer wen bitten kann, Gründe für Absagen, Waffen für ein Jahr, gemeinsame Landung, Absage und Wortbruch, Ende mit dem Bündnis, Speichern, unmögliche Werte |
 | Atomwaffen | M21 | Bau, Unterhalt, Bedingungen und Wirkung eines Einsatzes, Gegenschlag, Abfangen, Verstrahlung, Winter, Abschreckung, Verhalten des Computers, Speichern, unmögliche Werte |
 | Savegame | M2, erweitert in M3 | Rundlauf, Ersetzen, Abbruch, beschädigte und widersprüchliche Dateien, Übernahme der Versionen 1 bis 4, unsichere Namen |
 

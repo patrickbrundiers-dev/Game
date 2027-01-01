@@ -37,6 +37,12 @@ internal static class SupportRules
             return false;
         }
 
+        // Allies can arm each other in peace and in a common war. Volunteers come home before they fight for their own country.
+        if (IsForAlly(state, support) && !VolunteersOf(state, support.Supporter, support.Recipient).Any())
+        {
+            return true;
+        }
+
         if (state.EnemiesOf(support.Recipient).Any())
         {
             // Whoever joins the war is an ally from then on and leads its troops itself.
@@ -47,6 +53,14 @@ internal static class SupportRules
             && FindOpponents(state, support.Recipient)[0] is var ruler
             && ruler != support.Supporter && !state.IsAtWar(ruler, support.Supporter);
     }
+
+    /// <summary>Whether a support goes to an ally that exists.</summary>
+    private static bool IsForAlly(GameState state, ForeignSupport support) =>
+        state.IsAllied(support.Supporter, support.Recipient) && state.IsAlive(support.Recipient);
+
+    /// <summary>Whether a support goes against somebody with whom the supporter is not at war itself.</summary>
+    private static bool IsProvoking(GameState state, ForeignSupport support) => !IsForAlly(state, support)
+        || state.EnemiesOf(support.Recipient).Any(enemy => !state.IsAtWar(enemy, support.Supporter));
 
     /// <summary>Whether the people of a country that does not exist want it back, or for the first time.</summary>
     private static bool HasMovement(GameState state, int country, WorldOrder? order) => order is not null
@@ -131,7 +145,7 @@ internal static class SupportRules
     {
         var growth = (support.MoneyPercent * MoneyTension) + (support.ArmsPercent * ArmsTension)
             + (VolunteersOf(state, support.Supporter, support.Recipient).Count() * VolunteerTension);
-        return growth > 0 ? growth : -Calming;
+        return growth <= 0 ? -Calming : IsProvoking(state, support) ? growth : 0;
     }
 
     /// <summary>Points of unrest per month that the people of a colony or a conquered country gain through help from abroad.</summary>
@@ -172,7 +186,7 @@ internal static class SupportRules
             state.Relations.Set(support with { Money = support.Money + amount });
 
             // A movement has no treasury. What it gets is spent on leaflets and hiding places.
-            if (state.EnemiesOf(support.Recipient).Any())
+            if (state.IsAlive(support.Recipient))
             {
                 to.Money += amount;
                 to.Budget = to.Budget with { Support = to.Budget.Support + amount };
@@ -220,11 +234,17 @@ internal static class SupportRules
         return Math.Max(money, arms) > ForeignSupport.MostTotalPercent ? CommandResult.TooMuchSupport : CommandResult.Accepted;
     }
 
-    private static CommandResult CheckRecipient(GameState state, CountryId issuer, CountryId recipient, WorldOrder? order)
+    private static CommandResult CheckRecipient(GameState state, CountryId issuer, CountryId recipient, WorldOrder? order, bool isForVolunteers = false)
     {
         if (issuer == recipient || !state.World.Exists(recipient) || !state.IsAlive(issuer))
         {
             return CommandResult.InvalidCountry;
+        }
+
+        var opponents = state.IsAlive(recipient) ? FindOpponents(state, recipient) : [];
+        if (!isForVolunteers && state.IsAlive(recipient) && state.IsAllied(issuer, recipient))
+        {
+            return opponents.Any(opponent => state.IsAllied(issuer, opponent)) ? CommandResult.TreatyInForce : CommandResult.Accepted;
         }
 
         if (state.Relations.FindDependency(issuer) is not null)
@@ -237,7 +257,7 @@ internal static class SupportRules
             return CommandResult.NotAtWar;
         }
 
-        var opponents = FindOpponents(state, recipient);
+        opponents = FindOpponents(state, recipient);
         return opponents.Contains(issuer) || state.IsAtWar(issuer, recipient) || opponents.Any(opponent => state.IsAtWar(issuer, opponent))
                 ? CommandResult.AlreadyAtWar
             : opponents.Any(opponent => state.IsAllied(issuer, opponent)) ? CommandResult.TreatyInForce
@@ -251,7 +271,7 @@ internal static class SupportRules
             return CommandResult.NotYourDivision;
         }
 
-        var check = CheckRecipient(state, command.Issuer, command.Recipient, order);
+        var check = CheckRecipient(state, command.Issuer, command.Recipient, order, isForVolunteers: true);
         if (check != CommandResult.Accepted)
         {
             return check;

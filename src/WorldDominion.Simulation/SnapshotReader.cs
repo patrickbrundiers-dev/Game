@@ -74,6 +74,18 @@ internal static class SnapshotReader
             state.Relations.Set(support);
         }
 
+        foreach (var wish in snapshot.Wishes ?? [])
+        {
+            Check(
+                Enum.IsDefined(wish.Kind) && Enum.IsDefined(wish.State) && state.World.Exists(wish.From) && state.World.Exists(wish.To) && wish.From != wish.To
+                && wish.Percent is >= 0 and <= ForeignSupport.MostPercent && (wish.Percent > 0) == (wish.Kind == WishKind.Arms)
+                && (wish.Province is { } province ? state.World.TryGetIndex(province, out _) : wish.Kind is not (WishKind.Landing or WishKind.Fortification or WishKind.Factory))
+                && (wish.Start is not null) == (wish is { Kind: WishKind.Landing, State: WishState.Granted })
+                && state.Wishes.Find(wish.From, wish.To, wish.Kind) is null,
+                $"{wish}");
+            state.Wishes.Set(wish);
+        }
+
         RestoreNuclear(state, snapshot.Nuclear);
         foreach (var founded in snapshot.Founded ?? [])
         {

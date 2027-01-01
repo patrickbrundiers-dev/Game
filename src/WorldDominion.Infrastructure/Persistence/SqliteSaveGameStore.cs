@@ -350,6 +350,19 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             connection,
             transaction,
             """
+            INSERT INTO ally_wish (from_id, to_id, kind, state, until_hour, province_id, percent, start_hour, has_from_come, has_to_come)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
+            """,
+            (snapshot.Wishes ?? []).Select(entry => new object[]
+            {
+                entry.From.Value, entry.To.Value, entry.Kind.ToString(), entry.State.ToString(), entry.Until.HoursSinceStart,
+                entry.Province?.Value ?? (object)DBNull.Value, entry.Percent, entry.Start?.HoursSinceStart ?? (object)DBNull.Value,
+                entry.HasFromCome ? 1 : 0, entry.HasToCome ? 1 : 0,
+            }));
+        Execute(
+            connection,
+            transaction,
+            """
             INSERT INTO nuclear_force (country_id, percent, has_plants, work, warheads, retaliates, is_known, shock)
             VALUES ($0, $1, $2, $3, $4, $5, $6, $7);
             """,
@@ -581,6 +594,16 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
             row => new ForeignSupport(
                 new(row.GetString(0)), new(row.GetString(1)), new GameTime(row.GetInt64(2)), row.GetInt32(3), row.GetInt32(4), row.GetInt32(5),
                 row.GetInt64(6), row.GetInt64(7)));
+        var wishes = Query(
+            connection,
+            """
+            SELECT from_id, to_id, kind, state, until_hour, province_id, percent, start_hour, has_from_come, has_to_come
+            FROM ally_wish ORDER BY from_id, to_id, kind;
+            """,
+            row => new AllyWish(
+                new(row.GetString(0)), new(row.GetString(1)), Enum.Parse<WishKind>(row.GetString(2)), Enum.Parse<WishState>(row.GetString(3)),
+                new GameTime(row.GetInt64(4)), row.IsDBNull(5) ? null : new ProvinceId(row.GetString(5)), row.GetInt32(6),
+                row.IsDBNull(7) ? null : new GameTime(row.GetInt64(7)), row.GetBoolean(8), row.GetBoolean(9)));
         var forces = Query(
             connection,
             "SELECT country_id, percent, has_plants, work, warheads, retaliates, is_known, shock FROM nuclear_force ORDER BY country_id;",
@@ -627,7 +650,8 @@ public sealed partial class SqliteSaveGameStore : ISaveGameStore
                     founded,
                     row.GetBoolean(7) ? null : dependencies,
                     supports,
-                    forces.Count == 0 && fallout.Count == 0 && row.GetInt32(8) == 0 ? null : new NuclearSnapshot(forces, fallout, row.GetInt32(8))))
+                    forces.Count == 0 && fallout.Count == 0 && row.GetInt32(8) == 0 ? null : new NuclearSnapshot(forces, fallout, row.GetInt32(8)),
+                    wishes))
             .Single();
     }
 
