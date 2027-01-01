@@ -26,7 +26,7 @@ public class WorldDataFileTests
         Assert.Throws<WorldDataException>(() => WorldDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(text))));
 
     [Theory]
-    [InlineData("\"formatVersion\":15", "\"formatVersion\":14")]
+    [InlineData("\"formatVersion\":16", "\"formatVersion\":15")]
     [InlineData("\"kind\":\"guarantee\"", "\"kind\":\"friendship\"")]
     [InlineData("\"economy\":\"rearmament\"", "\"economy\":\"chaos\"")]
     [InlineData("\"good.coal\":2", "\"coal\":2")]
@@ -74,6 +74,17 @@ public class WorldDataFileTests
         }), StringComparison.Ordinal);
 
         static string Report(WorldData world) => Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(world)).Message;
+    }
+
+    [Fact]
+    public void A_province_cannot_have_been_part_of_one_that_still_exists()
+    {
+        var world = TestWorld.Create();
+        world = world with { Provinces = [.. world.Provinces.Select(province => province.Id == TestWorld.B ? province with { Formerly = TestWorld.A } : province)] };
+
+        var message = Assert.Throws<WorldDataException>(() => WorldDataValidator.Validate(world)).Message;
+
+        Assert.Contains("province.b was a part of province.a, which still exists", message, StringComparison.Ordinal);
     }
 
     [Fact]

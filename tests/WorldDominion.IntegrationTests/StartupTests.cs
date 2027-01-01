@@ -51,6 +51,11 @@ public sealed class StartupTests : IDisposable
     [InlineData("Seoul", 126.99, 37.55, "country.japan")]
     [InlineData("Harbin", 126.64, 45.75, "country.manchukuo")]
     [InlineData("Manila", 121.00, 14.60, "country.united-states")]
+    [InlineData("Detroit", -83.10, 42.35, "country.united-states")]
+    [InlineData("Seattle", -122.30, 47.60, "country.united-states")]
+    [InlineData("Juneau", -134.42, 58.35, "country.united-states")]
+    [InlineData("Toronto", -79.40, 43.70, "country.canada")]
+    [InlineData("Tijuana", -117.00, 32.45, "country.mexico")]
     public void Cities_belong_to_their_owner_of_1933(string city, double longitude, double latitude, string owner)
     {
         var session = Start();
@@ -280,6 +285,23 @@ public sealed class StartupTests : IDisposable
         Assert.Equal("country.united-states", game.GetRival(new CountryId("country.soviet-union"))?.Value);
         Assert.Contains(RelationReasonKind.Conquered, game.GetRelation(poland, germany).Reasons.Select(reason => reason.Kind));
         Assert.True(game.GetCountry(poland).DivisionCount > 0);
+    }
+
+    [Theory]
+    [InlineData("New York", -73.90, 40.75, "New York")]
+    [InlineData("Los Angeles", -118.20, 34.05, "Kalifornien")]
+    [InlineData("Chicago", -87.75, 41.85, "Illinois")]
+    [InlineData("Washington", -77.03, 38.91, "Maryland und Delaware")]
+    [InlineData("Miami", -80.30, 25.80, "Florida")]
+    [InlineData("Honolulu", -157.85, 21.35, "Hawaii")]
+    public void The_United_States_consist_of_their_states(string city, double longitude, double latitude, string name)
+    {
+        var session = Start();
+
+        var province = session.FindProvince(At(longitude, latitude));
+
+        Assert.True(province is not null, $"{city} lies in no province.");
+        Assert.Equal(name, session.GetProvince(province.Value).Definition.Name);
     }
 
     [Theory]

@@ -69,6 +69,8 @@ public static class WorldDataValidator
 
         problems.AddRange(world.Countries.Where(country => country.Economy == EconomyMode.War)
             .Select(country => $"{country.Id} begins with a war economy."));
+        problems.AddRange(world.Provinces.Where(province => province.Formerly is { } former && provinces.Contains(former))
+            .Select(province => $"{province.Id} was a part of {province.Formerly}, which still exists."));
         CheckPopulation(world, problems);
         CheckLand(world, provinces, problems);
         CheckSeas(world, provinces, problems);

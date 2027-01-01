@@ -138,7 +138,7 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     Enum.Parse<NameForm>(row.GetString(14)))),
             Query(
                 connection,
-                "SELECT id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification FROM province ORDER BY id;",
+                "SELECT id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification, formerly FROM province ORDER BY id;",
                 row => new ProvinceDefinition(
                     new(row.GetString(0)),
                     row.GetString(1),
@@ -149,7 +149,8 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
                     row.IsDBNull(5) ? null : new PopulationRegionId(row.GetString(5)),
                     row.IsDBNull(6) ? null : new TerrainId(row.GetString(6)),
                     row.GetString(7),
-                    row.GetInt32(8))),
+                    row.GetInt32(8),
+                    row.IsDBNull(9) ? null : new ProvinceId(row.GetString(9)))),
             Query(
                 connection,
                 "SELECT province_id, country_id, valid_from_hour FROM province_ownership ORDER BY province_id, valid_from_hour;",
@@ -572,15 +573,15 @@ public sealed partial class SqliteWorldDataStore(string databasePath, ILogger<Sq
             connection,
             transaction,
             """
-            INSERT INTO province (id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification)
-            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8);
+            INSERT INTO province (id, name, area_km2, industry, population, region_id, terrain_id, climate, fortification, formerly)
+            VALUES ($0, $1, $2, $3, $4, $5, $6, $7, $8, $9);
             """,
             world.Provinces.Select(province => new object[]
             {
                 province.Id.Value, province.Name, province.AreaSquareKilometres, province.Industry, province.Population,
                 province.Region is { } region ? region.Value : DBNull.Value,
                 province.Terrain is { } terrain ? terrain.Value : DBNull.Value,
-                province.Climate, province.Fortification,
+                province.Climate, province.Fortification, province.Formerly is { } former ? former.Value : DBNull.Value,
             }));
         Execute(
             connection,

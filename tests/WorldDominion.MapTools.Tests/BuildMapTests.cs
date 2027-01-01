@@ -239,6 +239,18 @@ public sealed class BuildMapTests : IDisposable
     }
 
     [Fact]
+    public void Parts_of_a_country_that_was_one_province_know_it()
+    {
+        var source = Source();
+        Assert.All(BuildAndRead(source).Provinces, province => Assert.Null(province.Formerly));
+
+        var world = BuildAndRead(source.Replace("\"source\":\"AAA\",\"split\":\"unit\"", "\"source\":\"AAA\",\"split\":\"unit\",\"wasOneProvince\":true", StringComparison.Ordinal));
+
+        Assert.All(world.Provinces, province => Assert.Equal(
+            world.Ownerships.Single(owner => owner.Province == province.Id).Country.Value == "country.a", province.Formerly?.Value == "province.aaa"));
+    }
+
+    [Fact]
     public void Same_input_gives_the_same_file()
     {
         Assert.Equal(MapToolsCli.Success, Build(Source(cuts: Cut, land: "null"), "one.json"));
@@ -298,7 +310,7 @@ public sealed class BuildMapTests : IDisposable
     }
 
     private static string Source(string overrides = NoOverrides, string cuts = "[]", string province = "province.aa-w", string industry = "province.aa-m", string transfers = "[]", string land = Land) => $$"""
-        {"formatVersion":16,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
+        {"formatVersion":17,"id":"scenario.test","name":"Test","startDate":"1936-01-01",
         "source":{"name":"Areas","url":"https://example.org/a","sha256":"{{Hash(Areas)}}","license":"Public domain"},
         "lakes":{"name":"Lakes","url":"https://example.org/l","sha256":"{{Hash(Lakes)}}","license":"Public domain"},
         "countries":[

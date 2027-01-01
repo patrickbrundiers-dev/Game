@@ -336,6 +336,29 @@ public class PoliticsTests
         Assert.NotEqual(isMilder, game.TakeEvents().OfType<WarDeclared>().Any());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_much_milder_government_does_not_attack_a_rival_or_for_its_homeland(bool isMilder)
+    {
+        // Red holds blue homeland, and Blue is far stronger.
+        var world = Create("RRBBB", [(Foot, 2), (Foot, 2), (Foot, 2), (Foot, 0)], _ => 10, new AiProfile(90, Later(9000)));
+        PoliticsStart[] starts = [.. world.Countries.Select(country => country.Id == Red
+            ? new PoliticsStart(Red, GovernmentForm.Democracy, Left, 900, 0, Later(1000), [], [])
+            : new PoliticsStart(country.Id, GovernmentForm.Dictatorship, Force, 900, 0, null, [], []))];
+        world = world with { Politics = Scenario().Politics! with { Starts = starts }, Order = new(GameTime.Start, 0) };
+        var snapshot = new GameSimulation(world, Red).CreateSnapshot();
+        var game = new GameSimulation(world, snapshot with
+        {
+            Owners = [.. snapshot.Owners.Select((owner, i) => i > 2 ? owner with { Country = Red } : owner)],
+            Politics = [.. snapshot.Politics!.Select(politics => politics.Country == Blue && isMilder ? politics with { Ruling = Centre, RulingSince = GameTime.Start } : politics)],
+        });
+
+        Run(game, 4 * Month);
+
+        Assert.NotEqual(isMilder, game.TakeEvents().OfType<WarDeclared>().Any(war => war.Attacker == Blue));
+    }
+
     [Fact]
     public void Events_change_governments_and_ask_for_satisfaction()
     {
