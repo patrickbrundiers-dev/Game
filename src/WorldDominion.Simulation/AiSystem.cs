@@ -7,7 +7,7 @@ namespace WorldDominion.Simulation;
 /// so it has no advantage over a player. Its plans follow from the state and are therefore not saved.
 /// </summary>
 internal sealed class AiSystem(
-    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, AiSupport support, CountryId player,
+    GameState state, EconomySystem economy, AiDiplomacy diplomacy, AiStrategy strategy, AiNavy navy, AiAirForce airForce, IReadOnlyList<WarGoal> goals, WorldOrder? order, AiEmpires empires, AiSupport support, AiNuclear nuclear, CountryId player,
     Func<GameCommand, CommandResult> execute) : ISimulationSystem
 {
     private readonly AiEvents _events = new(state, player, execute);
@@ -134,6 +134,7 @@ internal sealed class AiSystem(
     private void Lead(CountryDefinition country, GameTime time, int index)
     {
         diplomacy.Act(country.Id, time, index);
+        nuclear.Act(country.Id, index);
         var army = state.ArmyOf(country.Id);
         var enemies = state.EnemiesOf(country.Id).ToArray();
         var budget = economy.GetBudget(country.Id);
@@ -391,6 +392,7 @@ internal sealed class AiSystem(
                 && !state.IsAtWar(country, goal.Target)
                 && !state.Relations.IsBound(country, goal.Target)
                 && state.PowerOf(country) * 100 >= state.PowerOf(goal.Target) * GoalAdvantage
+                && !NuclearRules.IsDeterred(state, country, goal.Target)
                 && (borders.Contains(goal.Target)
                     || (state.TransportsOf(country) >= LeastTransports && Fronts.CanLand(state, country, goal.Target))))
             {
@@ -407,6 +409,7 @@ internal sealed class AiSystem(
             .Where(other => !strategy.HasFoughtRecently(country.Id, other))
             .Where(other => SideAgainst(country.Id, other) * 100
                 >= SideOf(other, country.Id) * (CautiousAdvantage - PoliticsRulebook.GetAggression(state, country)))
+            .Where(other => !NuclearRules.IsDeterred(state, country.Id, other))
             .Select(other => (Country: other, economy.GetBudget(other).Industry))
             .OrderByDescending(other => other.Industry).ThenBy(other => other.Country)
             .Select(other => (CountryId?)other.Country)

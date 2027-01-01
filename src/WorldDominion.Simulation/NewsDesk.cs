@@ -41,6 +41,10 @@ internal static class NewsDesk
             SupportRevealed support => Weigh(state, new(support.Time, NewsKind.Support, 46, support.Supporter, support.Against, support.Recipient.Value)),
             SupportEscalated support => Weigh(state, new(
                 support.Time, NewsKind.SupportThreat, 62, support.Supporter, support.Against, support.Recipient.Value)),
+            NuclearPowerEmerged power => new(power.Time, NewsKind.NuclearPower, power.IsFirst ? 90 : 72, power.Country, Number: power.IsFirst ? 1 : 0),
+            NuclearStrike { Arrived: > 0 } strike => new(
+                strike.Time, NewsKind.NuclearStrike, 100, strike.By, strike.Against, strike.Provinces.Count == 1 ? strike.Provinces[0].Value : null, (int)(strike.Dead / 1000)),
+            NuclearWinterBegan winter => new(winter.Time, NewsKind.NuclearWinter, 100, winter.By),
             CountryRestored restored => new(restored.Time, NewsKind.Independence, 75, restored.Country, restored.From),
             ProvinceTransferred transfer => new(transfer.Time, NewsKind.Transfer, 60, transfer.To, transfer.From, transfer.Province.Value),
             TechnologyLearned { IsFirst: true } learned => new(learned.Time, NewsKind.Technology, 42, learned.Country, null, learned.Technology.Value),

@@ -10,6 +10,9 @@ namespace WorldDominion.IntegrationTests;
 /// <summary>Starts the game with the scenario that ships with it.</summary>
 public sealed class StartupTests : IDisposable
 {
+    // Chance is part of the game: with some seeds a coup topples the German government in 1933 (49 is one), and history takes another course.
+    private const long Seed = 1;
+
     private readonly TempDirectory _directory = new();
 
     public void Dispose() => _directory.Dispose();
@@ -103,7 +106,7 @@ public sealed class StartupTests : IDisposable
         var session = Start();
         foreach (var country in session.Countries.Where(country => country.Playable))
         {
-            var game = session.StartNew(country.Id);
+            var game = session.StartNew(country.Id, Seed);
             var own = game.Divisions.Where(division => division.Owner == country.Id).ToArray();
             Assert.NotEmpty(own);
             Assert.Contains(own, division => game.Geometries.Any(geometry =>
@@ -116,7 +119,7 @@ public sealed class StartupTests : IDisposable
     public void Game_begins_shortly_after_the_seizure_of_power_and_the_Saar_returns_in_1935()
     {
         var germany = new CountryId("country.germany");
-        var game = Start().StartNew(germany);
+        var game = Start().StartNew(germany, Seed);
         Assert.Equal("1933-02-01 00:00", game.CurrentTime.ToString());
         var saar = game.FindProvince(At(7.00, 49.24))!.Value;
         game.Clock.SetPaused(false);
@@ -137,7 +140,7 @@ public sealed class StartupTests : IDisposable
     public void The_world_still_works_in_the_year_2200()
     {
         var session = Start();
-        var start = session.StartNew(new CountryId("country.germany")).CreateSnapshot();
+        var start = session.StartNew(new CountryId("country.germany"), Seed).CreateSnapshot();
         var game = session.Continue(start with { Time = GameTime.FromDateTime(new DateTime(2200, 1, 1)) });
         game.Clock.SetPaused(false);
         game.Clock.SetSpeed(GameClock.SpeedCount);
@@ -165,7 +168,7 @@ public sealed class StartupTests : IDisposable
 
         Assert.All(session.Countries.Where(country => country.Playable), country =>
         {
-            var research = session.StartNew(country.Id).Research;
+            var research = session.StartNew(country.Id, Seed).Research;
             Assert.Contains(research.Technologies, technology => technology.IsKnown);
             Assert.DoesNotContain(research.Technologies, technology => technology.IsKnown && technology.Year > 1933);
 
@@ -178,7 +181,7 @@ public sealed class StartupTests : IDisposable
     public void Countries_develop_on_their_own_and_a_saved_game_keeps_it()
     {
         var germany = new CountryId("country.germany");
-        var game = Start().StartNew(germany);
+        var game = Start().StartNew(germany, Seed);
         var before = game.Research.Technologies.Count(technology => technology.IsKnown);
         game.Clock.SetPaused(false);
         game.Clock.SetSpeed(GameClock.SpeedCount);
@@ -200,7 +203,7 @@ public sealed class StartupTests : IDisposable
     {
         var poland = new CountryId("country.poland");
         var germany = new CountryId("country.germany");
-        var game = Start().StartNew(poland);
+        var game = Start().StartNew(poland, Seed);
         game.Clock.SetPaused(false);
         game.Clock.SetSpeed(GameClock.SpeedCount);
         while (game.CurrentTime < GameTime.FromDateTime(new DateTime(1939, 9, 3, 0, 0, 0, DateTimeKind.Utc)))
@@ -226,7 +229,7 @@ public sealed class StartupTests : IDisposable
         Assert.True(session.IsColony(india));
         Assert.Equal(britain, session.Dependencies.Single(dependency => dependency.Subject.Value == "country.egypt").Overlord);
 
-        var start = session.StartNew(new CountryId("country.soviet-union")).CreateSnapshot();
+        var start = session.StartNew(new CountryId("country.soviet-union"), Seed).CreateSnapshot();
         var game = session.Continue(start with
         {
             Time = GameTime.FromDateTime(new DateTime(1946, 12, 1)),
@@ -244,7 +247,7 @@ public sealed class StartupTests : IDisposable
         Assert.False(game.IsColony(india));
         Assert.True(game.GetCountry(india).Economy.Population > 250_000);
 
-        var own = session.StartNew(britain);
+        var own = session.StartNew(britain, Seed);
         Assert.Equal(CommandResult.Accepted, own.CheckDependency(new ReleaseCountry(britain, kenya, true)));
         Assert.Equal(CommandResult.Accepted, own.Execute(new ReleaseCountry(britain, kenya, true)));
         Assert.Contains(own.Dependencies, dependency => dependency.Subject == kenya && dependency.Overlord == britain);
@@ -255,7 +258,7 @@ public sealed class StartupTests : IDisposable
     {
         var (poland, germany) = (new CountryId("country.poland"), new CountryId("country.germany"));
         var session = Start();
-        var start = session.StartNew(new CountryId("country.france")).CreateSnapshot();
+        var start = session.StartNew(new CountryId("country.france"), Seed).CreateSnapshot();
         var game = session.Continue(start with
         {
             Time = GameTime.FromDateTime(new DateTime(1946, 1, 1)),
@@ -357,7 +360,7 @@ public sealed class StartupTests : IDisposable
     public void A_saved_game_continues_exactly_like_the_original()
     {
         var germany = new CountryId("country.germany");
-        var game = Start().StartNew(germany);
+        var game = Start().StartNew(germany, Seed);
         var munich = game.FindProvince(At(11.58, 48.14))!.Value;
         foreach (var division in game.Divisions.Where(division => division.Owner == germany).ToArray())
         {

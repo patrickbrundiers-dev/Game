@@ -49,6 +49,7 @@ public sealed record CountryInfo(
 /// <param name="MaxFortification">The highest level.</param>
 /// <param name="AttackPenalty">Percent of their power that attackers on foot lose now, without rivers.</param>
 /// <param name="Rivers">Neighbours behind a large river.</param>
+/// <param name="FalloutPercent">How heavily it is contaminated after nuclear strikes.</param>
 public sealed record ProvinceInfo(
     ProvinceDefinition Definition,
     CountryId Owner,
@@ -66,7 +67,8 @@ public sealed record ProvinceInfo(
     int Fortification,
     int MaxFortification,
     int AttackPenalty,
-    IReadOnlyList<ProvinceId> Rivers);
+    IReadOnlyList<ProvinceId> Rivers,
+    int FalloutPercent = 0);
 
 /// <summary>Current facts about a sea zone as the player sees it, ready for display.</summary>
 /// <param name="Definition">Unchanging facts.</param>

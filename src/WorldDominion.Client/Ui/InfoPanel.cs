@@ -23,7 +23,8 @@ public partial class InfoPanel : PanelContainer
     private readonly List<GameCommand> _commands = [];
     private VBoxContainer _buttons = null!;
     private CountryId? _country;
-    private bool _isConfirming;
+    private GameCommand? _confirming;
+    private string _warning = string.Empty;
 
     /// <summary>Raised with the step the player has chosen. Declarations of war are confirmed first.</summary>
     public event Action<GameCommand>? ActionChosen;
@@ -61,7 +62,7 @@ public partial class InfoPanel : PanelContainer
         if (_country != province.Owner || !Visible)
         {
             _country = province.Owner;
-            _isConfirming = false;
+            _confirming = null;
         }
 
         string Name(CountryId other) => session.GetCountry(other).Definition.Name;
@@ -92,6 +93,7 @@ public partial class InfoPanel : PanelContainer
             ? new SheetLine(LineKind.Row, $"Schuldet {Name(duty.To)}", Texts.Duty(duty), Sheet.Warning)
             : new SheetLine(LineKind.Row, $"Bekommt von {Name(duty.Country)}", Texts.Duty(duty)))];
         relations = [.. relations, .. DescribeDependence(session, definition.Id, Name)];
+        relations = [.. relations, .. DescribeNuclear(session, definition.Id, Name)];
         SheetLine[] attitude = [.. DescribeAttitude(session, definition.Id, Name)];
         if (attitude.Length > 0 || relations.Length > 0 || country.Enemies.Count > 0)
         {
@@ -126,6 +128,20 @@ public partial class InfoPanel : PanelContainer
             lines.Add(new(LineKind.Meter, "Durch Bomben ausgefallen", $"{province.DamagePercent} %", Sheet.Bad, province.DamagePercent));
         }
 
+        if (province.FalloutPercent > 0)
+        {
+            lines.Add(new(LineKind.Meter, "Verstrahlt", $"{province.FalloutPercent} %", Sheet.Bad, province.FalloutPercent));
+        }
+
+        var strike = new LaunchNuclearStrike(session.Player, id, 1);
+        var canStrike = session.CheckNuclear(strike) == CommandResult.Accepted;
+        if (canStrike)
+        {
+            lines.Add(new(LineKind.Row, "Atomwaffe kommt durch", $"zu {session.GetStrikeChance(session.Player, id)} %"));
+            var answer = session.GetNuclear(province.Controller).Force.Warheads;
+            _warning = answer > 0 ? $"Wirklich? {Name(province.Controller)} hat {Texts.Whole(answer)} Sprengköpfe" : "Wirklich eine Atomwaffe einsetzen?";
+        }
+
         if (province.Terrain is { } terrain)
         {
             lines.Add(new(LineKind.Row, "Gelände", $"{terrain.Name}, {Texts.Ground(province.Ground)}", province.Weather is null ? null : Sheet.Warning));
@@ -153,7 +169,7 @@ public partial class InfoPanel : PanelContainer
             .. session.CanBuildFactory(id) ? new GameCommand[] { new BuildFactory(session.Player, id) } : [],
             .. session.CanFortify(id) ? new GameCommand[] { new BuildFortification(session.Player, id) } : [],
         ];
-        ShowActions(buildings.Length > 0 ? buildings : [.. session.GetDiplomaticOptions(province.Owner)]);
+        ShowActions([.. buildings.Length > 0 ? buildings : session.GetDiplomaticOptions(province.Owner), .. canStrike ? new[] { strike } : []]);
         Show();
     }
 
@@ -252,6 +268,24 @@ public partial class InfoPanel : PanelContainer
         }
     }
 
+    /// <summary>What nuclear weapons the country has, and what the player has to expect from an attack.</summary>
+    private static IEnumerable<SheetLine> DescribeNuclear(GameSession session, CountryId id, Func<CountryId, string> name)
+    {
+        if (session.GetNuclear(id).Force.Warheads is > 0 and var warheads)
+        {
+            yield return new(LineKind.Row, "Atomwaffen", $"{Texts.Whole(warheads)} Sprengköpfe");
+        }
+
+        if (id != session.Player && session.GetDeterrence(id, session.Player) is { Warheads: > 0 } answer)
+        {
+            yield return new(LineKind.Row, "Gegenschlag bei Krieg", $"etwa {Texts.Whole(answer.Warheads)} Sprengköpfe", Sheet.Bad);
+            if (answer.Protectors.Any(protector => protector != id))
+            {
+                yield return new(LineKind.Row, "   davon von", Texts.Names(answer.Protectors.Select(name)), Sheet.Bad);
+            }
+        }
+    }
+
     private static IEnumerable<SheetLine> DescribeTreaties(CountryInfo country, Func<CountryId, string> name, GameTime now)
     {
         var id = country.Definition.Id;
@@ -278,7 +312,7 @@ public partial class InfoPanel : PanelContainer
         {
             _commands.Clear();
             _commands.AddRange(commands);
-            _isConfirming = false;
+            _confirming = null;
             foreach (var button in _buttons.GetChildren())
             {
                 _buttons.RemoveChild(button);
@@ -291,23 +325,29 @@ public partial class InfoPanel : PanelContainer
             }
         }
 
-        if (commands.Length > 0 && commands[^1] is DeclareWar)
+        for (var i = 0; i < commands.Length; i++)
         {
-            _buttons.GetChild<Button>(commands.Length - 1).Text = _isConfirming ? "Wirklich Krieg erklären?" : Texts.Action(commands[^1]);
+            if (NeedsConfirmation(commands[i]))
+            {
+                _buttons.GetChild<Button>(i).Text = commands[i] != _confirming ? Texts.Action(commands[i])
+                    : commands[i] is DeclareWar ? "Wirklich Krieg erklären?" : _warning;
+            }
         }
     }
 
+    /// <summary>Neither a war nor a nuclear strike can be taken back, so one click is not enough.</summary>
+    private static bool NeedsConfirmation(GameCommand command) => command is DeclareWar or LaunchNuclearStrike;
+
     private void Choose(GameCommand command)
     {
-        // A war cannot be taken back, so one click is not enough.
-        if (command is DeclareWar && !_isConfirming)
+        if (NeedsConfirmation(command) && command != _confirming)
         {
-            _isConfirming = true;
+            _confirming = command;
             ShowActions([.. _commands]);
             return;
         }
 
-        _isConfirming = false;
+        _confirming = null;
         ActionChosen?.Invoke(command);
     }
 }

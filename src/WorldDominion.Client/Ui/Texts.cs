@@ -33,6 +33,11 @@ internal static class Texts
         return string.Join(", ", all.Take(most)) + (all.Length > most ? $" und {all.Length - most} weitere" : string.Empty);
     }
 
+    /// <summary>A rough number of people.</summary>
+    public static string People(long people) => people >= 1_000_000
+        ? $"{(people / 1_000_000.0).ToString("0.#", Numbers)} Millionen"
+        : Whole(people / 1000 * 1000);
+
     /// <summary>Why a command was refused.</summary>
     public static string Refusal(CommandResult result) => result switch
     {
@@ -76,6 +81,8 @@ internal static class Texts
         CommandResult.NotReady => "Dafür steht kein Verband bereit. Er muss in deinem Land stehen und halbwegs vollzählig sein.",
         CommandResult.NoSuchSupport => "Diese Hilfe gibt es nicht mehr.",
         CommandResult.NotAtWar => "Dort ist kein Krieg und kein Aufstand mehr.",
+        CommandResult.NotEnoughWarheads => "So viele Sprengköpfe hat dein Land nicht.",
+        CommandResult.OutOfReach => "Weder Raketen noch Bomber deines Landes erreichen diese Provinz.",
         CommandResult.NoCrisis => "Dein Land ist in keiner Krise.",
         _ => "Der Befehl ist nicht möglich.",
     };
@@ -116,6 +123,7 @@ internal static class Texts
     {
         BuildFactory => "Fabrik bauen",
         BuildFortification => "Festung ausbauen",
+        LaunchNuclearStrike => "Atomwaffe einsetzen",
         DeclareWar => "Krieg erklären",
         GiveGuarantee => "Unabhängigkeit garantieren",
         MakeOffer { Kind: OfferKind.Alliance } => "Bündnis anbieten",
@@ -169,6 +177,8 @@ internal static class Texts
         RelationReasonKind.CommonEnemy => "gemeinsamer Feind",
         RelationReasonKind.CommonRival => "gemeinsamer Rivale",
         RelationReasonKind.Favoured => "frühere Freundlichkeit",
+        RelationReasonKind.Devastated => "Atomschlag gegen das Land",
+        RelationReasonKind.Appalled => "Einsatz von Atomwaffen",
         RelationReasonKind.Meddled => "Hilfe für Gegner",
         RelationReasonKind.Offended => "früherer Streit",
         _ => "Hilfe im Krieg",
@@ -241,8 +251,16 @@ internal static class Texts
         ResearchEffectKind.Encirclement => "Angriff je weiterer Richtung",
         ResearchEffectKind.Pack => "Seekampf je weiterem Geschwader",
         ResearchEffectKind.Outnumbered => "Abwehr in Unterzahl",
+        ResearchEffectKind.Warheads => "Sprengkraft der Atomwaffen",
+        ResearchEffectKind.Missiles => "Reichweite der Atomwaffen",
+        ResearchEffectKind.SecondStrike => "Sicher versteckte Atomwaffen",
+        ResearchEffectKind.Interception => "Abgefangene Atomraketen",
         _ => "Forschung",
     };
+
+    /// <summary>How much a technology improves something.</summary>
+    public static string EffectValue(ResearchEffect effect) =>
+        effect.Kind == ResearchEffectKind.Missiles ? "ganze Welt" : $"+{effect.Percent} %";
 
     /// <summary>When a tactic works, or null for improvements that always do.</summary>
     public static string? Situation(ResearchEffectKind kind) => kind switch
@@ -251,6 +269,8 @@ internal static class Texts
         ResearchEffectKind.CombinedArms => "Wirkt nur, wenn mindestens zwei Arten gemeinsam angreifen: Infanterie, Panzer oder Fernwaffen.",
         ResearchEffectKind.Encirclement => "Wirkt nur, wenn der Angriff aus mehreren Provinzen zugleich kommt. Es zählen bis zu drei weitere Richtungen.",
         ResearchEffectKind.Pack => "Wirkt nur auf See, wenn mehrere eigene Geschwader zusammen kämpfen. Es zählen bis zu fünf weitere.",
+        ResearchEffectKind.Warheads => "100 % entsprechen den ersten Atombomben von 1945. Danach kannst du unter „Wirtschaft und Heer“ ein Atomprogramm beginnen.",
+        ResearchEffectKind.SecondStrike => "Dieser Anteil übersteht jeden Angriff und kann danach zurückschlagen.",
         ResearchEffectKind.Outnumbered => "Wirkt nur, wenn weniger Divisionen verteidigen als angreifen.",
         _ => null,
     };

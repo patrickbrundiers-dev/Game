@@ -433,6 +433,23 @@ public partial class Main : Node
                     ShowMessage($"Deine Hilfe für {Country(support.Recipient)} ist zu Ende."
                         + (ended.Volunteers == 0 ? string.Empty : $" Heimgekehrte Verbände: {ended.Volunteers}."));
                     break;
+                case NuclearPowerEmerged power:
+                    ShowMessage(
+                        power.Country == session.Player ? "Dein Land hat seinen ersten Atomsprengkopf." : $"{Country(power.Country)} hat jetzt Atomwaffen.",
+                        power.Country == session.Player ? NewsTone.Good : NewsTone.Bad);
+                    break;
+                case NuclearStrike strike:
+                    LogNuclearStrike(_logger, strike.Time, strike.By, strike.Against, strike.Arrived, strike.Launched, strike.Dead);
+                    ShowMessage(DescribeStrike(session, strike), NewsTone.Bad);
+                    if (strike.Against == session.Player)
+                    {
+                        session.Clock.SetPaused(true);
+                    }
+
+                    break;
+                case NuclearWinterBegan:
+                    ShowMessage("Ruß verdunkelt den Himmel über der ganzen Welt. Ernten fallen aus, und Fabriken stehen still.", NewsTone.Bad);
+                    break;
                 case DependencyBegan { Dependency: var bond }:
                     ShowMessage($"{Country(bond.Subject)} ist jetzt abhängig von {Country(bond.Overlord)}.", bond.Subject == session.Player ? NewsTone.Bad : NewsTone.Neutral);
                     break;
@@ -608,6 +625,14 @@ public partial class Main : Node
         }
 
         RefreshGame();
+    }
+
+    private static string DescribeStrike(GameSession session, NuclearStrike strike)
+    {
+        var (by, against) = (session.GetCountry(strike.By).Definition.Name, session.GetCountry(strike.Against).Definition.Name);
+        var places = Texts.Names(strike.Provinces.Select(province => session.GetProvince(province).Definition.Name), 3);
+        return $"{(strike.IsRetaliation ? "Atomarer Gegenschlag" : "Atomschlag")} von {by} gegen {against}: {places}. "
+            + (strike.Arrived == 0 ? "Kein Sprengkopf kam durch." : $"Rund {Texts.People(strike.Dead)} Menschen sind tot.");
     }
 
     private void Execute(GameCommand command)
@@ -865,6 +890,10 @@ public partial class Main : Node
     [LoggerMessage(EventId = 3009, Level = LogLevel.Information,
         Message = "Country founded. Time={Time} Country={Country} From={From} Released={IsReleased}")]
     private static partial void LogFounded(ILogger logger, GameTime time, CountryId country, CountryId from, bool isReleased);
+
+    [LoggerMessage(EventId = 3010, Level = LogLevel.Warning,
+        Message = "Nuclear strike. Time={Time} By={By} Against={Against} Arrived={Arrived} Launched={Launched} Dead={Dead}")]
+    private static partial void LogNuclearStrike(ILogger logger, GameTime time, CountryId by, CountryId against, int arrived, int launched, long dead);
 
     [LoggerMessage(EventId = 3001, Level = LogLevel.Error, Message = "Saving failed.")]
     private static partial void LogSaveFailed(ILogger logger, Exception exception);

@@ -73,6 +73,23 @@ public sealed record SendVolunteers(CountryId Issuer, DivisionId Division, Count
 /// <summary>Calls all volunteers in a country home.</summary>
 public sealed record RecallVolunteers(CountryId Issuer, CountryId Recipient) : GameCommand(Issuer);
 
+/// <summary>Decides how much work goes into the nuclear programme.</summary>
+/// <param name="Issuer">The country.</param>
+/// <param name="Percent">Share of the work for the state, up to <see cref="NuclearForce.MostPercent"/>.</param>
+public sealed record SetNuclearProgram(CountryId Issuer, int Percent) : GameCommand(Issuer);
+
+/// <summary>Decides whether the country strikes back at once when nuclear weapons strike it.</summary>
+public sealed record SetRetaliation(CountryId Issuer, bool Retaliates) : GameCommand(Issuer);
+
+/// <summary>Takes warheads apart for good.</summary>
+public sealed record ScrapWarheads(CountryId Issuer, int Warheads) : GameCommand(Issuer);
+
+/// <summary>Strikes a province of an enemy with nuclear weapons. That cannot be undone, and the whole world remembers it.</summary>
+/// <param name="Issuer">Who strikes.</param>
+/// <param name="Target">A province that an enemy holds.</param>
+/// <param name="Warheads">How many, up to <see cref="NuclearForce.MostPerStrike"/>.</param>
+public sealed record LaunchNuclearStrike(CountryId Issuer, ProvinceId Target, int Warheads) : GameCommand(Issuer);
+
 /// <summary>Lets a dependent country go.</summary>
 public sealed record ReleaseSubject(CountryId Issuer, CountryId Subject) : GameCommand(Issuer);
 
@@ -323,6 +340,12 @@ public enum CommandResult
 
     /// <summary>The country supports nobody there.</summary>
     NoSuchSupport,
+
+    /// <summary>The country does not have so many warheads.</summary>
+    NotEnoughWarheads,
+
+    /// <summary>Neither missiles nor bombers of the country reach the target.</summary>
+    OutOfReach,
 }
 
 /// <summary>Something that happened in the simulation.</summary>
@@ -488,6 +511,29 @@ public sealed record SupportEscalated(GameTime Time, CountryId Supporter, Countr
 /// <param name="Support">What it was at last.</param>
 /// <param name="Volunteers">Divisions that came home.</param>
 public sealed record SupportEnded(GameTime Time, ForeignSupport Support, int Volunteers) : GameEvent(Time);
+
+/// <summary>A country has its first nuclear weapon.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="Country">The country.</param>
+/// <param name="IsFirst">Whether nobody else has any.</param>
+public sealed record NuclearPowerEmerged(GameTime Time, CountryId Country, bool IsFirst) : GameEvent(Time);
+
+/// <summary>Nuclear weapons have struck a country.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="By">Who used them.</param>
+/// <param name="Against">Who was struck.</param>
+/// <param name="Provinces">The provinces that were struck, sorted by ID.</param>
+/// <param name="Launched">Warheads sent.</param>
+/// <param name="Arrived">Warheads that got through.</param>
+/// <param name="Dead">Inhabitants killed at once.</param>
+/// <param name="IsRetaliation">Whether it was the answer to such a strike.</param>
+public sealed record NuclearStrike(
+    GameTime Time, CountryId By, CountryId Against, IReadOnlyList<ProvinceId> Provinces, int Launched, int Arrived, long Dead, bool IsRetaliation) : GameEvent(Time);
+
+/// <summary>The soot of burning cities has darkened the sky, and harvests fail all over the world.</summary>
+/// <param name="Time">When it happened.</param>
+/// <param name="By">Whose strike was the last one before.</param>
+public sealed record NuclearWinterBegan(GameTime Time, CountryId By) : GameEvent(Time);
 
 /// <summary>A conquered country is independent again.</summary>
 /// <param name="Time">When it happened.</param>

@@ -41,7 +41,7 @@ Jede größere Entscheidung wird mit Optionen und Empfehlung vorgelegt und als A
 - Zufriedenheit, Steuersätze, Wanderung zwischen Ländern
 - Teilung und Vereinigung von Staaten, Bürgerkriege, die Nachfolger der Sowjetunion
 - U-Boote, Konvois, Schiffsklassen und Hafengrößen
-- Flugzeuge auf Trägern, Fallschirmtruppen, Lufttransport, Flugabwehr als eigene Truppe, Atomwaffen
+- Flugzeuge auf Trägern, Fallschirmtruppen, Lufttransport, Flugabwehr als eigene Truppe
 - Aufklärung: Spieler und KI sehen alle Truppen.
 - Flaggen: Verfassungsfeindliche Symbole kommen nicht ins Spiel. Deutschland zeigt vorerst Schwarz-Weiß-Rot, das ist noch zu bestätigen. Am 1. Februar 1933 galt amtlich noch Schwarz-Rot-Gold.
 - Verlauf nach 1941: Die Sowjetunion greift ohne eigene Kriegsziele Großbritannien, Kanada oder Schweden an, der deutsche Angriff auf sie kommt rund ein Jahr zu spät.

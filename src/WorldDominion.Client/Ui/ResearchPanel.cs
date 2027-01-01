@@ -181,7 +181,7 @@ public partial class ResearchPanel : PanelContainer
             _details.Show(
             [
                 new(LineKind.Section, "Vorsprung des Landes"),
-                .. research.Bonuses.Select(bonus => new SheetLine(LineKind.Row, Texts.EffectName(bonus), $"+{bonus.Percent} %", Sheet.Good)),
+                .. research.Bonuses.Select(bonus => new SheetLine(LineKind.Row, Texts.EffectName(bonus), Texts.EffectValue(bonus), Sheet.Good)),
                 new(LineKind.Section, "Eigene Entwicklungen"),
                 .. _session.Technologies
                     .SelectMany(technology => technology.Origins, (technology, origin) => (technology.Name, Origin: origin))
@@ -207,7 +207,7 @@ public partial class ResearchPanel : PanelContainer
                 : [],
             .. technology.Origins.Select(origin => new SheetLine(
                 LineKind.Row, "Entwickelt von", $"{_session.GetCountry(origin.Country).Definition.Name}, {origin.Year}")),
-            .. technology.Effects.Select(effect => new SheetLine(LineKind.Row, Texts.EffectName(effect), $"+{effect.Percent} %", Sheet.Good)),
+            .. technology.Effects.Select(effect => new SheetLine(LineKind.Row, Texts.EffectName(effect), Texts.EffectValue(effect), Sheet.Good)),
             .. technology.Effects.Select(effect => Texts.Situation(effect.Kind)).OfType<string>()
                 .Select(text => new SheetLine(LineKind.Text, text, string.Empty, Sheet.Muted)),
             .. _session.UnitTypes.Where(type => type.Requires == id).SelectMany(type => new SheetLine[]

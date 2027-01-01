@@ -63,6 +63,18 @@ internal static class NewsTexts
             NewsKind.SupportThreat => (
                 $"{Phrases.Nominative(second!)} {(second!.Form == NameForm.Plural ? "drohen" : "droht")} {Phrases.Dative(first)}",
                 $"Zu lange ging Hilfe {To(session, item)}. Alle Zusagen, einander nicht anzugreifen, gelten nicht mehr."),
+            NewsKind.NuclearPower => (
+                $"{nominative} {Verb("hat", "haben")} die Atombombe",
+                item.Number == 1
+                    ? "Eine einzige Bombe zerstört eine ganze Stadt. Nach diesem Versuch ist kein Krieg mehr wie zuvor."
+                    : "Messgeräte in aller Welt haben den Versuch bemerkt. Jetzt muss jeder Gegner mit einem Gegenschlag rechnen."),
+            NewsKind.NuclearStrike => (
+                $"Atomschlag gegen {Phrases.Accusative(second!)}",
+                $"{(item.Subject is { } place ? session.GetProvince(new ProvinceId(place)).Definition.Name : "Mehrere Orte zugleich")}: Rund {Texts.People(item.Number * 1000L)} Menschen sind tot, noch mehr verletzt und verstrahlt. "
+                    + $"Den Befehl gab die Regierung von {Phrases.Dative(first)}."),
+            NewsKind.NuclearWinter => (
+                "Der Himmel wird dunkel",
+                "Der Ruß brennender Städte nimmt den Feldern in aller Welt die Sonne. Die Ernten fallen aus, auch in Ländern, die niemanden angegriffen haben."),
             NewsKind.Transfer => (
                 $"{session.GetProvince(new ProvinceId(item.Subject!)).Definition.Name}: Die Fahne wechselt",
                 $"Die Provinz gehört jetzt zu {Phrases.Dative(first)}. Bisher gehörte sie zu {dative}."),

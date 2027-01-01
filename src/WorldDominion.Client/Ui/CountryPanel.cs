@@ -14,7 +14,7 @@ public partial class CountryPanel : PanelContainer
         (EconomyMode.War, "Kriegswirtschaft", "80 % der Fabriken arbeiten für den Staat. Nur im Krieg möglich"),
     ];
 
-    private const float PageWidth = 580;
+    private const float PageWidth = 700;
     private const int MostOpponents = 6;
     private const int MostFriends = 5;
     private const int MostRestive = 5;
@@ -45,6 +45,7 @@ public partial class CountryPanel : PanelContainer
     private PoliticsPage _politics = null!;
     private EmpirePage _empire = null!;
     private SupportPage _support = null!;
+    private NuclearPage _nuclear = null!;
     private UnitTypeId[] _typeIds = [];
     private int _percent;
     private int _modernisationPercent;
@@ -64,7 +65,7 @@ public partial class CountryPanel : PanelContainer
 
     public override void _Ready()
     {
-        var pages = new TabContainer { CustomMinimumSize = new Vector2(716, 540) };
+        var pages = new TabContainer { CustomMinimumSize = new Vector2(840, 540) };
         pages.GetTabBar().FocusMode = FocusModeEnum.None;
         (_title, var column) = TitleBar.AddTo(this, "Wirtschaft und Heer");
         column.AddChild(pages);
@@ -81,6 +82,8 @@ public partial class CountryPanel : PanelContainer
         AddScroll(pages, "Reich", _empire);
         _support = new SupportPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
         AddScroll(pages, "Fremde Kriege", _support);
+        _nuclear = new NuclearPage(PageWidth + 90, command => CommandChosen?.Invoke(command));
+        AddScroll(pages, "Atomwaffen", _nuclear);
     }
 
     private static void AddScroll(TabContainer pages, string title, Control page)
@@ -108,6 +111,7 @@ public partial class CountryPanel : PanelContainer
         RefreshRelations(session);
         _empire.Refresh(session);
         _support.Refresh(session);
+        _nuclear.Refresh(session);
     }
 
     private void CreateEconomyPage(VBoxContainer page)

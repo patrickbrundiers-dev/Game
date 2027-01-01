@@ -108,6 +108,7 @@ public sealed class GameSimulation
                 new DependencySystem(_state, _order),
                 new SupportSystem(_state),
                 _population,
+                new NuclearSystem(_state),
                 _economy,
                 _politics,
                 _research,
@@ -123,6 +124,7 @@ public sealed class GameSimulation
                     _order,
                     new AiEmpires(_state, _surrender, _order, Execute),
                     new AiSupport(_state, _order, Execute),
+                    new AiNuclear(_state, _surrender, _order, Execute),
                     Player,
                     Execute),
                 new ActionSystem(_state.UpdateSeas),
@@ -388,6 +390,32 @@ public sealed class GameSimulation
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public int GetFreeVolunteers(CountryId id) => SupportRules.GetFreeVolunteers(_state, World.GetCountry(id).Id);
 
+    /// <summary>The nuclear weapons of a country and what it can do with them.</summary>
+    /// <exception cref="ArgumentException">There is no such country.</exception>
+    public NuclearInfo GetNuclear(CountryId id) => NuclearRules.Describe(_state, World.GetCountry(id).Id);
+
+    /// <summary>All countries with warheads, the most powerful first.</summary>
+    public IEnumerable<NuclearForce> NuclearPowers => _state.Nuclear.Forces.Where(force => force.Warheads > 0)
+        .OrderByDescending(force => force.Warheads).ThenBy(force => force.Country);
+
+    /// <summary>How much soot in the sky hurts harvests and factories everywhere, in percent of the worst.</summary>
+    public int NuclearWinterPercent => (_state.Nuclear.Winter + 5) / 10;
+
+    /// <summary>The warheads that a country has to expect if it attacks another one.</summary>
+    /// <exception cref="ArgumentException">One of the countries does not exist.</exception>
+    public DeterrenceInfo GetDeterrence(CountryId target, CountryId attacker) =>
+        NuclearRules.GetDeterrence(_state, World.GetCountry(target).Id, World.GetCountry(attacker).Id);
+
+    /// <summary>Whether a step about nuclear weapons would be accepted now.</summary>
+    /// <param name="command">A <see cref="SetNuclearProgram"/>, <see cref="SetRetaliation"/>, <see cref="ScrapWarheads"/> or <see cref="LaunchNuclearStrike"/>.</param>
+    /// <exception cref="ArgumentException">It is another command.</exception>
+    public CommandResult CheckNuclear(GameCommand command) => NuclearRules.Check(_state, command);
+
+    /// <summary>The chance in percent that a warhead of a country gets through to a province.</summary>
+    /// <exception cref="ArgumentException">There is no such country or province.</exception>
+    public int GetStrikeChance(CountryId country, ProvinceId province) =>
+        NuclearRules.GetChance(_state, World.GetCountry(country).Id, World.IndexOf(province));
+
     /// <summary>Whether a country has never existed until now.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public bool IsColony(CountryId id) => World.IsColony(World.IndexOf(World.GetCountry(id).Id));
@@ -442,7 +470,8 @@ public sealed class GameSimulation
             World.GetFortification(province),
             _state.Land.MostLevels,
             100 - _state.Land.GetAttackPercent(province, province, hasVehicles: false, CurrentTime),
-            [.. _state.Land.GetRivers(province).Select(other => World.Provinces[other].Id)]);
+            [.. _state.Land.GetRivers(province).Select(other => World.Provinces[other].Id)],
+            _state.Nuclear.Fallout[province] / 10);
     }
 
     /// <summary>Current facts about a sea zone, as the player sees it.</summary>
@@ -515,7 +544,8 @@ public sealed class GameSimulation
         Founded: [.. World.Countries.Select((country, i) => (country.Id, Since: World.GetFounded(i))).Where(entry => entry.Since is not null)
             .Select(entry => new FoundedCountry(entry.Id, entry.Since!.Value))],
         Dependencies: [.. _state.Relations.Dependencies],
-        Supports: [.. _state.Relations.Supports]);
+        Supports: [.. _state.Relations.Supports],
+        Nuclear: _state.Nuclear.ToSnapshot());
 
     private RelationBoard CreateBoard() => new(_state, _order);
 

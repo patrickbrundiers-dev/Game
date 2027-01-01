@@ -34,8 +34,8 @@ internal sealed class MemoryBook(WorldState world)
     /// <summary>How long something is remembered.</summary>
     public static int YearsOf(MemoryKind kind) => kind switch
     {
-        MemoryKind.Conquered => 40,
-        MemoryKind.Attacked or MemoryKind.Helped or MemoryKind.Fought => 25,
+        MemoryKind.Conquered or MemoryKind.Devastated => 40,
+        MemoryKind.Attacked or MemoryKind.Helped or MemoryKind.Fought or MemoryKind.Appalled => 25,
         MemoryKind.Favoured or MemoryKind.Offended or MemoryKind.Meddled => 8,
         _ => 15,
     };

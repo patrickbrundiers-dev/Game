@@ -52,6 +52,7 @@ internal sealed class GameState(
     private readonly List<Division> _divisions = [];
     private readonly List<Division> _wings = [];
     private readonly List<GameEvent> _events = [];
+    private IndustryMap? _industry;
     private SupplyMap? _supplyMap;
     private SeaMap? _seaMap;
 
@@ -80,8 +81,11 @@ internal sealed class GameState(
     /// <summary>Goods and unit types.</summary>
     public Catalog Catalog { get; } = catalog;
 
+    /// <summary>Nuclear weapons and what they left behind.</summary>
+    public NuclearBook Nuclear { get; } = new(world);
+
     /// <summary>What the provinces of every country yield, by the number of the country.</summary>
-    public IndustryMap Industry { get; } = new(world, graph, catalog, research, economies, politics);
+    public IndustryMap Industry => _industry ??= new(World, Graph, Catalog, Research, Economies, Politics, Nuclear);
 
     /// <summary>What every country knows, by the number of the country.</summary>
     public IReadOnlyList<CountryResearch> Research { get; } = research;

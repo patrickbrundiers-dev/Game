@@ -1,6 +1,6 @@
 # 0032: Hilfe in fremden Kriegen
 
-Status: Vorgeschlagen, 28.12.2026. Ergänzt [ADR 0016](0016-diplomacy.md) und [ADR 0030](0030-colonies-and-dependent-states.md).
+Status: Angenommen mit M20, 28.12.2026. Ergänzt [ADR 0016](0016-diplomacy.md) und [ADR 0030](0030-colonies-and-dependent-states.md).
 
 ## Vorbild
 
