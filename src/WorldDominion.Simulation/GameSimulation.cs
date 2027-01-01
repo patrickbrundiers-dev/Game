@@ -91,6 +91,7 @@ public sealed class GameSimulation
         _unrest = new UnrestSystem(_state, _order);
         _politics = new PoliticsSystem(_state);
         var strategy = new AiStrategy(_state, _order, Player, Execute);
+        var navy = new AiNavy(_state, _combat, _order, Execute);
         _engine = new SimulationEngine(
             snapshot.Time,
             [
@@ -107,6 +108,7 @@ public sealed class GameSimulation
                 _unrest,
                 new DependencySystem(_state, _order),
                 new SupportSystem(_state),
+                new WishSystem(_state),
                 _population,
                 new NuclearSystem(_state),
                 _economy,
@@ -118,13 +120,14 @@ public sealed class GameSimulation
                     _economy,
                     new AiDiplomacy(_state, _surrender, strategy, scenario.Treaties, Player, Execute),
                     strategy,
-                    new AiNavy(_state, _combat, Execute),
+                    navy,
                     new AiAirForce(_state, _air, Execute),
                     scenario.Goals,
                     _order,
                     new AiEmpires(_state, _surrender, _order, Execute),
                     new AiSupport(_state, _order, Execute),
                     new AiNuclear(_state, _surrender, _order, Execute),
+                    new AiWishes(_state, _order, _economy, _surrender, navy, Execute),
                     Player,
                     Execute),
                 new ActionSystem(_state.UpdateSeas),
@@ -390,6 +393,14 @@ public sealed class GameSimulation
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public int GetFreeVolunteers(CountryId id) => SupportRules.GetFreeVolunteers(_state, World.GetCountry(id).Id);
 
+    /// <summary>What the player and its allies have asked each other for, sorted by the two countries.</summary>
+    public IEnumerable<AllyWish> WishesOfPlayer => _state.Wishes.All.Where(wish => wish.From == Player || wish.To == Player);
+
+    /// <summary>Whether a wish, an answer or the end of an agreement would be accepted now.</summary>
+    /// <param name="command">A <see cref="MakeWish"/>, <see cref="AnswerWish"/> or <see cref="CallOffLanding"/>.</param>
+    /// <exception cref="ArgumentException">It is another command.</exception>
+    public CommandResult CheckWish(GameCommand command) => WishRules.Check(_state, command, _order);
+
     /// <summary>The nuclear weapons of a country and what it can do with them.</summary>
     /// <exception cref="ArgumentException">There is no such country.</exception>
     public NuclearInfo GetNuclear(CountryId id) => NuclearRules.Describe(_state, World.GetCountry(id).Id);
@@ -545,6 +556,7 @@ public sealed class GameSimulation
             .Select(entry => new FoundedCountry(entry.Id, entry.Since!.Value))],
         Dependencies: [.. _state.Relations.Dependencies],
         Supports: [.. _state.Relations.Supports],
+        Wishes: [.. _state.Wishes.All],
         Nuclear: _state.Nuclear.ToSnapshot());
 
     private RelationBoard CreateBoard() => new(_state, _order);

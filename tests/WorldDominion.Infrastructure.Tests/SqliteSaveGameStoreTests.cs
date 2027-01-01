@@ -96,7 +96,12 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Nuclear: new(
             [new(TestWorld.Blue, 5, true, 77_000_000_000, 12, false, true, 33), new(TestWorld.Red, 3, Work: 9)],
             [new(TestWorld.A, 450), new(TestWorld.B, 1)],
-            87_654));
+            87_654),
+        Wishes:
+        [
+            new(TestWorld.Blue, TestWorld.Red, WishKind.Landing, WishState.Granted, new(2_000), TestWorld.A, 0, new(1_800), true),
+            new(TestWorld.Red, TestWorld.Blue, WishKind.Arms, WishState.Pending, new(900), null, 15),
+        ]);
 
     private readonly TempDirectory _directory = new();
     private readonly SqliteSaveGameStore _store;
@@ -360,6 +365,7 @@ public sealed class SqliteSaveGameStoreTests : IDisposable
         Assert.Empty(game.Founded!);
         Assert.Empty(game.Supports!);
         Assert.Null(game.Nuclear);
+        Assert.Empty(game.Wishes!);
         var economy = Assert.Single(game.Economies);
         Assert.Equal((12, 34, 0, default(Spending), default(Finances)),
             (economy.Money, economy.Fallen, economy.Mourned, economy.Spending, economy.Finances));

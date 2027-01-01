@@ -317,6 +317,25 @@ public class PoliticsTests
         Assert.Equal(attacks, game.TakeEvents().OfType<WarDeclared>().Any());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_much_milder_government_looks_for_no_victims(bool isMilder)
+    {
+        var world = Create("RRBB", [(Foot, 0), (Foot, 2), (Foot, 2), (Foot, 2), (Foot, 2)], _ => 10, new AiProfile(90, GameTime.Start));
+        PoliticsStart[] starts = [.. world.Countries.Select(country => new PoliticsStart(country.Id, GovernmentForm.Dictatorship, Force, 900, 0, null, [], []))];
+        world = world with { Politics = Scenario().Politics! with { Starts = starts } };
+        var snapshot = new GameSimulation(world, Red).CreateSnapshot();
+        var game = new GameSimulation(world, snapshot with
+        {
+            Politics = [.. snapshot.Politics!.Select(politics => politics.Country == Blue && isMilder ? politics with { Ruling = Centre, RulingSince = GameTime.Start } : politics)],
+        });
+
+        Run(game, 200 * Day);
+
+        Assert.NotEqual(isMilder, game.TakeEvents().OfType<WarDeclared>().Any());
+    }
+
     [Fact]
     public void Events_change_governments_and_ask_for_satisfaction()
     {

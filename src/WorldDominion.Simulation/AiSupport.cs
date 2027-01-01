@@ -41,7 +41,8 @@ internal sealed class AiSupport(GameState state, WorldOrder? order, Func<GameCom
     public void Act(CountryId country, int index)
     {
         TakeRevenge(country);
-        ForeignSupport[] current = [.. state.Relations.Supports.Where(support => support.Supporter == country)];
+        ForeignSupport[] current = [.. state.Relations.Supports.Where(support =>
+            support.Supporter == country && !state.Wishes.HasPromisedArms(country, support.Recipient))];
         var chosen = CanHelp(country, index) ? Choose(country) : null;
         foreach (var support in current)
         {
@@ -58,7 +59,7 @@ internal sealed class AiSupport(GameState state, WorldOrder? order, Func<GameCom
             }
         }
 
-        if (chosen is { } help)
+        if (chosen is { } help && !state.Wishes.HasPromisedArms(country, help.Recipient))
         {
             Help(country, help.Recipient, help.Preference);
         }

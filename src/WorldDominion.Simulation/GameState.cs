@@ -84,6 +84,9 @@ internal sealed class GameState(
     /// <summary>Nuclear weapons and what they left behind.</summary>
     public NuclearBook Nuclear { get; } = new(world);
 
+    /// <summary>What allies have asked each other for.</summary>
+    public WishBook Wishes { get; } = new();
+
     /// <summary>What the provinces of every country yield, by the number of the country.</summary>
     public IndustryMap Industry => _industry ??= new(World, Graph, Catalog, Research, Economies, Politics, Nuclear);
 
@@ -405,12 +408,51 @@ internal sealed class GameState(
             return TryTransfer(division, target);
         }
 
-        IReadOnlyList<int>? path = null;
+        var check = FindRoute(division, target, avoidsEnemies, out var path);
+        if (check != CommandResult.Accepted)
+        {
+            return check;
+        }
+
+        // Whoever keeps marching to the same neighbour does not start again.
+        var keepsStage = division.Path.TryPeek(out var next) && path.Count > 0 && path[0] == next;
+        division.Path = new Queue<int>(path);
+        if (!keepsStage)
+        {
+            division.StageHoursLeft = StageHours(division);
+        }
+
+        return CommandResult.Accepted;
+    }
+
+    /// <summary>The hours that troops or ships would need to another place, or null if there is no way now.</summary>
+    public int? EstimateHours(Division division, int target)
+    {
+        if (FindRoute(division, target, false, out var path) != CommandResult.Accepted)
+        {
+            return null;
+        }
+
+        var (hours, place) = (0, division.Location);
+        foreach (var next in path)
+        {
+            hours += StageHours(division, place, next);
+            place = next;
+        }
+
+        return hours;
+    }
+
+    private CommandResult FindRoute(Division division, int target, bool avoidsEnemies, out IReadOnlyList<int> route)
+    {
+        route = [];
         if (target == division.Location)
         {
-            path = [];
+            return CommandResult.Accepted;
         }
-        else if (!Graph.IsSea(division.Location))
+
+        IReadOnlyList<int>? path = null;
+        if (!Graph.IsSea(division.Location))
         {
             path = Graph.FindPath(division.Location, target, CanEnter);
         }
@@ -433,14 +475,7 @@ internal sealed class GameState(
             return CommandResult.NoPath;
         }
 
-        // Whoever keeps marching to the same neighbour does not start again.
-        var keepsStage = division.Path.TryPeek(out var next) && path.Count > 0 && path[0] == next;
-        division.Path = new Queue<int>(path);
-        if (!keepsStage)
-        {
-            division.StageHoursLeft = StageHours(division);
-        }
-
+        route = path;
         return CommandResult.Accepted;
 
         bool CanEnter(int province) => avoidsEnemies ? IsFriendly(division.Owner, province) : MayEnter(division.Owner, province);

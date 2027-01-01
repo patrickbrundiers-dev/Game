@@ -19,6 +19,7 @@ internal static class CommandHandler
         ReleaseCountry or ReleaseSubject or BreakFree => DependencyRules.Execute(state, command),
         SetSupport or SendVolunteers or RecallVolunteers => SupportRules.Execute(state, command, worldOrder),
         SetNuclearProgram or SetRetaliation or ScrapWarheads or LaunchNuclearStrike => NuclearRules.Execute(state, command, worldOrder),
+        MakeWish or AnswerWish or CallOffLanding => WishRules.Execute(state, command, worldOrder),
         DecideEvent decide => EventRulebook.Decide(state, decide, worldOrder),
         ProduceDivision produce => Produce(state, produce),
         CancelProduction cancel => Cancel(state, cancel),

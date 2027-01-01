@@ -446,7 +446,7 @@ internal sealed class EconomySystem(GameState state, PopulationSystem population
         foreach (var support in state.Relations.Supports.Where(support => support.Supporter == country && support.ArmsPercent > 0).ToArray())
         {
             var recipient = state.World.IndexOf(support.Recipient);
-            var (budget, isCountry) = (work * support.ArmsPercent / 100, state.EnemiesOf(support.Recipient).Any());
+            var (budget, isCountry) = (work * support.ArmsPercent / 100, state.IsAlive(support.Recipient));
             var (economy, army) = (state.Economies[recipient], state.ArmyOf(support.Recipient));
             int[] arms = isCountry ? state.Catalog.Arms : [.. state.Catalog.Arms.Take(1)];
             long[] weights = [.. arms.Select(good => 1 + (economy.Usage[good] * state.Catalog.WorkOf(good) / Catalog.Unit))];
