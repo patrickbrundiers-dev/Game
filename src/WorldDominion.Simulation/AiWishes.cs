@@ -22,6 +22,9 @@ internal sealed class AiWishes(
     private const int LeastOutputPercent = 50;
     private const int LeastIndustry = 5;
 
+    /// <summary>A country can use arms worth up to this share of its own output. More would only pile up there.</summary>
+    private const int MostUsefulPercent = 200;
+
     /// <summary>More divisions than this share of the output can feed are not raised for anybody, in peace and in war.</summary>
     private const int PeaceUpkeepPercent = 60;
     private const int WarUpkeepPercent = 85;
@@ -60,17 +63,23 @@ internal sealed class AiWishes(
     /// <summary>Why a country would decline a wish, or null if it would agree.</summary>
     private WishRefusal? Judge(AllyWish wish) => new RelationBoard(state, order).GetPoints(wish.To, wish.From) < 0 ? WishRefusal.Distrust : wish.Kind switch
     {
-        WishKind.Arms => JudgeArms(wish.To, wish.From),
+        WishKind.Arms => JudgeArms(wish.To, wish.From, wish.Percent),
         WishKind.Landing => navy.JudgeLanding(wish.To, wish.From, state.World.IndexOf(wish.Province!.Value)),
         WishKind.Fortification => IsBorder(wish.To, state.World.IndexOf(wish.Province!.Value)) ? null : WishRefusal.NoUse,
         WishKind.Factory => state.EnemiesOf(wish.To).Any() || IsInCrisis(wish.To) ? WishRefusal.OwnNeed : null,
         _ => CanFeedMore(wish.To) ? null : WishRefusal.OwnNeed,
     };
 
-    private WishRefusal? JudgeArms(CountryId country, CountryId recipient)
+    private WishRefusal? JudgeArms(CountryId country, CountryId recipient, int percent)
     {
         var (industry, output, _) = economy.GetBudget(country);
-        if (IsInCrisis(country) || industry < LeastIndustry || output * 100 < economy.GetBudget(recipient).Output * LeastOutputPercent
+        var ownOutput = economy.GetBudget(recipient).Output;
+        if (output * percent > ownOutput * MostUsefulPercent)
+        {
+            return WishRefusal.NoUse;
+        }
+
+        if (IsInCrisis(country) || industry < LeastIndustry || output * 100 < ownOutput * LeastOutputPercent
             || surrender.GetPercent(country) >= PressedPercent)
         {
             return WishRefusal.OwnNeed;
@@ -120,7 +129,7 @@ internal sealed class AiWishes(
         }
 
         var ally = state.AlliesOf(country)
-            .Where(other => WishRules.Check(state, Ask(other), order) == CommandResult.Accepted && JudgeArms(other, country) is null)
+            .Where(other => WishRules.Check(state, Ask(other), order) == CommandResult.Accepted && JudgeArms(other, country, AllyWish.UsualPercent) is null)
             .OrderByDescending(other => economy.GetBudget(other).Output).ThenBy(other => other)
             .Select(other => (CountryId?)other).FirstOrDefault();
         if (ally is { } chosen)

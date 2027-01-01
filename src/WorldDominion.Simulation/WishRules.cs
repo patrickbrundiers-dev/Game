@@ -143,6 +143,7 @@ internal static class WishRules
             WishKind.Fortification => CommandHandler.CheckFortification(state, to, place),
             WishKind.Factory => CommandHandler.CheckSite(state, to, place),
             _ => !state.Graph.GetSeas(place).Any() ? CommandResult.NoAccess
+                : state.FindShipyard(from) is null || state.FindShipyard(to) is null ? CommandResult.NoHarbour
                 : !state.IsAtWar(from, state.World.GetController(place)) || !state.IsAtWar(to, state.World.GetController(place)) ? CommandResult.NotAtWar
                 : state.Wishes.FindLanding(from) is not null || state.Wishes.FindLanding(to) is not null ? CommandResult.AskedRecently
                 : CommandResult.Accepted,
@@ -172,7 +173,8 @@ internal static class WishRules
             case WishKind.Arms:
                 var support = AddArms(state, wish.From, wish.To, wish.Percent);
                 state.Relations.Set((state.Relations.FindSupport(wish.To, wish.From) ?? new ForeignSupport(wish.To, wish.From, state.Now, 0, 0))
-                    with { ArmsPercent = support.ArmsPercent });
+                    with
+                { ArmsPercent = support.ArmsPercent });
                 granted = granted with { Until = After(state, ArmsDays) };
                 break;
             case WishKind.Landing:

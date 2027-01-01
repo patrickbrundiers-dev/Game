@@ -26,8 +26,8 @@ Details: [Implementierungsplan](docs/implementation-plan.md).
 | M18 | Kolonien werden unabhängig, abhängige Staaten | Freigegeben, [Bericht](docs/reports/M18.md) |
 | M19 | Deutsche Kriegstaktiken und weitere deutsche Technologien im Forschungsbaum | Freigegeben, [Bericht](docs/reports/M19.md) |
 | M20 | Stellvertreterkriege: Geld, Waffen und Freiwillige für fremde Kriege und Aufstände | Freigegeben, [Bericht](docs/reports/M20.md) |
-| M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Wartet auf Freigabe, [Bericht](docs/reports/M21.md) |
-| M22 | Absprachen mit Verbündeten | Geplant |
+| M21 | Atomwaffen, Abschreckung und Folgen eines Einsatzes | Freigegeben, [Bericht](docs/reports/M21.md) |
+| M22 | Absprachen mit Verbündeten: Waffen, gemeinsame Landungen, Bauwünsche | Wartet auf Freigabe, [Bericht](docs/reports/M22.md) |
 
 M19 geht auf den Wunsch vom 28.12.2026 zurück. M13 bis M18 und M20 bis M22 gehen auf den Auftrag vom 27.12.2026 zurück, Spielideen aus der Recherche zu bekannten Mods einzubauen. Übernommen werden nur
 Ideen, umgesetzt mit eigenem Code, eigenen Texten und eigenen Bildern. Jeder Meilenstein wird einzeln freigegeben.
@@ -268,6 +268,17 @@ dazu. Der Prototyp nimmt von jedem System eine einfache Fassung vorweg.
 - [x] Tote, zerstörte Fabriken, Verstrahlung und Schock treffen das Ziel, Ruß trifft bei vielen Einsätzen die ganze Welt
 - [x] Angegriffene schlagen zurück, und der Spieler sieht vorher, womit er rechnen muss
 - [x] Der Computer rüstet nur bei Bedarf und greift niemanden an, dessen Gegenschlag er fürchten muss
+- [x] Keine Regeln für einzelne Länder im Code
+- [x] Alles wird gespeichert, ältere Spielstände laufen weiter
+- [x] Exportierte Windows-Version startet in der CI
+
+## Abnahmekriterien M22
+
+- [x] Nur Verbündete lassen sich um Waffen, Festungen, Fabriken, Truppen und gemeinsame Landungen bitten
+- [x] Der Computer antwortet mit einem Grund, bittet selbst und hält seine Zusagen, solange er kann
+- [x] Eine gemeinsame Landung hat Ort und Tag, und beide sehen, wer unterwegs ist
+- [x] Gehaltene und gebrochene Zusagen wirken auf die Beziehungen
+- [x] Eine viel mildere Regierung als üblich greift keine Nachbarn mehr an
 - [x] Keine Regeln für einzelne Länder im Code
 - [x] Alles wird gespeichert, ältere Spielstände laufen weiter
 - [x] Exportierte Windows-Version startet in der CI

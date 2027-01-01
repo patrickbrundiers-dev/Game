@@ -99,6 +99,18 @@ public class WishTests
     }
 
     [Fact]
+    public void Nobody_sends_more_arms_than_a_tiny_country_can_use()
+    {
+        var game = new GameSimulation(Create("RBBBBBBBBB", [], i => i == 0 ? 1 : 20), Red);
+        Ally(game, Red, Blue);
+        game.Execute(new MakeWish(Red, Blue, WishKind.Arms, Percent: ForeignSupport.MostPercent));
+
+        Run(game, 2 * Day);
+
+        Assert.Equal(WishRefusal.NoUse, Assert.Single(game.TakeEvents().OfType<WishAnswered>()).Reason);
+    }
+
+    [Fact]
     public void The_player_has_two_weeks_to_answer()
     {
         var game = Allied(player: Blue);

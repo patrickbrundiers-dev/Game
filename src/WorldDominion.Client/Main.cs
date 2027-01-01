@@ -223,6 +223,7 @@ public partial class Main : Node
         _country.ArmyGroupChosen += group => SelectOwn(division => division.ArmyGroup == group);
         _country.FreeDivisionsChosen += () => SelectOwn(division => division.ArmyGroup is null && division.Type.IsLand);
         _info.ActionChosen += Execute;
+        _offer.WishAnswered += (wish, accept) => Execute(new AnswerWish(wish.To, wish.From, wish.Kind, accept));
         _offer.Answered += (offer, accept) => Execute(new AnswerOffer(offer.To, offer.From, offer.Kind, accept));
         _unitPanel.GroupRequested += FormGroup;
         _unitPanel.GroupDissolved += group => Execute(new AssignToArmyGroup(
@@ -367,6 +368,16 @@ public partial class Main : Node
                     break;
                 case OfferDeclined { Offer: var offer } when offer.From == session.Player:
                     ShowMessage($"{Country(offer.To)} lehnt dein Angebot ab.");
+                    break;
+                case WishMade { Wish: var wish } when wish.To == session.Player:
+                    session.Clock.SetPaused(true);
+                    break;
+                case WishMade or WishAnswered or LandingNear or WishEnded:
+                    if (WishTexts.Describe(session, happened) is { } agreement)
+                    {
+                        ShowMessage(agreement.Text, agreement.Tone);
+                    }
+
                     break;
                 case ProvinceTransferred transfer:
                     hasNewOwners = true;

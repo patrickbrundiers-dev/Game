@@ -6,6 +6,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Hinzugefügt
 
+- Absprachen mit Verbündeten: Waffen für ein Jahr, Festungen, Fabriken, Divisionen, Schiffe und Flugzeuge, gemeinsame Landungen mit Ort und Tag
+- Der Computer bittet selbst, begründet Absagen und merkt sich gehaltene und gebrochene Zusagen
+- Seite „Absprachen“ und Knöpfe auf der Karte, um eine Festung, eine Fabrik oder eine gemeinsame Landung zu bitten
 - Atomwaffen: Programm mit Werken, Sprengköpfen und Unterhalt, Einsatz mit Bombern oder Raketen, sofortiger Gegenschlag
 - Folgen eines Einsatzes: Tote, zerstörte Fabriken, Verstrahlung über Jahre, Ächtung durch andere Länder und bei vielen Einsätzen ein nuklearer Winter
 - Abschreckung: Der Computer greift niemanden an, der zurückschlagen kann. Bei jedem Land steht, womit bei einem Krieg zu rechnen ist.
@@ -95,6 +98,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Geändert
 
+- Eine Regierung, die viel milder ist als für ihr Land üblich, greift keine Nachbarn mehr an. Ein demokratisches Deutschland bleibt friedlich.
+- Geld und Waffen für Verbündete sind auch im gemeinsamen Krieg und im Frieden möglich und verursachen keine Spannung
 - Die KI sammelt ihr Heer gegen den schwächsten erreichbaren Gegner und spart im Krieg bei Sozialem und Wissenschaft
 - Eroberte Provinzen leisten auch nach der Kapitulation nur 60 %
 - Zu Beginn mehr Fabriken in der Sowjetunion (58 statt 47), weniger in Frankreich

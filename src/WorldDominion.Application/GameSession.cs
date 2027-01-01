@@ -9,6 +9,9 @@ namespace WorldDominion.Application;
 /// </summary>
 public sealed class GameSession
 {
+    /// <summary>More choices for a common landing would only fill the screen.</summary>
+    private const int MostLandingPartners = 3;
+
     private readonly WorldData _scenario;
     private readonly GameSimulation _simulation;
     private readonly ProvinceLocator _locator;
@@ -111,6 +114,33 @@ public sealed class GameSession
         .OrderBy(division => division.ArmyGroup is not null).ThenByDescending(division => division.Strength).ThenByDescending(division => division.Attack + division.Defense).ThenBy(division => division.Id)
         .Select(division => (DivisionId?)division.Id)
         .FirstOrDefault(division => CheckSupport(new SendVolunteers(Player, division!.Value, recipient)) == CommandResult.Accepted);
+
+    /// <inheritdoc cref="GameSimulation.WishesOfPlayer"/>
+    public IEnumerable<AllyWish> WishesOfPlayer => _simulation.WishesOfPlayer;
+
+    /// <inheritdoc cref="GameSimulation.CheckWish"/>
+    public CommandResult CheckWish(GameCommand command) => _simulation.CheckWish(command);
+
+    /// <summary>
+    /// What the player can ask allies for in a province: buildings in the province of an ally, or a common landing on the
+    /// coast of an enemy, with the strongest allies first.
+    /// </summary>
+    /// <param name="id">The province.</param>
+    public IReadOnlyList<MakeWish> GetWishesFor(ProvinceId id)
+    {
+        var controller = GetProvince(id).Controller;
+        if (controller == Player)
+        {
+            return [];
+        }
+
+        var allies = GetCountry(Player).Treaties.Where(treaty => treaty.Kind == TreatyKind.Alliance)
+            .Select(treaty => treaty.First == Player ? treaty.Second : treaty.First).ToArray();
+        IEnumerable<MakeWish> wishes = allies.Contains(controller)
+            ? [new MakeWish(Player, controller, WishKind.Fortification, id), new MakeWish(Player, controller, WishKind.Factory, id)]
+            : allies.OrderByDescending(ally => GetCountry(ally).DivisionCount).ThenBy(ally => ally).Select(ally => new MakeWish(Player, ally, WishKind.Landing, id));
+        return [.. wishes.Where(wish => CheckWish(wish) == CommandResult.Accepted).Take(MostLandingPartners)];
+    }
 
     /// <inheritdoc cref="GameSimulation.GetNuclear"/>
     public NuclearInfo GetNuclear(CountryId id) => _simulation.GetNuclear(id);
